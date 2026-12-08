@@ -35,6 +35,7 @@ input[type=search]{flex:1;min-width:170px}
 .card{background:#ffffff;border:1px solid #e6ded5;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .card .art{position:relative;background:#f3ece3}
 .card .art svg{display:block;width:100%;height:auto}
+.card .art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:#b4552d;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
 .card .body{padding:10px 12px 14px}
 .card h3{margin:0;font-size:14px;font-weight:700;line-height:1.5;min-height:42px}
@@ -43,6 +44,7 @@ input[type=search]{flex:1;min-width:170px}
 .rate{color:#8b8078;font-size:12px}
 .pdp{display:grid;grid-template-columns:1fr;gap:20px;margin:22px 0 40px}
 @media(min-width:820px){.pdp{grid-template-columns:1.05fr .95fr;gap:36px}}
+.pdp .art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .pdp .art{background:#f3ece3;border-radius:20px;border:1px solid #e6ded5;overflow:hidden}
 .pdp h1{margin:0 0 6px;font-size:clamp(22px,5vw,32px);line-height:1.3}
 .lbl{font-size:12.5px;font-weight:700;color:#8b8078;margin:16px 0 8px;display:block}
@@ -99,7 +101,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 </div></header>
 <main class="wrap">
 <div class="pdp">
-  <div class="art"><svg viewBox="0 0 320 320" width="640" height="640" role="img" aria-label="رسم القطعة"><rect width="320" height="320" rx="18" fill="#f3ece3"/><path d="M118 66 L202 66 L206 258 L170 258 L160 132 L150 258 L114 258 Z" fill="#d9c7ab" stroke="#00000033" stroke-width="2"/><path d="M118 84 L202 84" stroke="#00000022" stroke-width="2"/></svg></div>
+  <div class="art"><img src="../img/pants-chino.jpg" alt="بنطلون قماش رسمي" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"></div>
   <div>
     <h1>بنطلون قماش رسمي</h1>
     <div class="rate">★ 4.3 · اتباع 57 · متبقي 15 قطعة</div>
@@ -123,7 +125,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 <div class="grid"><a class="card" href="p/jeans-wide.html" data-cat="بناطيل" data-price="749"
    data-sizes="30,32,34,36,38" data-colors="كحلي,أسود"
    data-name="بنطلون جينز واسع">
-  <div class="art"><svg viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="رسم القطعة"><rect width="320" height="320" rx="18" fill="#f3ece3"/><path d="M118 66 L202 66 L206 258 L170 258 L160 132 L150 258 L114 258 Z" fill="#25324a" stroke="#00000033" stroke-width="2"/><path d="M118 84 L202 84" stroke="#00000022" stroke-width="2"/></svg><span class="tag">وفّر 150 ج.م</span></div>
+  <div class="art"><img src="../img/jeans-wide.jpg" alt="بنطلون جينز واسع" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">وفّر 150 ج.م</span></div>
   <div class="body">
     <h3>بنطلون جينز واسع</h3>
     <div class="rate">★ 4.6 · اتباع 128</div>
@@ -141,7 +143,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 })();
 </script>
 <footer><div class="wrap">
-  <div>ذوق — متجر ملابس مصري. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي.</div>
+  <div>ذوق — متجر ملابس مصري. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي. صور المنتجات من Pexels.</div>
   <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
 </div></footer>
 </body></html>
