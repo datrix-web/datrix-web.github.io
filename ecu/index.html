@@ -55,6 +55,35 @@ pre.log{min-height:46px;background:#0d1117;border:1px solid var(--line);border-r
 .note b{color:var(--fg)}
 ul.tight{margin:6px 0;padding-inline-start:20px}
 ul.tight li{margin:4px 0}
+label.file.big{padding:14px 24px;font-size:16px;border-radius:10px}
+button.btn.big{padding:13px 22px;font-size:16px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--dim)}
+.valrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.valrow:last-child{border-bottom:0}
+.valrow label{font-size:15px;min-width:130px}
+.valbox{display:flex;align-items:center;gap:8px}
+.valbox input{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px 12px;width:160px;font:600 20px/1.2 ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+.valbox input:focus{outline:2px solid var(--blue)}
+.valbox .unit{color:var(--dim);font-size:13px;min-width:70px}
+.valrow.off .valbox{color:var(--dim);font-size:13px}
+.valbox .dim{white-space:nowrap;font-size:12px}
+@media (max-width:640px){
+  main{padding:10px}
+  header{padding:10px 12px}
+  nav{padding:0 8px}
+  nav button{padding:10px;font-size:14px}
+  .card{padding:12px}
+  .valrow{flex-direction:column;align-items:stretch;gap:8px}
+  .valbox{justify-content:space-between}
+  .valbox input{width:100%}
+  .kv{font-size:13px}
+  .mapwrap{max-height:50vh}
+  table{font-size:12px}
+  th,td{padding:6px 5px}
+  label.file.big{display:block;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -64,48 +93,91 @@ ul.tight li{margin:4px 0}
 </header>
 
 <nav>
-  <button data-p="file" class="on">الملف</button>
-  <button data-p="maps">الجداول</button>
-  <button data-p="hex">HEX</button>
+  <button data-p="home" class="on">البداية</button>
   <button data-p="obd">OBD</button>
+  <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
 </nav>
 
 <main>
   <!-- ============ FILE ============ -->
-  <section class="pane on" id="p-file">
+  <section class="pane on" id="p-home">
     <div class="card">
-      <h2>افتح ملف الـECU (.bin)</h2>
+      <h2>١ · افتح ملف الـECU</h2>
       <div class="row">
-        <label class="file">اختار ملف<input type="file" id="fileInput" accept=".bin,.ori,.hex,.BIN"></label>
-        <button class="btn" id="btnSave" disabled>احفظ ملف معدّل</button>
-        <button class="btn" id="btnRevert" disabled>رجّع للأصل</button>
-        <span id="dirtyFlag" class="dim"></span>
+        <label class="file big">اختار الملف<input type="file" id="fileInput" accept=".bin,.ori,.hex,.BIN"></label>
+        <span class="dim" id="homeFile">مفيش ملف مفتوح</span>
       </div>
-      <p class="note" style="margin-bottom:0">البرنامج بيقرا الملف ويعدّل القيم ويحسب الـchecksum ويطلّع ملف جديد. الفلاش نفسه على العربية بيتم بأداة فلاشر منفصلة (زي NefMoto أو nisprog) — التفاصيل في تاب «معلومات».</p>
+      <p class="note" style="margin-bottom:0">الملف اللي بتقراه من العربية بالفلاشر. البرنامج مش بيلمس الأصل — بيطلّع نسخة جديدة.</p>
     </div>
 
-    <div class="card" id="idCard" style="display:none">
-      <h2>تعريف الملف</h2>
-      <table id="idTable"></table>
+    <div class="card" id="carCard" style="display:none">
+      <h2>٢ · العربية</h2>
+      <div id="carInfo"></div>
     </div>
 
-    <div class="card" id="ckCard" style="display:none">
-      <h2>حالة الـchecksum</h2>
-      <div id="ckSummary" style="margin-bottom:10px"></div>
-      <table id="ckTable"></table>
+    <div class="card" id="valCard" style="display:none">
+      <h2>٣ · القيم</h2>
+      <div id="valWarn" class="note" style="display:none;margin-bottom:8px"></div>
+      <div id="valList"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn pri big" id="btnSaveHome">احفظ نسخة معدّلة</button>
+        <button class="btn" id="btnRevertHome">رجّع الأصل</button>
+        <span class="dim" id="dirtyFlag"></span>
+      </div>
+      <div id="saveMsg" class="note" style="margin-top:10px"></div>
     </div>
 
-    <div class="card" id="saveCard" style="display:none">
-      <h2>نتيجة الحفظ</h2>
-      <pre class="log" id="saveLog"></pre>
+    <div class="card" id="noDefCard" style="display:none">
+      <h2>٣ · القيم</h2>
+      <p class="note" id="noDefMsg" style="margin-top:0"></p>
+      <div class="row">
+        <button class="btn" id="btnGoAdv">افتح الجداول (متقدم)</button>
+        <button class="btn" id="btnFetchStockHome">افتح ملف فيه قيم مسماة</button>
+        <span class="dim" id="fetchInfoHome"></span>
+      </div>
     </div>
   </section>
 
   <!-- ============ MAPS ============ -->
-  <section class="pane" id="p-maps">
+  <section class="pane" id="p-adv">
+    <div class="card" id="idCard">
+      <h2>الملف — معلومات فنية</h2>
+      <table id="idTable"></table>
+    </div>
+    <div class="card" id="ckCard" style="display:none">
+      <h2>حالة الـchecksum</h2>
+      <div id="ckSummary" style="margin-bottom:10px"></div>
+      <table id="ckTable"></table>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="btnSave" disabled>احفظ ملف معدّل</button>
+        <button class="btn" id="btnRevert" disabled>رجّع للأصل</button>
+        <span class="dim" id="dirtyFlagAdv"></span>
+      </div>
+    </div>
+    <div class="card" id="saveCard" style="display:none">
+      <h2>نتيجة الحفظ</h2>
+      <pre class="log" id="saveLog"></pre>
+    </div>
+    <div class="card" id="defCard">
+      <h2>الخرايط بالاسم</h2>
+      <div id="defState" class="note">افتح ملف الأول.</div>
+      <div class="row" id="defTools" style="display:none;margin-top:10px">
+        <input id="defSearch" placeholder="دوّر بالاسم أو الوصف: NMAX، idle، speed…" style="min-width:240px">
+        <span class="dim" id="defCount"></span>
+      </div>
+      <div class="row" id="defQuick" style="display:none;margin-top:8px"></div>
+      <div id="defListWrap" style="display:none;margin-top:8px;max-height:340px;overflow:auto;border:1px solid #223;border-radius:6px">
+        <table id="defList"></table>
+      </div>
+      <div id="defNoDef" style="display:none;margin-top:10px">
+        <p class="note" style="margin-top:0" id="defNoDefTxt"></p>
+        <button class="btn" id="btnFetchStock">نزّل ملف stock معروف للتجربة</button>
+        <span class="dim" id="fetchInfo"></span>
+      </div>
+    </div>
     <div class="card">
-      <h2>افتح جدول بعنوانه</h2>
+      <h2>افتح جدول بعنوان يدوي</h2>
       <div class="row">
         <label class="dim">العنوان</label><input class="num" id="mAddr" value="0x10000">
         <label class="dim">صفوف</label><input class="num" id="mRows" value="16" style="width:70px">
@@ -145,9 +217,8 @@ ul.tight li{margin:4px 0}
       </div>
       <div class="mapwrap"><table class="map" id="mapGrid"></table></div>
     </div>
-  </section>
 
-  <section class="pane" id="p-hex">
+  <div class="hexblock">
     <div class="card">
       <h2>عرض HEX</h2>
       <div class="row">
@@ -158,7 +229,10 @@ ul.tight li{margin:4px 0}
       </div>
       <pre class="log" id="hexOut" style="max-height:65vh"></pre>
     </div>
+  </div>
   </section>
+
+
 
   <!-- ============ OBD ============ -->
   <section class="pane" id="p-obd">
@@ -172,13 +246,22 @@ ul.tight li{margin:4px 0}
           <option value="9600">9600</option>
           <option value="115200">115200</option>
         </select>
+        <select class="num" id="obdProto" style="width:auto">
+          <option value="0">بروتوكول: تلقائي</option>
+          <option value="5">KWP سريع (ME7)</option>
+          <option value="4">KWP بطيء</option>
+          <option value="3">ISO 9141</option>
+          <option value="6">CAN 11/500</option>
+        </select>
         <span id="obdStatus" class="dim">مش متوصّل</span>
       </div>
+      <p class="note" style="margin:8px 0 0">قبل ما توصل: الكونتاكت على ON والموتور واقف، والكابل ELM327 في الكمبيوتر، والمتصفح كروم أو إيدج. لو الكابل بلوتوث، اعمله pairing من ويندوز الأول واعرف رقم الـCOM.</p>
       <p class="note" style="margin-bottom:0">محتاج كروم أو إيدج + كابل ELM327. ده بيدّي تشخيص: أعطال، داتا لايف، VIN، رقم الكاليبريشن. <b>مش</b> بيقرا ملف الـECU ولا بيكتبه — ده محتاج فلاشر.</p>
     </div>
     <div class="card">
       <h2>هوية الـECU</h2>
       <div class="row" style="margin-bottom:8px">
+        <button class="btn pri" id="btnObdTest" disabled>اختبار الاتصال</button>
         <button class="btn" id="btnVin" disabled>VIN</button>
         <button class="btn" id="btnCal" disabled>كاليبريشن (CALID/CVN)</button>
       </div>
@@ -203,14 +286,26 @@ ul.tight li{margin:4px 0}
 
   <!-- ============ HELP ============ -->
   <section class="pane" id="p-help">
+    <div class="card" style="border-color:#2b6">
+      <h2>محتاج إيه بالظبط — كابل إيه ومين بيعمل إيه</h2>
+      <table>
+        <tr><th>الشغلانة</th><th>المطلوب</th><th>مين بيعملها</th></tr>
+        <tr><td>تعديل الخرايط وتصحيح الـchecksum</td><td>مفيش كابل — ملف .bin على الكمبيوتر</td><td class="ok">البرنامج ده</td></tr>
+        <tr><td>تشخيص: أعطال، داتا لايف، VIN</td><td>كابل ELM327 (USB أو Bluetooth) + كروم/إيدج</td><td class="ok">البرنامج ده (تاب OBD)</td></tr>
+        <tr><td>قراءة الفلاش من العربية</td><td>كابل KKL 409.1 (VAG-COM) — VAG ME7</td><td class="warn">NefMoto Flasher — مش البرنامج ده</td></tr>
+        <tr><td>كتابة الفلاش للعربية</td><td>نفس كابل الـKKL (أو OpenPort مع PCMflash)</td><td class="warn">نفس الفلاشر — مش البرنامج ده</td></tr>
+      </table>
+      <p class="note" style="margin-bottom:0">يعني: البرنامج بيجهّز الملف ويحسب الـchecksum، والفلاشر هو اللي بيكلم العربية. الـELM327 <b>مش</b> بيعرف يقرا أو يكتب الفلاش، ومتستخدمهوش للغرض ده.</p>
+    </div>
     <div class="card">
       <h2>إيه اللي بيشتغل على إيه</h2>
       <table>
         <tr><th>الحاجة</th><th>الحالة</th></tr>
-        <tr><td>فتح ملف ME7.1 / ME7.5 (512KB أو 1MB)</td><td class="ok">شغال ومتحقق منه</td></tr>
+        <tr><td>فتح ملف ME7.1 / ME7.5 (512KB أو 1MB)</td><td class="ok">شغال ومتحقق منه على الملفين</td></tr>
         <tr><td>حساب وتصحيح كل الـchecksums (CRC32 + كل الكتل)</td><td class="ok">شغال ومتحقق منه</td></tr>
         <tr><td>تعديل جدول بعنوانه + بحث عن قيمة</td><td class="ok">شغال</td></tr>
-        <tr><td>تسمية الخرايط تلقائي (RPM، حد سرعة، مروحة)</td><td class="warn">مش بعد — محتاج تعريف لكل رقم ECU</td></tr>
+        <tr><td>خرايط بالاسم من تعريف مفتوح (NMAX، VMAX، NLLM…)</td><td class="ok">شغال على 8D0907551M-0002 (متحقق 100%)</td></tr>
+        <tr><td>خرايط بالاسم على ملفك 4Z7907551E</td><td class="warn">مفيش تعريف مفتوح للصورة دي — العنوان اليدوي شغال</td></tr>
         <tr><td>OBD: أعطال + داتا لايف + VIN</td><td class="warn">الكود جاهز، محتاج كابل عندك للتأكيد</td></tr>
         <tr><td>قراءة/كتابة الفلاش على العربية</td><td class="bad">مش هنا — محتاج فلاشر</td></tr>
       </table>
@@ -308,17 +403,49 @@ var ECU = (function () {
   };
 
   function identifyEPK(d) {
-    var best = null;
-    for (var i = 0x10000; i < 0x10200; i++) {
+    var lim = Math.min(d.length, 0x20000);
+    for (var i = 0; i < lim; i++) {
+      var c = d[i];
+      if (c < 0x30 || c > 0x39) continue;
       var s = '', j = i;
       while (j < d.length && s.length < 64) {
-        var c = d[j];
-        if (c < 0x20 || c > 0x7E) break;
-        s += String.fromCharCode(c); j++;
+        var b = d[j];
+        if (b < 0x20 || b > 0x7E) break;
+        s += String.fromCharCode(b); j++;
       }
-      if (s.length >= 16 && /ME7\.|M3\.8|M5\.9|MED9/.test(s)) { best = { off: i, text: s }; break; }
+      if (s.length >= 16 && /^[0-9]{1,3}\/[0-9]\/M(E7|3\.8|5\.9)/.test(s)) return { off: i, text: s };
     }
-    return best;
+    return null;
+  }
+
+  /* 512KB and ME7.1.1 images carry the calibration block table as an indirect
+   * descriptor (block bounds read out of code) instead of inline immediates.
+   * Ported from the reference FindIndirectCRCBlks. */
+  function findIndirectCrcBlks(d, base) {
+    var n = [0x16,0xF9,0,0, 0x46,0xF9,0,0, 0x3D,0x02, 0x46,0xF8,0,0, 0x9D,0x05,
+             0xE6,0xF4,0,0, 0xC4,0x40,0x02,0x00, 0x0D,0x0A, 0xE7,0xF8,0,0,
+             0xF7,0xF8,0x00,0xF9,0xF0,0x48, 0xE6,0xF5,0,0];
+    var m = [0xFF,0xFF,0,0, 0xFF,0xFF,0,0, 0xFF,0xFF, 0xFF,0xFF,0,0, 0xFF,0xFF,
+             0xFF,0xFF,0,0, 0xFF,0xFF,0xFF,0xFF, 0xFF,0xFF, 0xFF,0xFF,0,0,
+             0xFF,0xFF,0x00,0xFF,0xFF,0xFF, 0xFF,0xFF,0,0];
+    var out = [];
+    for (var i = 0; i + n.length < d.length; i += 2) {
+      if (!matchAt(d, i, n, m)) continue;
+      var startLo;
+      if (i >= 4 && d[i - 4] === 0x06 && d[i - 3] === 0xF8) startLo = u16(d, i - 2);
+      else if (i >= 2 && d[i - 2] === 0x08 && d[i - 1] === 0x80) startLo = 0;
+      else continue;
+      var seg = u16(d, i + 2), seg2 = u16(d, i + 6), cmpv = u16(d, i + 12),
+          gap = u16(d, i + 18), endLo = u16(d, i + 38);
+      if (seg !== seg2 || endLo <= startLo) continue;
+      if (((endLo - gap - 1) & 0xFFFF) !== cmpv) continue;
+      var absS = seg * 65536 + startLo, absE = seg * 65536 + endLo;
+      if (absS < base || absE <= base) continue;
+      var fs = absS - base, fe = absE - 1 - base;
+      if (fs >= d.length || fe >= d.length || fs > fe) continue;
+      out.push({ start: fs, end: fe });
+    }
+    return out;
   }
 
   function identify(d) {
@@ -370,14 +497,24 @@ var ECU = (function () {
     var starts = findData(d, NEEDLE.blkStart.n, NEEDLE.blkStart.m, NEEDLE.blkStart.l, NEEDLE.blkStart.h, base);
     var ends = findData(d, NEEDLE.blkEnd.n, NEEDLE.blkEnd.m, NEEDLE.blkEnd.l, NEEDLE.blkEnd.h, base);
     var offs = findData(d, NEEDLE.crcOff.n, NEEDLE.crcOff.m, NEEDLE.crcOff.l, NEEDLE.crcOff.h, base);
+    var pairs = null;
     if (starts.length && starts.length === ends.length && offs.length === starts.length) {
+      pairs = [];
       for (var i = 0; i < starts.length; i++) {
         if (starts[i].file < ends[i].file)
-          plan.crcBlocks.push({ start: starts[i].file, end: ends[i].file, off: offs[i].file });
+          pairs.push({ start: starts[i].file, end: ends[i].file, off: offs[i].file });
       }
-    } else {
-      plan.errors.push('could not locate the calibration CRC32 block table');
     }
+    if (!pairs || !pairs.length) {
+      var ind = findIndirectCrcBlks(d, base);
+      if (ind.length >= 1 && ind.length <= 4 && offs.length === ind.length) {
+        pairs = [];
+        for (var k = 0; k < ind.length; k++)
+          pairs.push({ start: ind[k].start, end: ind[k].end, off: offs[k].file });
+      }
+    }
+    if (pairs && pairs.length) plan.crcBlocks = pairs;
+    else plan.errors.push('could not locate the calibration CRC32 block table');
 
     /* --- main program word sum: block descriptor table + (v,~v) pair at EOF-0x20 --- */
     /* the four dwords are compared directly, so scan manually */
@@ -602,6 +739,9 @@ var ECU = (function () {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
 
+/* ===== NAMED MAP DEFINITIONS (inlined at build time) ===== */
+var DEFS=[{"key":"8D0907551M-0002","part":"8D0907551M","sw":"0002","label":"Audi 2.7T (APB) 2001.5 — ME7.1 — 1MB","verified":true,"src":"s4wiki open defs — DAMOS-derived, verified 100% against the image, 488 objects","srcUrl":"https://files.s4wiki.com/defs/8D0907551M-0002-20261203.zip","fp":"bdb8cd99","maps":[["KFLDRQ2","LDR-control parameter Q2","0x1D8EE",8,4,16,1,0.05,0.0,"",2,"Boost PID",1,"0x10070","8","10.0","0x10085","8","40.0"],["LDRQ0S","LDR-control parameter Q0 in stationary operation","0x1D978",1,1,16,1,0.05,0.0,"",4,"Boost PID",0,"","0","1","","0","1"],["LDRQ0DY","LDR-control parameter Q0","0x1D958",1,16,16,1,0.05,0.0,"",4,"Boost PID",0,"0x100B1","8","40.0","","0","1"],["KFMIRL","Engine load desired (rlsol)","0x14BEE",16,12,16,1,0.023438,0.0,"",4,"Boost",1,"0x14BD6","16","0.001526","0x14BB6","16","0.25"],["KFPED","Relative torque request from pedal","0x15E34",16,12,16,1,0.003052,0.0,"",4,"Throttle",1,"0x15E1C","16","0.25","0x15DFC","16","0.001526"],["KFDLULS","Delta pressure for overboost protection diagnosis","0x19905",8,8,8,0,5.0,0.0,"",2,"Boost DIAG",1,"0x198FD","8","10.0","0x198F5","8","40.0"],["KFWPFGR","Inverse pedal map for cruise control","0x1B7EC",16,12,16,1,0.001526,0.0,"",4,"Throttle",1,"0x1B7D4","16","0.25","0x1B7B4","16","0.003052"],["KFWDKPP","Default throttle plate angle from charge signal","0x10A0D",12,12,8,0,0.392157,0.0,"",3,"Throttle",1,"0x10A01","8","0.75","0x109F5","8","40.0"],["KFKHFM","Correction map for MAF","0x10CA1",14,14,8,0,0.007813,0.0,"",4,"MAF",1,"0x10C93","8","0.75","0x10C85","8","40.0"],["KFZWMN","Minimum ignition angle","0x16B28",16,12,8,0,0.75,0.0,"",3,"Timing",1,"0x16B1C","8","0.75","0x16B0C","8","40.0"],["KFNW","Map for variable cam timing","0x18964",12,8,8,0,0.007813,0.0,"",4,"Variable cam timing (NWS)",1,"0x1895C","8","0.75","0x18950","8","40.0"],["KFNWWL","Map for variable cam timing during warmup","0x189DA",12,8,8,0,0.007813,0.0,"",4,"Variable cam timing (NWS)",1,"0x189D2","8","0.75","0x189C6","8","40.0"],["KFLF","Lambda map at partial load","0x18A9A",12,16,8,0,0.007813,0.0,"",4,"Fueling",1,"0x18A8A","8","0.75","0x18A7E","8","40.0"],["KFLDRAPP","Map for LDR application without Md-coordination","0x19880",8,8,8,0,0.390625,0.0,"",3,"Boost",1,"0x19878","8","0.392157","0x19870","8","40.0"],["KFVPDKLD","Maximum permissible pressure ratio DK for ldra diagnosis?","0x19957",8,8,8,0,0.015625,0.0,"",4,"Boost DIAG",1,"0x1994F","8","0.392157","0x19947","8","40.0"],["KFTSRL","Map: closing time (from load, RPM)","0x1A474",9,10,8,0,0.1,0.0,"",3,"Timing",1,"0x1A46A","8","0.75","0x1A461","8","40.0"],["KFMLDMX","ML: threshold for B_maxflr diagnosis HFM/HLM","0x1BA86",8,8,16,1,0.1,0.0,"",3,"MAF",1,"0x1BA76","16","0.25","0x1BA66","16","0.024414"],["KFPBRK","Correction factor for combustion chamber pressure","0x1BB4E",10,10,16,1,3.1e-05,0.0,"",6,"Boost pssol and plsol",1,"0x1BB3A","16","0.023438","0x1BB26","16","0.25"],["MLHFM","Linearization of MAF voltage","0x14254",1,512,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["NMAX","Maximum engine speed","0x1630A",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["NMAXDVG","Maximum engine speed on speed signal error detection (automatic transmission)?","0x1E4A0",1,8,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["UADPLMN","Min voltage value for diagnosis - boost pressure sensor (limp)","0x1881E",1,1,8,0,0.019531,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["UADPLMX","Max voltage value for diagnosis - boost pressure sensor (limp)","0x1881F",1,1,8,0,0.019531,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["UADPUMN","Min voltage value for diagnosis - boost pressure sensor","0x18820",1,1,8,0,0.019531,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["UADPUMX","Max voltage value for diagnosis - boost pressure sensor","0x18821",1,1,8,0,0.019531,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["TLDOBAN","Time for LDR overboost active","0x197EA",1,8,8,0,1.0,0.0,"",2,"Boost ldob",0,"0x197B6","8","40.0","","0","1"],["LDORXN","Maximum load at E_ldo LDR (overboost error)","0x19856",1,8,8,0,0.75,0.0,"",3,"Boost rlmax",0,"0x197B6","8","40.0","","0","1"],["LDPBN","LDR pressure limit at too high a temperature engine","0x1985E",1,8,8,0,10.0,0.0,"",1,"Boost",0,"0x197B6","8","40.0","","0","1"],["RLKRLDA","rl threshold for slow LDR-intervention (adaptation)","0x19866",1,8,8,0,0.75,0.0,"",3,"Boost",0,"0x197B6","8","40.0","","0","1"],["SDLDRL","Minimum load for DIA overboost protection","0x1999C",1,1,8,0,0.75,0.0,"",3,"Boost DIAG",0,"","0","1","","0","1"],["TDLDRA","Time threshold for Dia LDR - control deviation","0x1999D",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["TDLDRA2","Time threshold for Dia LDR - control deviation (B_mxldra)","0x1999E",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["KFZW2","Ignition angle map (fnwue=1)","0x11D32",16,12,8,0,0.75,0.0,"",2,"Timing",1,"0x100FF","8","0.75","0x100C2","8","40.0"],["KFLBTS_0_A","Desired Lambda for component protection","0x19207",12,16,8,0,0.007813,0.0,"",3,"Fueling",1,"0x18256","8","40.0","0x182B7","8","0.75"],["KFLDIMX","Map: LDR I-Regulator limit","0x1D65C",16,8,16,1,0.005,0.0,"",2,"Boost PID",1,"0x12B26","16","0.039063","0x12AE2","16","0.25"],["KFZWMS","Permanent latest possible ignition angle","0x11BB0",16,12,8,0,0.75,0.0,"",3,"Timing",1,"0x100FF","8","0.75","0x100C2","8","40.0"],["KFZW","Ignition angle map","0x11C72",16,12,8,0,0.75,0.0,"",2,"Timing",1,"0x100FF","8","0.75","0x100C2","8","40.0"],["KFDZWOB","Delta ignition angle (overboost)","0x1F22C",4,4,8,0,0.75,0.0,"",3,"Timing",1,"0x1F228","8","0.75","0x1F224","8","40.0"],["KFZWOP","Optimal ignition angle","0x1140E",16,11,8,0,0.75,0.0,"",3,"Timing",1,"0x162E8","16","0.023438","0x12B04","16","0.25"],["KFZWOP2","Optimal ignition angle (variant 2)","0x114BE",16,11,8,0,0.75,0.0,"",3,"Timing",1,"0x162E8","16","0.023438","0x12B04","16","0.25"],["KFPBRKNW","Correction factor for combustion chamber pressure at NWS active","0x1BC42",10,10,16,1,3.1e-05,0.0,"",6,"Boost pssol and plsol",1,"0x1BC2E","16","0.023438","0x1BC1A","16","0.25"],["FPVMXN2","Factor for maximum pressure ratio with auxilliary load signal","0x1BB16",1,6,16,1,6.1e-05,0.0,"",6,"Boost",0,"0x1BB0A","16","0.25","","0","1"],["KFWEE","Map: Injection cutoff angle","0x18BC7",8,8,8,0,6.0,0.0,"",2,"Fueling",1,"0x18C48","8","40.0","0x18C51","8","0.75"],["KFWEEK","Map: Injection cutoff angle (cold)","0x18C07",8,8,8,0,6.0,0.0,"",2,"Fueling",1,"0x18C48","8","40.0","0x18C51","8","0.75"],["FKKVS","Correction factor for fuel supply system","0x1C08E",16,16,16,1,3.1e-05,0.0,"",6,"Fueling",1,"0x1C06E","16","0.004","0x1C05E","8","40.0"],["KVB","Constant for fuel consumption display","0x1A4D7",1,1,8,0,3.046875,0.0,"",2,"Fuel consumption indication",0,"","0","1","","0","1"],["KFLDHBN","LDR altitude limitation (maximum pressure ratio)","0x19816",8,8,8,0,0.015625,0.0,"",4,"Boost",1,"0x1010C","8","0.75","0x10085","8","40.0"],["KFLDRL","Map for linearization of boost pressure = f (TV)","0x1D7AE",16,10,16,1,0.005,0.0,"",2,"Boost PID",1,"0x1D9BC","16","0.005","0x12AE2","16","0.25"],["KFFDLBTS_0_A","Factor delta desired lambda for component protection","0x19147",12,16,8,0,0.007813,0.0,"",4,"Fueling",1,"0x18256","8","40.0","0x182B7","8","0.75"],["KFLBTS_0_A","Desired AFR for component protection","0x19207",12,16,8,0,0.114844,0.0,"",3,"Fueling",1,"0x18256","8","40.0","0x182B7","8","0.75"],["KFNLLNST","Idle speed progression after start","0x19A21",6,6,8,0,10.0,0.0,"",1,"Engine speed (idle)",1,"0x18303","8","1.0","0x18341","8","0.75"],["UPWGVG","Pedal voltage threshold for full throttle region","0x109EA",1,1,8,0,0.019531,0.0,"",4,"Throttle",0,"","0","1","","0","1"],["NFSM","Desired idle speed when in gear","0x19A58",1,6,8,0,10.0,0.0,"",1,"Engine speed (idle)",0,"0x18303","8","0.75","","0","1"],["NLL2M_0_A","Desired idle speed 2","0x19A5F",1,6,8,0,10.0,0.0,"",1,"Engine speed (idle)",0,"0x18303","8","0.75","","0","1"],["NLL2M_1_A","Desired idle speed 2","0x19A65",1,6,8,0,10.0,0.0,"",1,"Engine speed (idle)",0,"0x18303","8","0.75","","0","1"],["NLLM","Desired idle speed","0x19A7C",1,6,8,0,10.0,0.0,"",1,"Engine speed (idle)",0,"0x18303","8","0.75","","0","1"],["TVFSREM","Motor temperature dependent delay time for drive in (R)","0x19AF5",1,8,8,0,0.02,0.0,"",4,"MDWAN: 6.70      Drehmomentaufnahme des Wandlers",0,"0x18323","8","0.75","","0","1"],["KFMI_UM","Optimal engine torque under monitoring","0x14098",8,8,8,0,0.390625,0.0,"",3,"Torque",1,"0x1407E","8","40.0","0x14087","8","0.75"],["KFZWWLNM","Delta timing during warmup","0x11E3B",12,12,8,0,0.75,0.0,"",3,"Start and warm up",1,"0x10122","8","0.75","0x10097","8","40.0"],["DZWTIN","Delta ignition angle with tip engaged","0x15242",1,16,8,0,-0.75,0.0,"",4,"Timing",0,"0x15222","16","40.0","","0","1"],["KFVPDKSD","Desired pressure ratio DK dynamic","0x1546A",12,12,16,1,0.003053,0.0,"",1,"Boost pssol and plsol",1,"0x12B42","16","6.1e-05","0x12AC8","16","0.25"],["KFMSNWDK","Normalized mass flow over DK","0x146A6",16,6,16,1,0.1,0.0,"",3,"Throttle",1,"0x1469A","16","0.25","0x1467A","16","0.001526"],["KFMIOP","Optimal engine torque map","0x16186",16,11,16,1,0.001526,0.0,"",4,"Torque",1,"0x162E8","16","0.023438","0x12B04","16","0.25"],["KFZWMNST","Minimum firing angle for start and warm up","0x16C10",16,12,8,0,0.75,0.0,"",3,"Timing",1,"0x16C04","8","0.75","0x16BF4","8","40.0"],["KFDYES","Dynamic load detection threshold","0x1CB3E",16,6,16,1,0.023438,0.0,"",4,"Knock regulation",1,"0x18299","8","0.75","0x18278","8","40.0"],["MLSLMX","Maximum air mass for secondary air injection","0x1A684",1,1,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["KFFLLDE","Factor for slow LDR intervention on rlmax via KR","0x1DA52",8,8,16,1,3.1e-05,0.0,"",6,"Knock regulation",1,"0x12B5C","16","0.1875","0x12AB6","16","0.25"],["KFFSLDE","Factor for rapid LDR intervention (reduction)","0x1DAD2",8,8,16,1,3.1e-05,0.0,"",6,"Knock regulation",1,"0x12B6E","16","0.1875","0x15FD8","16","0.25"],["KFTARX","Maximum specified load IAT correction factor map","0x1DBD2",8,8,16,1,3.1e-05,0.0,"",6,"Boost rlmax",1,"0x1010C","8","0.75","0x12AB6","16","0.25"],["LDRXN","Maximum specified load","0x1DCF4",1,16,16,1,0.023438,0.0,"",2,"Boost rlmax",0,"0x1DCD4","16","0.25","","0","1"],["LDRXNZK","Maximum specified load during continuous knock","0x1DD36",1,16,16,1,0.023438,0.0,"",4,"Boost rlmax",0,"0x1DD16","16","0.25","","0","1"],["VMAXTM","Maximum vehicle speed because of engine temperature","0x1E4D6",1,5,16,1,0.007813,0.0,"",4,"Speed limiter",0,"0x1E4CC","16","0.75","","0","1"],["VMAXTOL","Maximum vehicle speed because of oil temperature","0x1E4EC",1,5,16,1,0.007813,0.0,"",4,"Speed limiter",0,"0x1E4E2","16","0.23438","","0","1"],["KFFWL_0_A","Map: warm up enrichment factor","0x18CEF",12,12,8,0,0.007813,0.0,"",4,"Start and warm up",1,"0x10158","8","0.75","0x1014B","8","0.75"],["KFFWL_1_A","Map: warm up enrichment factor","0x18D7F",12,12,8,0,0.007813,0.0,"",4,"Start and warm up",1,"0x10158","8","0.75","0x1014B","8","0.75"],["TLDRA","Delay time for Dia LDR control deviation detection cycle flag","0x1999F",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["TULV1","Overboost cutoff delay, ti attenuation step 1","0x199A0",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["TULV3","Delay time for overboost failure recovery","0x199A1",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["KFPEDR","Relative torque request from pedal for reverse gear","0x15FE8",16,8,16,1,0.003052,0.0,"",4,"Throttle",1,"0x15FD8","16","0.25","0x15FB8","16","0.001526"],["KFLDRXO","Delta load (rl) under overboost condition","0x197C2",8,4,8,0,0.75,0.0,"",3,"Boost ldob",1,"0x197BE","8","0.75","0x197B6","8","40.0"],["TABLDOBN","Down regulation interval for LDR overboost","0x197E2",1,8,8,0,12.8,0.0,"",5,"Boost ldob",0,"0x197B6","8","40.0","","0","1"],["FRLFSDP","Injection correction during RLFS","0x1C2A6",1,11,16,1,3.1e-05,0.0,"",6,"Fueling",0,"0x1C290","16","0.078125","","0","1"],["KRKTE","Conversion of relative fuel mass (rk) to effective injector on time (te)","0x1C2BC",1,1,16,1,0.000111,0.0,"",5,"Fueling",0,"","0","1","","0","1"],["KVNPZ","Normalized fuel consumption per cylinder for display","0x101A1",1,1,8,0,0.02,0.0,"",4,"Fuel consumption indication",0,"","0","1","","0","1"],["KFDLUR1","Map: Rough running deviation (dluts) reference value 1","0x10373",8,8,8,0,0.454748,0.0,"",3,"Misfire recognition",1,"0x1007C","8","40.0","0x100E9","8","0.75"],["KFDLUR","Map: Rough running deviation (dluts) reference value","0x10333",8,8,8,0,0.454748,0.0,"",3,"Misfire recognition",1,"0x1007C","8","40.0","0x100E9","8","0.75"],["KFDLUR2","Map: Rough running deviation (dluts) reference value 2","0x103B3",8,8,8,0,0.454748,0.0,"",3,"Misfire recognition",1,"0x1007C","8","40.0","0x100E9","8","0.75"],["KFDLURZ","Map: Rough running deviation (dluts) reference value during ZAS","0x103F3",8,8,8,0,0.454748,0.0,"",3,"Misfire recognition",1,"0x1007C","8","40.0","0x100E9","8","0.75"],["NMIALU","Minimum engine speed for misfire recognition attenuation","0x10437",1,1,8,0,40.0,0.0,"",1,"Misfire recognition",0,"","0","1","","0","1"],["THLDUVD","Dwell time for dynamic BPV (N249) control","0x15468",1,1,16,1,0.05,0.0,"",4,"Boost",0,"","0","1","","0","1"],["KUMSRL","Conversion constant from MAF to relative charge","0x10D6C",1,1,8,0,7.8125e-06,-0.0,"",12,"MAF",0,"","0","1","","0","1"],["MLOFS","MAF offset (Bosch = 200 kg/h)","0x14656",1,1,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["KFWDKMSN","Map for desired throttle plate angle","0x1BEF6",16,6,16,1,0.001526,0.0,"",4,"Throttle",1,"0x1BEEA","16","0.25","0x1BECA","16","0.1"],["RLVMXN","Maximum relative indicated torque under open throttle body","0x19BED",1,11,8,0,0.75,0.0,"",2,"Torque",0,"0x19BE2","8","40.0","","0","1"],["LAMFA","Lambda - driver desired","0x1C38E",15,6,8,0,0.007813,0.0,"",4,"Fueling",1,"0x1C382","16","0.003052","0x1C372","8","40.0"],["RLVSMXN","Maximum relative indicated torque under open throttle body and SU","0x19C04",1,11,8,0,0.75,0.0,"",2,"Torque",0,"0x19BF9","8","40.0","","0","1"],["RLDKTSO_0_A","Upper load curve for DKAT active","0x1099E",1,5,8,0,0.75,0.0,"",3,"Emissions",0,"0x181FB","8","40.0","","0","1"],["KFHSTT","Hot start enrichment factor","0x10EBC",1,6,8,0,0.25,0.0,"",3,"Start and warm up",0,"0x10EB6","8","0.75","","0","1"],["KFWDKSMX","Maximum desired throttle plate angle","0x13F16",10,3,16,1,0.001526,0.0,"",4,"Throttle",1,"0x13F10","16","6.1e-05","0x13EFC","16","0.25"],["KFZW_UM","Map: optimal ignition angle under monitoring","0x140D8",8,8,8,0,0.75,0.0,"",3,"Timing",1,"0x1407E","8","40.0","0x14087","8","0.75"],["KFMDZOF_UM","Map: Offset tolerance depending on allowed torque","0x14129",8,8,8,0,0.390625,0.0,"",3,"Torque",1,"0x14075","8","40.0","0x141EA","8","0.390625"],["KFMIZUFIL","Allowable indicated torque to torque limit before filter","0x11599",8,8,8,0,0.390625,0.0,"",3,"Torque",1,"0x1008E","8","40.0","0x1017D","8","0.392157"],["KFMIZUNS","Allowable torque on afterstart extension","0x115D9",8,8,8,0,0.390625,0.0,"",3,"Torque",1,"0x1008E","8","40.0","0x1017D","8","0.392157"],["KFWKSTAB","Repeated cold start factor of start count reduction","0x14FF4",4,4,8,0,0.007813,0.0,"",4,"Start and warm up",1,"0x14FF0","8","0.75","0x14FE8","16","1.0"],["KFMDST_0_A","Starting torque","0x1585E",8,6,8,0,0.78,0.0,"",3,"Start and warm up",1,"0x15858","8","0.75","0x15850","8","0.007813"],["RAMPASR","Ramp slope during devation regulation of ASR-torque","0x1631E",1,1,16,1,655.36,0.0,"",4,"Torque",0,"","0","1","","0","1"],["KFFMSML_0_A","Exhaust backpressure correction of the secondary air mass","0x18371",8,8,8,0,0.007813,0.0,"",4,"MAF",1,"0x18369","8","0.75","0x18361","8","40.0"],["TKHLLAB","Debounce time for end of cat heater cycles per min during idle","0x193B1",1,1,8,0,0.1,0.0,"",3,"Emissions",0,"","0","1","","0","1"],["RLLRTMO","Characteristic curve for tmot, upper rL control limit for controller before Kat","0x19F98",1,8,8,0,0.75,0.0,"",3,"Emissions",0,"0x19F90","8","0.75","","0","1"],["TDDHBKV","Debounce time for setting of cycle flags","0x1A4F3",1,1,8,0,0.1,0.0,"",3,"Brake booster",0,"","0","1","","0","1"],["MLWDSLMN","Min. airmass for diagnosis condition","0x1A6F0",1,1,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["TWDDTV","Wait time for delta-TV diagnosis (DLSA) ready-flag","0x1B590",1,1,16,1,0.1,0.0,"",3,"Boost DIAG",0,"","0","1","","0","1"],["MLLASH","Airmass threshold for dynamic testing behind cat","0x1B58E",1,1,16,1,0.1,0.0,"",3,"Emissions",0,"","0","1","","0","1"],["KFMLDMN","ML: threshod for B_minflr diagnosis HFM/HLM","0x1B9E2",8,8,16,1,0.1,0.0,"",3,"MAF",1,"0x1B9D2","16","0.25","0x1B9C2","16","0.024414"],["KFNFSKHM","Desired idle engine speed while cat heating with drive engaged","0x1C6DC",8,4,8,0,10.0,0.0,"",1,"Engine speed (idle)",1,"0x1C6D4","16","3.05e-05","0x1C6CC","8","0.75"],["TTEGA","Tank ventilation time for basic adaption","0x1C732",1,1,16,1,0.1,0.0,"",3,"Emissions",0,"","0","1","","0","1"],["FQTEFR","Characteristic curve for continuous limit value control (fr)","0x1EB87",1,8,8,0,0.125,0.0,"",3,"Emissions",0,"0x1EB7F","8","0.007813","","0","1"],["DPBKVEVKEP","Pressure gradient factor during evacuation of the brake booster via electrical pump","0x1F374",1,1,16,1,0.000244,0.0,"",5,"Brake booster",0,"","0","1","","0","1"],["FBKVP","Factor for calculating min. pump pressure dependent on ambient pressure","0x1F37E",1,1,16,1,3.1e-05,0.0,"",6,"Brake booster",0,"","0","1","","0","1"],["KFFWLLDE","Weighting factor for slow boost pressure intervention on rlmax via KR","0x1DB52",8,8,16,1,3.1e-05,0.0,"",6,"Knock regulation",1,"0x12B5C","16","0.1875","0x1010C","8","0.75"],["DWKRMSN","Delta angle knock regulation offset for average retard","0x195E4",1,16,8,0,-0.75,0.0,"",2,"Knock regulation",0,"0x18278","8","40.0","","0","1"],["KRMXN","Maximum ignition retard","0x1964A",1,16,8,0,-0.75,0.0,"",4,"Knock regulation",0,"0x18278","8","40.0","","0","1"],["KRALH","Knock regulation - Load hysteresis","0x19624",1,1,8,0,0.75,0.0,"",3,"Knock regulation",0,"","0","1","","0","1"],["KRANH","Knock regulation - Engine speed hysteresis","0x19629",1,1,8,0,40.0,0.0,"",1,"Knock regulation",0,"","0","1","","0","1"],["KRDWSN","Knock regulation delta - angle safety","0x1962A",1,16,8,0,-0.75,0.0,"",4,"Knock regulation",0,"0x18278","8","40.0","","0","1"],["KFSZT","Map: closing time (from RPM, V)","0x1A41F",8,8,8,0,0.1,0.0,"",3,"Timing",1,"0x1A417","8","40.0","0x1A40F","8","0.0704"],["LALIUSH","Lambda linearization, sensor behind cat","0x169F8",1,10,16,1,0.000244,0.0,"",5,"Emissions",0,"0x169E4","16","0.004883","","0","1"],["NMIDLU","Minimum engine speed for misfire recognition attenuation DMDDLU","0x10433",1,1,8,0,40.0,0.0,"",1,"Misfire recognition",0,"","0","1","","0","1"],["KFTARXZK","Maximum specified load IAT correction factor map under continuous knock","0x1DC52",8,8,16,1,3.1e-05,0.0,"",6,"Boost rlmax",1,"0x1010C","8","0.75","0x12AB6","16","0.25"],["KFVPDKSE","Desired pressure ratio DK stationary","0x1558A",12,12,16,1,0.003053,0.0,"",1,"Boost pssol and plsol",1,"0x12B42","16","6.1e-05","0x12AC8","16","0.25"],["KFWPLGTA","Map for weighting factor of reference boost pressure as a function of IAT","0x19749",8,8,8,0,0.007813,0.0,"",4,"Boost pssol and plsol",1,"0x1010C","8","0.75","0x12AB6","16","0.25"],["KFFWTBR","Weighting factor Tans/Tmot for combustion temperature model","0x1888C",10,8,8,0,0.003906,0.0,"",4,"Boost pssol and plsol",1,"0x18884","8","40.0","0x1887A","8","0.75"],["KFPRG","Internal exhaust partial pressure dependent on cam adjustment when sumode=0","0x1BD2E",6,10,16,1,0.039063,0.0,"",4,"Boost pssol and plsol",1,"0x1BD1A","16","0.25","0x1BD0E","16","0.001953"],["KFURL","Conversion constant for ps->rl dependent on cam adjustment when sumode=0","0x1BDCA",6,10,16,1,5e-06,0.0,"",7,"Boost pssol and plsol",1,"0x1BDB6","16","0.25","0x1BDAA","16","0.001953"],["MSALLMN","Minimum idle air mass adaption for exhaust gas","0x10D6F",1,1,8,0,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["TDPDK","Down-control time constant for fmvp_w factor","0x156AA",1,1,16,1,1.0,0.0,"",5,"Boost pssol and plsol",0,"","0","1","","0","1"],["NMAXOG","Raised maximum engine speed","0x16312",1,2,16,1,0.25,0.0,"",3,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["NMAXNL","Maximum engine speed on RPM gauge failure","0x16310",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["NMAXDZ","Maximum engine speed on doubled ignition detection","0x1630E",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["NMAXDV","Maximum engine speed on speed signal error detection","0x1630C",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["KRFKLN","Ignition retard per knock event","0x1963A",1,16,8,0,-0.75,0.0,"",2,"Knock regulation",0,"0x18278","8","40.0","","0","1"],["KFFLDEO","Factor for boost pressure intervention through KR","0x1D9D2",8,8,16,1,1.5e-05,0.0,"",6,"Knock regulation",1,"0x12B80","16","0.1875","0x12AB6","16","0.25"],["TVLDMX","Upper duty cycle limit for LDR","0x1D9D0",1,1,16,1,0.005,0.0,"",4,"Boost",0,"","0","1","","0","1"],["LDRQ1DY","LDR-control parameter Q1 in dynamic operation (integration coefficient)","0x1D97A",1,16,16,1,0.05,0.0,"",4,"Boost PID",0,"0x100B1","8","40.0","","0","1"],["LDRQ1ST","LDR-control parameter Q1 in stationary operation (integration coefficient)","0x1D99A",1,16,16,1,0.05,0.0,"",4,"Boost PID",0,"0x100B1","8","40.0","","0","1"],["LDIATA","LDR I-Regulator limit correction as a function of IAT","0x1978E",1,8,8,0,0.64,0.0,"",3,"Boost PID",0,"0x1010C","8","0.75","","0","1"],["LDEIAPS","Regulation deviation threshold for rapid positive set point tracing","0x1978B",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["LDEIAO","Upper regulation deviation threshold for negative adjustment","0x19789",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["LDEIAP","Regulation deviation threshold for positive adaption I-Regulation","0x1978A",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["LDEIAU","Lower regulation deviation threshold for negative adjustment","0x1978C",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["LDHIA","Hysteresis for LDR I-Adaption curve","0x1978D",1,1,8,0,40.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["UMDYLDR","Changeover deviation threshold for dynamic LDR","0x197A9",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["KFLAMKRL","Enrichment on ignition retard (AFR)","0x18F28",6,6,8,0,0.114844,0.0,"",2,"Fueling",1,"0x18292","8","0.75","0x18F61","8","-0.75"],["ELDOB","Regulation deviation threshold for starting LDR overboost active timer","0x197AA",1,1,8,0,10.0,0.0,"",1,"Boost ldob",0,"","0","1","","0","1"],["TLDOBN","Off time for overboost","0x197F2",1,8,8,0,0.05,0.0,"",4,"Boost ldob",0,"0x10085","8","40.0","","0","1"],["FRKAP_0_A","Factor fuel mass for application","0x1C000",1,1,8,0,0.007813,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["FRKAP_1_A","Factor fuel mass for application","0x1C001",1,1,8,0,0.007813,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["TABGSS","Desired exhaust gas temperature for EGT regulation","0x1C514",1,1,16,1,0.019531,-50.0,"",0,"Exhaust gas temperature",0,"","0","1","","0","1"],["TABGSS2","Desired exhaust gas temperature for EGT regulation Bank 2","0x1C516",1,1,16,1,0.019531,-50.0,"",0,"Exhaust gas temperature",0,"","0","1","","0","1"],["TABGBTS","EGT threshold for component protection","0x1C4B2",1,1,16,1,0.019531,-50.0,"",2,"Exhaust gas temperature",0,"","0","1","","0","1"],["TDATSO","Upper boundary of EGT model for diagnosing EGT sensor","0x1C51E",1,1,16,1,0.019531,-50.0,"",2,"Exhaust gas temperature",0,"","0","1","","0","1"],["","Axis: Load (EGT enrich)","0x182B7",1,12,8,0,0.75,0.0,"",2,"Fueling",0,"","0","1","","0","1"],["","Axis: Load KFLAMKR, KFLAMKRL, KFLAFWL","0x18292",1,6,8,0,0.75,0.0,"",3,"Fueling",0,"","0","1","","0","1"],["","Axis: RPM (PID)","0x12AE2",1,16,16,1,0.25,0.0,"",3,"Boost PID",0,"","0","1","","0","1"],["","Axis: RPM (timing)","0x100C2",1,16,8,0,40.0,0.0,"",3,"Timing",0,"","0","1","","0","1"],["NGALU","Misfire detection: RPM deviation attenuation threshold","0x12CA4",1,8,16,1,0.39063,0.0,"",3,"Misfire recognition",0,"0x1007C","8","40.0","","0","1"],["","Axis: RPM (misfire detection)","0x1007C",1,8,8,0,40.0,-0.0,"",1,"Misfire recognition",0,"","0","1","","0","1"],["FWFTBRTA","Weight of ftbr dependent on IAT","0x1886A",1,14,8,0,0.007813,0.0,"",4,"Boost pssol and plsol",0,"0x1885C","8","0.75","","0","1"],["TWPMBBR","Delay time for acc pedal value lockout on brake operation","0x109DC",1,1,8,0,0.01,0.0,"",4,"Throttle",0,"","0","1","","0","1"],["VWPMBBR","Minimum speed for acc pedal value lockout on brake operation","0x109EB",1,1,8,0,1.25,0.0,"",2,"Throttle",0,"","0","1","","0","1"],["NWPMBBR","Minimum RPM for acc pedal value lockout on brake operation","0x109D3",1,1,8,0,40.0,0.0,"",1,"Throttle",0,"","0","1","","0","1"],["RLSALUN","Load threshold for surge recognition for misfire recognition attenuation","0x1043A",1,8,8,0,0.75,0.0,"",3,"Misfire recognition",0,"0x1007C","8","40.0","","0","1"],["RLSALULL","Load threshold for surge recognition for misfire recognition attenuation during idle","0x10439",1,1,8,0,0.75,0.0,"",3,"Misfire recognition",0,"","0","1","","0","1"],["KFMPED_UM","Map for allowable torque from pedal position in the functions monitoring","0x14169",8,8,8,0,0.390625,0.0,"",3,"Torque",1,"0x14075","8","40.0","0x14090","8","0.019531"],["KFMPNS_UM","Map for allowable torque from pedal position on cold motor","0x141A9",8,8,8,0,0.390625,0.0,"",3,"Torque",1,"0x14075","8","40.0","0x14090","8","0.019531"],["KFLDIOPU","TV correction due to altitude effect on ambient pressure","0x19709",8,8,8,0,0.64,0.0,"",3,"Boost",1,"0x100D3","8","5.0","0x10085","8","40.0"],["","Axis: RPM (knock regulation)","0x18267",1,16,8,0,40.0,0.0,"",1,"Knock regulation",0,"","0","1","","0","1"],["FNSA_0_A","Afterstart enrich","0x18B5A",1,6,8,0,0.007813,0.0,"",4,"Start and warm up",0,"0x182E4","8","0.75","","0","1"],["FNSA_1_A","Afterstart enrich","0x18B60",1,6,8,0,0.007813,0.0,"",4,"Start and warm up",0,"0x182E4","8","0.75","","0","1"],["MLMAX","Maximum airflow for load calculation following SAE J1979","0x1BEB0",1,1,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["DPBKVPMN","Tolerance of pubkv_w*FBKVP (min. pump-pressure) and pressure sensor tolerance in BKV","0x1F438",1,1,16,1,0.039063,0.0,"",4,"Brake booster",0,"","0","1","","0","1"],["","Axis: Load (timing)","0x100FF",1,12,8,0,0.75,0.0,"",3,"Timing",0,"","0","1","","0","1"],["FKSTT_1_A","Cold start enrichment factor","0x14FA8",1,12,16,1,0.000977,0.0,"",5,"Start and warm up",0,"0x14FC1","8","0.75","","0","1"],["FKSTT_0_A","Cold start enrichment factor","0x14FCE",1,12,16,1,0.000977,0.0,"",5,"Start and warm up",0,"0x14F9B","8","0.75","","0","1"],["KFWKSTT","Weighting map for cold start factor","0x10F23",12,6,8,0,0.007813,0.0,"",4,"Start and warm up",1,"0x10F1D","8","1.0","0x10F11","8","0.75"],["DLBTS","Delta desired lambda for component protection","0x1C4A7",1,8,8,0,0.007813,0.0,"",4,"Fueling",0,"0x1C49F","8","0.5","","0","1"],["","Axis: Load (timing)","0x162E8",1,11,16,1,0.0234375,0.0,"",3,"Timing",0,"","0","1","","0","1"],["WDKPMXN","Maximum throttle plate angle for plausibility with load signal","0x10AC5",1,12,8,0,0.392157,0.0,"",3,"Throttle",0,"0x10AB9","8","40.0","","0","1"],["FRK_AOG","Upper adaptation limit factor base-adaptation","0x110DF",1,1,8,0,0.001953,0.75,"",3,"Fueling",0,"","0","1","","0","1"],["FRK_AUG","Lower adaptation limit factor base-adaptation","0x110E0",1,1,8,0,0.001953,0.75,"",3,"Fueling",0,"","0","1","","0","1"],["DPDSVLU","Delta pressure value for signal comparison of pressure sensor with ambient pressure","0x1BE44",1,1,16,1,0.039063,0.0,"",4,"Boost pssol and plsol",0,"","0","1","","0","1"],["DPVDKDWG","Min. delta pressure before throttle plate for wastegate diagnosis","0x156F2",1,8,16,1,0.039063,0.0,"",4,"Throttle",0,"0x156E9","8","20.0","","0","1"],["DPLSDWG","Max. delta plsol for wastegate diagnosis","0x156D8",1,8,16,1,0.039063,0.0,"",4,"Boost pssol and plsol",0,"0x156CF","8","20.0","","0","1"],["DNMAX","Allowed maximum engine speed attenuation per calculated step","0x16300",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["DNMAXDZ","Delta rpm, reduction of engine speed threshold by doubled ignition emission","0x16302",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["DNMAXH","Deviation over the maximum engine speed for injector cutoff on all cylinders","0x16304",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["ITNMAXP","Time duration for active alternative calibration of maximum engine speed","0x16306",1,1,16,1,0.01,0.0,"",4,"Engine speed maximum",0,"","0","1","","0","1"],["ITNMXH","Dwell time under lower engine speed limit before activating the upper limit","0x16308",1,1,16,1,0.01,0.0,"",4,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["NMXDKPU","Maximum engine speed on safety fuel cutoff (SKA)","0x16314",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["TMOTNMX","Motor temperature threshold for activating the raised maximum engine speed","0x16316",1,1,8,0,0.75,-48.0,"",2,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["TNMAXP","Dwell time in NMAX until changeover of calibration","0x16318",1,1,16,1,0.01,0.0,"",4,"Engine speed maximum",0,"","0","1","","0","1"],["TNMXH","Maximum time duration of raised maximum engine speed","0x1631A",1,1,16,1,0.01,0.0,"",4,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["MDIMX","Maximum indicated engine torque","0x1156F",1,1,8,0,0.390625,0.0,"",3,"Engine speed (misc)",0,"","0","1","","0","1"],["NMXDAEF","Maximum engine speed for throttle body motor backup operation","0x11577",1,6,8,0,40.0,0.0,"",1,"Engine speed (misc)",0,"0x11571","8","0.392157","","0","1"],["VNMX","Vehicle speed threshold for activating the raised maximum engine speed","0x1157E",1,1,8,0,1.25,0.0,"",2,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["NMAXF","Maximum engine speed exceeded threshold","0x13B52",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["EDLDRP","Control deviation threshold for LDR-positive deviation diagnosis","0x198F2",1,1,8,0,10.0,0.0,"",1,"Boost DIAG",0,"","0","1","","0","1"],["TANSKOB","IAT threshold for AC compressor cutoff","0x11F48",1,1,8,0,0.75,-48.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["TKOMBKOA","Motor temperature threshold from cluster for compressor cutoff","0x11F72",1,1,8,0,0.75,-48.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["TKOMBKOE","Motor temperature threshold from cluster for compressor activation","0x11F73",1,1,8,0,0.75,-48.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["TMKOAO","Upper motor temperature threshold for compressor cutoff","0x11F85",1,1,8,0,0.75,-48.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["TMKOAU","Lower motor temperature threshold for compressor cutoff","0x11F86",1,1,8,0,0.75,-48.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["TMSTMAD","Threshold for tmot during start for requirements adaption","0x11F87",1,1,8,0,0.75,-48.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["VKO","Vehicle speed threshold for AC control","0x11F8A",1,1,8,0,1.25,0.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["VKOAO","Upper vehicle speed threshold for compressor cutoff","0x11F8B",1,1,8,0,1.25,0.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["VKOB","Vehicle speed threshold for compressor control during acceleration","0x11F8C",1,1,8,0,1.25,0.0,"",2,"KOS: 128.10    AC Compressor  - Control",0,"","0","1","","0","1"],["WPEDKO","Pedal angle threshold for compressor shutoff","0x11F8D",1,8,8,0,0.390625,0.0,"",3,"KOS: 128.10    AC Compressor  - Control",0,"0x11F40","8","40.0","","0","1"],["ADRONLOGIN","Login code to activate ADR","0x15312",1,1,16,1,1.0,0.0,"",2,"KDIAG",0,"","0","1","","0","1"],["GRAOFLOGIN","Login code for GRA locking","0x15314",1,1,16,1,1.0,0.0,"",2,"KDIAG",0,"","0","1","","0","1"],["GRAONLOGIN","Login code for GRA unlocking","0x15316",1,1,16,1,1.0,0.0,"",2,"KDIAG",0,"","0","1","","0","1"],["KLOGIN","Login code for service","0x15318",1,1,16,1,1.0,0.0,"",2,"KDIAG",0,"","0","1","","0","1"],["SLOGIN","Login code for development","0x1531A",1,1,16,1,1.0,0.0,"",2,"KDIAG",0,"","0","1","","0","1"],["VARDEF","Default variant for variant encoding","0x1531C",1,1,16,1,1.0,0.0,"",2,"KDIAG",0,"","0","1","","0","1"],["DSLOFS","Offset MAP sensor pressure","0x13DEE",1,1,16,1,0.039063,0.0,"",4,"Boost",0,"","0","1","","0","1"],["SNM16OPUW","Axis: RPM (timing, 16bit)","0x12B04",1,16,16,1,0.25,0.0,"",1,"Timing",0,"","0","1","","0","1"],["CLAHSH","Error class: Bank 1 post cat O2 sensor heater","0x106F0",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLAHSH2","Error class: Bank 2 post cat O2 sensor heater","0x106F1",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLAHSHE","Error class: Bank 1 post cat O2 sensor heater amplifier","0x106F2",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLAHSHE2","Error class: Bank 2 post cat O2 sensor heater amplifier","0x106F3",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLAATR","Failure code exhaust gas temperature sensor regulation bank 1","0x106B0",1,1,8,0,1.0,0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["CLAATR2","Failure code exhaust gas temperature sensor regulation bank 2","0x106B1",1,1,8,0,1.0,0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["CLAATS","Failure code exhaust gas temperature sensor bank 1","0x106B4",1,1,8,0,1.0,0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["CLAATS2","Failure code exhaust gas temperature sensor bank 2","0x106B5",1,1,8,0,1.0,0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["CDATR","Configuration byte: diagnose exhaust gas temperature regulation","0x18196",1,1,8,0,1.0,0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["CDATS","Configuration byte: Diagnose exhaust gas temperature sensor","0x18197",1,1,8,0,1.0,0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["CDHSH","Codeword: heater diagnosis behind cat (CDHSH = 0 => no Diag)","0x1819E",1,1,8,0,1.0,0.0,"",0,"Emissions DTCs",0,"","0","1","","0","1"],["CDHSHE","Eurobit for diagnosis of final stage of lambda sensor heater after cat","0x1819F",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CDKAT","Codeword: Cat diagnosis in OBDII-Mode (inverse: EURO-Mode)","0x181A2",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CDLSH","Codeword: sensor diagnosis behind cat in OBDII-Mode (inverse: EURO-Mode)","0x181AA",1,1,8,0,1.0,0.0,"",0,"Emissions DTCs",0,"","0","1","","0","1"],["TVUB","Injector on time offset voltage correction","0x14EEE",1,5,16,1,0.002667,0.0,"",4,"Fueling",0,"0x14EE9","8","0.0704","","0","1"],["TEMIN","Minimum injector on time (TE)","0x14EE4",1,1,16,1,0.002667,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["TEMINVA","Minimum injector on time (TE) during VA","0x14EE6",1,1,16,1,0.002667,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["KFMRES","Torque reserve in idle and near idle area","0x112AB",6,4,8,0,0.097647,0.0,"",3,"Engine speed (idle)",1,"0x12A9E","16","0.00152587890625","0x12AA8","16","0.25"],["KFMRESK","Torque reserve in idle and near idle area, clutch disengaged","0x112C3",6,4,8,0,0.097647,0.0,"",3,"Engine speed (idle)",1,"0x12A9E","16","0.00152587890625","0x12AA8","16","0.25"],["CWDNMAX","Codeword: Disable RPM exceeded diagnosis","0x10991",1,1,8,0,1.0,0.0,"",2,"Engine speed maximum",0,"","0","1","","0","1"],["KRDWA","Knock control adaptation to differential current ZW map","0x1109D",1,1,8,0,0.75,0.0,"",3,"Knock regulation",0,"","0","1","","0","1"],["CLRHK","Codeword for lambda control behind catalyst on/off","0x11A87",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLRHKA","Codeword for lambda control behind catalyst","0x19FCF",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["AIMVM","Number of speed pulses per m for signal normalization v","0x12A56",1,1,16,1,0.001,0.0,"",5,"Speed limiter",0,"","0","1","","0","1"],["CWDLSAHK","Code word for probe aging after KAT","0x18663",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLALSH2","Error class: Lambda Probe post cat Bank 2","0x10718",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["CLALSH","Error class: Lambda Probe post cat Bank 1","0x10717",1,1,8,0,1.0,0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["FKVA","Constant conversion factor for consumption display","0x1A4D5",1,1,8,0,0.0625,0.0,"",4,"Fuel consumption indication",0,"","0","1","","0","1"],["NDLDRAPU","RPM threshold for LDRA failure path and healing LDO failure path","0x1999A",1,2,8,0,40.0,0.0,"",1,"Boost DIAG",0,"0x19998","8","5.0","","0","1"],["","Axis: driver requested relative torque (mrfa: LAMFA)","0x1C382",1,6,16,1,0.003052,0.0,"",2,"Fueling",0,"","0","1","","0","1"],["KFLAMKR","Weighting factor for enrichment on ignition retard","0x18F04",6,6,8,0,0.007813,0.0,"",4,"Fueling",1,"0x18292","8","0.75","0x18201","8","40.0"],["RPMThreshold","Minimum engine speed threshold for the NoLiftShift function. If the engine speed < RPMThreshold, NoLiftShift is disabled.","0x17E06",1,1,16,1,0.25,0.0,"",0,"AL/NLS",0,"","0","1","","0","1"],["SpeedThreshold","Limits the speed where AntiLag is active. If vehicle speed is < SpeedThreshold, the AntiLag is enabled","0x17E00",1,1,16,1,0.007813,0.0,"",0,"AL/NLS",0,"","0","1","","0","1"],["IgnitionCutDuration","NLS Ignition cut duration","0x17E04",1,1,16,1,20.0,0.0,"",0,"AL/NLS",0,"","0","1","","0","1"],["LaunchRPM","Launch engine speed. If engine speed > LaunchRPM, the ignition is interrupted.","0x17E02",1,1,16,1,0.25,0.0,"",0,"AL/NLS",0,"","0","1","","0","1"],["AccPedalThreshold","Minimum accelerator pedal angle for NoLiftShift.","0x17E08",1,1,8,0,0.392157,0.0,"",0,"AL/NLS",0,"","0","1","","0","1"],["FTOMN","Minimal spark start time","0x1A34B",1,1,8,0,0.1,0.0,"",3,"AL/NLS",0,"","0","1","","0","1"],["MDNORM","Maximum indicated torque for torque normalization","0x101A3",1,1,8,0,10.0,-0.0,"",1,"Torque",0,"","0","1","","0","1"],["WPEDU","Pedal position lower bound for ARMD","0x158BA",1,1,16,1,0.001526,0.0,"",4,"ARMD: Anti-judder torque intervention",0,"","0","1","","0","1"],["KIFZGHG","Integrator scaler for vehicle RPM model","0x1589A",1,8,16,1,0.074219,0.0,"",4,"ARMD: Anti-judder torque intervention",0,"","0","1","","0","1"],["KFDMDADP","Upper threshold for torque intervention under dashpot","0x1DE1C",6,8,16,1,0.001526,0.0,"",4,"ARMD: Anti-judder torque intervention",1,"0x1DF8E","16","0.003052","0x1A603","8","1.0"],["KFDMDARO","Upper threshold for torque intervention","0x1DE7C",6,8,16,1,0.001526,0.0,"",4,"ARMD: Anti-judder torque intervention",1,"0x1DF8E","16","0.003052","0x1A603","8","1.0"],["ALNLS","AL/NLS code patch","0x8E800",1,71,16,1,1.0,0.0,"",0,"AL/NLS",0,"","0","1","","0","1"],["CWLAMFAW","Codeword LAMFAW","0x18ECB",1,1,8,0,1.0,-0.0,"",2,"Fueling",0,"","0","1","","0","1"],["DLAMFAW","Threshold for driver requested enrichment","0x18ECC",1,1,8,0,0.007813,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["KFMIZUOF","Allowed indicated torque for torque limiting","0x11619",8,8,8,0,0.390625,0.0,"",1,"Torque",1,"0x1008E","8","40.0","0x1166D","8","0.390625"],["TMNSMN","Minimum motor temperature threshold for the post-start widening","0x11676",1,1,8,0,0.75,-48.0,"",2,"Torque",0,"","0","1","","0","1"],["DLAMTANS","Temperature dependent enrichment","0x1C36B",1,4,8,0,0.007813,0.0,"",4,"Fueling",0,"0x1C367","8","0.75","","0","1"],["FKHABMN","Threshold for down regulation of cat heater","0x1937D",1,1,8,0,0.003906,0.0,"",4,"Emissions",0,"","0","1","","0","1"],["LAMFA","AFR - driver desired","0x1C38E",15,6,8,0,0.1148511,0.0,"",4,"Fueling",1,"0x1C382","16","0.003052","0x1C372","8","40.0"],["FTLDIA","Factor for adaptation enable debounce time","0x19707",1,1,8,0,0.007813,0.0,"",4,"Boost PID",0,"","0","1","","0","1"],["FTLDIAP","Factor for adaptation: rapid positive tracking","0x19708",1,1,8,0,0.007813,0.0,"",4,"Boost PID",0,"","0","1","","0","1"],["NLDIAPU","RPM threshold for I-Limit adaptation","0x1979A",1,2,8,0,40.0,0.0,"",1,"Boost PID",0,"0x19798","8","5.0","","0","1"],["TLDIAN","Debounce time for negative I-Adaptation tracking","0x197A0",1,1,8,0,0.05,0.0,"",4,"Boost PID",0,"","0","1","","0","1"],["TLDIAPN","Debounce time for negative I-Adaptation tracking","0x197A1",1,8,8,0,0.05,0.0,"",4,"Boost PID",0,"0x10085","8","40.0","","0","1"],["MLHFM","Linearization of MAF voltage (g/sec)","0x14254",1,512,16,1,0.027778,0.0,"",3,"MAF",0,"","0","1","","0","1"],["KFMLDMX","ML: threshold for B_maxflr diagnosis HFM/HLM (g/sec)","0x1BA86",8,8,16,1,0.027778,0.0,"",3,"MAF",1,"0x1BA76","16","0.25","0x1BA66","16","0.024414"],["ZKWLAFWL","Time constant weighting offset Lambda-Motor-Soll","0x18F6A",1,1,8,0,25.6,0.0,"",3,"Fueling",0,"","0","1","","0","1"],["KUMSRL","Conversion constant from MAF to relative charge (l)","0x10D6C",1,1,8,0,0.0199325,0.0,"",4,"MAF",0,"","0","1","","0","1"],["CW_CAN_R0","CAN bus receive enable (06611)","0x12C7A",1,1,16,1,1.0,0.0,"",0,"CAN",0,"","0","1","","0","1"],["KFLAMKRL","Enrichment on ignition retard","0x18F28",6,6,8,0,0.007813,0.0,"",3,"Fueling",1,"0x18292","8","0.75","0x18F61","8","-0.75"],["KFLAFWL","Offset Lambda-Motor-Soll","0x18ED4",8,6,8,0,0.0078125,-0.0,"",4,"Fueling",1,"0x18292","8","0.75","0x18311","8","0.75"],["KRKTE","Conversion of relative fuel mass (rk) to effective injector on time (te)","0x1C2BC",1,1,16,1,307432.0,0.0,"",2,"Fueling",0,"","0","1","","0","1"],["CLRKA","Codeword for O2-cat-cleaning","0x11A72",1,1,8,0,1.0,-0.0,"",2,"Emissions DTCs",0,"","0","1","","0","1"],["","Axis: Pressure ratio for KVPBDKSD/E","0x12B42",1,12,16,1,6.1e-05,0.0,"",6,"Boost pssol and plsol",0,"","0","1","","0","1"],["CW_CAN_R1","CAN bus receive enable (06711)","0x12C7C",1,1,16,1,1.0,0.0,"",0,"CAN",0,"","0","1","","0","1"],["","Mono Lambda (bank2)","0x3C8F0",1,1,16,1,1.0,0.0,"",0,"Mono lambda",0,"","0","1","","0","1"],["","Mono Lambda (bank2)","0x3C902",1,1,16,1,1.0,0.0,"",0,"Mono lambda",0,"","0","1","","0","1"],["","Mono Lambda (bank2)","0x3EA90",1,1,16,1,1.0,0.0,"",0,"Mono lambda",0,"","0","1","","0","1"],["","Mono Lambda (bank2)","0x3EB64",1,1,16,1,1.0,0.0,"",0,"Mono lambda",0,"","0","1","","0","1"],["","Mono Lambda (bank2) 0001","0x89B08",1,1,16,1,1.0,0.0,"",0,"Mono lambda",0,"","0","1","","0","1"],["","Mono Lambda (bank2) 0002","0x89B12",1,1,16,1,1.0,0.0,"",0,"Mono lambda",0,"","0","1","","0","1"],["","pvdk_w 1013 division #1","0x50BF4",1,2,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","pvdk_w 1013 division #2","0x51286",1,2,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","fvpdkds 1013 division #1","0x519F6",1,2,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","fvpdkds 1013 division #2","0x51AF2",1,2,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","fho_w 1013 division","0x51FE0",1,2,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","frhodkr_w 1013 division","0x52AE2",1,2,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["DSLOFS","Offset of MAP sensor pressure","0x13DEE",1,1,16,1,0.078126,0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["KFDLULS","Delta pressure for overboost protection diagnosis","0x19905",8,8,8,0,10.0,0.0,"",2,"5120 - Map changes",1,"0x198FD","8","10.0","0x198F5","8","40.0"],["LDEIAO","Upper regulation deviation threshold for negative adjustment","0x19789",1,1,8,0,20.0,0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["LDEIAP","Regulation deviation threshold for positive adaption I-Regulation","0x1978A",1,1,8,0,20.0,0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["LDEIAPS","Regulation deviation threshold for rapid positive set point tracing","0x1978B",1,1,8,0,20.0,0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["LDEIAU","Lower regulation deviation threshold for negative adjustment","0x1978C",1,1,8,0,20.0,0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["KFLDRQ2","LDR-control parameter Q2","0x1D8EE",8,4,16,1,0.025,0.0,"",2,"5120 - Map changes",1,"0x10070","8","10.0","0x10085","8","40.0"],["LDRQ0DY","LDR-control parameter Q0","0x1D958",1,16,16,1,0.025,0.0,"",4,"5120 - Map changes",0,"0x100B1","8","40.0","","0","1"],["LDRQ0S","LDR-control parameter Q0 in stationary operation","0x1D978",1,1,16,1,0.025,0.0,"",4,"5120 - Map changes",0,"","0","1","","0","1"],["LDRQ1DY","LDR-control parameter Q1 in dynamic operation (integration coefficient)","0x1D97A",1,16,16,1,0.025,0.0,"",4,"5120 - Map changes",0,"0x100B1","8","40.0","","0","1"],["LDRQ1ST","LDR-control parameter Q1 in stationary operation (integration coefficient)","0x1D99A",1,16,16,1,0.025,0.0,"",4,"5120 - Map changes",0,"0x100B1","8","40.0","","0","1"],["KFPRG","Internal exhaust partial pressure dependent on cam adjustment when sumode=0","0x1BD2E",6,10,16,1,0.078126,0.0,"",4,"5120 - Map changes",1,"0x1BD1A","16","0.25","0x1BD0E","16","0.001953"],["KFURL","Conversion constant for ps->rl dependent on cam adjustment when sumode=0","0x1BDCA",6,10,16,1,2.5e-06,0.0,"",7,"5120 - Map changes",1,"0x1BDB6","16","0.25","0x1BDAA","16","0.001953"],["DPDSVLU","Delta pressure value for signal comparison of pressure sensor with ambient pressure","0x1BE44",1,1,16,1,0.078126,0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["SDLDSUA","Threshhold for dynamic bypass valve control active","0x11119",1,16,8,0,20.0,0.0,"",1,"5120 - Map changes",0,"","0","1","","0","1"],["KISRM","Integrator coefficient for intake model (Dynamic)","0x13DEA",1,1,16,1,3e-05,-0.0,"",6,"5120 - Scalar changes",0,"","0","1","","0","1"],["SPU08LDUB","Axis: hPa (KFLDIOPU)","0x100D3",1,8,8,0,10.0,0.0,"",2,"5120 - Axis changes",0,"","0","1","","0","1"],["FRLFSDP axis","Axis: hPa (FRLFSDP)","0x1C290",1,11,16,1,0.15625,0.0,"",4,"5120 - Axis changes",0,"","0","1","","0","1"],["SPL08LDUW","Axis: hPa (KFLDIMX)","0x12B26",1,8,16,1,0.078126,0.0,"",1,"5120 - Axis changes",0,"","0","1","","0","1"],["KVLAD","Constant for calculation from pressure in air mass","0x10D6D",1,1,8,0,0.0039065,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["LADFIL","Boost pressure filtering","0x10D6E",1,1,8,0,0.001953,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["DPUPS","Pressure difference for switchover of reference pressure before throttle plate","0x10D95",1,1,8,0,10.0,-0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["DSLGRAD","Slope of MAP sensor pressure","0x13DEC",1,1,16,1,0.03125,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["PSSOLNGRD","Negative pssol gradient threshhold","0x14B52",1,1,16,1,0.1,-0.0,"",2,"5120 - Scalar changes",0,"","0","1","","0","1"],["PSSOLPGRD","Positive pssol gradient threshhold","0x14B54",1,1,16,1,0.1,-0.0,"",2,"5120 - Scalar changes",0,"","0","1","","0","1"],["DPVLMS","Pressure drop over air filter for calculating tank ventilation behind compressor","0x168F0",1,6,16,1,0.078126,-0.0,"",4,"5120 - Map changes",0,"0x168E4","16","0.1","","0","1"],["ZDSU","Time constant for filtering from pu and fho in GGDSU","0x1882F",1,1,8,0,25.6,0.0,"",3,"5120 - Scalar changes",0,"","0","1","","0","1"],["DSUGRAD","Slope for ambient pressure sensor","0x1BE68",1,1,16,1,0.03125,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["DSUOFS","Offset for ambient pressure sensor","0x1BE6A",1,1,16,1,0.039063,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["PUE","Substitute value for ambient pressure","0x1BE6C",1,1,16,1,0.078126,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["PUMN","Ambient pressure boundary (minimal)","0x1BE6E",1,1,16,1,0.078126,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["PUMX","Ambient pressure boundary (maximal)","0x1BE70",1,1,16,1,0.078126,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["PUSPSMX","Max deviation between ambient pressure and intake pressure","0x1BE72",1,1,16,1,0.039063,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["PVDKMN","pvdk min. Schwelle für Fehlererkennung Ladedrucksensor","0x1BE74",1,1,16,1,0.078126,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["FHOKH","Minimum altitude factor for cat heating","0x1C682",1,1,16,1,0.000122,-0.0,"",6,"5120 - Scalar changes",0,"","0","1","","0","1"],["PUEBKV","Substitute value for ambient pressure for BKV","0x1F3AC",1,1,16,1,0.078126,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["VAVMXNIV","Maximum vehicle speed for activation of VMAX-limit through ride height control","0x1E4C0",1,1,16,1,0.007813,-0.0,"",4,"Speed limiter",0,"","0","1","","0","1"],["VAVMXPNG","Maximum vehicle speed for activation of VMAX-limit through clutch engagement","0x1E4C2",1,1,16,1,0.007813,-0.0,"",4,"Speed limiter",0,"","0","1","","0","1"],["VMAXNB","Maximum allowed vehical speed during normal function","0x1E4C4",1,1,16,1,0.007813,-0.0,"",4,"Speed limiter",0,"","0","1","","0","1"],["VMAXNIV","Maximum allowed vehicle speed via limiting through ride height control","0x1E4C6",1,1,16,1,0.007813,-0.0,"",4,"Speed limiter",0,"","0","1","","0","1"],["VMAXPNG","Maximum allowable speed limit during clutch engagement","0x1E4C8",1,1,16,1,0.007813,-0.0,"",4,"Speed limiter",0,"","0","1","","0","1"],["CWGGPBKV","Codewode for brake booster function GGPBKV","0x11FA1",1,1,8,0,1.0,-0.0,"",2,"Brake booster",0,"","0","1","","0","1"],["CWGGPBKV","Codewode for brake booster function GGPBKV","0x11FA1",1,1,8,0,1.0,-0.0,"",2,"5120 - Scalar changes",0,"","0","1","","0","1"],["FBKVP","Factor for calculating min. pump pressure dependent on ambient pressure","0x1F37E",1,1,16,1,3.1e-05,0.0,"",6,"5120 - Scalar changes",0,"","0","1","","0","1"],["DPBKVEVKEP","Pressure gradient factor during evacuation of the brake booster via electrical pump","0x1F374",1,1,16,1,0.000244,0.0,"",5,"5120 - Scalar changes",0,"","0","1","","0","1"],["PUEBKV","Substitute value for ambient pressure for BKV","0x1F3AC",1,1,16,1,0.039063,-0.0,"",4,"Brake booster",0,"","0","1","","0","1"],["","SDLDSUA axis calculation","0x6EDF4",1,2,8,0,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["FHODSL","Minimum altitude factor for DSLS","0x1A6DE",1,1,16,1,6.1e-05,-0.0,"",6,"5120 - Scalar changes",0,"","0","1","","0","1"],["FHODTEA","Lower altitude threshhold for DTEV active","0x1EC10",1,1,16,1,6.1e-05,-0.0,"",6,"5120 - Scalar changes",0,"","0","1","","0","1"],["FHOE","Replacement value for alititude","0x18815",1,1,8,0,0.015625,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["FHOKOB","Altitude threshold for compressor shutdown during acceleration","0x11F25",1,1,8,0,0.015625,-0.0,"",4,"5120 - Scalar changes",0,"","0","1","","0","1"],["DSLGRAD","Slope of MAP sensor pressure","0x13DEC",1,1,16,1,0.015625,-0.0,"",4,"Boost",0,"","0","1","","0","1"],["KFLDHBN_PSI","LDR altitude limitation (PSI)","0x19816",8,8,8,0,0.226621,-14.7,"",4,"Boost",1,"0x1010C","8","0.75","0x197B6","8","40.0"],["KFLDHBN_mBar","LDR altitude limitation (mBar)","0x19816",8,8,8,0,15.828125,0.0,"",4,"Boost",1,"0x1010C","8","0.75","0x197B6","8","40.0"],["KFVPLGU","Basic boost pressure ratio","0x11129",8,8,8,0,0.007813,-0.0,"",4,"Boost pssol and plsol",1,"0x156AE","16","0.039063","0x12AB6","16","0.25"],["MFG PCODE","Manufacturer P code table","0x12CC4",354,4,16,1,1.0,0.0,"",0,"My maps",0,"","0","1","","0","1"],["CWMSRCAN","Codewort für MSR/ASR über CAN","0x11585",1,1,8,0,1.0,-0.0,"",2,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["DBZ_MN","kleinstes zulässiges Delta des Botschaftszählers in der Funktion","0x11586",1,1,8,0,1.0,-0.0,"",2,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["DBZ_MX","Größtes zulässiges Delta des Botschaftszählers in der Funktion","0x11587",1,1,8,0,1.0,-0.0,"",2,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["KLDMASRL","Stellreserve bei ASR-Eingriff","0x1158E",1,5,8,0,0.390625,-0.0,"",3,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"0x11589","8","40.0","","0","1"],["NOASR","Wert für inaktiver ASR-Botschaft","0x11593",1,1,8,0,0.390625,-0.0,"",3,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["TMSRCERR","Entprellzeit für irreversible ASR/MSR-Abschaltung bei Botschaftsfehler","0x11594",1,1,8,0,0.01,-0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["TMSRCNU","Entprellzeit zur Berücksichtigung von Rasterversätzen im Botschaftszähler","0x11595",1,1,8,0,0.01,-0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["T_NOMASR","Filterzeit bis Erkennung der Kommunikationsunterbrechung zu Knoten ASR","0x11596",1,1,8,0,0.01,-0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["T_NOMASRTA","DCAN Timeoutzeit ASR Botschaft","0x11597",1,1,8,0,0.1,-0.0,"",3,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["T_NOMBR3","CAN : Timeoutzeit für Botschaft Bremse 3","0x11598",1,1,8,0,0.01,-0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["RAMPASR","Rampensteilheit bei Aufregelung des ASR-Moments","0x1631E",1,1,16,1,655.36,0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["TVCAMSR","Entprellzeit nach Start Startende bei ASR/MSR-Fehler","0x16320",1,1,16,1,0.01,-0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["VMINAMSR","Geschwindigkeitschwelle für plausiblen MSR-Eingriff","0x16322",1,1,16,1,0.0049591064453125,-0.0,"",4,"GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR",0,"","0","1","","0","1"],["TFMIZU","Filterzeitkonstante zur Filterung des zulässigen Moments","0x16324",1,1,16,1,655.36,0.0,"",4,"MDZUL: 4.21      Maximal zulässiges Moment",0,"","0","1","","0","1"],["TNSC","Nachstartüberwachungszeit","0x16326",1,1,16,1,0.02,-0.0,"",4,"MDZUL: 4.21      Maximal zulässiges Moment",0,"","0","1","","0","1"],["STLDIA","RPM boundaries for LDR adaptation","0x1979C",1,4,8,0,40.0,-0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["NASNOTKL","Kennlinie für Drehzahlschwelle für Abwürgeschutz","0x19C14",1,4,8,0,40.0,-0.0,"",1,"MDKOG: 14.50     Drehmomentenkoordination für Gesamteingriffe",0,"0x19C10","8","0.75","","0","1"],["","pus_w 1013 division #1","0x5193E",1,1,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","pus_w 1013 division #2","0x51978",1,1,16,1,1.0,0.0,"",0,"5120 - Code patches",0,"","0","1","","0","1"],["","Engine ID","0x110F9",1,16,8,0,1.0,0.0,"",0,"My maps",0,"","0","1","","0","1"],["","SW Version","0x1110D",1,4,8,0,1.0,0.0,"",0,"My maps",0,"","0","1","","0","1"],["WDKUGDN","KL Drosselklappenwinkel, ab der keine Drosselung mehr erfolgt","0x14B56",1,12,16,1,0.00152587890625,-0.0,"",4,"Throttle",0,"0x100A4","8","40.0","","0","1"],["CATR","Konfigurationsbyte Abgastemperaturregelung","0x192CA",1,1,8,0,1.0,-0.0,"",2,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["","HWNumber","0x18400",1,10,8,0,1.0,0.0,"",0,"My maps",0,"","0","1","","0","1"],["","SWNumber","0x1840A",1,10,8,0,1.0,0.0,"",0,"My maps",0,"","0","1","","0","1"],["LDRXN_1_A","Maximum specified load (PSI)","0x1DCF4",1,16,16,1,0.004318,-13.557064,"",2,"Boost rlmax",0,"0x1DCD4","16","0.25","","0","1"],["UMDYLDR","Changeover deviation threshold for dynamic LDR","0x197A9",1,1,8,0,20.0,0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["DLUL","Delta pressure for overboost protection reset","0x198F1",1,1,8,0,10.0,-0.0,"",1,"Boost DIAG",0,"","0","1","","0","1"],["DLUL","Delta pressure for overboost protection reset","0x198F1",1,1,8,0,20.0,-0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["EDLDRP","Control deviation threshold for LDR-positive deviation diagnosis","0x198F2",1,1,8,0,20.0,0.0,"",1,"5120 - Scalar changes",0,"","0","1","","0","1"],["LDPBN","LDR pressure limit at too high a temperature engine","0x1985E",1,8,8,0,20.0,0.0,"",1,"5120 - Map changes",0,"0x197B6","8","40.0","","0","1"],["PUMX","Ambient pressure boundary (maximal)","0x1BE70",1,1,16,1,0.0390625,-0.0,"",4,"Boost",0,"","0","1","","0","1"],["PSAPES","Intake manifold pressure for injection application","0x1C2BE",1,1,16,1,0.039063,-0.0,"",4,"Fueling",0,"","0","1","","0","1"],["DIFFMAX","Max. permissible pressure change during 100ms","0x168DC",1,1,16,1,0.039063,-0.0,"",4,"Boost",0,"","0","1","","0","1"],["PUSMAX","maximal plausible ambient pressure threshhold","0x168DE",1,1,16,1,0.039063,-0.0,"",4,"Boost",0,"","0","1","","0","1"],["PUSMIN","minimal plausible ambient pressure threshhold","0x168E0",1,1,16,1,0.039063,-0.0,"",4,"Boost",0,"","0","1","","0","1"],["DPVLMS","Pressure drop over air filter for calculating tank ventilation behind compressor","0x168F0",1,6,16,1,0.039063,-0.0,"",4,"Emissions",0,"0x168E4","16","0.1","","0","1"],["SLD04LDUB","Axis: hPa (KFLDRQ2)","0x10070",1,4,8,0,10.0,-0.0,"",1,"5120 - Axis changes",0,"","0","1","","0","1"],["NLDIAPU axis","Axis: hPa (NLDIAPU)","0x19798",1,2,8,0,10.0,0.0,"",0,"5120 - Axis changes",0,"","0","1","","0","1"],["DPVDKDWG","Min. delta pressure before throttle plate for wastegate diagnosis","0x156F2",1,8,16,1,0.078126,0.0,"",4,"5120 - Map changes",0,"0x156E9","8","20.0","","0","1"],["SPS08LDUW","Axis: hPa (KFVPLGU)","0x156AE",1,8,16,1,0.078126,-0.0,"",4,"5120 - Axis changes",0,"","0","1","","0","1"],["FBSTABGM","Faktor Bauteileschutz abhängig von model. Abgastemperatur","0x150C2",1,4,16,1,3.0517578125e-05,-0.0,"",6,"Fueling",0,"0x150BA","16","0.01953125","","0","1"],["DFRBAF","Delta Lambdaregler zur Erkennung BA fett","0x150CA",1,1,16,1,3.0517578125e-05,-0.0,"",6,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["DFRBAM","Delta Lambdaregler zur Erkennung BA mager","0x150CC",1,1,16,1,3.0517578125e-05,-0.0,"",6,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["DFRVAF","Delta Lambdaregler zur Erkennung VA fett","0x150CE",1,1,16,1,3.0517578125e-05,-0.0,"",6,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["DFRVAM","Delta Lambdaregler zur Erkennung VA mager","0x150D0",1,1,16,1,3.0517578125e-05,-0.0,"",6,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["RKUKKUKA","Schwelle für Erkennung UK-Aktivität (Kurzzeitanteil) in UK-Adaption","0x150D2",1,1,16,1,0.1875,-0.0,"",3,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["TMNUUKA","Minimalzeit zwischen 2 Adaptionsvorgängen (ÜK-Adaption)","0x150D4",1,1,16,1,0.01,-0.0,"",4,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["TNSUUKA","Verbotszeit ÜK-Adaption im Nachstart","0x150D6",1,1,16,1,0.01,-0.0,"",4,"ESUKA: 13.40     Adaptive Übergangskompensation (basierend auf Zweipunkt-Regelung)",0,"","0","1","","0","1"],["TDTMMA","Verzögerungszeit Anfangswert Motortemperaturmodell","0x150D8",1,1,16,1,0.1,-0.0,"",3,"GGTFM: 44.30     Gebergröße TFM Temperaturfühler Motor (/-Kühlmittel)",0,"","0","1","","0","1"],["TDTMNP","Entprellzeit Fehlererkennung Unplausibilität Signal TMOT","0x150DA",1,1,16,1,0.1,-0.0,"",3,"GGTFM: 44.30     Gebergröße TFM Temperaturfühler Motor (/-Kühlmittel)",0,"","0","1","","0","1"],["","Axis: Load (KFZW, 16bit)","0x10032",1,12,16,1,0.023438,0.0,"",4,"Timing",0,"","0","1","","0","1"],["KFZW2 16","Ignition angle map (fnwue=1), 16 bit load","0x11D32",16,12,8,0,0.75,0.0,"",2,"Timing",1,"0x10032","16","0.0234375","0x100C2","8","40.0"],["KFZW 16","Ignition angle map, 16 bit load","0x11C72",16,12,8,0,0.75,0.0,"",2,"Timing",1,"0x10032","16","0.023438","0x100C2","8","40.0"],["","16 bit KFZW load axis patch #1","0x5F49",1,8,8,0,1.0,0.0,"",0,"16bKFZW - Code patches",0,"","0","1","","0","1"],["","16 bit KFZW load axis patch #2","0x5F55",1,4,8,0,1.0,0.0,"",0,"16bKFZW - Code patches",0,"","0","1","","0","1"],["","Axis: Load (KFZW, 16bit)","0x10032",1,12,16,1,0.02344,0.0,"",3,"16bKFZW - Axis changes",0,"","0","1","","0","1"],["KFZW 16","Ignition angle map, 16 bit load","0x11C72",16,12,8,0,0.75,0.0,"",2,"16bKFZW - Map changes",1,"0x10032","16","0.023438","0x100C2","8","40.0"],["KFZW2 16","Ignition angle map (fnwue=1), 16 bit load","0x11D32",16,12,8,0,0.75,0.0,"",2,"16bKFZW - Map changes",1,"0x10032","16","0.0234375","0x100C2","8","40.0"],["","Axis: Load (KFZW, 16bit) (HEX)","0x10030",1,13,16,1,1.0,0.0,"",0,"16bKFZW - Axis changes",0,"","0","1","","0","1"],["KFWWNS","Repeated start time factor","0x1C01C",8,8,8,0,0.007813,0.0,"",4,"Start and warm up",1,"0x1C014","8","0.75","0x1C004","16","1.0"],["KFFWLW","Kennfeld Wichtung Warmlauffaktor","0x10F82",12,12,8,0,0.00390625,0.0,"",4,"Brake booster",0,"0x100F2","8","0.75","0x10097","8","40.0"],["FZWWLRLN","Wichtung Delta-Zündwinkel im Warmlauf","0x11DF3",12,6,8,0,0.0078125,0.0,"",4,"Brake booster",0,"0x100E2","8","0.75","0x10097","8","40.0"],["WFRL","Kraftstoffwandfilmkennlinie","0x15070",1,26,16,1,0.09375,0.0,"",3,"Torque",0,"","0","1","","0","1"],["ZKLAMFAW","Zeitkonstante Filterung Anfettung durch Fahrerwunsch","0x1C3EE",1,1,16,1,6553.6,0.0,"",3,"Torque",0,"","0","1","","0","1"],["LDMXNN","Begrenzung max. Nachführung LDR negativ für Regleradaption","0x1D954",1,1,16,1,1.0,0.0,"",0,"Misfire recognition",0,"","0","1","","0","1"],["LDMXNP","Begrenzung max. Nachführung LDR Adaption positiv bei Bereichswechsel","0x1D956",1,1,16,1,1.0,0.0,"",0,"Misfire recognition",0,"","0","1","","0","1"],["CLALDP","Fehlerklasse: Leckdiagnosepumpe","0x10711",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLASLV","Fehlerklasse: Dichtheit Sekundärluftventil","0x1073B",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLASLVE","Fehlerklasse: Sekundärluftventil Endstufe","0x1073D",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLATES","Fehlerklasse: Tankdiagnose, TEV offen","0x10744",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLALDPE","Fehlerklasse: LDP Endstufe","0x10712",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLASLPE","Fehlerklasse: Sekundärluftpumpe Endstufe","0x10738",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLASLS","Fehlerklasse: Sekundärluftsystem","0x10739",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLATANKL","Fehlerklasse : tankl (Tank leer)","0x10743",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["CLATEVE","Fehlerklasse: Tankentlüftungsventil Endstufe","0x10747",1,1,8,0,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"]]},{"key":"4B0906018-0004","part":"4B0906018","sw":"0004","label":"Audi/VW 1.8T 5V — ME7.5 — 512KB","verified":false,"src":"s4wiki open defs — auto-detected, NOT verified, 87 objects","srcUrl":"https://files.s4wiki.com/defs/4B0906018-0004-20261201.zip","fp":"705a41c7","maps":[["SNM16OPUW","Axis: RPM (timing, 16bit)","0x1008E",1,16,16,1,0.25,0.0,"",3,"Timing",0,"","0","1","","0","1"],["NMAXF","Maximum engine speed exceeded threshold","0x10BAA",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["MLHFM","Linearization of MAF voltage","0x11050",1,512,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["DSLOFS","Offset MAP sensor pressure","0x1198E",1,1,16,1,0.0390625,0.0,"",4,"Boost",0,"","0","1","","0","1"],["DPUPS","Pressure difference for switchover of reference pressure before throttle plate","0x11BD4",1,1,8,0,10.0,0.0,"",1,"Boost",0,"","0","1","","0","1"],["KFMIRL","Engine load desired (rlsol)","0x11D34",16,12,16,1,0.0234375,0.0,"",4,"Boost",0,"0x11D1C","16","0.00152587890625","0x11CFC","16","0.25"],["TEMIN","Minimum injector on time (TE)","0x12058",1,1,16,1,0.0026666666666666666,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["TEMINVA","Minimum injector on time (TE) during VA","0x1205A",1,1,16,1,0.0026666666666666666,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["WFRL","Kraftstoffwandfilmkennlinie","0x1211E",1,26,16,1,0.09375,0.0,"",3,"Fueling",0,"","0","1","","0","1"],["FBSTABGM","Faktor Bauteileschutz abhängig von model. Abgastemperatur","0x12160",1,4,16,1,3.0517578125e-05,0.0,"",6,"Fueling",0,"0x12158","16","0.01953125","","0","1"],["KFMIOP","Optimal engine torque map","0x1340C",16,11,16,1,0.00152587890625,0.0,"",4,"Torque",0,"0x1356E","16","0.0234375","0x1008E","16","0.25"],["DNMAXH","Deviation over the maximum engine speed for injector cutoff on all cylinders","0x13586",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["ITNMXH","Dwell time under lower engine speed limit before activating the upper limit","0x1358A",1,1,16,1,0.01,0.0,"",4,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["NMAX","Maximum engine speed","0x1358C",1,1,16,1,0.25,0.0,"",3,"Engine speed maximum",0,"","0","1","","0","1"],["TMOTNMX","Motor temperature threshold for activating the raised maximum engine speed","0x13596",1,1,8,0,0.75,-48.0,"",2,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["TNMXH","Maximum time duration of raised maximum engine speed","0x1359A",1,1,16,1,0.01,0.0,"",4,"Engine speed maximum (elevated)",0,"","0","1","","0","1"],["KFMI_UM","Optimal engine torque under monitoring","0x14098",1,8,8,0,0.390625,0.0,"",3,"Torque",0,"0x14090","8","40.0","","0","1"],["KFMDZOF_UM","Map: Offset tolerance depending on allowed torque","0x14129",8,8,8,0,0.390625,0.0,"",3,"Torque",0,"0x14075","8","40.0","0x141EA","8","0.390625"],["KFMPED_UM","Map for allowable torque from pedal position in the functions monitoring","0x14169",8,8,8,0,0.390625,0.0,"",3,"Torque",0,"0x14075","8","40.0","0x14090","8","0.01953125"],["CDTES","Codeword: turn off tank venting diagnosis (EURO-Coding), CD..=0 ->no Dia","0x14318",1,1,8,0,1.0,0.0,"",0,"Configuration",0,"","0","1","","0","1"],["CWDNMAX","Codeword: Disable RPM exceeded diagnosis","0x14D72",1,1,8,0,1.0,0.0,"",0,"Engine speed maximum",0,"","0","1","","0","1"],["ESKONF","ESKONF","0x15007",7,1,8,0,1.0,0.0,"",0,"Configuration",0,"","0","1","","0","1"],["KRDWA","Knock control adaptation to differential current ZW map","0x15426",1,1,8,0,0.75,0.0,"",3,"Knock regulation",0,"","0","1","","0","1"],["KFLDRAPP","Map for LDR application without Md-coordination","0x154D2",8,8,8,0,0.390625,0.0,"",3,"Boost",0,"0x154CA","8","0.39215686274509803","0x154C2","8","40.0"],["KFMRESK","Torque reserve in idle and near idle area, clutch disengaged","0x15623",6,4,8,0,0.0976470588235294,0.0,"",3,"Engine speed (idle)",0,"0x10028","16","0.00152587890625","0x10032","16","0.25"],["KFZWOP2","Optimal ignition angle (variant 2)","0x15829",16,11,8,0,0.75,0.0,"",3,"Timing",0,"0x1356E","16","0.0234375","0x1008E","16","0.25"],["MDIMX","Maximum indicated engine torque","0x15989",1,1,8,0,0.390625,0.0,"",3,"Engine speed (misc)",0,"","0","1","","0","1"],["TMNSMN","Minimum motor temperature threshold for the post-start widening","0x15A6B",1,1,8,0,0.75,-48.0,"",2,"Torque",0,"","0","1","","0","1"],["CLRHK","Codeword for lambda control behind catalyst on/off","0x15EB1",1,1,8,0,1.0,0.0,"",0,"Emissions DTCs",0,"","0","1","","0","1"],["KFZW","Ignition angle map","0x16083",16,12,8,0,0.75,0.0,"",3,"Timing",0,"0x1441F","8","0.75","0x143E2","8","40.0"],["KFZW2","Ignition angle map (fnwue=1)","0x16143",16,12,8,0,0.75,0.0,"",3,"Timing",0,"0x1441F","8","0.75","0x143E2","8","40.0"],["FZWWLRLN","Wichtung Delta-Zündwinkel im Warmlauf","0x16204",12,6,8,0,0.0078125,0.0,"",4,"Start and warm up",0,"0x14402","8","0.75","0x143B7","8","40.0"],["KFZWWLNM","Delta timing during warmup","0x1624C",12,12,8,0,0.75,0.0,"",3,"Start and warm up",0,"0x14442","8","0.75","0x143B7","8","40.0"],["CATR","Konfigurationsbyte Abgastemperaturregelung","0x184BC",1,1,8,0,1.0,0.0,"",0,"Exhaust gas temperature DTCs",0,"","0","1","","0","1"],["FWFTBRTA","Weight of ftbr dependent on IAT","0x18645",1,14,8,0,0.0078125,0.0,"",4,"Boost pssol and plsol",0,"0x18637","8","0.75","","0","1"],["KFFWTBR","Weighting factor Tans/Tmot for combustion temperature model","0x18667",10,8,8,0,0.0078125,0.0,"",4,"Boost pssol and plsol",0,"0x1865F","8","40.0","0x18655","8","0.75"],["KFTARX","Maximum specified load IAT correction factor map","0x18A46",8,8,16,1,3.0517578125e-05,0.0,"",6,"Boost rlmax",0,"0x18A87","8","0.75","0x18A90","8","0.75"],["KFLDHBN","LDR altitude limitation (maximum pressure ratio)","0x18AA0",8,8,8,0,0.015625,0.0,"",4,"Boost",0,"0x18A90","8","0.75","0x18A87","8","40.0"],["CWMDAPP","Codewort Applikation ohne Drehmomentfunktionen","0x18AF9",1,1,8,0,1.0,0.0,"",0,"Configuration",0,"","0","1","","0","1"],["KFFWL_0_A","Map: warm up enrichment factor","0x18B2B",12,12,8,0,0.0078125,0.0,"",4,"Start and warm up",0,"0x14478","8","0.75","0x1446B","8","0.75"],["KFFWL_1_A","Map: warm up enrichment factor","0x18BBB",12,12,8,0,0.0078125,0.0,"",4,"Start and warm up",0,"0x14478","8","0.75","0x1446B","8","0.75"],["CWLAMFAW","Codeword LAMFAW","0x18C58",1,1,8,0,1.0,0.0,"",0,"Fueling",0,"","0","1","","0","1"],["DLAMFAW","Threshold for driver requested enrichment","0x18C5B",1,1,8,0,0.0078125,0.0,"",4,"Fueling",0,"","0","1","","0","1"],["KFLAMKRL","Enrichment on ignition retard (AFR)","0x18C84",6,6,8,0,0.0078125,0.0,"",4,"Fueling",0,"0x18C7E","8","0.75","0x18C78","8","-0.75"],["ZKWLAFWL","Time constant weighting offset Lambda-Motor-Soll","0x18CB6",1,1,8,0,25.6,0.0,"",3,"Fueling",0,"","0","1","","0","1"],["KFLBTS_0_A","Desired Lambda for component protection","0x18ECD",12,16,8,0,0.0078125,0.0,"",4,"Fueling",0,"0x18221","8","40.0","0x1827B","8","0.75"],["FKHABMN","Threshold for down regulation of cat heater","0x19007",1,1,8,0,0.00390625,0.0,"",4,"Emissions",0,"","0","1","","0","1"],["KFWPLGTA","Map for weighting factor of reference boost pressure as a function of IAT","0x1909E",8,8,8,0,0.0078125,0.0,"",4,"Boost pssol and plsol",0,"0x19096","8","0.75","0x1908E","8","0.75"],["DWKRMSN","Delta angle knock regulation offset for average retard","0x1934C",1,16,8,0,-0.75,0.0,"",4,"Knock regulation",0,"0x18243","8","40.0","","0","1"],["KRANH","Knock regulation - Engine speed hysteresis","0x1938E",1,1,8,0,40.0,0.0,"",1,"Knock regulation",0,"","0","1","","0","1"],["KRALH","Knock regulation - Load hysteresis","0x19391",1,1,8,0,0.75,0.0,"",3,"Knock regulation",0,"","0","1","","0","1"],["KRFKLN","Ignition retard per knock event","0x193A2",1,16,8,0,-0.75,0.0,"",4,"Knock regulation",0,"0x18243","8","40.0","","0","1"],["KFLDIOPU","TV correction due to altitude effect on ambient pressure","0x19448",8,8,8,0,0.64,0.0,"",3,"Boost",0,"0x143F3","8","5.0","0x143A5","8","40.0"],["LDEIAP","Regulation deviation threshold for positive adaption I-Regulation","0x19489",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["LDHIA","Hysteresis for LDR I-Adaption curve","0x1948C",1,1,8,0,40.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["LDIATA","LDR I-Regulator limit correction as a function of IAT","0x1948D",1,8,8,0,0.64,0.0,"",3,"Boost PID",0,"0x1442C","8","0.75","","0","1"],["NLDIAPU","RPM threshold for I-Limit adaptation","0x1949B",1,2,8,0,40.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["UMDYLDR","Changeover deviation threshold for dynamic LDR","0x194A8",1,1,8,0,10.0,0.0,"",1,"Boost PID",0,"","0","1","","0","1"],["KFFLLDE","Factor for slow LDR intervention on rlmax via KR","0x195B0",8,8,16,1,3.0517578125e-05,0.0,"",6,"Knock regulation",0,"0x1442C","8","0.75","","0","1"],["LDPBN","LDR pressure limit at too high a temperature engine","0x19679",1,8,8,0,10.0,0.0,"",1,"Boost",0,"0x143A5","8","40.0","","0","1"],["EDLDRP","Control deviation threshold for LDR-positive deviation diagnosis","0x1968A",1,1,8,0,10.0,0.0,"",1,"Boost DIAG",0,"","0","1","","0","1"],["KFVPDKLD","Maximum permissible pressure ratio DK for ldra diagnosis?","0x196EF",8,8,8,0,0.015625,0.0,"",4,"Boost DIAG",0,"0x196E7","8","0.39215686274509803","0x196DF","8","40.0"],["NDLDRAPU","RPM threshold for LDRA failure path and healing LDO failure path","0x19732",1,2,8,0,40.0,0.0,"",1,"Boost DIAG",0,"0x19730","8","5.0","","0","1"],["SDLDRL","Minimum load for DIA overboost protection","0x19734",1,1,8,0,0.75,0.0,"",3,"Boost DIAG",0,"","0","1","","0","1"],["TDLDRA","Time threshold for Dia LDR - control deviation","0x19735",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["TULV1","Overboost cutoff delay, ti attenuation step 1","0x19738",1,1,8,0,0.05,0.0,"",4,"Boost DIAG",0,"","0","1","","0","1"],["NASNOTKL","Kennlinie für Drehzahlschwelle für Abwürgeschutz","0x19979",1,4,8,0,40.0,0.0,"",1,"Torque",0,"","0","1","","0","1"],["FKVA","Constant conversion factor for consumption display","0x19FAC",1,1,8,0,0.0625,0.0,"",4,"Fuel consumption indication",0,"","0","1","","0","1"],["KVB","Constant for fuel consumption display","0x19FAE",1,1,8,0,3.046875,0.0,"",2,"Fuel consumption indication",0,"","0","1","","0","1"],["KFPRG","Internal exhaust partial pressure dependent on cam adjustment when sumode=0","0x1B2B2",6,10,16,1,0.0390625,0.0,"",4,"Boost pssol and plsol",0,"","0","1","","0","1"],["KFURL","Conversion constant for ps->rl dependent on cam adjustment when sumode=0","0x1B34E",6,10,16,1,4.57763671875e-06,0.0,"",7,"Boost pssol and plsol",0,"","0","1","","0","1"],["MLMAX","Maximum airflow for load calculation following SAE J1979","0x1B434",1,1,16,1,0.1,0.0,"",3,"MAF",0,"","0","1","","0","1"],["LAMFA","Lambda - driver desired","0x1B7EC",15,6,8,0,0.0078125,0.0,"",4,"Fueling",0,"0x1B7E0","16","0.0030517578125","0x1B7D0","8","40.0"],["DLBTS","Delta desired lambda for component protection","0x1B8F1",1,8,8,0,0.0078125,0.0,"",4,"Fueling",0,"0x1B8E9","8","0.5","","0","1"],["FHOKH","Minimum altitude factor for cat heating","0x1B9EC",1,1,16,1,6.103515625e-05,0.0,"",6,"Boost",0,"","0","1","","0","1"],["LDRXN","Maximum specified load","0x1BF54",1,17,16,1,0.0234375,0.0,"",4,"Boost rlmax",0,"0x1BF32","16","0.25","","0","1"],["KFLDIMX","Map: LDR I-Regulator limit","0x1C78C",16,8,16,1,0.005,0.0,"",4,"Boost PID",0,"0x100B0","16","0.0390625","0x1006C","16","0.25"],["KFLDRL","Map for linearization of boost pressure = f (TV)","0x1C88C",16,10,16,1,0.005,0.0,"",4,"Boost PID",0,"0x1CA9A","16","0.005","0x1006C","16","0.25"],["KFLDRQ2","LDR-control parameter Q2","0x1C9CC",8,4,16,1,0.05,0.0,"",4,"Boost PID",0,"0x14390","8","10.0","0x143A5","8","40.0"],["LDMXNN","Begrenzung max. Nachführung LDR negativ für Regleradaption","0x1CA32",1,1,16,1,1.0,0.0,"",0,"Boost PID",0,"","0","1","","0","1"],["LDMXNP","Begrenzung max. Nachführung LDR Adaption positiv bei Bereichswechsel","0x1CA34",1,1,16,1,1.0,0.0,"",0,"Other",0,"","0","1","","0","1"],["LDRQ0DY","LDR-control parameter Q0","0x1CA36",1,2,16,1,0.05,0.0,"",4,"Boost PID",0,"0x1CA32","16","40.0","","0","1"],["LDRQ0S","LDR-control parameter Q0 in stationary operation","0x1CA56",1,1,16,1,0.05,0.0,"",4,"Boost PID",0,"","0","1","","0","1"],["LDRQ1DY","LDR-control parameter Q1 in dynamic operation (integration coefficient)","0x1CA58",1,16,16,1,0.05,0.0,"",4,"Boost PID",0,"0x143D1","8","40.0","","0","1"],["LDRQ1ST","LDR-control parameter Q1 in stationary operation (integration coefficient)","0x1CA78",1,16,16,1,0.05,0.0,"",4,"Boost PID",0,"0x143D1","8","40.0","","0","1"],["KFLAFWL","Offset Lambda-Motor-Soll","0x18D2B",9,7,8,0,0.0078125,0.0,"",4,"Fueling",0,"0x181DA","8","0.75","0x182D0","8","0.75"],["CLRKA","Codeword for O2-cat-cleaning","0x15EA3",1,1,8,0,1.0,0.0,"",0,"Emissions DTCs",0,"","0","1","","0","1"]]}];
+
 /* ===== APP ===== */
 (function(){
 'use strict';
@@ -638,7 +778,7 @@ function renderFile(){
   state.plan=ECU.discover(d);
   var v=ECU.verify(d,state.plan);
 
-  setBar((id.family||'?')+' · '+(d.length/1024)+'KB · '+state.name);
+  setBar(state.name);
 
   var rows=[];
   rows.push(['الحجم',(d.length/1024)+' KB']);
@@ -666,8 +806,12 @@ function renderFile(){
   $('#ckTable').innerHTML=html;
   $('#ckCard').style.display='';
 
-  $('#btnSave').disabled=!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram);
+  var canSave=!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram);
+  $('#btnSave').disabled=!canSave;
+  $('#btnSaveHome').disabled=!canSave;
   $('#btnRevert').disabled=false;
+  $('#btnRevertHome').disabled=false;
+  $('#saveMsg').innerHTML='';
   $('#btnOpenTable').disabled=false;
   $('#btnVSearch').disabled=false;
   $('#vResults').innerHTML=''; $('#vInfo').textContent='';
@@ -675,6 +819,9 @@ function renderFile(){
   $('#btnHexGo').disabled=false;
   updateDirty();
   hexRender(parseInt($('#hexAddr').value,16)||0x10000);
+  curMap=null; $('#mapEditCard').style.display='none';
+  renderDefs();
+  renderHome();
 }
 
 function updateDirty(){
@@ -683,8 +830,106 @@ function updateDirty(){
     for(var i=0;i<state.bytes.length;i++) if(state.bytes[i]!==state.orig[i]) diff++;
   }
   state.dirty=diff>0;
-  $('#dirtyFlag').innerHTML=diff?('<span class="warn">'+diff+' بايت متغيّر</span>'):'<span class="dim">مفيش تعديل</span>';
+  var txt=diff?('<span class="warn">فيه تعديلات مش محفوظة</span>'):'<span class="dim">مفيش تعديل</span>';
+  $('#dirtyFlag').innerHTML=txt;
+  if($('#dirtyFlagAdv')) $('#dirtyFlagAdv').innerHTML=diff?('<span class="warn">'+diff+' بايت متغيّر</span>'):'<span class="dim">مفيش تعديل</span>';
 }
+
+/* ---------- home screen: named values ---------- */
+var HOT=[
+  {id:'NMAX',   label:'حد الـRPM',      unit:'لفة/دقيقة'},
+  {id:'VMAXNB', label:'حد السرعة',      unit:'كم/س'},
+  {id:'NLLM',   label:'السلانسيه',      unit:'لفة/دقيقة'},
+  {id:'',       label:'حرارة المروحة',  unit:'درجة'}
+];
+
+function findMap(id){
+  var im=state.defImg;
+  if(!im||!id) return null;
+  for(var k=0;k<im.maps.length;k++) if(im.maps[k][0]===id) return defObj(im.maps[k]);
+  return null;
+}
+
+function orderOf(m){ return m.bits===8?'8':(m.le?'le':'be'); }
+
+function sizeTxt(n){
+  if(n>=1048576) return (n/1048576)+' ميجا بايت';
+  return Math.round(n/1024)+' كيلوبايت';
+}
+
+function fmtNum(v,prec){
+  var p=Math.min(prec||0,2), s2=v.toFixed(p);
+  if(s2.indexOf('.')>=0) s2=s2.replace(/0+$/,'').replace(/\.$/,'');
+  return s2;
+}
+
+function hotEdit(i,inp){
+  var it=HOT[i], m=findMap(it.id); if(!m) return;
+  var fv=parseFloat(String(inp.value).replace(/[^0-9.\-]/g,''));
+  if(isNaN(fv)) return;
+  var raw=Math.round((fv-(m.o||0))/m.f);
+  var mx=m.bits===8?255:65535;
+  if(raw<0) raw=0; if(raw>mx) raw=mx;
+  setVal(state.bytes,m.addr,orderOf(m),raw);
+  var back=raw*m.f+(m.o||0);
+  inp.value=fmtNum(back,m.prec);
+  updateDirty(); refreshChecksumOnly();
+}
+
+function renderHome(){
+  if(!state.bytes) return;
+  var d=state.bytes, im=state.defImg, id=ECU.identify(d);
+  $('#homeFile').textContent=state.name;
+  var fam=(id.family&&id.family!=='unknown')?('Bosch '+id.family):'نوع لسه مش متعرّف';
+  var h='';
+  h+='<div class="kv"><span>النوع</span><b>'+esc(fam)+'</b></div>';
+  h+='<div class="kv"><span>حجم الملف</span><b>'+sizeTxt(d.length)+'</b></div>';
+  if(im) h+='<div class="kv"><span>العربية</span><b>'+esc(im.label)+'</b></div>';
+  $('#carInfo').innerHTML=h;
+  $('#carCard').style.display='';
+
+  var any=false, html='';
+  HOT.forEach(function(it,i){
+    var m=findMap(it.id);
+    if(!m){
+      html+='<div class="valrow off"><label>'+it.label+'</label><div class="valbox">مش موجود في التعريف المفتوح للملف ده</div></div>';
+      return;
+    }
+    any=true;
+    var raw=valAt(d,m.addr,orderOf(m));
+    var v=raw*m.f+(m.o||0);
+    var txt=fmtNum(v,m.prec);
+    var n=m.rows*m.cols;
+    html+='<div class="valrow"><label>'+it.label+'</label><div class="valbox">'+
+      '<input data-hot="'+i+'" value="'+esc(txt)+'" inputmode="decimal">'+
+      '<span class="unit">'+esc(it.unit)+'</span>'+
+      (n>1?'<span class="dim">('+n+' خانة)</span>':'')+'</div></div>';
+  });
+  $('#valList').innerHTML=html;
+  var vw=$('#valWarn');
+  if(im && !im.verified){
+    vw.innerHTML='<span class="warn">التعريف اللي على الملف ده مش متحقق منه (كشف تلقائي) — راجع القيمة قبل أي فلاش.</span>';
+    vw.style.display='';
+  } else { vw.style.display='none'; vw.innerHTML=''; }
+  $('#valCard').style.display=any?'':'none';
+  $('#noDefCard').style.display=any?'none':'';
+  if(!any){
+    $('#noDefMsg').innerHTML='الملف اتعرف عليه ('+esc(fam)+'، '+sizeTxt(d.length)+') بس القيم المسماة مش متاحة ليه — مفيش تعريف مفتوح للصورة دي، ومش هخمّن أرقام.';
+  }
+  $('#valList').querySelectorAll('input[data-hot]').forEach(function(inp){
+    inp.onchange=function(){ hotEdit(parseInt(inp.dataset.hot,10),inp); };
+  });
+}
+
+$('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
+$('#btnRevertHome').onclick=function(){ $('#btnRevert').click(); };
+$('#btnFetchStockHome').onclick=function(){ $('#btnFetchStock').click(); };
+$('#btnGoAdv').onclick=function(){
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
+  document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+  document.querySelector('nav button[data-p="adv"]').classList.add('on');
+  $('#p-adv').classList.add('on');
+};
 
 $('#btnRevert').onclick=function(){
   if(!state.orig) return;
@@ -712,6 +957,7 @@ $('#btnSave').onclick=function(){
     lines.push('مش هينزل ملف: الـchecksums مش مظبوطة. الملف ده مش هيتقبل في الـECU.');
     $('#saveLog').textContent=lines.join('\n');
     $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="bad">مش عارف أظبط الملف ده أوتوماتيك — متفلّشه.</span> التفاصيل في «متقدم».';
     return;
   }
 
@@ -733,6 +979,8 @@ $('#btnSave').onclick=function(){
   lines.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
   $('#saveLog').textContent=lines.join('\n');
   $('#saveCard').style.display='';
+  $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(outName)+'</span> — ده الملف اللي تكتبه على العربية بالفلاشر. الأصل زي ما هو.';
+  updateDirty();
 };
 
 /* ---------- tables ---------- */
@@ -751,19 +999,190 @@ function setVal(d,off,order,v){
 function stepOf(order){ return order==='8'?1:2; }
 function maxOf(order){ return order==='8'?255:65535; }
 
-function openMap(addr,rows,cols,order){
+/* ---------- named map definitions ---------- */
+function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+
+function crc32Hex(d,from,to){
+  var c=0xFFFFFFFF, n=Math.min(to,d.length);
+  for(var i=from;i<n;i++){
+    c^=d[i];
+    for(var k=0;k<8;k++) c=(c>>>1)^(0xEDB88320 & -(c&1));
+  }
+  return ((c^0xFFFFFFFF)>>>0).toString(16).padStart(8,'0');
+}
+
+function findAscii(d,str){
+  var n=str.length, f=str.charCodeAt(0);
+  for(var i=0;i+n<=d.length;i++){
+    if(d[i]!==f) continue;
+    var ok=true;
+    for(var k=1;k<n;k++) if(d[i+k]!==str.charCodeAt(k)){ ok=false; break; }
+    if(ok) return i;
+  }
+  return -1;
+}
+
+function defObj(a){
+  return {id:a[0],desc:a[1],addr:parseInt(a[2],16),rows:a[3],cols:a[4],bits:a[5],le:a[6],
+          f:a[7],o:a[8],units:a[9],prec:a[10],cat:a[11],inv:a[12],
+          xa:a[13],xb:a[14],xf:parseFloat(a[15]),ya:a[16],yb:a[17],yf:parseFloat(a[18])};
+}
+
+function matchDefs(){
+  state.defImg=null; state.defHow='';
+  if(!state.bytes) return;
+  var fp=crc32Hex(state.bytes,0x20000,0x80000);
+  for(var i=0;i<DEFS.length;i++){
+    if(DEFS[i].fp===fp){ state.defImg=DEFS[i]; state.defHow='بصمة منطقة الكود'; return; }
+  }
+  for(var j=0;j<DEFS.length;j++){
+    if(findAscii(state.bytes,DEFS[j].part)>=0){ state.defImg=DEFS[j]; state.defHow='رقم القطعة في الملف'; return; }
+  }
+}
+
+var defCur=[];
+
+function renderDefs(){
+  matchDefs();
+  var st=$('#defState'), tw=$('#defTools'), lw=$('#defListWrap'), nd=$('#defNoDef');
+  if(!state.bytes){
+    st.textContent='افتح ملف الأول.'; tw.style.display='none'; lw.style.display='none'; nd.style.display='none';
+    return;
+  }
+  if(!state.defImg){
+    st.innerHTML='<span class="warn">مفيش تعريف مفتوح للصورة دي</span> <span class="dim">('+(state.bytes.length/1024)+'KB)</span>';
+    tw.style.display='none'; lw.style.display='none'; nd.style.display='';
+    $('#defNoDefTxt').innerHTML='مفيش تعريف مفتوح موثوق للصورة دي، ومش هخمّن عناوين. '+
+      'التعريفات المتاحة: '+DEFS.map(function(x){return '<b class="mono">'+x.part+'</b> '+x.label}).join(' · ')+
+      '.<br>افتح ملف من دول، أو استخدم العنوان اليدوي أو البحث عن قيمة تحت.';
+    return;
+  }
+  var im=state.defImg;
+  st.innerHTML='<b class="mono">'+im.part+' '+im.sw+'</b> — '+im.label+' · <b>'+im.maps.length+'</b> خريطة · '+
+    (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">متحققش (detected)</span>')+
+    ' <span class="dim">· '+esc(im.src)+'</span>'+
+    (im.verified?'':'<br><span class="warn">التعريف ده اتولّد بالكشف التلقائي ومحدش راجعه — راجع القيمة قبل أي فلاش.</span>');
+  tw.style.display=''; lw.style.display=''; nd.style.display='none';
+  var qp=$('#defQuick'), have={};
+  im.maps.forEach(function(a){ have[a[0]]=1; });
+  var picks=['NMAX','NMAXOG','VMAXNB','NLLM','NMAXNL','VMAXNIV'];
+  var ph='';
+  picks.forEach(function(id){
+    if(have[id]) ph+='<button class="btn" data-pick="'+id+'">'+id+'</button>';
+  });
+  qp.innerHTML = ph? ('<span class="dim">الأهم:</span>'+ph) : '';
+  qp.style.display = ph?'':'none';
+  qp.querySelectorAll('button[data-pick]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.dataset.pick;
+      for(var i=0;i<im.maps.length;i++){
+        if(im.maps[i][0]===id){
+          var m=defObj(im.maps[i]);
+          openMap(m.addr,m.rows,m.cols,(m.bits===8?'8':(m.le?'le':'be')),m);
+          return;
+        }
+      }
+    };
+  });
+  renderDefList();
+}
+
+function renderDefList(){
+  var im=state.defImg; if(!im) return;
+  var q=($('#defSearch').value||'').trim().toLowerCase();
+  var rows=[];
+  for(var i=0;i<im.maps.length;i++){
+    var m=defObj(im.maps[i]);
+    if(q && (m.id+' '+m.desc+' '+m.cat).toLowerCase().indexOf(q)<0) continue;
+    rows.push(m);
+  }
+  function rank(m){
+    if(!q) return 2;
+    var id=m.id.toLowerCase();
+    if(id===q) return 0;
+    if(id.indexOf(q)===0) return 1;
+    return 2;
+  }
+  rows.sort(function(x,y){
+    var rx=rank(x), ry=rank(y);
+    if(rx!==ry) return rx-ry;
+    return x.id<y.id?-1:(x.id>y.id?1:0);
+  });
+  defCur=rows;
+  var html='<tr><th>الاسم</th><th>الوصف</th><th>الحجم</th><th>الوحدة</th></tr>';
+  var lim=Math.min(rows.length,400);
+  for(var k=0;k<lim;k++){
+    var m2=rows[k];
+    html+='<tr class="defrow" data-k="'+k+'"><td class="mono">'+esc(m2.id)+'</td><td>'+esc(m2.desc)+
+          '</td><td class="dim">'+m2.rows+'×'+m2.cols+'</td><td class="dim">'+esc(m2.units||'-')+'</td></tr>';
+  }
+  if(!rows.length) html+='<tr><td colspan="4" class="dim">مفيش نتيجة للبحث ده</td></tr>';
+  var g=$('#defList'); g.innerHTML=html;
+  g.querySelectorAll('tr.defrow').forEach(function(tr){
+    tr.onclick=function(){
+      var m=defCur[parseInt(tr.dataset.k,10)];
+      var order = m.bits===8?'8':(m.le?'le':'be');
+      openMap(m.addr,m.rows,m.cols,order,m);
+    };
+  });
+  $('#defCount').textContent=rows.length+' خريطة'+(rows.length>lim?' (بيظهر أول '+lim+')':'');
+}
+
+$('#defSearch').oninput=function(){ if(state.defImg) renderDefList(); };
+
+$('#btnFetchStock').onclick=async function(){
+  var url='https://raw.githubusercontent.com/Skylakc/BoschME7.5-Tools/HEAD/ME7Sum/bins/8D0907551M-0002.bin';
+  $('#fetchInfo').textContent='بينزّل…'; $('#fetchInfoHome').textContent='بينزّل…';
+  try{
+    var r=await fetch(url);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var buf=new Uint8Array(await r.arrayBuffer());
+    state.bytes=buf; state.orig=Uint8Array.from(buf); state.name='8D0907551M-0002.bin'; state.dirty=false;
+    $('#fetchInfo').textContent=''; $('#fetchInfoHome').textContent='';
+    renderFile();
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+    document.querySelector('nav button[data-p="adv"]').classList.add('on');
+    $('#p-adv').classList.add('on');
+  }catch(e){
+    var m='<span class="bad">فشل التنزيل: '+esc(e.message)+'</span> — نزّله بإيدك وحمّله من الشاشة الأولى.';
+    $('#fetchInfo').innerHTML=m; $('#fetchInfoHome').innerHTML=m;
+  }
+};
+
+/* ---------- map table ---------- */
+function axisVals(a,n,bits,f){
+  if(!a) return null;
+  var off=parseInt(a,16); if(isNaN(off)) return null;
+  if(parseInt(bits,10)!==8) return null;
+  var out=[];
+  for(var i=0;i<n;i++){
+    var o=off+i;
+    if(o>=state.bytes.length){ out.push(null); continue; }
+    out.push(String(Math.round(state.bytes[o]*(isNaN(f)?1:f))));
+  }
+  return out;
+}
+
+function openMap(addr,rows,cols,order,dm){
   if(!state.bytes) return;
   if(addr<0||addr>=state.bytes.length){ alert('العنوان بره الملف'); return; }
-  curMap={addr:addr,rows:rows,cols:cols,order:order||'be'};
-  $('#mapTitle').textContent='جدول عند 0x'+hex(addr,5)+' — '+rows+' × '+cols+
-    ' — '+(order==='8'?'8-bit':(order==='le'?'16-bit LE':'16-bit BE'));
+  curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null};
+  if(dm){
+    $('#mapTitle').innerHTML='<span class="mono">'+esc(dm.id)+'</span> — '+esc(dm.desc)+
+      ' <span class="dim">· 0x'+hex(addr,5)+' · '+rows+'×'+cols+' · '+esc(dm.units||'بدون وحدة')+
+      (dm.inv?' · <span class="warn">تعريف معكوس (inverse) — القيمة المعروضة خام</span>':'')+'</span>';
+  }else{
+    $('#mapTitle').textContent='جدول عند 0x'+hex(addr,5)+' — '+rows+' × '+cols+
+      ' — '+(order==='8'?'8-bit':(order==='le'?'16-bit LE':'16-bit BE'));
+  }
   $('#mapEditCard').style.display='';
   renderMap();
   $('#mapEditCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function renderMap(){
-  var d=state.bytes, m=curMap, st=stepOf(m.order), vals=[];
+  var d=state.bytes, m=curMap, dm=m.dm, st=stepOf(m.order), vals=[];
   var min=Infinity,max=-Infinity;
   for(var r=0;r<m.rows;r++){
     var row=[];
@@ -774,16 +1193,21 @@ function renderMap(){
     }
     vals.push(row);
   }
+  var sc = dm && !dm.inv && dm.f;
+  function shown(raw){ if(!sc) return String(raw); return (raw*dm.f+(dm.o||0)).toFixed(dm.prec||0); }
+  var xh=(dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null;
+  var yh=(dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null;
   var html='<tr><td class="hdr">#</td>';
-  for(var c2=0;c2<m.cols;c2++) html+='<td class="hdr">'+c2+'</td>';
+  for(var c2=0;c2<m.cols;c2++) html+='<td class="hdr">'+((xh&&xh[c2]!==null)?esc(xh[c2]):c2)+'</td>';
   html+='</tr>';
   for(var r2=0;r2<m.rows;r2++){
-    html+='<tr><td class="idx">'+r2+'</td>';
+    html+='<tr><td class="idx">'+((yh&&yh[r2]!==null)?esc(yh[r2]):r2)+'</td>';
     for(var c3=0;c3<m.cols;c3++){
       var v2=vals[r2][c3];
       var t=(max>min)?(v2-min)/(max-min):0;
       var col='rgb('+Math.round(18+t*45)+','+Math.round(34+t*150)+','+Math.round(60+t*100)+')';
-      html+='<td contenteditable="true" data-r="'+r2+'" data-c="'+c3+'" style="background:'+col+'" data-v="'+v2+'">'+v2+'</td>';
+      var sv=shown(v2);
+      html+='<td contenteditable="true" data-r="'+r2+'" data-c="'+c3+'" style="background:'+col+'" data-v="'+v2+'" data-d="'+esc(sv)+'">'+esc(sv)+'</td>';
     }
     html+='</tr>';
   }
@@ -795,15 +1219,25 @@ function renderMap(){
 }
 
 function commitCell(td){
-  var v=parseInt(td.textContent.replace(/[^0-9]/g,''),10);
-  var mx=maxOf(curMap.order);
-  if(isNaN(v)||v<0||v>mx){ td.textContent=td.dataset.v; return; }
-  if(String(v)===td.dataset.v) return;
+  var dm=curMap.dm, sc=dm&&!dm.inv&&dm.f, raw, disp;
+  var txt=td.textContent.trim();
+  if(sc){
+    var fv=parseFloat(txt.replace(/[^0-9.\-]/g,''));
+    if(isNaN(fv)){ td.textContent=td.dataset.d; return; }
+    raw=Math.round((fv-(dm.o||0))/dm.f);
+    if(raw<0) raw=0;
+    if(raw>maxOf(curMap.order)) raw=maxOf(curMap.order);
+    disp=(raw*dm.f+(dm.o||0)).toFixed(dm.prec||0);
+  }else{
+    raw=parseInt(txt.replace(/[^0-9]/g,''),10);
+    if(isNaN(raw)||raw<0||raw>maxOf(curMap.order)){ td.textContent=td.dataset.d; return; }
+    disp=String(raw);
+  }
+  if(String(raw)===td.dataset.v){ td.textContent=td.dataset.d; return; }
   var o=curMap.addr+(parseInt(td.dataset.r,10)*curMap.cols+parseInt(td.dataset.c,10))*stepOf(curMap.order);
-  setVal(state.bytes,o,curMap.order,v);
-  td.dataset.v=String(v);
-  updateDirty();
-  refreshChecksumOnly();
+  setVal(state.bytes,o,curMap.order,raw);
+  td.dataset.v=String(raw); td.dataset.d=disp; td.textContent=disp;
+  updateDirty(); refreshChecksumOnly();
 }
 
 function refreshChecksumOnly(){
@@ -912,12 +1346,12 @@ $('#btnObdConnect').onclick=async function(){
     reader=port.readable.getReader();
     $('#obdStatus').innerHTML='<span class="ok">متوصّل</span>';
     $('#btnObdConnect').disabled=true; $('#btnObdDisconnect').disabled=false;
-    ['btnVin','btnCal','btnDtc','btnClearDtc','btnLive'].forEach(function(id){$('#'+id).disabled=false});
+    ['btnObdTest','btnVin','btnCal','btnDtc','btnClearDtc','btnLive'].forEach(function(id){$('#'+id).disabled=false});
     await obdCmd('ATZ',1200);
     await obdCmd('ATE0');
     await obdCmd('ATL0');
     await obdCmd('ATS0');
-    await obdCmd('ATSP0');
+    await obdCmd('ATSP'+($('#obdProto').value||'0'));
     obdLog('#obdIdOut','تم تهيئة الكابل');
   }catch(e){
     $('#obdStatus').innerHTML='<span class="bad">فشل الاتصال: '+e.message+'</span>';
@@ -931,7 +1365,7 @@ $('#btnObdDisconnect').onclick=async function(){
   port=null;reader=null;writer=null;
   $('#obdStatus').textContent='مش متوصّل';
   $('#btnObdConnect').disabled=false; $('#btnObdDisconnect').disabled=true;
-  ['btnVin','btnCal','btnDtc','btnClearDtc','btnLive'].forEach(function(id){$('#'+id).disabled=true});
+  ['btnObdTest','btnVin','btnCal','btnDtc','btnClearDtc','btnLive'].forEach(function(id){$('#'+id).disabled=true});
 };
 
 async function obdCmd(cmd,waitMs){
@@ -953,6 +1387,41 @@ async function obdCmd(cmd,waitMs){
 }
 
 function cleanHex(s){ return s.replace(/[^0-9A-Fa-f]/g,'').toUpperCase(); }
+
+
+$('#btnObdTest').onclick=async function(){
+  var o=$('#obdIdOut'); o.textContent='';
+  obdLog('#obdIdOut','— اختبار الاتصال —');
+  var ati='', atdp='', p0='', vin='';
+  try{
+    ati=await obdCmd('ATI',2000);
+    obdLog('#obdIdOut','ATI   → '+(ati||'(مفيش رد)'));
+    atdp=await obdCmd('ATDP',2000);
+    obdLog('#obdIdOut','ATDP  → '+(atdp||'(مفيش رد)'));
+    p0=await obdCmd('0100',4000);
+    obdLog('#obdIdOut','0100  → '+(p0||'(مفيش رد)'));
+    vin=await obdCmd('0902',6000);
+    obdLog('#obdIdOut','0902  → '+(vin||'(مفيش رد)'));
+  }catch(e){ obdLog('#obdIdOut','خطأ: '+e.message); }
+
+  var cable = /ELM|STN|OBD/i.test(ati);
+  var car = /41\s*00|4100/i.test(cleanHex(p0));
+  var msg=[];
+  msg.push(cable?'الكابل بيرد: '+(ati||'—'):'الكابل مش بيرد على ATI');
+  msg.push(car?'العربية بترد على طلب البيز لاين (0100)':'العربية مش بترد على 0100');
+  if(!cable){
+    msg.push('اتأكد من: البورت صح، الكونتاكت ON، والكابل مش مربوط بعربية تانية.');
+  } else if(!car){
+    if(/UNABLE TO CONNECT|NO DATA|CAN ERROR|BUS INIT/i.test(p0)){
+      msg.push('الكابل شغال بس مش لاقي العربية — جرّب تغيّر البروتوكول من القايمة (KWP سريع لـME7)، واتأكد إن الكونتاكت ON.');
+    } else {
+      msg.push('جرّب بروتوكول KWP سريع، أو العربية مش OBD2 متوافق على المنفذ ده.');
+    }
+  } else {
+    msg.push('تمام — الكابل والعربية متكلمين. جرّب VIN والأعطال.');
+  }
+  obdLog('#obdIdOut','— النتيجة —\n'+msg.join('\n'));
+};
 
 $('#btnVin').onclick=async function(){
   var r=await obdCmd('0902',3500);
