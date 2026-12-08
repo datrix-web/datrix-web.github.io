@@ -680,7 +680,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.9.4</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.9.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1822,7 +1822,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.9.4';
+var APP_VERSION='1.9.5';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3560,7 +3560,7 @@ function changedMaps(){
   return out;
 }
 function clientReportHtml(){
-  var im=state.defImg, id=ECU.identify(state.bytes), when=new Date().toLocaleString('ar-EG');
+  var im=state.defImg, id=ECU.identify(state.bytes), when=fmtDateTime();
   var cm=changedMaps(), k=runChecks();
   var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير تعديل — '+esc(state.name)+'</title>';
   h+='<style>body{font:15px/1.8 "Segoe UI",Tahoma,system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 18px;color:#111}'+
