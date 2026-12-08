@@ -732,7 +732,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.6.9</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.7.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2079,7 +2079,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.6.9';
+var APP_VERSION='3.7.1';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3869,7 +3869,7 @@ function runChecks(){
   else if(v.bad===0){
     var fe=null; try{ fe=me7FamEvidence()||famClaimFromFile(); }catch(e){}
     out.push({t:'بصمة التحقق (checksum)',s:'ok',d:'كل الـ'+v.stages.length+' فحص سليم'+
-      (fe?(' · عائلة '+fe.name+' متحققة على '+fe.files+' ملف بصفر اختلاف'):'')});
+      (fe?(' · عائلة '+fe.name+' متحققة على '+fe.files+' ملف'+(fe.wrong?(' و'+fe.wrong+' ملف بصمته مختلفة تحت التحقيق'):' بصفر اختلاف')):'')});
   }
   else {
     var erz=v.stages.filter(erasedRow).length;
@@ -4874,33 +4874,40 @@ var _FAMS=[['MED17.5.20','MED17.5.20'],['MED17.5.5','MED17.5.5'],['MED17.5.1','M
 /* العائلات المسموح فيها بالتصحيح — قائمة مقفولة بالأدلة، مش بالتعرف على توكن.
    كل مدخل: العائلة، عدد الملفات اللي اتقاست، عدد البنيات، عدد البصمات الغلط، واللي اتفحص. */
 var VERIFIED_FAM={
+ /* الأرقام هنا مقاسة على 9,789 ملف حقيقي من KAT-Dumps، مش على عيّنة مختارة.
+    files = ملفات مقاسة · structs = بنى اتفحصت · wrong = ملفات فيها بصمة مختلفة · inv = منها تحت التحقيق.
+    القاعدة: أي عائلة بنكتبها لازم الأرقام التلاتة تسافر معاها (مقاس / اتحقق / مختلف)،
+    ومفيش ملف «اسمه أصلي» بيتحوّل لعائلة متحققة لمجرد إن اسمه كده. */
  'ME1798':    {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'بصمات كل بلوك على ملفات أصلية من الباك — صفر بصمة غلط'},
  'ME17921':   {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'بصمات كل بلوك على ملفات أصلية من الباك — صفر بصمة غلط'},
  'ME17.9.11': {name:'ME17.9.11', files:117, structs:1050, wrong:0, what:'بصمات كل بلوك — صفر بصمة غلط، و56 ملف فيهم بلوك تالف اترفض'},
  'ME17.9.12': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
  'ME17.9.13': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
- 'ME7.1':     {name:'Bosch ME7.1', files:2, structs:0, wrong:0, what:'تعريفين متحققين 100% — محرك ME7 منفصل',
-               src:'تعريفين مفتوحين متحققين 100%',
-               probe:'7 ملفات ME7.1 حقيقية من KAT-Dumps: 47 بنية، 6 سليمة وواحد خانة بصمته ممسحة (0x0FFFE0 = 0xFFFFFFFF)'},
- 'ME7.5':     {name:'Bosch ME7.5', files:24, structs:150, wrong:0,
-               src:'12 من Skylakc/BoschME7.5-Tools (عيّنة ME7Sum) + 12 من KAT-Dumps',
+ 'ME7.1':     {name:'Bosch ME7.1', files:49, structs:353, wrong:4, inv:4,
+               src:'KAT-Dumps — 49 ملف ME7.1 حقيقي',
+               probe:'7 ملفات ME7.1 حقيقية من KAT-Dumps: 47 بنية، 6 سليمة وواحد خانة بصمته ممسحة (0x0FFFE0 = 0xFFFFFFFF)',
+               what:'49 ملف مقاس، 353 بنية، 4 ملفات بصمتها مختلفة — الأربعة كلهم خانة البصمة فيهم ممسحة (0xFFFFFFFF عند 0x0FFFE0)، يعني قراءة ناقصة مش تعديل. مش بنفلّش على أساسهم'},
+ 'ME7.1.1':   {name:'Bosch ME7.1.1', files:42, structs:210, wrong:0,
+               src:'KAT-Dumps — 42 ملف ME7.1.1 (0261207565 · 0261207350 · 0261207881 · 0261208668 · 367687)',
+               what:'42 ملف مقاس، 210 بنية، صفر اختلاف — العائلة دي اتقررت على القياس كله مش على عيّنة'},
+ 'ME7.5':     {name:'Bosch ME7.5', files:249, structs:1519, wrong:7, inv:7,
+               src:'KAT-Dumps — 249 ملف ME7.5 + 12 ملف من Skylakc/BoschME7.5-Tools (عيّنة ME7Sum)',
                sw:'06A906032HJ 0002 · 06A906032HN 0002 · 06A906032HS 0008 · 4B0906018 0004 · 4B0906018AR · 4B0906018CH · 4B0906018DC 0001 · 4B0906018DH · 4B0906018Q 0008 · 4B0906018R · 8E0909518AK 0003 · 8E0909518AK 0004',
-               what:'24 ملف ME7.5 حقيقي من مصدرين — بصمات ME7 اتقاست على كل ملف: صفر اختلاف'},
- 'ME7.1.1':   {name:'Bosch ME7.1.1', files:5, structs:25, wrong:0,
-               src:'KAT-Dumps — 5 ملفات (0261207565 · 0261207350 · 0261207881 · 0261208668 · 367687)',
-               what:'عيّنة صغيرة: 5 ملفات، 25 بنية، صفر اختلاف — الحجم مكتوب في الخانة عمدًا'},
- 'EDC17_CP14':{name:'EDC17CP14', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'بصمات MEDC17 على 39 ملف حقيقي: صفر اختلاف (3 ملفات إيبروم/قراءة ناقصة اترفضوا)'},
- 'EDC17_CP20':{name:'EDC17CP20', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17CP14': {name:'EDC17CP14', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'بصمات MEDC17 على 39 ملف حقيقي: صفر اختلاف (3 ملفات إيبروم/قراءة ناقصة اترفضوا)'},
- 'EDC17CP20': {name:'EDC17CP20', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17CP02': {name:'EDC17CP02', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17CP04': {name:'EDC17CP04', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17CP06': {name:'EDC17CP06', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17C49':  {name:'EDC17C49', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17CP52': {name:'EDC17CP52', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
- 'EDC17':     {name:'Bosch EDC17', files:39, structs:225, wrong:0,
-               src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52',
-               what:'بصمات MEDC17 على 39 ملف حقيقي: صفر اختلاف. 3 ملفات المحرّك مقراهاش (إتنين إيبروم وواحد قراءة ناقصة) واترفضوا'}
+               what:'249 ملف مقاس، 1,519 بنية، 46 بنية بصمتها مختلفة في 7 ملفات (2 اسمهم معدّل، 5 اسمهم أصلي). السبعة تحت التحقيق — مبنسمّيهمش أصلي ومبنفلّش على أساسهم'},
+ 'EDC17':     {name:'Bosch EDC17', files:105, structs:688, wrong:13, inv:13,
+               src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52',
+               what:'105 ملف مقاس، 688 بنية، 31 بنية بصمتها مختلفة في 22 ملف. 9 منهم اسمهم معدّل (متوقع) و13 اسمهم أصلي وبصماتهم مش مطابقة — الـ13 دول تحت التحقيق، مش بنفلّش على أساسهم. 3 ملفات المحرّك مقراهاش (إتنين إيبروم وواحد قراءة ناقصة)'},
+ 'EDC17_CP14':{name:'EDC17CP14', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17_CP20':{name:'EDC17CP20', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17CP14': {name:'EDC17CP14', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17CP20': {name:'EDC17CP20', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17CP02': {name:'EDC17CP02', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17CP04': {name:'EDC17CP04', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17CP06': {name:'EDC17CP06', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17C49':  {name:'EDC17C49', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'EDC17CP52': {name:'EDC17CP52', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'}
+ /* ME7.5.10: 8 ملفات / 58 بنية / صفر اختلاف — مرشّح ومش في القائمة، لأن 8 ملفات مش أساس كفاية
+    نقول عليه «متحقق» للمستخدم. لما العدد يكبر بنضمّه. */
 };
 /* دليل عائلة ME7 من نص التعريف (تعريفات ME7 مش فيها حقل عائلة) */
 function me7FamEvidence(){
@@ -5056,13 +5063,18 @@ function renderMedc(){
   var famEv=famAllowed(famKey);
   var fixDis=(bad&&!sc.noTermMode&&famEv)?'':' disabled';
   var fixLbl=famEv?'صحّح البصمات':'التصحيح مش متاح للعائلة دي';
-  var gateTxt=famEv?('التصحيح مسموح — '+esc(famEv.name)+' متحققة على '+famEv.files+' ملف / '+famEv.structs+' بنية، صفر بصمة غلط'+(famEv.src?(' · المصدر: '+esc(famEv.src)):'')):
+  var gateTxt=famEv?('التصحيح مسموح — '+esc(famEv.name)+' متحققة على '+famEv.files+' ملف / '+famEv.structs+' بنية'+
+      (famEv.wrong?(('، وفيها '+famEv.wrong+' ملف بصمته مختلفة تحت التحقيق — مش بنفلّش على أساسهم')):'، صفر بصمة غلط')+
+      (famEv.src?(' · المصدر: '+esc(famEv.src)):'')):
     ('التصحيح مش متاح للعائلة دي بعد'+(idn.fam&&idn.fam.ambiguous?(' (الملف فيه أكتر من عائلة: '+esc((idn.fam.cands||[]).join(' · '))+')'):(famKey?(' ('+esc(idn.fam.fam)+')'):' (العائلة مش متحددة من الملف)'))+
      ' · اللي اتحقق منه عندنا: '+verifiedNames()+' — والباقي قراءة وتحقق بس');
+  /* سطر التوكن جوه كارت الحاوية بيظهر بس لو بيضيف معلومة (عائلة أو تعارض) —
+     «مفيش علامة عائلة» جوه كارت الحاوية اللي سمّت العائلة بنفسه تناقض بصري. */
+  var tokLine=famTokenLine(); if(!/عائلة معروفة|أكتر من عائلة/.test(tokLine)) tokLine='';
   var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
     '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sumTxt+'</div>'+
     '<div class="'+(famEv?'dim':'warn')+'" id="medcGate" style="font-size:12px;margin-top:2px">'+gateTxt+'</div>'+
-    famTokenLine()+'</div>'+
+    tokLine+'</div>'+
     '<button class="btn" id="btnMedcFix" type="button"'+fixDis+'>'+fixLbl+'</button></div>';
   h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
      '<tr><th>البلوك</th><th class="medcType">النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
