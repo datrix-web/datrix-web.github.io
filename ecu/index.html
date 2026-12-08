@@ -723,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.7.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.7.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1526,6 +1526,15 @@ function verifyLines(){
   }
   return {code:code, cal:cal, codeDiff:!byFp, calDiff:(cal.indexOf('مختلفة')>=0)};
 }
+function defBadge(){
+  var im=state.defImg; if(!im) return {txt:'',cls:''};
+  var v=verifyLines();
+  if(!im.verified) return {txt:(im.partOnly?'مش متحقق — رقم القطعة بس':'مش متحقق — كشف تلقائي'),cls:'y'};
+  if(state.defHow!=='بصمة منطقة الكود') return {txt:'مطابق برقم القطعة والنسخة',cls:'y'};
+  if(v&&v.calDiff) return {txt:'الكود مطابق · المعايرة مختلفة',cls:'y'};
+  if(v&&v.cal.indexOf('مش متحقق')>=0) return {txt:'الكود مطابق · المعايرة مش متحقق منها',cls:'y'};
+  return {txt:'متحقق 100%',cls:'g'};
+}
 function verifyHtml(){
   var v=verifyLines(); if(!v) return '';
   return '<div style="margin-top:6px;font-size:12px;line-height:1.8">'+
@@ -1583,7 +1592,7 @@ function renderDefs(){
   }
   var im=state.defImg;
   st.innerHTML='<b class="mono">'+im.part+' '+im.sw+'</b> — '+im.label+' · <b>'+im.maps.length+'</b> خريطة · '+
-    (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">مش متحقق</span>')+
+    (function(){var bd=defBadge();return '<span class="badge '+bd.cls+'">'+esc(bd.txt)+'</span>';})()+
     (im.verified?'':'<br><span class="warn">تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</span>')+
     verifyHtml();
   tw.style.display=''; lw.style.display=''; nd.style.display='none';
@@ -1856,7 +1865,7 @@ $('#btnReport').onclick=function(){
      '<tr><th class="medcType">النوع</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>'+
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
      '<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>'+
-     (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(im.part)+' '+esc(im.sw)+') '+(im.verified?'متحقق':'كشف تلقائي')+'</td></tr>'):'')+
+     (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(im.part)+' '+esc(im.sw)+') '+esc(defBadge().txt)+'</td></tr>'):'')+
      (function(){ var v=verifyLines(); return v?('<tr><th>التحقق</th><td>'+esc(v.code)+'<br>'+esc(v.cal)+'</td></tr>'):''; })()+
      '</table>';
   h+='<h2>التعديلات</h2>';
@@ -1939,7 +1948,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.7.0';
+var APP_VERSION='2.7.2';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3715,8 +3724,8 @@ function runChecks(){
   }
   out.push({t:'الملف',s:'ok',d:state.name+' · '+sizeTxt(state.bytes.length)});
   var im=state.defImg;
-  out.push({t:'تعريف الخرايط',s:im?(im.verified?'ok':'bad'):'bad',
-    d:im?(im.verified?(im.label+' — متحقق 100%'):(im.label+' — كشف تلقائي مش متحقق: مكان الخلية ممكن يكون غلط، والملف للمراجعة على البنش بس')):'مفيش تعريف للملف ده — للقراءة بس'});
+  out.push({t:'تعريف الخرايط',s:im?(defBadge().cls==='g'?'ok':'bad'):'bad',
+    d:im?(im.label+' — '+defBadge().txt+(im.verified?'':': مكان الخلية ممكن يكون غلط، والملف للمراجعة على البنش بس')):'مفيش تعريف للملف ده — للقراءة بس'});
   var v=null;
   try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ v=null; }
   if(!v) out.push({t:'بصمة التحقق (checksum)',s:'bad',d:'مش قادر أحسبها على الملف ده'});
@@ -3861,7 +3870,7 @@ function clientReportHtml(){
   h+='<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>';
   h+='<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>';
   h+='<tr><th>نوع الكومبيوتر</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>';
-  h+= im?('<tr><th>تعريف الخرايط</th><td>'+esc(im.label)+' — '+(im.verified?'متحقق 100%':'كشف تلقائي (مش متحقق)')+'</td></tr>'):'';
+  h+= im?('<tr><th>تعريف الخرايط</th><td>'+esc(im.label)+' — '+esc(defBadge().txt)+'</td></tr>'):'';
   h+='</table>';
   h+='<h2>إيه اللي اتغيّر</h2>';
   if(!cm.length){ h+='<p class="box">الملف زي ما هو — مفيش تعديلات محفوظة.</p>'; }
@@ -4438,7 +4447,7 @@ var MEDC17=(function(){
   }
   function fill(x){ return x===0xFFFFFFFF||x===0xAFAFAFAF; }
   function scan(b){
-    var blocks=[],damaged=[],falseHits=[],reserved=[],dataBlocks=[],classes={},hits=0,i=0;
+    var blocks=[],damaged=[],falseHits=[],reserved=[],dataBlocks=[],noTermBlocks=[],classes={},hits=0,i=0;
     while(i+8<=b.length){
       var hit=-1;
       for(;i+8<=b.length;i++){
@@ -4457,7 +4466,9 @@ var MEDC17=(function(){
       var endErased=fill(endA);
       var addrOk=endErased||((endA>=0x80000000&&endA<=0x8FFFFFFF)||(endA>=0xA0000000&&endA<=0xAFFFFFFF));
       var clsOk=endErased||(cls===0x80||cls===0xA0), cntOk=(cnt>=1&&cnt<=8);
-      if(!(tOk&&resOk&&clsOk&&sizeOk&&termOk&&addrOk&&cntOk)){
+      var strictOk=(tOk&&resOk&&clsOk&&sizeOk&&termOk&&addrOk&&cntOk);
+      var lenient=(tOk&&resOk&&clsOk&&sizeOk&&addrOk&&cntOk&&!termOk);
+      if(!strictOk&&!lenient){
         /* تالف = هيدر شبه بلوك حقيقي وفشل في فحص؛ أنكور في داتا = هيدر مش مؤهّل يبقى بلوك خالص */
         if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':'الترمينيتور متزحزح — قراءة جزئية محتملة')});
         else falseHits.push({bs:bs,why:(!tOk?'النوع مش من جدول MEDC17':(!resOk?'بايتات محجوزة مش صفر':(!addrOk?'العنوان بره مدى الفلاش':(!cntOk?'عدد البنيات بره 1..8':'class غير معتاد'))))});
@@ -4491,13 +4502,25 @@ var MEDC17=(function(){
       /* سجل واصف: السجل فيه زوج FADECAFE/CAFEAFFE بس البلوك من غير adjust وblock checksum
          (ممحيين 0xFF/0xAFAFAFAF) — مفيش حاجة تتحقق، ومش تالف. مش مربوط بنوع 0xD0. */
       blk.descriptor=!!(blk.reserved&&r0&&r0.seed===0xFADECAFE&&r0.expected===0xCAFEAFFE);
+      blk.noTerm=lenient;
       if(blk.descriptor){ dataBlocks.push(blk); }
+      else if(blk.noTerm){ noTermBlocks.push(blk); }
       else if(blk.reserved){ reserved.push(blk); }
       else { blocks.push(blk); if(cls!==0x80) classes[cls]=(classes[cls]||0)+1; }
     }
+    var hasTerm=false;
+    for(var t2=0;t2+4<=b.length;t2++){ if(b[t2]===0xEF&&b[t2+1]===0xBE&&b[t2+2]===0xAD&&b[t2+3]===0xDE){ hasTerm=true; break; } }
+    var noTermMode=false;
+    if(!hasTerm&&noTermBlocks.length&&!blocks.length){
+      /* حاوية متعرّف عليها، مفيش أي ترمينيتور في الملف، وكل بنية فاشلة ⇒ عيلة مش بنعرف نتحقق منها */
+      noTermMode=true;
+      noTermBlocks.forEach(function(bk){ bk.unverifiedFamily=true; blocks.push(bk); });
+    } else {
+      noTermBlocks.forEach(function(bk){ damaged.push({bs:bk.bs,size:bk.size,why:'الترمينيتور متزحزح — قراءة جزئية محتملة'}); });
+    }
     var rows=[];
     blocks.forEach(function(bk){ bk.structs.forEach(function(st){ rows.push({blk:bk,st:st,v:verifyOne(b,st)}); }); });
-    return {blocks:blocks,damaged:damaged,falseHits:falseHits,reserved:reserved,data:dataBlocks,rows:rows,hits:hits,classes:classes};
+    return {blocks:blocks,damaged:damaged,falseHits:falseHits,reserved:reserved,data:dataBlocks,rows:rows,hits:hits,classes:classes,noTermMode:noTermMode,hasTerm:hasTerm};
   }
   function regionOk(b,st){ return st.start>=0&&st.end>=st.start&&st.end<b.length; }
   function verifyOne(b,st){
@@ -4559,6 +4582,7 @@ var MEDC17=(function(){
   }
   function fix(b){
     var sc=scan(b), done=[], failed=[];
+    if(sc.noTermMode) return {done:[],failed:[],rows:sc.rows,noTermMode:true};
     sc.rows.forEach(function(r){
       if(r.v.ok!==false) return;
       var st=r.st, res;
@@ -4578,6 +4602,12 @@ function medcSave(){
   var work=Uint8Array.from(state.bytes);
   var res=MEDC17.fix(work);
   var lines=[], bad=0;
+  if(res.noTermMode){
+    $('#saveLog').textContent='بصمات MEDC17 — الحاوية مقروءة بس البصمات مش متحقق منها لهذه العائلة: مفيش تصحيح ومفيش ملف ناتج.';
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="bad">البصمات مش متحقق منها لهذه العائلة — مش هينزل ملف.</span>';
+    return;
+  }
   lines.push('بصمات MEDC17 — تصحيح: '+(res.done.length)+' · فشل: '+res.failed.length);
   res.rows.forEach(function(r){
     if(!r.ok) bad++;
@@ -4709,12 +4739,19 @@ function renderMedc(){
     'SW '+esc(idn.sw||'—')+(idn.ds?' · dataset '+esc(idn.ds):'')+' · '+fmtMB(idn.size)+
     ' · '+(idn.blocks+(idn.dataBlocks||0))+' بلوك · '+idn.structs+' بنية · '+idn.valid+' سليمة'+
     (idn.damaged?(' · '+idn.damaged+' بلوك تالف'):'')+'</div>'):'';
+  var sumTxt;
+  if(sc.noTermMode){
+    sumTxt='حاوية مقروءة — البصمات مش متحقق منها لهذه العائلة · '+sc.rows.length+' بنية (كلها مش متحققة)';
+  }else{
+    sumTxt=(sc.blocks.length+(sc.data?sc.data.length:0))+' بلوك'+
+      (sc.data&&sc.data.length?(' ('+sc.data.length+' بيانات، مش متحقق)'):'')+' · '+sc.rows.length+' بنية · '+
+      (bad?(bad+' مش مطابق'):'كله سليم')+(unk?(' · '+unk+' خوارزمية مش معروفة'):'')+
+      (sc.damaged.length?(' · '+sc.damaged.length+' بلوك تالف'):'');
+  }
+  var fixDis=(bad&&!sc.noTermMode)?'':' disabled';
   var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
-    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+(sc.blocks.length+(sc.data?sc.data.length:0))+' بلوك'+
-    (sc.data&&sc.data.length?(' ('+sc.data.length+' بيانات، مش متحقق)'):'')+' · '+sc.rows.length+' بنية · '+
-    (bad?(bad+' مش مطابق'):'كله سليم')+(unk?(' · '+unk+' خوارزمية مش معروفة'):'')+
-    (sc.damaged.length?(' · '+sc.damaged.length+' بلوك تالف'):'')+'</div></div>'+
-    '<button class="btn" id="btnMedcFix" type="button"'+(bad?'':' disabled')+'>صحّح البصمات</button></div>';
+    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sumTxt+'</div></div>'+
+    '<button class="btn" id="btnMedcFix" type="button"'+fixDis+'>صحّح البصمات</button></div>';
   h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
      '<tr><th>البلوك</th><th class="medcType">النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
   sc.rows.forEach(function(r){
@@ -4807,7 +4844,7 @@ function medcSave(){
     'ده ملف للمراجعة على البنش، واتساق البصمة مش دليل إن الملف آمن على العربية.';
 }
 
-window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, defStats:defStats, findMap:findMap, verifyLines:verifyLines, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
+window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
