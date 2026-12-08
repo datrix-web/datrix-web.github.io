@@ -732,7 +732,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.7.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.7.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1048,7 +1048,7 @@ var ECU = (function () {
     out.push({
       name: 'multipoint / background blocks (' + plan.descriptors.length + ')',
       off: plan.descriptors.length ? plan.descriptors[0].off : 0,
-      stored: null, calc: null, ok: descBad === 0, detail: descBad ? descBad + ' stale' : 'all match'
+      stored: null, calc: null, ok: descBad === 0, detail: descBad ? (descBad + ' من ' + plan.descriptors.length + ' بلوك مش مطابق') : ('كل ' + plan.descriptors.length + ' بلوك مطابق')
     });
     if (descBad) bad += descBad;
 
@@ -1072,7 +1072,11 @@ var ECU = (function () {
       if (!mok) bad++;
     }
 
-    return { stages: out, bad: bad };
+    /* bad بيعدّ كل صفحة/بلوك وقع جوه الفحص؛ badChecks بيعدّ الفحوص نفسها اللي فيها مشكلة.
+       اللي بيتعرض للمستخدم لازم يكون عدد الفحوص — عدد البلوكات بيتقال في سطر الفحص نفسه. */
+    var badChecks = 0;
+    for (var _bi = 0; _bi < out.length; _bi++) { if (!out[_bi].ok) badChecks++; }
+    return { stages: out, bad: bad, badChecks: badChecks };
   }
 
   /* Recompute and write, iterating until stable (checksums cover each other). */
@@ -1246,7 +1250,7 @@ function renderFile(){
   $('#idTable').innerHTML=rows.map(function(r){return '<tr><th style="width:190px">'+r[0]+'</th><td>'+r[1]+'</td></tr>'}).join('');
   $('#idCard').style.display='';
 
-  var bad=v.bad, erz=v.stages.filter(erasedRow).length;
+  var bad=(v.badChecks!=null?v.badChecks:v.bad), erz=v.stages.filter(erasedRow).length;
   $('#ckSummary').innerHTML = bad===0
     ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
     : (bad===erz
@@ -1440,7 +1444,9 @@ $('#btnSave').onclick=function(){
 
   var lines=[];
   lines.push('دورات التصحيح: '+res.passes);
-  lines.push('الفحوصات: '+res.verify.stages.length+' · الباقي فيه مشكلة: '+res.verify.bad);
+  var _vbc=(res.verify.badChecks!=null?res.verify.badChecks:res.verify.bad);
+  var _vblocks=0; res.verify.stages.forEach(function(s){ var m=/(\d+) من (\d+) بلوك/.exec(s.detail||''); if(m) _vblocks+=parseInt(m[1],10); });
+  lines.push('الفحوصات: '+res.verify.stages.length+' · فيه مشكلة: '+_vbc+' فحص'+(_vblocks?(' · بلوكات مش مطابقة: '+_vblocks):''));
   res.verify.stages.forEach(function(s){
     lines.push((s.ok?'OK  ':'BAD ')+s.name+(s.stored!==null?('  stored='+hex(s.stored)+' calc='+hex(s.calc)):''));
   });
@@ -2079,7 +2085,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.7.1';
+var APP_VERSION='3.7.2';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2818,13 +2824,14 @@ function erasedRow(s){ return !!(s && s.ok===false && (s.stored===0xFFFFFFFF || 
 function refreshChecksumOnly(){
   if(!state.plan) return;
   var v=ECU.verify(state.bytes,state.plan);
-  $('#ckSummary').innerHTML = v.bad===0
+  var vb=(v.badChecks!=null?v.badChecks:v.bad);
+  $('#ckSummary').innerHTML = vb===0
     ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
-    : '<span class="badge r">'+v.bad+' فحص فيه مشكلة — ده متوقع بعد التعديل، وهيتصلح وقت الحفظ</span>';
+    : '<span class="badge r">'+vb+' فحص فيه مشكلة — ده متوقع بعد التعديل، وهيتصلح وقت الحفظ</span>';
   var tc=$('#tuneCk');
-  if(tc) tc.innerHTML = v.bad===0
+  if(tc) tc.innerHTML = vb===0
     ? '<span class="ok">بصمة التحقق سليمة</span>'
-    : '<span class="warn">'+v.bad+' فحص محتاج تصحيح وقت الحفظ</span>';
+    : '<span class="warn">'+vb+' فحص محتاج تصحيح وقت الحفظ</span>';
 }
 
 $('#btnMapClose').onclick=function(){curMap=null;$('#mapEditCard').style.display='none'};
@@ -3873,10 +3880,11 @@ function runChecks(){
   }
   else {
     var erz=v.stages.filter(erasedRow).length;
-    if(erz===v.bad) out.push({t:'بصمة التحقق (checksum)',s:'warn',
+    var _vbc2=(v.badChecks!=null?v.badChecks:v.bad);
+    if(erz===_vbc2) out.push({t:'بصمة التحقق (checksum)',s:'warn',
       d:'خانة البصمة ممسحة — '+erz+' فحص مخزّن فيه 0xFFFFFFFF، يعني الملف غالبًا قراءة ناقصة أو مش مكتمل، مش إن حد عدّل البايتات'});
     else out.push({t:'بصمة التحقق (checksum)',s:state.undo.length?'warn':'bad',
-      d:v.bad+' فحص فيه مشكلة'+(erz?(' ('+erz+' منهم خانته ممسحة)'):'')+(state.undo.length?' — بيتصلح تلقائي وقت الحفظ':' — الملف جاي من بره وبصمته مش سليمة')});
+      d:_vbc2+' فحص فيه مشكلة'+(erz?(' ('+erz+' منهم خانته ممسحة)'):'')+(state.undo.length?' — بيتصلح تلقائي وقت الحفظ':' — الملف جاي من بره وبصمته مش سليمة')});
   }
   var ax=axisProblems();
   var axIds=ax.map(function(a){return a.id;});
