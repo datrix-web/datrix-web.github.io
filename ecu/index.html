@@ -173,6 +173,7 @@ body.clientmode #clientBar{display:flex!important}
       <h2>١ · افتح ملف الـECU</h2>
       <div class="row">
         <label class="file big">اختار الملف<input type="file" id="fileInput" accept=".bin,.ori,.hex,.BIN"></label>
+        <div id="loadErr" style="display:none;margin-top:6px;font-size:13px;color:#ff6b6b"></div>
         <span class="dim" id="homeFile">مفيش ملف مفتوح</span>
         <button class="btn" id="btnClientMode">وضع العميل</button>
         <button class="btn" id="btnAdvHome">متقدم ▾</button>
@@ -731,7 +732,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.5.5</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.5.7</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1207,6 +1208,15 @@ function setBar(t){$('#ecubar').textContent=t}
 /* ---------- load ---------- */
 $('#fileInput').onchange=function(e){
   var f=e.target.files[0]; if(!f) return;
+  var errEl=document.getElementById('loadErr');
+  if(!f.size){
+    /* ملف صفر بايت مالوش معنى كملف ECU: بصمته هي بصمة أي ملف فاضي، فبيسمّم فهرس الأصول كمان.
+       بنرفضه من الباب وبنقول السبب. */
+    if(errEl){ errEl.style.display=''; errEl.textContent='الملف ده فاضي (0 بايت) — مش هيتحمّل. اختار ملف ECU حقيقي (فلاش محرّك، مش ملف فاضي).'; }
+    e.target.value='';
+    return;
+  }
+  if(errEl){ errEl.style.display='none'; errEl.textContent=''; }
   try{ medcMsgOverride=''; }catch(err){}
   var r=new FileReader();
   r.onload=function(){
@@ -2069,7 +2079,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.5.5';
+var APP_VERSION='3.5.7';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4903,6 +4913,19 @@ function me7FamEvidence(){
   if(lab.indexOf('ME7.1')>=0) return VERIFIED_FAM['ME7.1'];
   return null;
 }
+/* أسماء العائلات المتحققة، من الـallowlist نفسه — عشان الجملة ما تتأخرش عن القائمة أبدًا */
+function verifiedNames(){
+  try{
+    var seen={}, out=[];
+    Object.keys(VERIFIED_FAM).forEach(function(k){
+      var nm=VERIFIED_FAM[k].name||k;
+      if(/^EDC17/.test(nm)) nm='Bosch EDC17';                 /* النسخ تتجمّع تحت اسم العائلة */
+      if(/^ME17\.9\.1[123]$/.test(nm)) nm='ME17.9.11/12/13';
+      if(!seen[nm]){ seen[nm]=1; out.push(nm); }
+    });
+    return out.join(' · ');
+  }catch(e){ return '—'; }
+}
 function famAllowed(key){ return (key&&VERIFIED_FAM[key])?VERIFIED_FAM[key]:null; }
 /* دليل العائلة من الملف نفسه: لو المحرّك عرف العائلة والعائلة في الـallowlist، الدليل موجود
    حتى لو مفيش تعريف خرايط متحمّل. */
@@ -5091,7 +5114,7 @@ function renderMedc(){
   var fixLbl=famEv?'صحّح البصمات':'التصحيح مش متاح للعائلة دي';
   var gateTxt=famEv?('التصحيح مسموح — '+esc(famEv.name)+' متحققة على '+famEv.files+' ملف / '+famEv.structs+' بنية، صفر بصمة غلط'+(famEv.src?(' · المصدر: '+esc(famEv.src)):'')):
     ('التصحيح مش متاح للعائلة دي بعد'+(idn.fam&&idn.fam.ambiguous?(' (الملف فيه أكتر من عائلة: '+esc((idn.fam.cands||[]).join(' · '))+')'):(famKey?(' ('+esc(idn.fam.fam)+')'):' (العائلة مش متحددة من الملف)'))+
-     ' · اللي اتحقق منه عندنا: MEDG17.9.8/17.9.21 · ME17.9.11/12/13 · ME7.1 — والباقي قراءة وتحقق بس');
+     ' · اللي اتحقق منه عندنا: '+verifiedNames()+' — والباقي قراءة وتحقق بس');
   var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
     '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sumTxt+'</div>'+
     '<div class="'+(famEv?'dim':'warn')+'" id="medcGate" style="font-size:12px;margin-top:2px">'+gateTxt+'</div></div>'+
