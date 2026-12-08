@@ -712,7 +712,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.1.8</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.1.9</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1149,7 +1149,7 @@ var DTC_P0="P0001|Fuel Volume Regulator A Control Circuit/Open;P0002|Fuel Volume
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
-var state={bytes:null,orig:null,plan:null,name:'',dirty:false,allowUnknown:false,undo:[],redo:[],dtcs:[]};
+var state={bytes:null,orig:null,plan:null,name:'',dirty:false,allowUnknown:false,undo:[],redo:[],dtcs:[],invAllow:{}};
 
 /* tabs */
 function gotoPane(p){
@@ -1885,7 +1885,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.1.8';
+var APP_VERSION='2.1.9';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3315,7 +3315,7 @@ $('#btnExpOpen').onclick=function(){
 };
 
 /* ================= للعرض بس ================= */
-function mapReadOnly(){ var inv=!!(curMap&&curMap.dm&&curMap.dm.inv); return inv||(!(state.defImg&&state.defImg.verified)&&!state.allowUnknown); }
+function mapReadOnly(){ var inv=!!(curMap&&curMap.dm&&curMap.dm.inv)&&!state.invAllow[curMap.addr]; return inv||(!(state.defImg&&state.defImg.verified)&&!state.allowUnknown); }
 function mapMsg(txt,cls){
   var el=$('#mapMsg'); if(!el) return;
   el.innerHTML='<span class="'+(cls||'warn')+'">'+esc(txt)+'</span>';
@@ -3323,17 +3323,40 @@ function mapMsg(txt,cls){
   clearTimeout(mapMsg._t);
   mapMsg._t=setTimeout(function(){ el.style.display='none'; },9000);
 }
+var INV_ALLOW_HTML='<div class="invallow" style="margin-top:8px">'+
+  '<button class="btn" id="btnInvAllow" type="button">اسمح بالتعديل الخام</button>'+
+  '<div id="invAckBox" style="display:none;margin-top:8px">'+
+  '<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="invAck"> أنا عارف إن الرقم خام مش درجة/وحدة</label>'+
+  '<button class="btn pri" id="btnInvGo" type="button" disabled style="margin-top:8px">افتح التعديل الخام</button>'+
+  '</div></div>';
+function wireInvAllow(){
+  var b=document.getElementById('btnInvAllow'); if(!b) return;
+  b.onclick=function(){ var box=document.getElementById('invAckBox'); if(box) box.style.display=''; };
+  var ck=document.getElementById('invAck');
+  if(ck) ck.onchange=function(){ var g=document.getElementById('btnInvGo'); if(g) g.disabled=!this.checked; };
+  var go=document.getElementById('btnInvGo');
+  if(go) go.onclick=function(){
+    if(!ck||!ck.checked) return;
+    if(!curMap) return;
+    state.invAllow[curMap.addr]=1; curMap.ro=false;
+    renderMap(); renderMapWarn(); updateSaveState();
+  };
+}
 function renderMapWarn(){
   var el=$('#mapWarn'); if(!el) return;
   var m=curMap, parts=[];
   if(!m){ el.style.display='none'; return; }
-  if(m.dm&&m.dm.inv) parts.push('تعريف معكوس — للعرض بس لحد ما يبقى فيه تحويل متحقق، والتعديل مقفول على الجدول ده.');
+  if(m.dm&&m.dm.inv){
+    if(state.invAllow[m.addr]) parts.push('تعديل خام مفتوح على الجدول ده — الأرقام خام مش درجة/وحدة، والملف للمراجعة على البنش بس.');
+    else { parts.push('تعريف معكوس — للعرض بس لحد ما يبقى فيه تحويل متحقق، والتعديل مقفول على الجدول ده.'); parts.push(INV_ALLOW_HTML); }
+  }
   else if(m.ro) parts.push('للعرض بس — التعريف مش متحقق، التعديل مقفول على الجدول ده.');
   if(m.dm&&REV_IDS[m.dm.id]) parts.push('حد اللف: السقف الآمن '+Math.round(revCapRpm(m.dm))+' لفة/دقيقة (الأصل '+
     Math.round(revStockRpm(m.dm))+' + '+REV_MARGIN_RPM+'). تعديل حد اللف بيقصّر عمر الموتور، ومحتاج داتا لوج بعد التعديل.');
   if(m.dm&&REV_IDS[m.dm.id]) el.setAttribute('dir','rtl');
-  el.innerHTML=parts.length?parts.map(function(x){return esc(x)}).join('<br>'):'';
+  el.innerHTML=parts.length?parts.map(function(x){return /^<div class="invallow"/.test(x)?x:esc(x)}).join('<br>'):'';
   el.style.display=parts.length?'':'none';
+  wireInvAllow();
 }
 
 /* ================= سقف حد اللف ================= */
@@ -3519,6 +3542,20 @@ function bigChanges(pct){
   });
   return out;
 }
+function invEdits(){
+  var im=state.defImg; if(!im||!state.orig) return [];
+  var out=[], seen={};
+  im.maps.forEach(function(raw){
+    var m=defObj(raw); if(!m.id||!m.inv) return;
+    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), n=0;
+    for(var i=0;i<m.rows*m.cols;i++){
+      var off=m.addr+i*st; if(off+st>state.bytes.length) break;
+      if(valAt(state.orig,off,order)!==valAt(state.bytes,off,order)) n++;
+    }
+    if(n&&!seen[m.id]){ seen[m.id]=1; out.push(m.id+' ('+n+' خلية)'); }
+  });
+  return out;
+}
 function runChecks(){
   var out=[];
   if(!state.bytes){
@@ -3542,6 +3579,10 @@ function runChecks(){
   else if(axIds.length) out.push({t:'محاور الخرايط متزايدة',s:'ok',
     d:'في الملف الأصلي '+axIds.length+' محور مش متزايد بطبيعته (مش من تعديلنا) — ملمسناهوش'});
   else out.push({t:'محاور الخرايط متزايدة',s:'ok',d:'كل المحاور منتظمة'});
+  var invE=invEdits();
+  if(invE.length) out.push({t:'تعديلات على خرائط بتعريف معكوس',s:'warn',
+    d:'عدّلت '+invE.length+' خريطة معكوسة: '+invE.slice(0,3).join('، ')+' — دي أرقام خام مش درجة/وحدة، ومحتاجة مراجعة على البنش.'});
+  else out.push({t:'تعديلات على خرائط بتعريف معكوس',s:'ok',d:'مفيش تعديل على خرائط معكوسة'});
   var revBad=[];
   if(im){ im.maps.forEach(function(raw){
     var m=defObj(raw);
