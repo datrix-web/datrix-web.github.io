@@ -732,7 +732,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.5.7</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.6.9</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1238,7 +1238,7 @@ function renderFile(){
   var rows=[];
   rows.push(['الحجم',(d.length/1024)+' KB']);
   rows.push(['النوع (EPK)',id.epk?('<span class="mono">'+id.epk+'</span>'):'<span class="bad">مش متعرّف</span>']);
-  rows.push(['العائلة',id.family]);
+  rows.push(['العائلة',(id.family&&id.family!=='unknown')?id.family:'<span class="dim">مش معروفة</span>']);
   rows.push(['مدعوم',id.supported?'<span class="badge g">أيوه</span>':'<span class="badge y">مش متأكد</span>']);
   if(state.plan.romsys) rows.push(['ROMSYS','<span class="mono">flash_top=0x'+hex(state.plan.romsys.flashTop)+'</span>']);
   rows.push(['كتل CRC32',state.plan.crcBlocks.length]);
@@ -2079,7 +2079,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.5.7';
+var APP_VERSION='3.6.9';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4913,7 +4913,19 @@ function me7FamEvidence(){
   if(lab.indexOf('ME7.1')>=0) return VERIFIED_FAM['ME7.1'];
   return null;
 }
+/* دليل العائلة من الملف نفسه: لو المحرّك عرف العائلة والعائلة في الـallowlist، الدليل موجود
+   حتى لو مفيش تعريف خرايط متحمّل. */
+function famClaimFromFile(){
+  try{
+    if(!state.bytes) return null;
+    var id=ECU.identify(state.bytes); var f=id&&id.family; if(!f) return null;
+    if(VERIFIED_FAM[f]) return VERIFIED_FAM[f];
+    if(f.indexOf('ME7.1.1')===0) return VERIFIED_FAM['ME7.1.1']||null;
+    return null;
+  }catch(e){ return null; }
+}
 /* أسماء العائلات المتحققة، من الـallowlist نفسه — عشان الجملة ما تتأخرش عن القائمة أبدًا */
+function famAllowed(key){ return (key&&VERIFIED_FAM[key])?VERIFIED_FAM[key]:null; }
 function verifiedNames(){
   try{
     var seen={}, out=[];
@@ -4926,163 +4938,95 @@ function verifiedNames(){
     return out.join(' · ');
   }catch(e){ return '—'; }
 }
-function famAllowed(key){ return (key&&VERIFIED_FAM[key])?VERIFIED_FAM[key]:null; }
-/* دليل العائلة من الملف نفسه: لو المحرّك عرف العائلة والعائلة في الـallowlist، الدليل موجود
-   حتى لو مفيش تعريف خرايط متحمّل. */
-function famClaimFromFile(){
-  try{
-    if(!state.bytes) return null;
-    var id=ECU.identify(state.bytes); var f=id&&id.family; if(!f) return null;
-    if(VERIFIED_FAM[f]) return VERIFIED_FAM[f];
-    if(f.indexOf('ME7.1.1')===0) return VERIFIED_FAM['ME7.1.1']||null;
-    return null;
-  }catch(e){ return null; }
+/* ---- معرّف العائلات (قراءة فقط) ----
+   عائلات نعرف نسمّيها من توكن في البايتات، ومحرّكاتنا ما بتتحققش منها.
+   القاعدة: مفيش تخمين — التوكن القصير (3-4 حروف) مايتقبلش إلا لو جوّه نص مقروء،
+   ولو فيه أكتر من عائلة مختلفة في نفس الملف بنقول «مش متحددة» ونسمّي المرشحين. */
+var FAM_TOKENS=[
+  {t:'EDC16C39',f:'Bosch EDC16',v:'C39'},{t:'EDC16C31',f:'Bosch EDC16',v:'C31'},
+  {t:'EDC16C34',f:'Bosch EDC16',v:'C34'},{t:'EDC16C35',f:'Bosch EDC16',v:'C35'},
+  {t:'EDC16CP34',f:'Bosch EDC16',v:'CP34'},{t:'EDC16CP',f:'Bosch EDC16',v:'CP'},
+  {t:'EDC16U31',f:'Bosch EDC16',v:'U31'},{t:'EDC16U',f:'Bosch EDC16',v:'U'},
+  {t:'EDC16',f:'Bosch EDC16',v:''},
+  {t:'SID803',f:'Siemens/Continental SID',v:'803'},{t:'SID804',f:'Siemens/Continental SID',v:'804'},
+  {t:'SID305',f:'Siemens/Continental SID',v:'305'},{t:'SID807',f:'Siemens/Continental SID',v:'807'},
+  {t:'MED9.1',f:'Bosch MED9',v:'9.1'},{t:'MED9.5',f:'Bosch MED9',v:'9.5'},{t:'MED9',f:'Bosch MED9',v:''},
+  {t:'MED91',f:'Bosch MED9',v:'9.1'},{t:'MED95',f:'Bosch MED9',v:'9.5'},
+  {t:'MED175',f:'Bosch MED17.5',v:'17.5'},{t:'MED171',f:'Bosch MED17.1',v:'17.1'},
+  {t:'ME7.3.1',f:'Bosch ME7.3.1',v:''},{t:'ME7.3',f:'Bosch ME7.3.1',v:''},
+  {t:'MED17.5',f:'Bosch MED17.5',v:''},{t:'MED17.1',f:'Bosch MED17.1',v:''}
+];
+/* مقاسات فلاش محرّك معروفة — الاسم مش بيتقال على مقاس مش فلاش */
+var FLASH_SIZES=[524288,1048576,1572864,2097152,2228224,3145728,4194304,4259840,8388608];
+function famIsFlashSize(n){
+  for(var i=0;i<FLASH_SIZES.length;i++) if(n===FLASH_SIZES[i]) return true;
+  return false;
 }
-function famOf(b){
+function famTokenScan(b){
+  if(!b||!b.length) return {found:false, why:'empty'};
+  /* 3) المقاس لازم يكون مقاس فلاش معروف قبل أي اسم عائلة */
+  if(!famIsFlashSize(b.length)) return {found:false, why:'size'};
+  var n=Math.min(b.length, 8*1024*1024), s='';
+  for(var i=0;i<n;i+=65536) s+=String.fromCharCode.apply(null,b.subarray(i,Math.min(i+65536,n)));
+  function isAlnum(c){ return (c>=48&&c<=57)||(c>=65&&c<=90)||(c>=97&&c<=122); }
+  function okBoundary(o,len){
+    var before=(o>0)?s.charCodeAt(o-1):32, after=(o+len<s.length)?s.charCodeAt(o+len):32;
+    if(isAlnum(before)||isAlnum(after)) return false;
+    var a=o, z=o+len;
+    while(a>0 && s.charCodeAt(a-1)>=0x20 && s.charCodeAt(a-1)<0x7F && o-a<64) a--;
+    while(z<s.length && s.charCodeAt(z)>=0x20 && s.charCodeAt(z)<0x7F && z-(o+len)<64) z++;
+    return (z-a)>=8;   /* 2) مقطع مقروء 8 حروف على الأقل */
+  }
   var hits=[];
-  for(var k=0;k<_FAMS.length;k++){
-    var o=_idxB(b,_pat(_FAMS[k][0]),0);
-    if(o>=0) hits.push({fam:_FAMS[k][1],key:_FAMS[k][0],tok:_asc(b,Math.max(0,o-1),26).replace(/[.]+$/,'')});
-  }
-  if(!hits.length) return {fam:'',key:'',tok:''};
-  var fams=[]; hits.forEach(function(h){ if(fams.indexOf(h.fam)<0) fams.push(h.fam); });
-  if(fams.length>1){
-    /* أكتر من عائلة في نفس الملف: نخلي الأكثر تحديدًا بس لو التاني جزء منه (MED17.5.20 ضد MED17.5).
-       لو عائلتين مختلفتين فعلًا (EDC17 وMED17) يبقى «مش متحددة» — مش نختار واحدة وخلاص. */
-    var top=fams.slice().sort(function(a,b){return b.length-a.length;})[0];
-    var diff=fams.filter(function(f){return f!==top && top.indexOf(f)<0;});
-    if(diff.length) return {fam:'',key:'',tok:'',ambiguous:true,cands:fams};
-    for(var h=0;h<hits.length;h++) if(hits[h].fam===top) return hits[h];
-  }
-  return hits[0];
+  FAM_TOKENS.forEach(function(t){
+    if(t.t.length<5) return;           /* 1) أي توكن أقل من 5 حروف مالوش دعوة */
+    var o=0, guard=0;
+    while(o>=0 && guard<4){
+      o=s.indexOf(t.t,o);
+      if(o<0) break;
+      guard++;
+      if(okBoundary(o,t.t.length)){ hits.push({tok:t.t,name:t.f,variant:t.v||'',at:o}); break; }
+      o+=1;
+    }
+  });
+  if(!hits.length) return {found:false, why:'notoken'};
+  var fams=[]; hits.forEach(function(h){ if(fams.indexOf(h.name)<0) fams.push(h.name); });
+  if(fams.length>1) return {found:true, ambiguous:true, cands:fams, hits:hits};
+  var h=hits[0], vars=[];
+  hits.forEach(function(x){ if(x.name===h.name&&x.variant&&vars.indexOf(x.variant)<0) vars.push(x.variant); });
+  return {found:true, name:h.name, variant:vars.join('/'), tok:h.tok, at:h.at, hits:hits};
 }
-function ecuIdentity(){
-  var id={kind:'none'};
+function famTokenLine(){
   try{
-    if(state.bytes){
-      var sc=MEDC17.scan(state.bytes);
-      if(sc.blocks.length){
-        var b0=sc.blocks[0];
-        for(var bi=1;bi<sc.blocks.length;bi++) if(sc.blocks[bi].size>b0.size) b0=sc.blocks[bi];
-        id={kind:'container', sw:cleanAscii(b0.sw), ds:cleanAscii(b0.dataset),
-            size:state.bytes.length, blocks:sc.blocks.length,
-            structs:sc.rows.length, valid:sc.rows.filter(function(r){return r.v.ok===true;}).length,
-            damaged:sc.damaged.length, types:sc.blocks.map(function(b){return b.type;}),
-            dataBlocks:(sc.data?sc.data.length:0),
-            anchors:(function(){try{return anchorsOf(state.bytes);}catch(e){return {n:0,first:-1};}})(),
-            fam:(function(){try{return famOf(state.bytes);}catch(e){return {fam:'',tok:''};}})()};
-        return id;
-      }
+    if(!state.bytes) return '';
+    var r=famTokenScan(state.bytes);
+    if(!r.found){
+      var why=(r.why==='size')?(' · مقاس الملف مش مقاس فلاش معروف ('+(state.bytes.length/1024)+' كيلو) فمش بنسمّي عائلة'):'';
+      return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">مفيش علامة عائلة في الملف'+why+'</div>';
     }
-    if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
-    if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
-  }catch(e){}
-  return id;
+    if(r.ambiguous) return '<div class="warn" id="famTok" style="font-size:12px;margin-top:2px">أكتر من عائلة في نفس الملف: '+esc(r.cands.join(' · '))+' — مش متحددة (الاسم من توكن في البايتات، مش من تحقق)</div>';
+    return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">عائلة معروفة — '+esc(r.name)+(r.variant?(' '+esc(r.variant)):'')+
+      ' · التحقق غير متاح بعد · الاسم من توكن في البايتات ('+esc(r.tok)+' عند 0x'+hex(r.at,5).toUpperCase()+') مش من تحقق</div>';
+  }catch(e){ return ''; }
 }
-function updateH1Sub(){
-  var el=$('#h1sub'); if(!el) return;
-  var en=(typeof LANG!=='undefined'&&LANG==='en');
-  var id=ecuIdentity(), txt;
-  if(id.kind==='container'){
-    var famTxt=(id.fam&&id.fam.fam)?(id.fam.fam):(en?'family not determined':'العائلة مش متحددة من الملف');
-    var anTxt=(id.anchors&&id.anchors.n)?((en?'anchors ':'أنكور ')+id.anchors.n+(id.anchors.first>=0?(' @0x'+hex(id.anchors.first,4).toUpperCase()):'')):'';
-    txt=(en?'Bosch container':'حاوية Bosch')+' · SW '+(id.sw||'—')+
-        (id.ds?' · DS '+id.ds:'')+' · '+famTxt+(anTxt?' · '+anTxt:'')+' · '+fmtMB(id.size)+' · '+
-        (en?(id.blocks+' blocks / '+id.structs+' structs'):((id.blocks+(id.dataBlocks||0))+' بلوك / '+id.structs+' بنية'));
-  }else if(id.kind==='me7'){
-    var fam=(state.defImg&&state.defImg.fam)?state.defImg.fam:(en?'Bosch ME7':'Bosch ME7');
-    txt=fam+' · '+id.part+' '+id.sw;
-  }else if(id.kind==='unknown'){
-    txt=(en?'Unrecognised file':'ملف مش متعرّف عليه')+' · '+fmtMB(id.size);
-  }else{
-    txt=(en?'ECU file editor + checksums':'محرر ملفات ECU + بصمات');
-  }
-  try{var _st=stockStatus(); if(_st&&state.bytes) txt=txt+' · '+_st.txt;}catch(e2){}
-  el.textContent=txt;
-}
-(function(){
-  var prev=window.__afterLoad;
-  window.__afterLoad=function(){ if(prev){ try{ prev(); }catch(e){} } try{ updateH1Sub(); renderMedc(); }catch(e){} try{ xdfWire(); }catch(e){} };
-})();
-
-/* ---- فهرس الأصول المعروفة ---- */
-var _SHA_K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-function sha256hex(b){
-  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-  var l=b.length, pad=l+9, n=Math.ceil(pad/64)*64, m=new Uint8Array(n);
-  m.set(b); m[l]=0x80;
-  var hi=Math.floor(l/536870912), lo=(l*8)>>>0;
-  m[n-8]=(hi>>>24)&255; m[n-7]=(hi>>>16)&255; m[n-6]=(hi>>>8)&255; m[n-5]=hi&255;
-  m[n-4]=(lo>>>24)&255; m[n-3]=(lo>>>16)&255; m[n-2]=(lo>>>8)&255; m[n-1]=lo&255;
-  var w=new Uint32Array(64);
-  function rr(x,c){ return ((x>>>c)|(x<<(32-c)))>>>0; }
-  for(var i=0;i<n;i+=64){
-    for(var j=0;j<16;j++) w[j]=((m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3])>>>0;
-    for(var j2=16;j2<64;j2++){
-      var s0=(rr(w[j2-15],7)^rr(w[j2-15],18)^(w[j2-15]>>>3))>>>0;
-      var s1=(rr(w[j2-2],17)^rr(w[j2-2],19)^(w[j2-2]>>>10))>>>0;
-      w[j2]=(w[j2-16]+s0+w[j2-7]+s1)>>>0;
-    }
-    var a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
-    for(var k=0;k<64;k++){
-      var S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0;
-      var ch=((e&f)^((~e)&g))>>>0;
-      var t1=(h+S1+ch+_SHA_K[k]+w[k])>>>0;
-      var S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0;
-      var mj=((a&bb)^(a&c)^(bb&c))>>>0;
-      var t2=(S0+mj)>>>0;
-      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=bb; bb=a; a=(t1+t2)>>>0;
-    }
-    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+bb)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
-    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
-  }
-  return H.map(function(x){ return ('00000000'+x.toString(16)).slice(-8); }).join('');
-}
-function stockCoverage(){
-  if(typeof STOCK==='undefined'||!STOCK||!STOCK.sha) return null;
-  var fams={},n=0,nofam=0;
-  for(var k in STOCK.sha){ if(!STOCK.sha.hasOwnProperty(k)) continue; n++; var f=STOCK.sha[k].fam||''; if(f) fams[f]=1; else nofam++; }
-  return {files:n,families:Object.keys(fams).length,noFamily:nofam};
-}
-function stockCoverLine(){
-  var c=stockCoverage(); if(!c) return '';
-  var en=(typeof LANG!=='undefined'&&LANG==='en');
-  return ' · <span class="dim">'+(en?('known originals: <b>'+c.files+'</b> files · families we can name: <b>'+c.families+'</b> · no family: <b>'+c.noFamily+'</b>'):
-    ('أصول معروفة: <b>'+c.files+'</b> ملف · عائلات نعرف نسميها: <b>'+c.families+'</b> · بدون عائلة: <b>'+c.noFamily+'</b>'))+'</span>';
-}
-function stockStatus(){
-  if(typeof STOCK==='undefined'||!state.bytes||!state.bytes.length) return null;
-  var h; try{ h=sha256hex(state.bytes); }catch(e){ return null; }
-  var e2=STOCK.sha[h];
-  var sc=null; try{ sc=medcScan(); }catch(x){}
-  if(e2){
-    var dmg=sc?(sc.damaged||[]).length:0;
-    return {s:'orig',sha:h,txt:(e2.sw?('ملف أصلي معروف — SW '+e2.sw):'ملف أصلي معروف (من البصمة)')+(dmg?(' · بس فيه '+dmg+' بلوك تالف'):'')};
-  }
-  var sw=''; try{ if(sc&&sc.blocks&&sc.blocks.length) sw=sc.blocks[0].sw||''; }catch(x2){}
-  var cand=sw&&STOCK.sw[sw]?STOCK.sw[sw]:null;
-  if(cand&&cand.length){
-    var diffs=[];
-    try{
-      var badBy={};
-      (sc.rows||[]).forEach(function(r){ if(!r.v.ok) badBy[r.blk.bs]=1; });
-      Object.keys(badBy).forEach(function(o){ diffs.push(+o); });
-    }catch(x3){}
-    diffs.sort(function(a,b){return a-b;});
-    return {s:'diff',sha:h,txt:'مش أصلي — فيه اختلاف عن الأصل المعروف لنفس السوفت'+(diffs.length?(' · بلوكات مختلفة: '+diffs.map(function(o){return '0x'+('00000'+o.toString(16).toUpperCase()).slice(-5);}).join('، ')):'')};
-  }
-  return {s:'unknown',sha:h,txt:'مش معروف'};
-}
-
-/* ---- واجهة MEDC17 ---- */
 var medcMsgOverride='';
-function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
 function renderMedc(){
   var card=$('#medcCard'); if(!card) return;
   if(!state.bytes){ card.style.display='none'; return; }
   var sc=medcScan();
   var noblk=!sc.blocks.length&&!sc.damaged.length&&!sc.reserved.length&&!(sc.data&&sc.data.length);
-  if(noblk&&!sc.hits){ card.style.display='none'; return; }
+  if(noblk&&!sc.hits){
+    /* مفيش حاوية MEDC17، بس ممكن التوكن يقول لنا العائلة — بنعرضها قراءة فقط */
+    var tl=famTokenLine();
+    /* بنعرض السطر لو هو المعلومة الوحيدة اللي عندنا عن الملف: عائلة معروفة، تعارض،
+       أو «مفيش علامة عائلة» لملف مفيهوش تعريف خرايط. ملف متعرّف عليه بتعريف مش محتاج السطر ده. */
+    if(tl && (!state.defImg || /عائلة معروفة|أكتر من عائلة/.test(tl))){
+      card.style.display='';
+      card.innerHTML='<div><b>تعريف الملف</b><div class="dim" style="font-size:12px;margin-top:2px">'+fmtMB(state.bytes.length)+' · مفيش حاوية MEDC17 في الملف</div>'+tl+'</div>';
+      return;
+    }
+    card.style.display='none'; return;
+  }
   if(noblk){
     card.style.display='';
     card.innerHTML='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+
@@ -5117,7 +5061,8 @@ function renderMedc(){
      ' · اللي اتحقق منه عندنا: '+verifiedNames()+' — والباقي قراءة وتحقق بس');
   var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
     '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sumTxt+'</div>'+
-    '<div class="'+(famEv?'dim':'warn')+'" id="medcGate" style="font-size:12px;margin-top:2px">'+gateTxt+'</div></div>'+
+    '<div class="'+(famEv?'dim':'warn')+'" id="medcGate" style="font-size:12px;margin-top:2px">'+gateTxt+'</div>'+
+    famTokenLine()+'</div>'+
     '<button class="btn" id="btnMedcFix" type="button"'+fixDis+'>'+fixLbl+'</button></div>';
   h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
      '<tr><th>البلوك</th><th class="medcType">النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
@@ -5230,6 +5175,154 @@ window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, defStats:defStats, findMap
 if(!serialSupported()){
   $('#obdStatus').innerHTML='<span class="dim">Web Serial مش متاح في المتصفح ده — افتح بكرووم أو إيدج</span>';
 }
+/* ===== استرجاع الدوال المفقودة بعد حادثة الحذف (مرجعها 3.5.7) ===== */
+function famOf(b){
+  var hits=[];
+  for(var k=0;k<_FAMS.length;k++){
+    var o=_idxB(b,_pat(_FAMS[k][0]),0);
+    if(o>=0) hits.push({fam:_FAMS[k][1],key:_FAMS[k][0],tok:_asc(b,Math.max(0,o-1),26).replace(/[.]+$/,'')});
+  }
+  if(!hits.length) return {fam:'',key:'',tok:''};
+  var fams=[]; hits.forEach(function(h){ if(fams.indexOf(h.fam)<0) fams.push(h.fam); });
+  if(fams.length>1){
+    /* أكتر من عائلة في نفس الملف: نخلي الأكثر تحديدًا بس لو التاني جزء منه (MED17.5.20 ضد MED17.5).
+       لو عائلتين مختلفتين فعلًا (EDC17 وMED17) يبقى «مش متحددة» — مش نختار واحدة وخلاص. */
+    var top=fams.slice().sort(function(a,b){return b.length-a.length;})[0];
+    var diff=fams.filter(function(f){return f!==top && top.indexOf(f)<0;});
+    if(diff.length) return {fam:'',key:'',tok:'',ambiguous:true,cands:fams};
+    for(var h=0;h<hits.length;h++) if(hits[h].fam===top) return hits[h];
+  }
+  return hits[0];
+}
+
+function ecuIdentity(){
+  var id={kind:'none'};
+  try{
+    if(state.bytes){
+      var sc=MEDC17.scan(state.bytes);
+      if(sc.blocks.length){
+        var b0=sc.blocks[0];
+        for(var bi=1;bi<sc.blocks.length;bi++) if(sc.blocks[bi].size>b0.size) b0=sc.blocks[bi];
+        id={kind:'container', sw:cleanAscii(b0.sw), ds:cleanAscii(b0.dataset),
+            size:state.bytes.length, blocks:sc.blocks.length,
+            structs:sc.rows.length, valid:sc.rows.filter(function(r){return r.v.ok===true;}).length,
+            damaged:sc.damaged.length, types:sc.blocks.map(function(b){return b.type;}),
+            dataBlocks:(sc.data?sc.data.length:0),
+            anchors:(function(){try{return anchorsOf(state.bytes);}catch(e){return {n:0,first:-1};}})(),
+            fam:(function(){try{return famOf(state.bytes);}catch(e){return {fam:'',tok:''};}})()};
+        return id;
+      }
+    }
+    if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
+    if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
+  }catch(e){}
+  return id;
+}
+
+function updateH1Sub(){
+  var el=$('#h1sub'); if(!el) return;
+  var en=(typeof LANG!=='undefined'&&LANG==='en');
+  var id=ecuIdentity(), txt;
+  if(id.kind==='container'){
+    var famTxt=(id.fam&&id.fam.fam)?(id.fam.fam):(en?'family not determined':'العائلة مش متحددة من الملف');
+    var anTxt=(id.anchors&&id.anchors.n)?((en?'anchors ':'أنكور ')+id.anchors.n+(id.anchors.first>=0?(' @0x'+hex(id.anchors.first,4).toUpperCase()):'')):'';
+    txt=(en?'Bosch container':'حاوية Bosch')+' · SW '+(id.sw||'—')+
+        (id.ds?' · DS '+id.ds:'')+' · '+famTxt+(anTxt?' · '+anTxt:'')+' · '+fmtMB(id.size)+' · '+
+        (en?(id.blocks+' blocks / '+id.structs+' structs'):((id.blocks+(id.dataBlocks||0))+' بلوك / '+id.structs+' بنية'));
+  }else if(id.kind==='me7'){
+    var fam=(state.defImg&&state.defImg.fam)?state.defImg.fam:(en?'Bosch ME7':'Bosch ME7');
+    txt=fam+' · '+id.part+' '+id.sw;
+  }else if(id.kind==='unknown'){
+    txt=(en?'Unrecognised file':'ملف مش متعرّف عليه')+' · '+fmtMB(id.size);
+  }else{
+    txt=(en?'ECU file editor + checksums':'محرر ملفات ECU + بصمات');
+  }
+  try{var _st=stockStatus(); if(_st&&state.bytes) txt=txt+' · '+_st.txt;}catch(e2){}
+  el.textContent=txt;
+}
+
+function sha256hex(b){
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var l=b.length, pad=l+9, n=Math.ceil(pad/64)*64, m=new Uint8Array(n);
+  m.set(b); m[l]=0x80;
+  var hi=Math.floor(l/536870912), lo=(l*8)>>>0;
+  m[n-8]=(hi>>>24)&255; m[n-7]=(hi>>>16)&255; m[n-6]=(hi>>>8)&255; m[n-5]=hi&255;
+  m[n-4]=(lo>>>24)&255; m[n-3]=(lo>>>16)&255; m[n-2]=(lo>>>8)&255; m[n-1]=lo&255;
+  var w=new Uint32Array(64);
+  function rr(x,c){ return ((x>>>c)|(x<<(32-c)))>>>0; }
+  for(var i=0;i<n;i+=64){
+    for(var j=0;j<16;j++) w[j]=((m[i+j*4]<<24)|(m[i+j*4+1]<<16)|(m[i+j*4+2]<<8)|m[i+j*4+3])>>>0;
+    for(var j2=16;j2<64;j2++){
+      var s0=(rr(w[j2-15],7)^rr(w[j2-15],18)^(w[j2-15]>>>3))>>>0;
+      var s1=(rr(w[j2-2],17)^rr(w[j2-2],19)^(w[j2-2]>>>10))>>>0;
+      w[j2]=(w[j2-16]+s0+w[j2-7]+s1)>>>0;
+    }
+    var a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(var k=0;k<64;k++){
+      var S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0;
+      var ch=((e&f)^((~e)&g))>>>0;
+      var t1=(h+S1+ch+_SHA_K[k]+w[k])>>>0;
+      var S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0;
+      var mj=((a&bb)^(a&c)^(bb&c))>>>0;
+      var t2=(S0+mj)>>>0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=bb; bb=a; a=(t1+t2)>>>0;
+    }
+    H[0]=(H[0]+a)>>>0; H[1]=(H[1]+bb)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+  }
+  return H.map(function(x){ return ('00000000'+x.toString(16)).slice(-8); }).join('');
+}
+
+function stockCoverage(){
+  if(typeof STOCK==='undefined'||!STOCK||!STOCK.sha) return null;
+  var fams={},n=0,nofam=0;
+  for(var k in STOCK.sha){ if(!STOCK.sha.hasOwnProperty(k)) continue; n++; var f=STOCK.sha[k].fam||''; if(f) fams[f]=1; else nofam++; }
+  return {files:n,families:Object.keys(fams).length,noFamily:nofam};
+}
+
+function stockCoverLine(){
+  var c=stockCoverage(); if(!c) return '';
+  var en=(typeof LANG!=='undefined'&&LANG==='en');
+  return ' · <span class="dim">'+(en?('known originals: <b>'+c.files+'</b> files · families we can name: <b>'+c.families+'</b> · no family: <b>'+c.noFamily+'</b>'):
+    ('أصول معروفة: <b>'+c.files+'</b> ملف · عائلات نعرف نسميها: <b>'+c.families+'</b> · بدون عائلة: <b>'+c.noFamily+'</b>'))+'</span>';
+}
+
+function stockStatus(){
+  if(typeof STOCK==='undefined'||!state.bytes||!state.bytes.length) return null;
+  var h; try{ h=sha256hex(state.bytes); }catch(e){ return null; }
+  var e2=STOCK.sha[h];
+  var sc=null; try{ sc=medcScan(); }catch(x){}
+  if(e2){
+    var dmg=sc?(sc.damaged||[]).length:0;
+    return {s:'orig',sha:h,txt:(e2.sw?('ملف أصلي معروف — SW '+e2.sw):'ملف أصلي معروف (من البصمة)')+(dmg?(' · بس فيه '+dmg+' بلوك تالف'):'')};
+  }
+  var sw=''; try{ if(sc&&sc.blocks&&sc.blocks.length) sw=sc.blocks[0].sw||''; }catch(x2){}
+  var cand=sw&&STOCK.sw[sw]?STOCK.sw[sw]:null;
+  if(cand&&cand.length){
+    var diffs=[];
+    try{
+      var badBy={};
+      (sc.rows||[]).forEach(function(r){ if(!r.v.ok) badBy[r.blk.bs]=1; });
+      Object.keys(badBy).forEach(function(o){ diffs.push(+o); });
+    }catch(x3){}
+    diffs.sort(function(a,b){return a-b;});
+    return {s:'diff',sha:h,txt:'مش أصلي — فيه اختلاف عن الأصل المعروف لنفس السوفت'+(diffs.length?(' · بلوكات مختلفة: '+diffs.map(function(o){return '0x'+('00000'+o.toString(16).toUpperCase()).slice(-5);}).join('، ')):'')};
+  }
+  return {s:'unknown',sha:h,txt:'مش معروف'};
+}
+
+function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
+
+/* ===== إعادة ربط ما بعد التحميل (كانت اتشالت في حادثة الحذف) ===== */
+(function(){
+  var prev=window.__afterLoad;
+  window.__afterLoad=function(){
+    if(prev){ try{ prev(); }catch(e){} }
+    try{ updateH1Sub(); renderMedc(); }catch(e){}
+    try{ xdfWire(); }catch(e){}
+  };
+})();
+
 })();
 </script>
 </body>
