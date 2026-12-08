@@ -133,6 +133,7 @@ tr.liveok td{background:#0d2114}
         <button class="btn" id="btnRevertHome">رجّع الأصل</button>
         <span class="dim" id="dirtyFlag"></span>
       </div>
+      <p class="note" style="margin:10px 0 0"><b>مهم:</b> البرنامج بيتأكد إن الملف <b>متسق</b> (الـchecksum مظبوط) — مش إن التعديل <b>آمن</b> على موتور معيّن. التعديل الغلط ممكن يضر الموتور حتى لو الملف متسق.</p>
       <div id="saveMsg" class="note" style="margin-top:10px"></div>
     </div>
 
@@ -166,6 +167,10 @@ tr.liveok td{background:#0d2114}
         <button class="btn pri" id="btnSave" disabled>احفظ ملف معدّل</button>
         <button class="btn" id="btnRevert" disabled>رجّع للأصل</button>
         <span class="dim" id="dirtyFlagAdv"></span>
+      </div>
+      <p class="note" style="margin:10px 0 0"><b>مهم:</b> «الفحوصات سليمة» معناها إن الملف <b>متسق</b>، مش إن التعديل <b>آمن</b> على موتور معيّن. أي تعديل مسؤوليته على اللي بيعمله.</p>
+      <div class="row" style="margin-top:10px">
+        <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="allowUnknown"> اسمح بتعديل وحفظ ملف مش متعرّف عليه (مسؤوليتك)</label>
       </div>
     </div>
     <div class="card" id="saveCard" style="display:none">
@@ -311,6 +316,11 @@ tr.liveok td{background:#0d2114}
       </table>
       <p class="note" style="margin-bottom:0">يعني: البرنامج بيجهّز الملف ويحسب الـchecksum، والفلاشر هو اللي بيكلم العربية. الـELM327 <b>مش</b> بيعرف يقرا أو يكتب الفلاش، ومتستخدمهوش للغرض ده.</p>
     </div>
+    <div class="card" style="border-color:#a33">
+      <h2>اقرا ده الأول</h2>
+      <p class="note" style="margin-top:0"><b>البرنامج ده مش أداة فلاش.</b> هو بيجهّز ملف ويعمل حساباته، والفلاش على العربية بيتم بأداة تانية، ومسؤوليته على المستخدم.</p>
+      <p class="note" style="margin-bottom:0"><b>«الفحوصات سليمة» معناها إن الملف متسق</b> (الـchecksum مظبوط) — <b>مش</b> إن التعديل آمن على موتور معيّن. ممكن تعديل يكون متسق تمامًا ويضر الموتور. راجع أي تعديل مع حد فاهم قبل الفلاش.</p>
+    </div>
     <div class="card">
       <h2>إيه اللي بيشتغل على إيه</h2>
       <table>
@@ -322,6 +332,7 @@ tr.liveok td{background:#0d2114}
         <tr><td>خرايط بالاسم على ملفك 4Z7907551E</td><td class="warn">مفيش تعريف مفتوح للصورة دي — العنوان اليدوي شغال</td></tr>
         <tr><td>OBD: أعطال + داتا لايف + VIN</td><td class="warn">الكود جاهز، محتاج كابل عندك للتأكيد</td></tr>
         <tr><td>قراءة/كتابة الفلاش على العربية</td><td class="bad">مش هنا — محتاج فلاشر</td></tr>
+        <tr><td>أمان التعديل على موتور معيّن</td><td class="bad">مش من مسؤولية البرنامج — بيتأكد من الاتساق بس</td></tr>
       </table>
     </div>
     <div class="card">
@@ -765,7 +776,7 @@ var DTC_P0="P0001|Fuel Volume Regulator A Control Circuit/Open;P0002|Fuel Volume
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
-var state={bytes:null,orig:null,plan:null,name:'',dirty:false};
+var state={bytes:null,orig:null,plan:null,name:'',dirty:false,allowUnknown:false};
 
 /* tabs */
 document.querySelectorAll('nav button').forEach(function(b){
@@ -825,9 +836,6 @@ function renderFile(){
   $('#ckTable').innerHTML=html;
   $('#ckCard').style.display='';
 
-  var canSave=!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram);
-  $('#btnSave').disabled=!canSave;
-  $('#btnSaveHome').disabled=!canSave;
   $('#btnRevert').disabled=false;
   $('#btnRevertHome').disabled=false;
   $('#saveMsg').innerHTML='';
@@ -841,6 +849,19 @@ function renderFile(){
   curMap=null; $('#mapEditCard').style.display='none';
   renderDefs();
   renderHome();
+  updateSaveState();
+}
+
+function updateSaveState(){
+  if(!state.bytes||!state.plan) return;
+  var id=ECU.identify(state.bytes);
+  var known=!!state.defImg;
+  var canSave=!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown);
+  $('#btnSave').disabled=!canSave;
+  $('#btnSaveHome').disabled=!canSave;
+  if(!canSave && !known && !state.allowUnknown){
+    $('#saveMsg').innerHTML='<span class="warn">الملف ده مش متعرّف عليه بقيم مسماة — للقراءة بس.</span> لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم.';
+  }
 }
 
 function updateDirty(){
@@ -911,7 +932,7 @@ function renderHome(){
   HOT.forEach(function(it,i){
     var m=findMap(it.id);
     if(!m){
-      html+='<div class="valrow off"><label>'+it.label+'</label><div class="valbox">مش موجود في التعريف المفتوح للملف ده</div></div>';
+      html+='<div class="valrow off"><label>'+it.label+'</label><div class="valbox"><span class="livetag dim">معطّلة</span> مش موجود في تعريف متحقق للملف ده</div></div>';
       return;
     }
     any=true;
@@ -940,6 +961,10 @@ function renderHome(){
   });
 }
 
+$('#allowUnknown').onchange=function(){
+  state.allowUnknown=this.checked;
+  if(state.bytes) updateSaveState();
+};
 $('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
 $('#btnRevertHome').onclick=function(){ $('#btnRevert').click(); };
 $('#btnFetchStockHome').onclick=function(){ $('#btnFetchStock').click(); };
@@ -987,7 +1012,7 @@ $('#btnSave').onclick=function(){
   lines.push('بايتات الـchecksum اللي اتصلحت: '+changed);
 
   var name=state.name.replace(/\.(bin|ori|hex)$/i,'');
-  var outName=name+'_modified.bin';
+  var outName=name+'_bench-review.bin';
   var blob=new Blob([work],{type:'application/octet-stream'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=outName;
@@ -998,7 +1023,7 @@ $('#btnSave').onclick=function(){
   lines.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
   $('#saveLog').textContent=lines.join('\n');
   $('#saveCard').style.display='';
-  $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(outName)+'</span> — ده الملف اللي تكتبه على العربية بالفلاشر. الأصل زي ما هو.';
+  $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(outName)+'</span> — نسخة للمراجعة على البنش. الملف ده متسق (حساباته مظبوطة)، لكن مسؤولية إنه يتحط على عربية على اللي بيفلش. الأصل زي ما هو.';
   updateDirty();
 };
 
