@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متابعة الغياب — عيادة النيل</title>
+<meta name="description" content="تقرير الغياب لكل طبيب وإعادة الحجز.">
+<meta name="theme-color" content="#f2f7fa">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.SEED_DOCTORS = [{"id": "D-1", "name": "د. هالة منصور", "spec": "باطنة", "fee": 300, "days": "السبت والثلاثاء والخميس", "room": "عيادة 1"}, {"id": "D-2", "name": "د. شريف عبد العال", "spec": "أطفال", "fee": 250, "days": "الحد والاثنين والأربع", "room": "عيادة 2"}, {"id": "D-3", "name": "د. نهى كامل", "spec": "أسنان", "fee": 400, "days": "الثلاثاء والخميس والسبت", "room": "عيادة 3"}];</script>
+<script>window.SEED_PATIENTS = [{"code": "P-101", "name": "سعاد عبد الحميد", "age": 54, "gender": "أنثى", "phone": "0100 344 7712", "doc": "D-1", "visits": [{"date": "2026-11-18", "dx": "ارتفاع ضغط الدم", "rx": "كونكور 5 مجم — قرص صباحًا", "fee": 300}, {"date": "2026-09-02", "dx": "متابعة تحاليل السكر", "rx": "ميتفورمين 500 — قرص بعد الغدا", "fee": 300}]}, {"code": "P-102", "name": "ياسين محمود رشدي", "age": 7, "gender": "ذكر", "phone": "0111 220 9981", "doc": "D-2", "visits": [{"date": "2026-11-25", "dx": "نزلة معوية حادة", "rx": "أموكسيل شراب 250 — 5 مل كل 8 ساعات", "fee": 250}]}, {"code": "P-103", "name": "هند سمير الجندي", "age": 31, "gender": "أنثى", "phone": "0128 665 4430", "doc": "D-3", "visits": [{"date": "2026-11-30", "dx": "تسوس ضرس علوي يمين", "rx": "حشو ضرس + مسكن عند اللزوم", "fee": 400}]}, {"code": "P-104", "name": "عبد الرحمن فتحي", "age": 45, "gender": "ذكر", "phone": "0106 771 2299", "doc": "D-1", "visits": [{"date": "2026-10-14", "dx": "التهاب شعبي", "rx": "زيثروماكس 500 — 3 أيام", "fee": 300}]}, {"code": "P-105", "name": "مريم عمرو شلبي", "age": 24, "gender": "أنثى", "phone": "0109 552 1188", "doc": "D-3", "visits": [{"date": "2026-11-11", "dx": "تنظيف جير", "rx": "تنظيف + غرغرة مطهرة", "fee": 400}]}, {"code": "P-106", "name": "سيد إبراهيم الغزالي", "age": 62, "gender": "ذكر", "phone": "0122 908 3344", "doc": "D-1", "visits": [{"date": "2026-11-20", "dx": "متابعة ضغط وسكر", "rx": "استمرار العلاج + تحليل تراكمي بعد شهر", "fee": 300}]}, {"code": "P-107", "name": "ليلى حسن النجار", "age": 4, "gender": "أنثى", "phone": "0114 330 7766", "doc": "D-2", "visits": [{"date": "2026-11-28", "dx": "حرارة وارتفاع بالحلق", "rx": "باراسيتامول شراب + مضاد حيوي 5 أيام", "fee": 250}]}, {"code": "P-108", "name": "أحمد صابر الديب", "age": 38, "gender": "ذكر", "phone": "0101 887 6655", "doc": "D-1", "visits": []}, {"code": "P-109", "name": "نجلاء محمود الشامي", "age": 29, "gender": "أنثى", "phone": "0115 442 9900", "doc": "D-3", "visits": [{"date": "2026-11-05", "dx": "خلع ضرس عقل", "rx": "مضاد حيوي + كمادات باردة", "fee": 400}]}, {"code": "P-110", "name": "طه عبد الله مرسي", "age": 51, "gender": "ذكر", "phone": "0100 663 1122", "doc": "D-1", "visits": [{"date": "2026-10-30", "dx": "آلام بالركبة", "rx": "مسكن + فيتامين د", "fee": 300}]}];</script>
+<script>window.SEED_APPTS = [{"id": "A-1", "code": "P-101", "doc": "D-1", "time": "09:30", "status": "وصل"}, {"id": "A-2", "code": "P-104", "doc": "D-1", "time": "10:00", "status": "وصل"}, {"id": "A-3", "code": "P-108", "doc": "D-1", "time": "10:30", "status": "في الانتظار"}, {"id": "A-4", "code": "P-106", "doc": "D-1", "time": "11:00", "status": "مؤكد"}, {"id": "A-5", "code": "P-102", "doc": "D-2", "time": "09:45", "status": "في الانتظار"}, {"id": "A-6", "code": "P-107", "doc": "D-2", "time": "10:15", "status": "ما جاش"}, {"id": "A-7", "code": "P-103", "doc": "D-3", "time": "11:30", "status": "مؤكد"}, {"id": "A-8", "code": "P-105", "doc": "D-3", "time": "12:00", "status": "ملغي"}];</script>
+<script>window.SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00"];</script>
+<script src="store.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f2f7fa;color:#0e1c26;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(242,247,250,.97);backdrop-filter:blur(10px);border-bottom:1px solid #dbe5ec}
+.topin{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px}
+.logo span{color:#0f5f7a}
+.nav{display:flex;gap:14px;font-size:13.5px;color:#42596a;margin-inline-start:auto;flex-wrap:wrap}
+.nav a.on{color:#0f5f7a;font-weight:800}
+h1{font-size:clamp(21px,5vw,30px);margin:20px 0 6px;font-weight:900;letter-spacing:-.3px}
+h2{font-size:16px;margin:0 0 10px}
+.sub{color:#42596a;margin:0 0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 8px}
+.kpi{background:#ffffff;border:1px solid #dbe5ec;border-radius:14px;padding:14px}
+.kpi .t{font-size:12.5px;color:#8199a8}
+.kpi .v{font-size:22px;font-weight:900;margin-top:2px}
+.box{background:#ffffff;border:1px solid #dbe5ec;border-radius:14px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 6px;border-bottom:1px solid #dbe5ec;text-align:start;white-space:normal}
+th{color:#8199a8;font-size:12px;font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.pill.ok{background:#e6f4ec;color:#1d7a4d}
+.pill.warn{background:#fdf1e3;color:#b45309}
+.pill.bad{background:#fbeae6;color:#a5391b}
+.pill.info{background:#eceaf7;color:#5b4b9a}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{border:1px solid #dbe5ec;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:13px;color:#42596a;cursor:pointer}
+.chip.on{background:#0f5f7a;color:#fff;border-color:#0f5f7a}
+input,select,textarea{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid #dbe5ec;border-radius:9px;padding:8px 10px;color:#0e1c26;outline:none}
+input[type=search]{flex:1;min-width:160px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#0f5f7a;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#0e1c26;border:1px solid #dbe5ec}
+.btn.sm{padding:7px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#8199a8;margin-bottom:4px}
+.field input,.field select{width:100%}
+.note{font-size:12.5px;color:#8199a8}
+.empty{text-align:center;color:#8199a8;padding:28px 0}
+footer{margin-top:26px;border-top:1px solid #dbe5ec;padding:18px 0 30px;color:#8199a8;font-size:12.5px}
+footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.msg{font-size:13px;font-weight:700;color:#1d7a4d;min-height:20px}
+.slist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.scard{display:block;background:#fff;border:1px solid #dbe5ec;border-radius:14px;padding:12px 14px;color:inherit}
+.scard .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.scard b{font-size:15px}
+.scard .meta{display:flex;gap:8px;color:#8199a8;font-size:12px;margin-bottom:8px}
+.scard .meta span{background:#eef4f7;border-radius:8px;padding:2px 8px}
+.scard .sm{font-size:12.5px;color:#42596a;display:flex;justify-content:space-between;gap:8px}
+.appt{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #dbe5ec}
+.appt .who{font-weight:700}
+.appt .t{font-weight:900;color:#0f5f7a}
+.stbtns{display:flex;gap:5px;flex-wrap:wrap}
+.stbtns button{border:1px solid #dbe5ec;background:#fff;border-radius:8px;padding:5px 9px;font-family:inherit;font-size:12px;cursor:pointer;color:#42596a}
+.stbtns button.on{background:#0f5f7a;color:#fff;border-color:#0f5f7a;font-weight:800}
+.visit{border:1px solid #dbe5ec;border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdfe}
+.visit .d{font-size:12px;color:#8199a8}
+.visit b{display:block;margin:2px 0 4px}
+.visit .rx{font-size:13px;color:#42596a}
+.big{font-size:26px;font-weight:900}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="index.html">عيادة <span>النيل</span></a>
+  <nav class="nav">
+    <a href="index.html">الرئيسية</a>
+    <a href="appointments.html">المواعيد</a>
+    <a href="patients.html">المرضى</a>
+    <a href="doctors.html">الأطباء</a>
+    <a href="noshow.html" class="on">متابعة الغياب</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>متابعة الغياب</h1>
+<p class="sub">مين ما جاش، ونسبة الغياب لكل طبيب — وأعد حجز الموعد من نفس الصفحة.</p>
+<div class="kpis">
+  <div class="kpi"><div class="t">مواعيد النهاردة</div><div class="v">8</div></div>
+  <div class="kpi"><div class="t">ما جاش</div><div class="v" style="color:#a5391b">1</div></div>
+  <div class="kpi"><div class="t">نسبة الغياب</div><div class="v">12%</div></div>
+</div>
+<div class="box">
+  <h2>الغياب لكل طبيب</h2>
+  <table><thead><tr><th>الطبيب</th><th>مواعيد</th><th>غياب</th><th>النسبة</th></tr></thead>
+  <tbody><tr><td class="wrap-cell">د. هالة منصور</td><td>4</td><td>0</td><td><b>0%</b></td></tr><tr><td class="wrap-cell">د. شريف عبد العال</td><td>2</td><td>1</td><td><b>50%</b></td></tr><tr><td class="wrap-cell">د. نهى كامل</td><td>2</td><td>0</td><td><b>0%</b></td></tr></tbody></table>
+</div>
+<div class="box">
+  <h2>محتاجين مكالمة النهاردة</h2>
+  <table><thead><tr><th>الساعة</th><th>المريض</th><th>الطبيب</th><th></th></tr></thead>
+  <tbody><tr><td>10:15</td><td class="wrap-cell"><a href="patient.html?code=P-107">ليلى حسن النجار</a></td><td class="wrap-cell">د. شريف عبد العال</td><td><a class="btn sm ghost" href="book.html?code=P-107">أعد الحجز</a></td></tr></tbody></table>
+</div>
+</main>
+<footer><div class="wrap">
+  <div>عيادة النيل — نظام مواعيد وملفات مرضى. عرض تجريبي من ENG:Datrix، والبيانات محفوظة في المتصفح.</div>
+  <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
+</div></footer>
+</body></html>
