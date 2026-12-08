@@ -712,7 +712,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.1.7</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.1.8</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1293,6 +1293,7 @@ function fmtNum(v,prec){
 
 function hotEdit(i,inp){
   var it=HOT[i], m=findMap(it.id); if(!m) return;
+  if(m.inv){ inp.value=fmtNum(valAt(state.bytes,m.addr,orderOf(m))*m.f+(m.o||0),m.prec); return; }
   var fv=parseFloat(String(inp.value).replace(/[^0-9.\-]/g,''));
   if(isNaN(fv)) return;
   var raw=Math.round((fv-(m.o||0))/m.f);
@@ -1335,9 +1336,10 @@ function renderHome(){
     var txt=fmtNum(v,m.prec);
     var n=m.rows*m.cols;
     html+='<div class="valrow"><label>'+t(it.label,it.en)+'</label><div class="valbox">'+
-      '<input data-hot="'+i+'" value="'+esc(txt)+'" inputmode="decimal">'+
+      '<input data-hot="'+i+'" value="'+esc(txt)+'" inputmode="decimal"'+(m.inv?' disabled':'')+'>'+
       '<span class="unit">'+esc(t(it.unit,it.enu))+'</span>'+
-      (n>1?'<span class="dim">('+n+' خانة)</span>':'')+'</div></div>';
+      (n>1?'<span class="dim">('+n+' خانة)</span>':'')+
+      (m.inv?'<span class="dim">تعريف معكوس — للعرض بس</span>':'')+'</div></div>';
   });
   $('#valList').innerHTML=html;
   var vw=$('#valWarn');
@@ -1883,7 +1885,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.1.7';
+var APP_VERSION='2.1.8';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2418,14 +2420,14 @@ function axisVals(a,n,bits,f){
 function openMap(addr,rows,cols,order,dm){
   if(!state.bytes) return;
   if(addr<0||addr>=state.bytes.length){ alert('العنوان بره الملف'); return; }
-  curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null,ro:mapReadOnly()};
+  curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null,ro:false}; curMap.ro=mapReadOnly();
   sel.r0=null; sel.c0=null; sel.r1=null; sel.c1=null; chartRow=0;
   var metaLtr='0x'+hex(addr,5).toUpperCase()+' · '+rows+'×'+cols+' · ';
   if(dm){
     $('#mapTitle').textContent=dm.id;
     $('#mapMeta').innerHTML='<div>'+esc(dm.desc)+'</div>'+
       '<div class="mono" dir="ltr" style="text-align:right;margin-top:4px">'+metaLtr+esc(dm.units||'raw')+'</div>'+
-      (dm.inv?'<div class="warn" style="margin-top:4px">تعريف معكوس — القيمة المعروضة خام</div>':'');
+      (dm.inv?'<div class="warn" style="margin-top:4px">تعريف معكوس — للعرض بس لحد ما يبقى فيه تحويل متحقق</div>':'');
   }else{
     $('#mapTitle').textContent='جدول';
     $('#mapMeta').innerHTML='<div class="mono" dir="ltr" style="text-align:right">'+metaLtr+
@@ -3296,7 +3298,7 @@ function showExplain(dm){
   h+='<div class="expk">القيم في ملفك</div><div class="mono" dir="ltr" style="text-align:right">'+st.min+' – '+st.max+' (متوسط '+st.avg+' · '+st.n+' خلية)</div>';
   h+='<div class="expk">المدى الطبيعي</div><div class="dim">مفيش مدى مرجعي مكتوب في التعريف — اللي فوق ده قيم ملفك نفسه.</div>';
   h+='<div class="expk">لو زوّدت / قللت</div><div>'+esc(e.dir)+'</div>';
-  if(dm.inv) h+='<div class="warn" style="margin-top:8px">التعريف معكوس — القيمة المعروضة خام.</div>';
+  if(dm.inv) h+='<div class="warn" style="margin-top:8px">تعريف معكوس — للعرض بس لحد ما يبقى فيه تحويل متحقق، والتعديل مقفول.</div>';
   $('#expBody').innerHTML=h;
   $('#expListCard').style.display='none';
   $('#expCard').style.display='';
@@ -3313,7 +3315,7 @@ $('#btnExpOpen').onclick=function(){
 };
 
 /* ================= للعرض بس ================= */
-function mapReadOnly(){ return !(state.defImg&&state.defImg.verified)&&!state.allowUnknown; }
+function mapReadOnly(){ var inv=!!(curMap&&curMap.dm&&curMap.dm.inv); return inv||(!(state.defImg&&state.defImg.verified)&&!state.allowUnknown); }
 function mapMsg(txt,cls){
   var el=$('#mapMsg'); if(!el) return;
   el.innerHTML='<span class="'+(cls||'warn')+'">'+esc(txt)+'</span>';
@@ -3325,7 +3327,8 @@ function renderMapWarn(){
   var el=$('#mapWarn'); if(!el) return;
   var m=curMap, parts=[];
   if(!m){ el.style.display='none'; return; }
-  if(m.ro) parts.push('للعرض بس — التعريف مش متحقق، التعديل مقفول على الجدول ده.');
+  if(m.dm&&m.dm.inv) parts.push('تعريف معكوس — للعرض بس لحد ما يبقى فيه تحويل متحقق، والتعديل مقفول على الجدول ده.');
+  else if(m.ro) parts.push('للعرض بس — التعريف مش متحقق، التعديل مقفول على الجدول ده.');
   if(m.dm&&REV_IDS[m.dm.id]) parts.push('حد اللف: السقف الآمن '+Math.round(revCapRpm(m.dm))+' لفة/دقيقة (الأصل '+
     Math.round(revStockRpm(m.dm))+' + '+REV_MARGIN_RPM+'). تعديل حد اللف بيقصّر عمر الموتور، ومحتاج داتا لوج بعد التعديل.');
   if(m.dm&&REV_IDS[m.dm.id]) el.setAttribute('dir','rtl');
