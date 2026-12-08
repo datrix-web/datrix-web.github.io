@@ -769,7 +769,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.9.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.9.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2339,7 +2339,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.9.0';
+var APP_VERSION='3.9.1';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -5906,14 +5906,33 @@ function projRebuildOrig(work, log){
   for(var i=log.length-1;i>=0;i--){ (log[i].ch||[]).forEach(function(c){ if(c.off>=0&&c.off<o.length) o[c.off]=c.old; }); }
   return o;
 }
-function projSave(){
+/* ضغط داخلي من المتصفح نفسه (gzip) · مفيش أي مكتبة، وبيشتغل أوفلاين */
+function gzAvail(){ return (typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined'&&typeof Response!=='undefined'); }
+async function gzB64(u8){
+  if(!gzAvail()) return null;
+  try{
+    var cs=new CompressionStream('gzip'), w=cs.writable.getWriter();
+    w.write(u8); w.close();
+    var buf=await new Response(cs.readable).arrayBuffer();
+    return b64(new Uint8Array(buf));
+  }catch(e){ return null; }
+}
+async function unGzB64(str){
+  var cs=new DecompressionStream('gzip'), w=cs.writable.getWriter();
+  w.write(unb64(str)); w.close();
+  var buf=await new Response(cs.readable).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function projSave(){
   var st=$('#projState');
   if(!state.bytes||!state.orig){ if(st) st.innerHTML='<span class="warn">افتح ملف الأول.</span>'; return; }
   var a=projAll(), sha=jobOrigSha(), id=projCur();
   var rec={id:('p'+Date.now().toString(36)), label:($('#jobLabel')?$('#jobLabel').value:''),
     date:($('#jobDate')?$('#jobDate').value:''), family:jobFamily(), origName:state.name||'',
-    origSha:sha, size:state.orig.length, log:projLogFull(), work:b64(state.bytes),
+    origSha:sha, size:state.orig.length, log:projLogFull(), work:null, enc:'raw',
     at:new Date().toISOString(), nofile:false};
+  var rawP=b64(state.bytes), gzP=await gzB64(state.bytes);
+  if(gzP&&gzP.length<rawP.length){ rec.work=gzP; rec.enc='gzip'; } else { rec.work=rawP; rec.enc='raw'; }
   /* نفس المشروع الحالي بيتحدّث بس لو نفس الأصل — عربية تانية = مشروع جديد */
   var idx=-1, i;
   for(i=0;i<a.length;i++){ if(a[i].id===id&&a[i].origSha===sha){ idx=i; break; } }
@@ -5935,11 +5954,11 @@ function projSave(){
   if(!ok){ if(st) st.innerHTML='<span class="bad">مش قادر أحفظ على الجهاز · مساحة المتصفح مليانة. امسح مشروع قديم من اللستة أو احفظ المشروع كملف.</span>'; return; }
   projCurSet(rec.id);
   if(st) st.innerHTML= slim
-    ? '<span class="warn">اتحفظ الاسم والسجل بس · الملف نفسه أكبر من مساحة المتصفح. لما تفتح المشروع ده هتحتاج تختار الملف الأصلي.</span>'
-    : '<span class="ok">المشروع محفوظ على الجهاز ('+Math.round(rec.size/1024)+' كيلو للملف · '+projKb(projAll())+' كيلو للمشاريع كلها).</span>';
+    ? '<span class="bad">مساحة المتصفح مليانة · اتحفظ اسم المشروع وسجل التعديلات بس، والملف نفسه مش متحفظ. امسح مشروع قديم من اللستة أو احفظ المشروع كملف، وبعدها احفظ تاني.</span>'
+    : '<span class="ok">المشروع محفوظ على الجهاز ('+Math.round(rec.size/1024)+' كيلو للملف · '+Math.round((rec.work||'').length/1024)+' كيلو في التخزين'+(rec.enc==='gzip'?' مضغوطة':'')+' · '+projKb(projAll())+' كيلو للمشاريع كلها).</span>';
   renderProjects();
 }
-function projOpenById(id){
+async function projOpenById(id){
   var a=projAll(), rec=null, i, st=$('#projState');
   for(i=0;i<a.length;i++) if(a[i].id===id) rec=a[i];
   if(!rec) return;
@@ -5948,7 +5967,14 @@ function projOpenById(id){
     if(st) st.innerHTML='<span class="warn">المشروع ده محفوظ بالاسم والسجل بس · الملف نفسه مش محفوظ. افتح الأصل بـ«افتح ملف» والسجل هيتسجل من جديد.</span>';
     renderProjects(); return;
   }
-  var work=unb64(rec.work);
+  var work=null;
+  try{
+    work=(rec.enc==='gzip')?await unGzB64(rec.work):unb64(rec.work);
+  }catch(e){ work=null; }
+  if(!work||!work.length||(rec.size&&work.length!==rec.size)){
+    if(st) st.innerHTML='<span class="bad">الملف المحفوظ في المشروع مش قادر أقراه أو حجمه مش مطابق · المشروع موجود بالاسم والسجل، افتح الأصل من «افتح ملف».</span>';
+    renderProjects(); return;
+  }
   var orig=projRebuildOrig(work, rec.log||[]);
   var same=false;
   try{ same=(sha256hex(orig).slice(0,16)===rec.origSha); }catch(e){ same=false; }
