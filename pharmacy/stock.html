@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المخزون — صيدلية النيل</title>
+<meta name="description" content="مخزون الأصناف والصلاحيات.">
+<meta name="theme-color" content="#f2f8f6">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.SEED_ITEMS = [{"code": "PH-101", "name": "باراسيتامول 500 مجم", "form": "أقراص", "price": 25, "qty": 120, "exp": "2027-06-30", "batch": "B-4471"}, {"code": "PH-102", "name": "أوجمنتين 1 جم", "form": "أقراص", "price": 185, "qty": 34, "exp": "2027-02-28", "batch": "B-8812"}, {"code": "PH-103", "name": "كونكور 5 مجم", "form": "أقراص", "price": 95, "qty": 48, "exp": "2027-09-30", "batch": "B-2210"}, {"code": "PH-104", "name": "فيتامين د 50000", "form": "كبسولات", "price": 60, "qty": 26, "exp": "2026-12-31", "batch": "B-1190"}, {"code": "PH-105", "name": "أوميجا 3", "form": "كبسولات", "price": 140, "qty": 18, "exp": "2027-04-30", "batch": "B-3320"}, {"code": "PH-106", "name": "شراب كحة للأطفال", "form": "شراب", "price": 55, "qty": 22, "exp": "2026-12-20", "batch": "B-7745"}, {"code": "PH-107", "name": "قطرة عين مرطبة", "form": "قطرة", "price": 45, "qty": 9, "exp": "2027-01-31", "batch": "B-5561"}, {"code": "PH-108", "name": "مرهم مضاد حيوي", "form": "مرهم", "price": 38, "qty": 15, "exp": "2026-11-30", "batch": "B-9902"}, {"code": "PH-109", "name": "أنسولين قلم", "form": "حقن", "price": 320, "qty": 6, "exp": "2027-03-31", "batch": "B-6678"}, {"code": "PH-110", "name": "أموكسيسيلين 500", "form": "كبسولات", "price": 75, "qty": 40, "exp": "2027-07-31", "batch": "B-4409"}, {"code": "PH-111", "name": "محلول معالجة جفاف", "form": "أكياس", "price": 12, "qty": 60, "exp": "2027-08-31", "batch": "B-1123"}, {"code": "PH-112", "name": "كريم واقي شمس", "form": "كريم", "price": 210, "qty": 11, "exp": "2027-05-31", "batch": "B-8877"}];</script>
+<script src="store.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f2f8f6;color:#0d1f1c;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(242,248,246,.97);backdrop-filter:blur(10px);border-bottom:1px solid #dce8e3}
+.topin{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px}
+.logo span{color:#0b7a63}
+.nav{display:flex;gap:13px;font-size:13.5px;color:#3f5b55;margin-inline-start:auto;flex-wrap:wrap}
+.nav a.on{color:#0b7a63;font-weight:800}
+h1{font-size:clamp(21px,5vw,30px);margin:20px 0 6px;font-weight:900;letter-spacing:-.3px}
+h2{font-size:16px;margin:0 0 10px}
+.sub{color:#3f5b55;margin:0 0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 8px}
+.kpi{background:#ffffff;border:1px solid #dce8e3;border-radius:14px;padding:14px}
+.kpi .t{font-size:12.5px;color:#7f978f}
+.kpi .v{font-size:22px;font-weight:900;margin-top:2px}
+.box{background:#ffffff;border:1px solid #dce8e3;border-radius:14px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 6px;border-bottom:1px solid #dce8e3;text-align:start;white-space:normal}
+th{color:#7f978f;font-size:12px;font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.pill.ok{background:#e6f4ec;color:#1d7a4d}
+.pill.warn{background:#fdf1e3;color:#b45309}
+.pill.bad{background:#fbeae6;color:#a5391b}
+.pill.info{background:#e8f0f7;color:#1b5e8c}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{border:1px solid #dce8e3;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:13px;color:#3f5b55;cursor:pointer}
+.chip.on{background:#0b7a63;color:#fff;border-color:#0b7a63}
+input,select,textarea{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid #dce8e3;border-radius:9px;padding:8px 10px;color:#0d1f1c;outline:none}
+input[type=search]{flex:1;min-width:150px}
+textarea{width:100%;min-height:70px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#0b7a63;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#0d1f1c;border:1px solid #dce8e3}
+.btn.sm{padding:7px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#7f978f;margin-bottom:4px}
+.field input,.field select{width:100%}
+.note{font-size:12.5px;color:#7f978f}
+.empty{text-align:center;color:#7f978f;padding:28px 0}
+footer{margin-top:26px;border-top:1px solid #dce8e3;padding:18px 0 30px;color:#7f978f;font-size:12.5px}
+footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.msg{font-size:13px;font-weight:700;color:#1d7a4d;min-height:20px}
+.slist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.scard{display:block;background:#fff;border:1px solid #dce8e3;border-radius:14px;padding:12px 14px;color:inherit}
+.scard .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.scard b{font-size:15px}
+.scard .meta{display:flex;gap:8px;color:#7f978f;font-size:12px;margin-bottom:8px}
+.scard .meta span{background:#eef5f2;border-radius:8px;padding:2px 8px}
+.scard .sm{font-size:12.5px;color:#3f5b55;display:flex;justify-content:space-between;gap:8px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #dce8e3}
+.line b{font-weight:800}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid #dce8e3;background:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;color:#0d1f1c}
+.done{background:#eaf6ef;border:1px solid #b9dcc7;border-radius:14px;padding:16px;margin:12px 0}
+.done .code{font-size:20px;font-weight:900;color:#1d7a4d}
+.warnbox{background:#fdf6ec;border:1px solid #f0dcc0;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;color:#7a4a10}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="index.html">صيدلية <span>النيل</span></a>
+  <nav class="nav">
+    <a href="index.html">الرئيسية</a>
+    <a href="stock.html" class="on">المخزون</a>
+    <a href="rx.html">عدّاد الروشتة</a>
+    <a href="expiry.html">الصلاحية</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>المخزون</h1>
+<p class="sub">كل صنف وكميته وصلاحيته — واللي قرب ينتهي بيظهر بلونه على طول.</p>
+<div class="bar" id="forms"><button class="chip on" data-form="الكل">الكل</button><button class="chip" data-form="أقراص">أقراص</button><button class="chip" data-form="كبسولات">كبسولات</button><button class="chip" data-form="شراب">شراب</button><button class="chip" data-form="قطرة">قطرة</button><button class="chip" data-form="مرهم">مرهم</button><button class="chip" data-form="حقن">حقن</button><button class="chip" data-form="أكياس">أكياس</button><button class="chip" data-form="كريم">كريم</button></div>
+<div class="bar"><input type="search" id="q" placeholder="اسم الدوا أو الكود"><span class="note" id="found"></span></div>
+<div id="list" class="slist"></div>
+</main>
+<script>
+(function(){
+  var form='الكل';
+  function draw(){
+    var q=(document.getElementById('q').value||'').trim(), n=0, out='';
+    W.items().forEach(function(i){
+      if(form!=='الكل' && i.form!==form) return;
+      if(q && i.name.indexOf(q)<0 && i.code.toLowerCase().indexOf(q.toLowerCase())<0) return;
+      n++;
+      var s=W.st(i);
+      out+='<a class="scard" href="item.html?code='+i.code+'">'
+        +'<div class="row"><b>'+i.name+'</b><span class="pill '+s.k+'">'+s.label+'</span></div>'
+        +'<div class="meta"><span>'+i.form+'</span><span>'+i.code+'</span></div>'
+        +'<div class="sm"><span>متاح '+i.qty+'</span><span>'+W.money(i.price)+'</span></div>'
+        +'<div class="note">ينتهي '+W.fmt(i.exp)+' · دفعة '+i.batch+'</div></a>';
+    });
+    document.getElementById('list').innerHTML=out||'<p class="empty">مفيش نتايج.</p>';
+    document.getElementById('found').textContent=n+' صنف';
+  }
+  document.getElementById('forms').addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); });
+    form=b.dataset.form; draw();
+  });
+  document.getElementById('q').addEventListener('input',draw);
+  draw();
+})();
+</script>
+<footer><div class="wrap">
+  <div>صيدلية النيل — عرض تجريبي من ENG:Datrix. البيانات محفوظة في المتصفح، والوصفات للعرض فقط.</div>
+  <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
+</div></footer>
+</body></html>
