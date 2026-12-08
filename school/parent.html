@@ -86,8 +86,8 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 <main class="parent">
 <div class="head">
   <div class="n">مدرسة النيل — كشف ولي الأمر</div>
-  <h1>يوسف محمد الشاذلي</h1>
-  <div class="n">فصل 1/أ · ولي الأمر: محمد الشاذلي</div>
+  <h1 id="pnm">يوسف محمد الشاذلي</h1>
+  <div class="n" id="pcls">فصل 1/أ · ولي الأمر: محمد الشاذلي</div>
 </div>
 <div class="wrap">
 <div class="box">
@@ -117,7 +117,9 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 <script>
 (function(){
   var code=new URLSearchParams(location.search).get('code')||'S-101';
-  var rate=W.rate(code), f=W.fee(code), m=W.marks(code);
+  var rate=W.rate(code), f=W.fee(code), m=W.marks(code), stu=W.one(code);
+  if(stu){ document.getElementById('pnm').textContent=stu.name;
+    document.getElementById('pcls').textContent='فصل '+stu.cls+' · ولي الأمر: '+stu.parent; }
   document.getElementById('rate').textContent=rate+'%';
   document.getElementById('bar').style.width=rate+'%';
   document.getElementById('absline').textContent='غاب '+W.absCount(code)+' مرة من '+W.att(code).length+' يوم دراسي';
@@ -127,7 +129,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
       +'<span class="note">'+r.date+'</span><span class="pill '+k+'">'+r.status+'</span></div>';
   }).join('');
   document.getElementById('marks').innerHTML=m.map(function(v,i){
-    return '<tr><td>'+window.SUBJECTS[i]+'</td><td style="text-align:left"><b>'+v+'</b> / 20</td></tr>';
+    return '<tr><td>'+window.SUBJECTS[i]+'</td><td style="text-align:left"><span dir="ltr"><b>'+v+'</b> / 20</span></td></tr>';
   }).join('');
   document.getElementById('avgline').textContent='المتوسط العام '+W.avg(m)+' من 20';
   var rem=f.total-f.paid;
