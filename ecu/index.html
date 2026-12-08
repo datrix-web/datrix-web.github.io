@@ -782,7 +782,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.9.3</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.9.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2352,7 +2352,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.9.3';
+var APP_VERSION='3.9.5';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -6118,14 +6118,14 @@ function cmpPick(which){
 }
 function cmpSha(o){ try{ return o?cSha(o.bytes):''; }catch(e){ return ''; } }
 function cmpKnown(o){
-  try{ if(typeof STOCK==='undefined'||!o) return null; return STOCK.sha[cmpSha(o)]||null; }catch(e){ return null; }
+  try{ if(!o) return null; return {lib:libVerdict(cmpSha(o))}; }catch(e){ return null; }
 }
 function cmpPaint(){
   var a=CMPM.a,b=CMPM.b;
   var line=function(o,t){
     if(!o) return t+': لسه مش متحمّل.';
     var k=cmpKnown(o);
-    return t+': <b>'+cEsc(o.name)+'</b> · '+o.bytes.length+' بايت · sha256 <span class="mono">'+cmpSha(o).slice(0,20)+'…</span> · '+(k?('<b>أصل معروف'+(k.sw?(' SW '+cEsc(k.sw)):'')+'</b>'):'مش في بصمات الأصول المعروفة');
+    return t+': <b>'+cEsc(o.name)+'</b> · '+o.bytes.length+' بايت · sha256 <span class="mono">'+cmpSha(o).slice(0,20)+'…</span> · <b>'+cEsc(k&&k.lib?k.lib.txt:'—')+'</b>';
   };
   if(C$('#cmpFileA')) C$('#cmpFileA').innerHTML=line(a,'الأصلي');
   if(C$('#cmpFileB')) C$('#cmpFileB').innerHTML=line(b,'المعدّل');
@@ -6201,10 +6201,10 @@ function cmpRun(){
   var nreg=Object.keys(touched).length, pct=n?(diff*100/n):0;
   CMPM.res={n:n,diff:diff,runs:rows,nreg:nreg,pct:pct,regs:regs?{label:regs.label,unnamed:regs.unnamed,count:regs.list.length}:null};
   var ka=cmpKnown(a),kb=cmpKnown(b),verdict='';
-  if(ka&&kb) verdict='الاتنين مطابقين لأصول معروفة في البصمات'+(diff===0?' — مفيش فرق خالص.':' — وبرضه فيه فرق، يعني حد عدّل واحد منهم.');
-  else if(ka) verdict='الأصلي مطابق لأصل معروف'+(ka.sw?' SW '+cEsc(ka.sw):'')+' · المعدّل مش في البصمات — يعني ده ملف متعدّل، مش أصلي.';
-  else if(kb) verdict='المعدّل مطابق لأصل معروف'+(kb.sw?' SW '+cEsc(kb.sw):'')+' · الأصلي مش في البصمات.';
-  else verdict='مفيش واحد من الملفين في بصمات الأصول المعروفة — مش هقول إن ده أصلي.';
+  var ta=ka&&ka.lib?ka.lib.txt:'—', tb=kb&&kb.lib?kb.lib.txt:'—';
+  var ya=!!(ka&&ka.lib&&ka.lib.s==='yes'), yb=!!(kb&&kb.lib&&kb.lib.s==='yes');
+  if(ya&&yb) verdict='الاتنين مطابقين لملفات في مكتبة الأصول'+(diff===0?' — مفيش فرق خالص.':' — وبرضه فيه فرق، يعني واحد منهم على الأقل مش زي اللي في المكتبة.');
+  else verdict='الأصلي: '+ta+' · المعدّل: '+tb;
   var h='<div style="border:1px solid #30363d;border-radius:8px;padding:10px 12px">';
   h+='<div><b>'+diff+'</b> بايت مختلف من <b>'+n+'</b> ('+pct.toFixed(3)+'%) · <b>'+rows.length+'</b> مقطع · <b>'+nreg+'</b> منطقة متأثرة</div>';
   h+='<div class="note" style="margin-top:4px">'+verdict+'</div>';
@@ -6257,6 +6257,46 @@ function cmpReportHtml(){
   window.CMPAPI=api;
   (function hook(){ if(window.__dtx){ window.__dtx.cmp=api; } else { setTimeout(hook,40); } })();
 })();
+
+
+/* ===== فهرس مكتبة الأصول — تحميل عند الطلب ===== */
+var LIBIDX={state:'idle',map:null,err:'',n:0,url:'lib-index.json.gz',pending:null};
+function libState(){ return LIBIDX.state; }
+function libUse(j){
+  var m=new Map();
+  (j.e||[]).forEach(function(e){ m.set(e[0],{size:e[1],cls:e[2]}); });
+  LIBIDX.map=m; LIBIDX.n=m.size; LIBIDX.state='ready'; LIBIDX.pending=null; return m;
+}
+function libEnsure(){
+  if(LIBIDX.state==='ready') return Promise.resolve(LIBIDX.map);
+  if(LIBIDX.pending) return LIBIDX.pending;
+  LIBIDX.state='loading';
+  LIBIDX.pending=(async function(){
+    try{
+      var r=await fetch(LIBIDX.url,{cache:'force-cache'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var buf=new Uint8Array(await r.arrayBuffer());
+      var bytes=buf;
+      if(typeof DecompressionStream!=='undefined'){
+        var stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+      return libUse(JSON.parse(new TextDecoder().decode(bytes)));
+    }catch(e){
+      LIBIDX.state='error'; LIBIDX.err=String(e&&e.message||e); LIBIDX.pending=null; throw e;
+    }
+  })();
+  return LIBIDX.pending;
+}
+function libVerdict(sha){
+  if(LIBIDX.state==='idle'){ libEnsure().catch(function(){}); return {s:'wait',txt:'بجيب لستة المكتبة…'}; }
+  if(LIBIDX.state==='loading') return {s:'wait',txt:'بجيب لستة المكتبة…'};
+  if(LIBIDX.state==='error') return {s:'err',txt:'لستة المكتبة مش متحمّلة — مش هقول إن الملف في المكتبة'};
+  var e=LIBIDX.map.get(sha);
+  if(!e) return {s:'no',txt:'مش موجود في مكتبة الأصول ('+LIBIDX.n+' بصمة)'};
+  var cl={1:'مُعلَّم كملف أصلي في مصدره',2:'غير أصلي بحسب مصدره — معايرة مبنية في المشروع',3:'من مجموعة مجهولة المصدر'}[e.cls]||'من مجموعة مجهولة المصدر';
+  return {s:'yes',txt:'مطابق لملف في مكتبة الأصول · '+cl,cls:e.cls,cl:cl};
+}
 
 </script>
 <div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px">محرّك بصمات Siemens MS43 منقول من emdzej/ms43-wiki — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. إشعار الرخصة الكامل موجود في كود الصفحة. الملفات اللي اتحقق عليها المحرّك: ms4x-net/ms43 وأرشيف KAT.</div>
