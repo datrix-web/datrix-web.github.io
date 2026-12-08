@@ -723,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.5.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.5.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1153,13 +1153,14 @@ if(typeof DEFS_UNV!=="undefined"){DEFS=DEFS.concat(DEFS_UNV);}
 
 var DEF_XDF={"key":"8D0907551M-0002","items":[["16 bit KFZW load axis patch #1","FC 30 00 F2 FD 90 F9 F2","0x05F49",1,8,8,1,1.0,0.0,"-",0,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["16 bit KFZW load axis patch #2","00 42 76 F6","0x05F55",1,4,8,1,1.0,0.0,"-",0,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["Axis: Load (KFZW, 16bit) (HEX)","000C\r\n01A0 0300 0480 0680 0860 0A60\r\n0C5F 103F 141F 181F 1C00 1FDF","0x10030",1,13,16,1,1.0,0.0,"-",0,"code_patch",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["Axis: Load (KFZW, 16bit)","Torque","0x10032",1,12,16,1,0.023438,0.0,"-",3,"axis_data",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["SLD04LDUB","Axis: hPa (KFLDRQ2)\r\n1/2","0x10070",1,4,8,1,10.0,0.0,"hPa",0,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["Axis: RPM (misfire detection)","Mono lambda","0x1007C",1,8,8,1,40.0,0.0,"Upm",0,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["Axis: RPM (timing)","Torque","0x100C2",1,16,8,1,40.0,0.0,"U/min",0,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["SPU08LDUB","Axis: hPa (KFLDIOPU)\r\n1/2","0x100D3",1,8,8,1,10.0,0.0,"hPa",0,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["Axis: Load (timing)","Torque","0x100FF",1,12,8,1,0.75,0.0,"%",2,"axis_data",0,"","0","1","0x100F2","8","1.0",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["KFDLUR","Map: Rough running deviation (dluts) reference value","0x10333",8,8,8,1,0.454748,0.0,"(Umdr./sec)^2",3,"other",0,"0x1007C","8","40.0","0x100E9","8","0.75",1,"other",null],["KFDLUR1","Map: Rough running deviation (dluts) reference value 1","0x10373",8,8,8,1,0.454748,0.0,"(Umdr./sec)^2",3,"other",0,"0x1007C","8","40.0","0x100E9","8","0.75",1,"other",null],["KFDLUR2","Map: Rough running deviation (dluts) reference value 2","0x103B3",8,8,8,1,0.454748,0.0,"(Umdr./sec)^2",3,"other",0,"0x1007C","8","40.0","0x100E9","8","0.75",1,"other",null],["KFDLURZ","Map: Rough running deviation (dluts) reference value during ZAS","0x103F3",8,8,8,1,0.454748,0.0,"(Umdr./sec)^2",3,"other",0,"0x1007C","8","40.0","0x100E9","8","0.75",1,"other",null],["RLSALUN","Load threshold for surge recognition for misfire recognition attenuation","0x1043A",1,8,8,1,0.75,0.0,"%",2,"lambda",0,"0x1007C","8","40.0","","0","1",1,"lambda",null],["CLA DTC table","Speed limiter","0x106AD",354,1,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["RLDKTSO_0_A","Upper load curve for DKAT active","0x1099E",1,5,8,1,0.75,0.0,"%",2,"percent",0,"0x181FB","8","40.0","","0","1",2,"other",null],["KFWDKPP","Default throttle plate angle from charge signal","0x10A0D",12,12,8,1,0.392157,0.0,"% DK",3,"throttle",0,"0x10A01","8","0.75","0x109F5","8","40.0",2,"other",null],["WDKPMXN","Maximum throttle plate angle for plausibility with load signal","0x10AC5",1,12,8,1,0.392157,0.0,"% DK",3,"throttle",0,"0x10AB9","8","40.0","","0","1",2,"other",null],["ESKONF","Byte0  EV6    EV3     EV4     EV1\r\nByte1  XX     N205    N335    N80\r\nByte2  XX     J17     V144    XX\r\nByte3  XX     XX      XX      J299\r\nByte4  EV5    N112    XX      N208\r\nByte5  HSH2   N249    EV2     N75\r\nByte6  XX     BKV     HSH     XX\r\nByte7  XX     XX      XX      XX\r\nByte8  ZUE    ZUE     ZUE     ZUE\r\nByte10 ZUE    ZUE     ZUE     ZUE\r\nByte11 XX     XX      XX      XX\r\nByte12 XX     XX      XX      XX","0x10C75",13,1,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["KFKHFM","Correction map for MAF","0x10CA1",14,14,8,1,0.007813,0.0,"-",3,"maf",0,"0x10C93","8","0.75","0x10C85","8","40.0",2,"fuel",null],["KFHSTT","Hot start enrichment factor","0x10EBC",1,6,8,1,0.25,0.0,"-",2,"other",0,"0x10EB6","8","0.75","","0","1",1,"other",null],["KFWKSTT","Weighting map for cold start factor","0x10F23",12,6,8,1,0.007813,0.0,"-",3,"other",0,"0x10F1D","8","1.0","0x10F11","8","0.75",1,"other",null],["Engine ID","16bKFZW - Axis changes","0x110F9",1,16,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["SW Version","16bKFZW - Axis changes","0x1110D",1,4,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["SDLDSUA","Threshhold for dynamic bypass valve control active\r\n1/2 map, axis hacked in asm","0x11119",1,16,8,1,20.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",2,"boost",null],["KFVPLGU","Basic boost pressure ratio\r\nhPa axis data is odd because it is unused, since CWPLGU bit 0 disables this path","0x11129",8,8,8,1,0.007813,0.0,"-",3,"other",0,"0x156AE","16","0.039063","0x12AB6","16","0.25",1,"other",null],["KFMRES","Torque reserve in idle and near idle area","0x112AB",6,4,8,1,0.097647,0.0,"%",3,"fuel_mass",0,"0x12A9E","16","0.001526","0x12AA8","16","0.25",1,"fuel",null],["KFMRESK","Torque reserve in idle and near idle area, clutch disengaged","0x112C3",6,4,8,1,0.097647,0.0,"%",3,"fuel_mass",0,"0x12A9E","16","0.001526","0x12AA8","16","0.25",1,"fuel",null],["KFZWOP","Optimal ignition angle","0x1140E",16,11,8,1,0.75,0.0,"grad KW",2,"ignition",0,"0x162E8","16","0.023438","0x12B04","16","0.25",2,"timing",null],["KFZWOP2","Optimal ignition angle (variant 2)","0x114BE",16,11,8,1,0.75,0.0,"grad KW",2,"ignition",0,"0x162E8","16","0.023438","0x12B04","16","0.25",2,"timing",null],["NMXDAEF","Maximum engine speed for throttle body motor backup operation","0x11577",1,6,8,1,40.0,0.0,"Upm",0,"rpm",0,"0x11571","8","0.392157","","0","1",2,"other",null],["KLDMASRL","Stellreserve bei ASR-Eingriff","0x1158E",1,5,8,1,0.390625,0.0,"%",3,"percent",0,"0x11589","8","40.0","","0","1",2,"other",null],["KFMIZUFIL","Allowable indicated torque to torque limit before filter","0x11599",8,8,8,1,0.390625,0.0,"%",3,"torque",0,"0x1008E","8","40.0","0x1017D","8","0.392157",1,"torque",null],["KFMIZUNS","Allowable torque on afterstart extension","0x115D9",8,8,8,1,0.390625,0.0,"%",3,"torque",0,"0x1008E","8","40.0","0x1017D","8","0.392157",1,"torque",null],["KFMIZUOF","Allowed indicated torque for torque limiting","0x11619",8,8,8,1,0.390625,0.0,"%",3,"torque",0,"0x1008E","8","40.0","0x1166D","8","0.390625",1,"torque",null],["KFZWMS","Permanent latest possible ignition angle","0x11BB0",16,12,8,0,0.75,0.0,"grad KW",2,"ignition",0,"0x100FF","8","0.75","0x100C2","8","40.0",0,"timing","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KFZW","Ignition angle map","0x11C72",16,12,8,0,0.75,0.0,"grad KW",2,"ignition",0,"0x100FF","8","0.75","0x100C2","8","40.0",0,"timing","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KFZW2","Ignition angle map (fnwue=1)","0x11D32",16,12,8,0,0.75,0.0,"grad KW",2,"ignition",0,"0x100FF","8","0.75","0x100C2","8","40.0",0,"timing","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KFZWWLNM","Delta timing during warmup","0x11E3B",12,12,8,0,0.75,0.0,"grad KW",2,"ignition",0,"0x10122","8","0.75","0x10097","8","40.0",0,"timing","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["WPEDKO","Pedal angle threshold for compressor shutoff","0x11F8D",1,8,8,1,0.390625,0.0,"%",3,"percent",0,"0x11F34","8","40.0","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["Axis: RPM (PID)","Boost ldob","0x12AE2",1,16,16,1,0.25,0.0,"U/min",2,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["SNM16OPUW","Axis: RPM (timing, 16bit)","0x12B04",1,16,16,1,0.25,0.0,"U/min",2,"rpm",0,"","0","1","","0","1",2,"other",null],["SPL08LDUW","Axis: hPa (KFLDIMX)\r\n1/2","0x12B26",1,8,16,1,0.078126,0.0,"hPa",3,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["Axis: Pressure ratio for KVPBDKSD/E","Boost rlmax","0x12B42",1,12,16,1,6.1e-05,0.0,"-",3,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["NGALU","Misfire detection: RPM deviation attenuation threshold","0x12CA4",1,8,16,1,0.39063,0.0,"U/min/s",3,"other",0,"0x1007C","8","40.0","","0","1",1,"other",null],["Manufacturer P code table","16bKFZW - Axis changes","0x12CC4",354,4,16,1,1.0,0.0,"-",0,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["KFWDKSMX","Maximum desired throttle plate angle","0x13F16",10,3,16,1,0.001526,0.0,"%",3,"percent",0,"0x13F10","16","6.1e-05","0x13EFC","16","0.25",2,"other",null],["KFMI_UM","Optimal engine torque under monitoring","0x14098",8,8,8,1,0.390625,0.0,"%",3,"torque",0,"0x1407E","8","40.0","0x14087","8","0.75",1,"torque",null],["KFZW_UM","Map: optimal ignition angle under monitoring","0x140D8",8,8,8,1,0.75,0.0,"grad KW",2,"ignition",0,"0x1407E","8","40.0","0x14087","8","0.75",2,"timing",null],["KFMDZOF_UM","Map: Offset tolerance depending on allowed torque","0x14129",8,8,8,1,0.390625,0.0,"%",3,"percent",0,"0x1407E","8","40.0","0x141EA","8","0.390625",2,"other",null],["KFMPED_UM","Map for allowable torque from pedal position in the functions monitoring","0x14169",8,8,8,1,0.390625,0.0,"%",3,"percent",0,"0x14075","8","40.0","0x14090","8","0.019531",2,"other",null],["KFMPNS_UM","Map for allowable torque from pedal position on cold motor","0x141A9",8,8,8,1,0.390625,0.0,"%",3,"percent",0,"0x14075","8","40.0","0x14090","8","0.019531",2,"other",null],["MLHFM","Linearization of MAF voltage","0x14254",512,1,16,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"fuel",null],["KFMSNWDK","Normalized mass flow over DK","0x146A6",16,6,16,1,0.1,0.0,"kg/h",1,"maf",0,"0x1469A","16","0.25","0x1467A","16","0.001526",2,"fuel",null],["WDKUGDN","KL Drosselklappenwinkel, ab der keine Drosselung mehr erfolgt","0x14B56",1,12,16,1,0.001526,0.0,"%",3,"throttle",0,"0x100A4","8","40.0","","0","1",1,"other",null],["KFMIRL","Engine load desired (rlsol)","0x14BEE",16,12,16,1,0.023438,0.0,"%",3,"torque",0,"0x14BD6","16","0.001526","0x14BB6","16","0.25",1,"torque",null],["TVUB","Injector on time offset voltage correction","0x14EEE",1,5,16,1,0.002667,0.0,"ms",3,"injection",0,"0x14EE9","8","0.0704","","0","1",2,"fuel",null],["FKSTT_1_A","Cold start enrichment factor","0x14FA8",1,12,16,1,0.000977,0.0,"-",3,"other",0,"0x14FC1","8","0.75","","0","1",1,"other",null],["FKSTT_0_A","Cold start enrichment factor","0x14FCE",1,12,16,1,0.000977,0.0,"-",3,"other",0,"0x14F9B","8","0.75","","0","1",1,"other",null],["KFWKSTAB","Repeated cold start factor of start count reduction","0x14FF4",4,4,8,1,0.007813,0.0,"-",3,"other",0,"0x14FF0","8","0.75","0x14FE8","16","1.0",1,"other",null],["FBSTABGM","Faktor Bauteileschutz abhängig von model. Abgastemperatur","0x150C2",1,4,16,1,3.1e-05,0.0,"-",3,"other",0,"0x150BA","16","0.019531","","0","1",1,"other",null],["DZWTIN","Delta ignition angle with tip engaged","0x15242",1,16,8,1,-0.75,0.0,"grad KW",2,"ignition",0,"0x15222","16","40.0","","0","1",2,"timing",null],["KFVPDKSD","Desired pressure ratio DK dynamic","0x1546A",12,12,16,1,0.003053,0.0,"-",3,"boost",0,"0x12B42","16","6.1e-05","0x12AC8","16","0.25",2,"boost",null],["KFVPDKSE","Desired pressure ratio DK stationary","0x1558A",12,12,16,1,0.003053,0.0,"-",3,"boost",0,"0x12B42","16","6.1e-05","0x12AC8","16","0.25",2,"boost",null],["SPS08LDUW","Axis: hPa (KFVPLGU)\r\nleave alone.\r\n\r\nhPa axis data is odd because it is unused, since CWPLGU bit 0 disables this path","0x156AE",1,8,16,1,0.078126,0.0,"hPa",3,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["DPLSDWG","Max. delta plsol for wastegate diagnosis","0x156D8",1,8,16,1,0.039063,0.0,"hPa",3,"boost",0,"0x156CF","8","20.0","","0","1",2,"boost",null],["DPVDKDWG","Min. delta pressure before throttle plate for wastegate diagnosis","0x156F2",1,8,16,1,0.039063,0.0,"hPa",3,"boost",0,"0x156E9","8","20.0","","0","1",2,"boost",null],["KFMDST_0_A","Starting torque","0x1585E",8,6,8,0,0.78,0.0,"%",2,"percent",0,"0x15858","8","0.75","0x15850","8","0.007813",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KIFZGHG","Integrator scaler for vehicle RPM model","0x1589A",1,8,16,1,0.074219,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["KFPED_0_A","Relative torque request from pedal","0x15E34",16,12,16,1,0.003052,0.0,"%",3,"percent",0,"0x15E1C","16","0.25","0x15DFC","16","0.001526",2,"other",null],["KFPEDR_0_A","Relative torque request from pedal for reverse gear","0x15FE8",16,8,16,1,0.003052,0.0,"%",3,"percent",0,"0x15FD8","16","0.25","0x15FB8","16","0.001526",2,"other",null],["KFMIOP","Optimal engine torque map","0x16186",16,11,16,1,0.001526,0.0,"%",3,"torque",0,"0x162E8","16","0.023438","0x12B04","16","0.25",1,"torque",null],["Axis: Load (timing)","Torque","0x162E8",1,11,16,1,0.023438,0.0,"%",3,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["DPVLMS","Pressure drop over air filter for calculating tank ventilation behind compressor\r\n1/2 value","0x168F0",1,6,16,1,0.078126,0.0,"hPa",3,"boost",0,"0x168E4","16","0.1","","0","1",2,"boost",null],["LALIUSH","Lambda linearization, sensor behind cat","0x169F8",1,10,16,1,0.000244,0.0,"-",3,"other",0,"0x169E4","16","0.004883","","0","1",1,"other",null],["KFZWMN","Minimum ignition angle","0x16B28",16,12,8,0,0.75,0.0,"degress CW",2,"ignition",0,"0x16B1C","8","0.75","0x16B0C","8","40.0",0,"timing","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KFZWMNST","Minimum firing angle for start and warm up","0x16C10",16,12,8,0,0.75,0.0,"grad KW",2,"ignition",0,"0x16C04","8","0.75","0x16BF4","8","40.0",0,"timing","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["Axis: RPM (knock regulation)","MAF","0x18267",1,16,8,1,40.0,0.0,"Upm",0,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["Axis: Load KFLAMKR, KFLAMKRL, KFLAFWL","GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR","0x18292",1,6,8,1,0.75,0.0,"%",2,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["Axis: Load (EGT enrich)","GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR","0x182B7",1,12,8,1,0.75,0.0,"%",2,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["KFFMSML_0_A","Exhaust backpressure correction of the secondary air mass","0x18371",8,8,8,1,0.007813,0.0,"-",3,"other",0,"0x18369","8","0.75","0x18361","8","40.0",1,"other",null],["HWNumber","16bKFZW - Axis changes","0x18400",1,10,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["SWNumber","16bKFZW - Axis changes","0x1840A",1,10,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["FWFTBRTA","Weight of ftbr dependent on IAT","0x1886A",1,14,8,1,0.007813,0.0,"-",3,"other",0,"0x1885C","8","0.75","0x18859","8","1.0",1,"other",null],["KFFWTBR","Weighting factor Tans/Tmot for combustion temperature model","0x1888C",10,8,8,1,0.003906,0.0,"-",3,"other",0,"0x18884","8","40.0","0x1887A","8","0.75",1,"other",null],["KFNW","Map for variable cam timing","0x18964",12,8,8,1,0.007813,0.0,"-",3,"other",0,"0x1895C","8","0.75","0x18950","8","40.0",1,"other",null],["KFNWWL","Map for variable cam timing during warmup","0x189DA",12,8,8,1,0.007813,0.0,"-",3,"other",0,"0x189D2","8","0.75","0x189C6","8","40.0",1,"other",null],["KFLF","Lambda map at partial load","0x18A9A",12,16,8,1,0.007813,0.0,"-",3,"lambda",0,"0x18A8A","8","0.75","0x18A7E","8","40.0",2,"lambda",null],["FNSA_0_A","Afterstart enrich","0x18B5A",1,6,8,1,0.007813,0.0,"-",3,"other",0,"0x182E4","8","0.75","","0","1",1,"other",null],["FNSA_1_A","Afterstart enrich","0x18B60",1,6,8,1,0.007813,0.0,"-",3,"other",0,"0x182E4","8","0.75","","0","1",1,"other",null],["KFWEE","Map: Injection cutoff angle","0x18BC7",8,8,8,1,6.0,0.0,"Grad KW",0,"ignition",0,"0x18C48","8","40.0","0x18C51","8","0.75",2,"timing",null],["KFWEEK","Map: Injection cutoff angle (cold)","0x18C07",8,8,8,1,6.0,0.0,"Grad KW",0,"ignition",0,"0x18C48","8","40.0","0x18C51","8","0.75",2,"timing",null],["KFFWL_0_A","Map: warm up enrichment factor","0x18CEF",12,12,8,1,0.007813,0.0,"-",3,"other",0,"0x10165","8","0.75","0x1014B","8","0.75",1,"other",null],["KFFWL_1_A","Map: warm up enrichment factor","0x18D7F",12,12,8,1,0.007813,0.0,"-",3,"other",0,"0x10165","8","0.75","0x1014B","8","0.75",1,"other",null],["KFLAFWL","Offset Lambda-Motor-Soll","0x18ED4",8,6,8,0,0.007813,0.0,"-",3,"other",0,"0x18292","8","0.75","0x18311","8","0.75",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KFLAMKR","Weighting factor for enrichment on ignition retard","0x18F04",6,6,8,1,0.007813,0.0,"-",3,"lambda",0,"0x18292","8","0.75","0x18201","8","40.0",1,"lambda",null],["KFLAMKRL","Enrichment on ignition retard (AFR)","0x18F28",6,6,8,1,0.114844,0.0,"-",3,"lambda",0,"0x18292","8","0.75","0x18F61","8","-0.75",2,"lambda",null],["KFFDLBTS_0_A","Factor delta desired lambda for component protection","0x19147",12,16,8,1,0.007813,0.0,"%",3,"percent",0,"0x18256","8","40.0","0x182B7","8","0.75",2,"other",null],["KFLBTS_0_A","Desired Lambda for component protection","0x19207",12,16,8,1,0.007813,0.0,"-",3,"lambda",0,"0x18256","8","40.0","0x182B7","8","0.75",2,"lambda",null],["DWKRMSN","Delta angle knock regulation offset for average retard","0x195E4",1,16,8,1,-0.75,0.0,"grad KW",2,"ignition",0,"0x18278","8","40.0","","0","1",2,"timing",null],["KRDWSN","Knock regulation delta - angle safety","0x1962A",1,16,8,1,-0.75,0.0,"grad KW",2,"ignition",0,"0x18278","8","40.0","","0","1",2,"timing",null],["KRFKLN","Ignition retard per knock event","0x1963A",1,16,8,1,-0.75,0.0,"grad KW",2,"ignition",0,"0x18278","8","40.0","","0","1",2,"timing",null],["KRMXN","Maximum ignition retard","0x1964A",1,16,8,1,-0.75,0.0,"grad KW",2,"ignition",0,"0x18278","8","40.0","","0","1",2,"timing",null],["KFLDIOPU","TV correction due to altitude effect on ambient pressure","0x19709",8,8,8,1,0.64,0.0,"%",2,"percent",0,"0x100D3","8","5.0","0x10085","8","40.0",2,"other",null],["KFWPLGTA","Map for weighting factor of reference boost pressure as a function of IAT","0x19749",8,8,8,1,0.007813,0.0,"-",3,"other",0,"0x1010C","8","0.75","0x12AE2","16","0.25",1,"other",null],["LDIATA","LDR I-Regulator limit correction as a function of IAT","0x1978E",1,8,8,0,0.64,0.0,"%",2,"percent",0,"0x1010C","8","0.75","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["NLDIAPU","Axis: hPa (NLDIAPU)\r\n1/2","0x19798",1,2,8,1,10.0,0.0,"hPa",0,"code_patch",0,"","0","1","","0","1",0,"other","بلوك باتش كود في التعريف — مش خريطة كاليبريشن"],["NLDIAPU","RPM threshold for I-Limit adaptation","0x1979A",1,2,8,1,40.0,0.0,"Upm",0,"rpm",0,"0x19798","8","5.0","","0","1",2,"other",null],["STLDIA","RPM boundaries for LDR adaptation","0x1979C",1,4,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["TLDIAPN","Debounce time for negative I-Adaptation tracking","0x197A1",1,8,8,1,0.05,0.0,"s",2,"time",0,"0x10085","8","40.0","","0","1",2,"other",null],["KFLDRXO","Delta load (rl) under overboost condition","0x197C2",8,4,8,1,0.75,0.0,"%",2,"boost",0,"0x197BE","8","0.75","0x197B6","8","40.0",1,"boost",null],["TABLDOBN","Down regulation interval for LDR overboost","0x197E2",1,8,8,1,1.0,0.0,"s",0,"time",0,"0x197B6","8","40.0","","0","1",2,"other",null],["TLDOBAN","Time for LDR overboost active","0x197EA",1,8,8,1,1.0,0.0,"s",0,"time",0,"0x197B6","8","40.0","","0","1",2,"other",null],["TLDOBN","Off time for overboost","0x197F2",1,8,8,1,0.05,0.0,"s",2,"time",0,"0x10085","8","40.0","","0","1",2,"other",null],["KFLDHBN","LDR altitude limitation (maximum pressure ratio)","0x19816",8,8,8,1,0.015625,0.0,"-",3,"other",0,"0x1010C","8","0.75","0x197B6","8","40.0",1,"other",null],["KFLDHBN_PSI","LDR altitude limitation (PSI)","0x19816",8,8,8,1,0.226621,-14.7,"PSI",3,"other",0,"0x1010C","8","0.75","0x197B6","8","40.0",1,"other",null],["KFLDHBN_mBar","LDR altitude limitation (mBar)","0x19816",8,8,8,1,15.828125,0.0,"mBar",3,"boost",0,"0x1010C","8","0.75","0x197B6","8","40.0",2,"boost",null],["LDORXN","Maximum load at E_ldo LDR (overboost error)","0x19856",1,8,8,1,0.75,0.0,"%",2,"percent",0,"0x197B6","8","40.0","","0","1",2,"other",null],["LDPBN","LDR pressure limit at too high a temperature engine","0x1985E",1,8,8,1,10.0,0.0,"hPa",0,"boost",0,"0x197B6","8","40.0","","0","1",2,"boost",null],["RLKRLDA","rl threshold for slow LDR-intervention (adaptation)","0x19866",1,8,8,1,0.75,0.0,"%",2,"percent",0,"0x197B6","8","40.0","","0","1",2,"other",null],["KFLDRAPP","Map for LDR application without Md-coordination","0x19880",8,8,8,1,0.390625,0.0,"%",3,"boost",0,"0x19878","8","0.392157","0x19870","8","40.0",1,"boost",null],["KFDLULS","Delta pressure for overboost protection diagnosis","0x19905",8,8,8,1,5.0,0.0,"hPa",0,"boost",0,"0x198FD","8","10.0","0x198F5","8","40.0",2,"boost",null],["KFVPDKLD","Maximum permissible pressure ratio DK for ldra diagnosis?","0x19957",8,8,8,1,0.015625,0.0,"-",3,"boost",0,"0x1994F","8","0.392157","0x19947","8","40.0",2,"boost",null],["NDLDRAPU","RPM threshold for LDRA failure path and healing LDO failure path","0x1999A",1,2,8,1,40.0,0.0,"Upm",0,"rpm",0,"0x19998","8","5.0","","0","1",2,"other",null],["KFNLLNST","Idle speed progression after start","0x19A1B",6,6,8,1,10.0,0.0,"U/min",0,"rpm",0,"0x1830A","8","0.75","0x18341","8","1.0",2,"other",null],["NFSM","Desired idle speed when in gear","0x19A58",1,6,8,1,10.0,0.0,"U/min",0,"rpm",0,"0x1830A","8","0.75","","0","1",2,"other",null],["NLL2M_0_A","Desired idle speed 2","0x19A5F",1,6,8,1,10.0,0.0,"U/min",0,"rpm",0,"0x1830A","8","0.75","","0","1",2,"other",null],["NLL2M_1_A","Desired idle speed 2","0x19A65",1,6,8,1,10.0,0.0,"U/min",0,"rpm",0,"0x1830A","8","0.75","","0","1",2,"other",null],["NLLM","Desired idle speed","0x19A7C",1,6,8,1,10.0,0.0,"U/min",0,"rpm",0,"0x1830A","8","0.75","","0","1",2,"other",null],["TVFSREM","Motor temperature dependent delay time for drive in (R)","0x19AF5",1,8,8,1,0.02,0.0,"s",2,"time",0,"0x18323","8","0.75","","0","1",2,"other",null],["RLVMXN","Maximum relative indicated torque under open throttle body","0x19BED",1,11,8,1,0.75,0.0,"%",2,"percent",0,"0x19BE2","8","40.0","","0","1",2,"other",null],["RLVSMXN","Maximum relative indicated torque under open throttle body and SU","0x19C04",1,11,8,1,0.75,0.0,"-",2,"other",0,"0x19BF9","8","40.0","","0","1",1,"other",null],["NASNOTKL","Kennlinie für Drehzahlschwelle für Abwürgeschutz","0x19C14",1,4,8,1,40.0,0.0,"Upm",0,"rpm",0,"0x19C10","8","0.75","","0","1",2,"other",null],["RLLRTMO","Characteristic curve for tmot, upper rL control limit for controller before Kat","0x19F98",1,8,8,1,0.75,0.0,"%",2,"percent",0,"0x19F90","8","0.75","0x19F8D","8","1.0",2,"other",null],["KFSZT","Map: closing time (from RPM, V)","0x1A41F",8,8,8,1,0.1,0.0,"ms",1,"injection",0,"0x1A417","8","40.0","0x1A40F","8","0.0704",2,"fuel",null],["KFTSRL","Map: closing time (from load, RPM)","0x1A474",9,10,8,1,0.1,0.0,"ms",1,"temperature",0,"0x1A46A","8","0.75","0x1A461","8","40.0",2,"other",null],["KFWPFGR","Inverse pedal map for cruise control","0x1B7EC",16,12,16,1,0.001526,0.0,"-",3,"other",0,"0x1B7D4","16","0.25","0x1B7B4","16","0.003052",1,"other",null],["KFMLDMN","ML: threshod for B_minflr diagnosis HFM/HLM","0x1B9E2",8,8,16,1,0.1,0.0,"kg/h",1,"maf",0,"0x1B9D2","16","0.25","0x1B9C2","16","0.024414",2,"fuel",null],["KFMLDMX","ML: threshold for B_maxflr diagnosis HFM/HLM","0x1BA86",8,8,16,1,0.1,0.0,"kg/h",1,"maf",0,"0x1BA76","16","0.25","0x1BA66","16","0.024414",2,"fuel",null],["FPVMXN2","Factor for maximum pressure ratio with auxilliary load signal","0x1BB16",1,6,16,1,6.1e-05,0.0,"-",3,"other",0,"0x1BB0A","16","0.25","","0","1",1,"other",null],["KFPBRK","Correction factor for combustion chamber pressure","0x1BB4E",10,10,16,1,3.1e-05,0.0,"-",3,"other",0,"0x1BB3A","16","0.023438","0x1BB26","16","0.25",1,"other",null],["KFPBRKNW","Correction factor for combustion chamber pressure at NWS active","0x1BC42",10,10,16,1,3.1e-05,0.0,"-",3,"other",0,"0x1BC2E","16","0.023438","0x1BC1A","16","0.25",1,"other",null],["KFPRG","Internal exhaust partial pressure dependent on cam adjustment when sumode=0","0x1BD2E",3,10,16,1,0.039063,0.0,"hPa",3,"boost",0,"0x1BD1A","16","0.25","0x1BD0E","16","0.001953",2,"boost",null],["KFURL","Conversion constant for ps->rl dependent on cam adjustment when sumode=0","0x1BDCA",6,10,16,1,5e-06,0.0,"%/hPa",0,"other",0,"0x1BDB6","16","0.25","0x1BDAA","16","0.001953",1,"other",null],["KFWDKMSN","Map for desired throttle plate angle","0x1BEF6",16,6,16,1,0.001526,0.0,"%",3,"percent",0,"0x1BEEA","16","0.25","0x1BECA","16","0.1",2,"other",null],["KFWWNS","Repeated start time factor","0x1C01C",8,8,8,1,0.007813,0.0,"-",3,"other",0,"0x1C004","16","1.0","0x1C014","8","0.75",1,"other",null],["FKKVS","Correction factor for fuel supply system","0x1C08E",16,16,16,1,3.1e-05,0.0,"-",3,"other",0,"0x1C06E","16","0.004","0x1C05E","8","40.0",1,"other",null],["FRLFSDP","Axis: hPa (FRLFSDP)\r\n1/2","0x1C290",1,11,16,1,0.15625,0.0,"hPa",3,"code_patch",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["FRLFSDP","Injection correction during RLFS","0x1C2A6",1,11,16,1,3.1e-05,0.0,"-",3,"other",0,"0x1C290","16","0.078125","","0","1",1,"other",null],["DLAMTANS","Temperature dependent enrichment","0x1C36B",1,4,8,0,0.007813,0.0,"-",3,"other",0,"0x1C367","8","0.75","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["Axis: driver requested relative torque (mrfa: LAMFA)","GGCASR: 1.10      Gebergöße CAN-Signale für ASR/MSR","0x1C382",1,6,16,1,0.003052,0.0,"%",3,"axis_data",0,"","0","1","","0","1",0,"other","مصفوفة محور (axis data) — مش خريطة كاليبريشن"],["LAMFA","Lambda - driver desired","0x1C38E",15,6,8,1,0.007813,0.0,"-",3,"other",0,"0x1C382","16","0.003052","0x1C372","8","40.0",1,"other",null],["DLBTS","Delta desired lambda for component protection","0x1C4A7",1,8,8,0,0.007813,0.0,"-",3,"other",0,"0x1C49F","8","0.5","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["KFNFSKHM","Desired idle engine speed while cat heating with drive engaged","0x1C6DC",8,4,8,1,10.0,0.0,"U/min",0,"rpm",0,"0x1C6D4","16","3.1e-05","0x1C6CC","8","0.75",2,"other",null],["KFDYES","Dynamic load detection threshold","0x1CB3E",16,6,16,1,0.023438,0.0,"%/seg",3,"other",0,"0x18299","8","0.75","0x18278","8","40.0",1,"other",null],["KFLDIMX","Map: LDR I-Regulator limit","0x1D65C",16,8,16,1,0.005,0.0,"%",3,"percent",0,"0x12B26","16","0.039063","0x12AE2","16","0.25",2,"other",null],["KFLDRL","Map for linearization of boost pressure = f (TV)","0x1D7AE",16,10,16,1,0.005,0.0,"%",3,"boost",0,"0x1D9BC","16","0.005","0x12AE2","16","0.25",1,"boost",null],["KFLDRQ2","LDR-control parameter Q2","0x1D8EE",8,4,16,1,0.05,0.0,"%/100hPa",2,"boost",0,"0x10070","8","10.0","0x10085","8","40.0",0,"boost","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["LDRQ0DY","LDR-control parameter Q0","0x1D958",1,16,16,1,0.05,0.0,"%/100hPa",2,"load_grad",0,"0x100B1","8","40.0","","0","1",2,"other",null],["LDRQ1DY","LDR-control parameter Q1 in dynamic operation (integration coefficient)","0x1D97A",1,16,16,1,0.05,0.0,"%/100hPa",2,"load_grad",0,"0x100B1","8","40.0","","0","1",2,"other",null],["LDRQ1ST","LDR-control parameter Q1 in stationary operation (integration coefficient)","0x1D99A",1,16,16,1,0.05,0.0,"%/100hPa",2,"load_grad",0,"0x100B1","8","40.0","","0","1",2,"other",null],["KFFLDEO","Factor for boost pressure intervention through KR","0x1D9D2",8,8,16,1,1.5e-05,0.0,"-",3,"other",0,"0x12B80","16","0.1875","0x12AB6","16","0.25",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["KFFLLDE","Factor for slow LDR intervention on rlmax via KR","0x1DA52",8,8,16,1,3.1e-05,0.0,"-",3,"other",0,"0x12B5C","16","0.1875","0x15FD8","16","0.25",1,"other",null],["KFFSLDE","Factor for rapid LDR intervention (reduction)","0x1DAD2",8,8,16,1,3.1e-05,0.0,"-",3,"other",0,"0x12B6E","16","0.1875","0x15FD8","16","0.25",1,"other",null],["KFFWLLDE","Weighting factor for slow boost pressure intervention on rlmax via KR","0x1DB52",8,8,16,1,3.1e-05,0.0,"-",3,"other",0,"0x12B5C","16","0.1875","0x1010C","8","0.75",1,"other",null],["KFTARX","Maximum specified load IAT correction factor map","0x1DBD2",8,8,16,1,3.1e-05,0.0,"-",3,"temperature",0,"0x1010C","8","0.75","0x15FD8","16","0.25",2,"other",null],["KFTARXZK","Maximum specified load IAT correction factor map under continuous knock","0x1DC52",8,8,16,1,3.1e-05,0.0,"-",3,"temperature",0,"0x1010C","8","0.75","0x15FD8","16","0.25",2,"other",null],["LDRXN_1_A","Maximum specified load","0x1DCF4",1,16,16,1,0.023438,0.0,"%",3,"percent",0,"0x1DCD4","16","0.25","","0","1",2,"other",null],["LDRXNZK","Maximum specified load during continuous knock","0x1DD36",1,16,16,1,0.023438,0.0,"%",3,"percent",0,"0x1DD16","16","0.25","","0","1",2,"other",null],["KFDMDADP","Upper threshold for torque intervention under dashpot","0x1DE1C",6,8,16,1,0.001526,0.0,"%",3,"percent",0,"0x1DF8E","16","0.003052","0x1A603","8","1.0",2,"other",null],["KFDMDARO","Upper threshold for torque intervention","0x1DE7C",6,8,16,1,0.001526,0.0,"%",3,"percent",0,"0x1DF8E","16","0.003052","0x1A603","8","1.0",2,"other",null],["NMAXDVG","Maximum engine speed on speed signal error detection (automatic transmission)?","0x1E4A0",1,8,16,1,0.25,0.0,"RPM",2,"other",0,"","0","1","","0","1",2,"other",null],["VMAXTM","Maximum vehicle speed because of engine temperature","0x1E4D6",1,5,16,1,0.007813,0.0,"km/h",3,"other",0,"0x1E4CC","16","0.75","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["VMAXTOL","Maximum vehicle speed because of oil temperature","0x1E4EC",1,5,16,1,0.007813,0.0,"km/h",3,"other",0,"0x1E4E2","16","0.23438","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["FQTEFR","Characteristic curve for continuous limit value control (fr)","0x1EB87",1,8,8,1,0.125,0.0,"-",3,"other",0,"0x1EB7F","8","0.007813","","0","1",1,"other",null],["KFDZWOB","Delta ignition angle (overboost)","0x1F22C",4,4,8,1,0.75,0.0,"grad KW",2,"ignition",0,"0x1F228","8","0.75","0x1F224","8","40.0",2,"timing",null],["Mono Lambda (bank2)","PROKON: 4.20      Projektkonfiguration","0x3C8F0",1,1,16,1,1.0,0.0,"-",0,"lambda",0,"","0","1","","0","1",0,"lambda","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["Mono Lambda (bank2)","PROKON: 4.20      Projektkonfiguration","0x3C902",1,1,16,1,1.0,0.0,"-",0,"lambda",0,"","0","1","","0","1",0,"lambda","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["Mono Lambda (bank2)","PROKON: 4.20      Projektkonfiguration","0x3EA90",1,1,16,1,1.0,0.0,"-",0,"lambda",0,"","0","1","","0","1",0,"lambda","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["Mono Lambda (bank2)","PROKON: 4.20      Projektkonfiguration","0x3EB64",1,1,16,1,1.0,0.0,"-",0,"lambda",0,"","0","1","","0","1",0,"lambda","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["SDLDSUA axis calculation","http://nefariousmotorsports.com/forum/index.php?topic=3027.msg63154#msg63154\r\n\r\nInteresting! Since we don't actually need SDLDSUA to be full range, can't we change that to ashr 3h and a compare (to cap it)? Then you only need to cut the data in half.\r\n\r\nAssuming that your boost target is around the MAP limit or that you were just going to replicate the last value above 2560 mbar?\r\n\r\nYes.\r\n\r\nThe offset is already capped at 16 members in the code with a compare.\r\n\r\nThe code is located at 0x6EDF4 in both versions of M box. Change BC 4F to BC 3F if you want to go that route.","0x6EDF4",1,2,8,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["Mono Lambda (bank2) 0001","PROKON: 4.20      Projektkonfiguration","0x89B08",1,1,16,1,1.0,0.0,"-",0,"lambda",0,"","0","1","","0","1",0,"lambda","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["Mono Lambda (bank2) 0002","PROKON: 4.20      Projektkonfiguration","0x89B12",1,1,16,1,1.0,0.0,"-",0,"lambda",0,"","0","1","","0","1",0,"lambda","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["ALNLS","AL/NLS code patch","0x8E800",1,71,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["KVNPZ","other","0x101A1",1,1,8,1,0.02,0.0,"L/Zyl.",2,"other",0,"","0","1","","0","1",1,"other",null],["MDNORM","torque","0x101A3",1,1,8,1,10.0,0.0,"Nm",0,"torque",0,"","0","1","","0","1",2,"other",null],["NMIDLU","rpm","0x10433",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["NMIALU","rpm","0x10437",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["RLSALULL","lambda","0x10439",1,1,8,1,0.75,0.0,"%",2,"lambda",0,"","0","1","","0","1",0,"other","شكل الخريطة مش متحقق (خلية واحدة في تصنيف لامبدا)"],["CLAATR","other","0x106B0",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAATR2","other","0x106B1",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAATS","other","0x106B4",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAATS2","other","0x106B5",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLACINS","other","0x106C3",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAHSH","other","0x106F0",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAHSH2","other","0x106F1",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAHSHE","other","0x106F2",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLAHSHE2","other","0x106F3",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLALSH","other","0x10717",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLALSH2","other","0x10718",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWDNMAX","other","0x10991",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["NWPMBBR","rpm","0x109D3",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["TWPMBBR","time","0x109DC",1,1,8,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["UPWGVG","other","0x109EA",1,1,8,1,0.019531,0.0,"V",3,"other",0,"","0","1","","0","1",2,"other",null],["VWPMBBR","other","0x109EB",1,1,8,1,1.25,0.0,"km/h",2,"other",0,"","0","1","","0","1",2,"other",null],["CWBGMSZS","other","0x10D69",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["KUMSRL","other","0x10D6C",1,1,8,1,8e-06,0.0,"(kg/h)/(1/min)(%)",0,"other",0,"","0","1","","0","1",1,"other",null],["KVLAD","percent","0x10D6D",1,1,8,1,0.003907,0.0,"%",3,"percent",0,"","0","1","","0","1",2,"other",null],["LADFIL","other","0x10D6E",1,1,8,1,0.001953,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["MSALLMN","maf","0x10D6F",1,1,8,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"other",null],["DPUPS","boost","0x10D95",1,1,8,1,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",2,"other",null],["CWLAMKH","other","0x10E52",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["KRDWA","ignition","0x1109D",1,1,8,1,0.75,0.0,"Grad KW",2,"ignition",0,"","0","1","","0","1",2,"other",null],["FRK_AOG","other","0x110DF",1,1,8,1,0.001953,0.75,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["FRK_AUG","other","0x110E0",1,1,8,1,0.001953,0.75,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["MDIMX","percent","0x1156F",1,1,8,1,0.390625,0.0,"%",3,"percent",0,"","0","1","","0","1",2,"other",null],["VNMX","other","0x1157E",1,1,8,1,1.25,0.0,"km/h",2,"other",0,"","0","1","","0","1",2,"other",null],["CWMSRCAN","other","0x11585",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["DBZ_MN","other","0x11586",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["DBZ_MX","other","0x11587",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["NOASR","percent","0x11593",1,1,8,1,0.390625,0.0,"%",3,"percent",0,"","0","1","","0","1",2,"other",null],["TMSRCERR","time","0x11594",1,1,8,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TMSRCNU","time","0x11595",1,1,8,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["T_NOMASR","time","0x11596",1,1,8,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["T_NOMASRTA","time","0x11597",1,1,8,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",2,"other",null],["T_NOMBR3","time","0x11598",1,1,8,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TMNSMN","other","0x11676",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",2,"other",null],["CW_NOROMCHKRESET","other","0x11A24",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLRKA","other","0x11A72",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CLRHK","other","0x11A87",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["FHOKOB","other","0x11F25",1,1,8,1,0.015625,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["TANSKOB","other","0x11F48",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",2,"other",null],["TKOMBKOA","other","0x11F72",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",2,"other",null],["TKOMBKOE","other","0x11F73",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",2,"other",null],["TMKOAO","other","0x11F85",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",2,"other",null],["TMKOAU","other","0x11F86",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",1,"other",null],["TMSTMAD","other","0x11F87",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",2,"other",null],["VKO","other","0x11F8A",1,1,8,1,1.25,0.0,"km/h",2,"other",0,"","0","1","","0","1",2,"other",null],["VKOAO","other","0x11F8B",1,1,8,1,1.25,0.0,"km/h",2,"other",0,"","0","1","","0","1",2,"other",null],["VKOB","other","0x11F8C",1,1,8,1,1.25,0.0,"km/h",2,"other",0,"","0","1","","0","1",2,"other",null],["CWGGPBKV","other","0x11FA1",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["AIMVM","other","0x12A56",1,1,16,1,0.001,0.0,"",3,"other",0,"","0","1","","0","1",1,"other",null],["CW_CAN_R0","other","0x12C7A",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["CW_CAN_R1","other","0x12C7C",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["NMAXF","rpm","0x13B52",1,1,16,1,0.25,0.0,"Upm",2,"rpm",0,"","0","1","","0","1",2,"other",null],["KISRM","other","0x13DEA",1,1,16,1,3e-05,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["DSLGRAD","other","0x13DEC",1,1,16,1,0.03125,0.0,"hPa/V",3,"other",0,"","0","1","","0","1",1,"other",null],["DSLOFS","boost","0x13DEE",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["MLOFS","maf","0x14656",1,1,16,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"other",null],["PSSOLNGRD","other","0x14B52",1,1,16,1,0.1,0.0,"",1,"other",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["PSSOLPGRD","other","0x14B54",1,1,16,1,0.1,0.0,"",1,"other",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["TEMIN","injection","0x14EE4",1,1,16,1,0.002667,0.0,"ms",3,"injection",0,"","0","1","","0","1",2,"other",null],["TEMINVA","injection","0x14EE6",1,1,16,1,0.002667,0.0,"ms",3,"injection",0,"","0","1","","0","1",2,"other",null],["DFRBAF","other","0x150CA",1,1,16,1,3.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["DFRBAM","other","0x150CC",1,1,16,1,3.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["DFRVAF","other","0x150CE",1,1,16,1,3.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["DFRVAM","other","0x150D0",1,1,16,1,3.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["RKUKKUKA","percent","0x150D2",1,1,16,1,0.1875,0.0,"%",3,"percent",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["TMNUUKA","time","0x150D4",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TNSUUKA","time","0x150D6",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",1,"other",null],["TDTMMA","time","0x150D8",1,1,16,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",2,"other",null],["TDTMNP","time","0x150DA",1,1,16,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",2,"other",null],["ADRONLOGIN","other","0x15312",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["GRAOFLOGIN","other","0x15314",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["GRAONLOGIN","other","0x15316",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["KLOGIN","other","0x15318",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["SLOGIN","other","0x1531A",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["VARDEF","other","0x1531C",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["THLDUVD","time","0x15468",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TDPDK","time","0x156AA",1,1,8,1,1.0,0.0,"s",0,"time",0,"","0","1","","0","1",2,"other",null],["WPEDU","other","0x158BA",1,1,16,1,0.001526,0.0,"% PED",3,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["DNMAX","rpm","0x16300",1,1,16,1,0.25,0.0,"U/min",2,"rpm",0,"","0","1","","0","1",2,"other",null],["DNMAXDZ","rpm","0x16302",1,1,16,1,0.25,0.0,"U/min",2,"rpm",0,"","0","1","","0","1",2,"other",null],["DNMAXH","rpm","0x16304",1,1,16,1,0.25,0.0,"U/min",2,"rpm",0,"","0","1","","0","1",2,"other",null],["ITNMAXP","time","0x16306",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["ITNMXH","time","0x16308",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["NMAX","other","0x1630A",1,1,16,1,0.25,0.0,"RPM",2,"other",0,"","0","1","","0","1",2,"other",null],["NMAXDV","other","0x1630C",1,1,16,1,0.25,0.0,"RPM",2,"other",0,"","0","1","","0","1",2,"other",null],["NMAXDZ","other","0x1630E",1,1,16,1,0.25,0.0,"RPM",2,"other",0,"","0","1","","0","1",1,"other",null],["NMAXNL","other","0x16310",1,1,16,1,0.25,0.0,"RPM",2,"other",0,"","0","1","","0","1",2,"other",null],["NMAXOG","other","0x16312",1,1,16,1,0.25,0.0,"RPM",2,"other",0,"","0","1","","0","1",2,"other",null],["NMXDKPU","rpm","0x16314",1,1,16,1,0.25,0.0,"U/min",2,"rpm",0,"","0","1","","0","1",2,"other",null],["TMOTNMX","other","0x16316",1,1,8,1,0.75,-48.0,"Grad C",2,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["TNMAXP","time","0x16318",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",1,"other",null],["TNMXH","time","0x1631A",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["RAMPASR","time","0x1631E",1,1,16,1,1.0,0.0,"s",0,"time",0,"","0","1","","0","1",1,"other",null],["TVCAMSR","time","0x16320",1,1,16,1,0.01,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["VMINAMSR","other","0x16322",1,1,16,1,0.004959,0.0,"km/h",3,"other",0,"","0","1","","0","1",2,"other",null],["TFMIZU","time","0x16324",1,1,16,1,1.0,0.0,"s",0,"time",0,"","0","1","","0","1",1,"other",null],["TNSC","time","0x16326",1,1,16,1,0.02,0.0,"s",2,"time",0,"","0","1","","0","1",1,"other",null],["DIFFMAX","boost","0x168DC",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["PUSMAX","boost","0x168DE",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["PUSMIN","boost","0x168E0",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["SpeedThreshold","other","0x17E00",1,1,16,1,0.007813,0.0,"km/h",3,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["LaunchRPM","other","0x17E02",1,1,16,1,0.25,0.0,"rpm",2,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["IgnitionCutDuration","injection","0x17E04",1,1,16,1,20.0,0.0,"ms",0,"injection",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["RPMThreshold","other","0x17E06",1,1,16,1,0.25,0.0,"rpm",2,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["AccPedalThreshold","other","0x17E08",1,1,8,1,0.392157,0.0,"%PED",3,"other",0,"","0","1","","0","1",0,"other","المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا"],["CDAGR","other","0x18194",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDAGRL","other","0x18195",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDATR","other","0x18196",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDATS","other","0x18197",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDBKVP","other","0x18198",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDDSBKV","other","0x18199",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDDST","other","0x1819A",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDEGFE","other","0x1819B",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDEHFM","other","0x1819C",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDGGGTS","other","0x1819D",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDHSH","other","0x1819E",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDHSHE","other","0x1819F",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDHSV","other","0x181A0",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDHSVE","other","0x181A1",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDKAT","other","0x181A2",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDKVS","other","0x181A3",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLASH","other","0x181A4",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLATP","other","0x181A5",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLATV","other","0x181A6",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLDP","other","0x181A7",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLLR","other","0x181A8",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLSA","other","0x181A9",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLSH","other","0x181AA",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLSHV","other","0x181AB",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLSV","other","0x181AC",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDLSVV","other","0x181AD",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDMD","other","0x181AE",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDNWS","other","0x181AF",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDSLS","other","0x181B0",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDTANKL","other","0x181B1",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDTES","other","0x181B2",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CDWVERAD","other","0x181B3",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWADRES","other","0x181B4",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWDLSU","other","0x181B5",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWERFIL","other","0x181B6",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWGRABH","other","0x181B7",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWKMMILSCT","other","0x181B8",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWKONABG","other","0x181B9",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWKONFLS","other","0x181BA",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWKONLS","other","0x181BB",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWLSHA","other","0x181BC",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWMDAPP","other","0x181BD",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWOBD","other","0x181BE",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWSCTMDE","other","0x181BF",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWSLS","other","0x181C0",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWTF","other","0x181C1",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["CWUHR","other","0x181C2",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["NSWO1","rpm","0x181C3",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["NSWO2","rpm","0x181C4",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["CWDLSAHK","other","0x18663",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["FHOE","other","0x18815",1,1,8,1,0.015625,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["UADPLMN","other","0x1881E",1,1,8,1,0.019531,0.0,"V",3,"other",0,"","0","1","","0","1",2,"other",null],["UADPLMX","other","0x1881F",1,1,8,1,0.019531,0.0,"V",3,"other",0,"","0","1","","0","1",2,"other",null],["UADPUMN","other","0x18820",1,1,8,1,0.019531,0.0,"V",3,"other",0,"","0","1","","0","1",2,"other",null],["UADPUMX","other","0x18821",1,1,8,1,0.019531,0.0,"V",3,"other",0,"","0","1","","0","1",2,"other",null],["ZDSU","time","0x1882F",1,1,8,1,2.0,0.0,"s",0,"time",0,"","0","1","","0","1",2,"other",null],["CWLAMFAW","other","0x18ECB",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["DLAMFAW","other","0x18ECC",1,1,8,1,0.007813,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["CATR","other","0x192CA",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["FKHABMN","other","0x1937D",1,1,8,1,0.003906,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["TKHLLAB","time","0x193B1",1,1,8,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",2,"other",null],["KRALH","percent","0x19624",1,1,8,1,0.75,0.0,"%",2,"percent",0,"","0","1","","0","1",2,"other",null],["KRANH","rpm","0x19629",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["FTLDIA","other","0x19707",1,1,8,1,0.007813,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["FTLDIAP","other","0x19708",1,1,8,1,0.007813,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["LDEIAO","boost","0x19789",1,1,8,0,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["LDEIAP","boost","0x1978A",1,1,8,0,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["LDEIAPS","boost","0x1978B",1,1,8,0,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["LDEIAU","boost","0x1978C",1,1,8,0,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["LDHIA","rpm","0x1978D",1,1,8,1,40.0,0.0,"Upm",0,"rpm",0,"","0","1","","0","1",2,"other",null],["TLDIAN","time","0x197A0",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["UMDYLDR","boost","0x197A9",1,1,8,1,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",2,"other",null],["ELDOB","boost","0x197AA",1,1,8,1,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",2,"other",null],["DLUL","boost","0x198F1",1,1,8,0,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["EDLDRP","boost","0x198F2",1,1,8,0,10.0,0.0,"hPa",0,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["SDLDRL","percent","0x1999C",1,1,8,1,0.75,0.0,"%",2,"percent",0,"","0","1","","0","1",2,"other",null],["TDLDRA","time","0x1999D",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TDLDRA2","time","0x1999E",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TLDRA","time","0x1999F",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TULV1","time","0x199A0",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["TULV3","time","0x199A1",1,1,8,1,0.05,0.0,"s",2,"time",0,"","0","1","","0","1",2,"other",null],["CLRHKA","other","0x19FCF",1,1,8,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["FTOMN","injection","0x1A34B",1,1,8,1,0.1,0.0,"ms",1,"injection",0,"","0","1","","0","1",2,"other",null],["FKVA","other","0x1A4D5",1,1,8,1,0.0625,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["KVB","other","0x1A4D7",1,1,8,1,3.046875,0.0,"cm^3/min",3,"other",0,"","0","1","","0","1",1,"other",null],["TDDHBKV","time","0x1A4F3",1,1,8,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",2,"other",null],["MLSLMX","maf","0x1A684",1,1,16,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"other",null],["FHODSL","other","0x1A6DE",1,1,16,1,6.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["MLWDSLMN","maf","0x1A6F0",1,1,16,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"other",null],["MLLASH","maf","0x1B58E",1,1,16,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"other",null],["TWDDTV","time","0x1B590",1,1,16,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",1,"other",null],["DPDSVLU","boost","0x1BE44",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["DSUGRAD","other","0x1BE68",1,1,16,1,0.03125,0.0,"hPa/V",3,"other",0,"","0","1","","0","1",1,"other",null],["DSUOFS","boost","0x1BE6A",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",0,"other","قيمة بإشارة سالبة — العارض بيقراها unsigned، مقفولة لحد ما يبقى فيه دعم"],["PUE","boost","0x1BE6C",1,1,16,1,0.078126,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["PUMN","boost","0x1BE6E",1,1,16,1,0.078126,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["PUMX","boost","0x1BE70",1,1,16,1,0.078126,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["PUSPSMX","boost","0x1BE72",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["PVDKMN","boost","0x1BE74",1,1,16,1,0.078126,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["MLMAX","maf","0x1BEB0",1,1,16,1,0.1,0.0,"kg/h",1,"maf",0,"","0","1","","0","1",2,"other",null],["FRKAP_0_A","other","0x1C000",1,1,8,1,0.007813,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["FRKAP_1_A","other","0x1C001",1,1,8,1,0.007813,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["KRKTE","injection","0x1C2BC",1,1,16,1,0.000111,0.0,"ms/%",3,"injection",0,"","0","1","","0","1",0,"other","التحويل بيطلع رقم مش منطقي"],["PSAPES","boost","0x1C2BE",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["ZKWLAFWL","percent","0x1C3EE",1,1,16,1,0.001526,0.0,"%",3,"percent",0,"","0","1","","0","1",2,"other",null],["TABGBTS","other","0x1C4B2",1,1,16,1,0.019531,-50.0,"Grad C",3,"other",0,"","0","1","","0","1",1,"other",null],["TABGSS","other","0x1C514",1,1,16,1,0.019531,-50.0,"grad C",3,"other",0,"","0","1","","0","1",1,"other",null],["TABGSS2","other","0x1C516",1,1,16,1,0.019531,-50.0,"grad C",3,"other",0,"","0","1","","0","1",1,"other",null],["TDATSO","other","0x1C51E",1,1,16,1,0.019531,-50.0,"Grad C",3,"other",0,"","0","1","","0","1",1,"other",null],["FHOKH","other","0x1C682",1,1,16,1,0.000122,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["TTEGA","time","0x1C732",1,1,16,1,0.1,0.0,"s",1,"time",0,"","0","1","","0","1",2,"other",null],["CWFA195A","other","0x1CE1C",1,1,16,1,1.0,0.0,"",0,"other",0,"","0","1","","0","1",1,"other",null],["LDRQ0S","load_grad","0x1D978",1,1,16,1,0.05,0.0,"%/100hPa",2,"load_grad",0,"","0","1","","0","1",2,"other",null],["TVLDMX","percent","0x1D9D0",1,1,16,1,0.005,0.0,"%",3,"percent",0,"","0","1","","0","1",2,"other",null],["VAVMXNIV","other","0x1E4C0",1,1,16,1,0.007813,0.0,"km/h",3,"other",0,"","0","1","","0","1",2,"other",null],["VAVMXPNG","other","0x1E4C2",1,1,16,1,0.007813,0.0,"km/h",3,"other",0,"","0","1","","0","1",2,"other",null],["VMAXNB","other","0x1E4C4",1,1,16,1,0.007813,0.0,"km/h",3,"other",0,"","0","1","","0","1",2,"other",null],["VMAXNIV","other","0x1E4C6",1,1,16,1,0.007813,0.0,"km/h",3,"other",0,"","0","1","","0","1",2,"other",null],["VMAXPNG","other","0x1E4C8",1,1,16,1,0.007813,0.0,"km/h",3,"other",0,"","0","1","","0","1",2,"other",null],["FHODTEA","other","0x1EC10",1,1,16,1,6.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["DPBKVEVKEP","other","0x1F374",1,1,16,1,0.000244,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["FBKVP","other","0x1F37E",1,1,16,1,3.1e-05,0.0,"-",3,"other",0,"","0","1","","0","1",1,"other",null],["PUEBKV","boost","0x1F3AC",1,1,16,1,0.078126,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["DPBKVPMN","boost","0x1F438",1,1,16,1,0.039063,0.0,"hPa",3,"boost",0,"","0","1","","0","1",2,"other",null],["pvdk_w 1013 division #1","other","0x50BF4",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["pvdk_w 1013 division #2","other","0x51286",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["pus_w 1013 division #1","other","0x5193E",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["pus_w 1013 division #2","other","0x51978",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["fvpdkds 1013 division #1","other","0x519F6",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["fvpdkds 1013 division #2","other","0x51AF2",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["fho_w 1013 division","other","0x51FE0",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["frhodkr_w 1013 division","other","0x52AE2",1,1,16,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",1,"other",null],["JumpToALNLS","other","0x8B3A6",1,1,32,1,1.0,0.0,"-",0,"other",0,"","0","1","","0","1",0,"other","نوع البيانات (32-بت) مش مدعوم في العارض"]],"stats":{"raw":476,"dedup":431,"lv0":70,"lv1":187,"lv2":174,"editable":361,"locked":70,"maps":184,"consts":247}};
 var DEF_LOCK={};
-DEF_LOCK["KRKTE@0X1C2BC"]="تحويل تعريف الـXDF بيطلع 270,540,160 — رقم مش منطقي، الخريطة دي مقفولة";
-DEF_LOCK["WPEDKO@0X11F8D"]="المنطقة كلها 0xFF في الملف — الخريطة مش موجودة هنا";
+DEF_LOCK["WPEDKO@0X11F8D"]="العنوان مش مطابق للنسخة دي: 7 من 8 بايت 0xFF والمحور الحقيقي بيبدأ عند 0x11F3E مش 0x11F34 — مقفولة";
 DEF_LOCK["SPEEDTHRESHOLD@0X17E00"]="بلوك باتش launch-control (كله 0xFF) — مش كاليبريشن أصلي";
 DEF_LOCK["LAUNCHRPM@0X17E02"]="بلوك باتش launch-control (كله 0xFF) — مش كاليبريشن أصلي";
 DEF_LOCK["IGNITIONCUTDURATION@0X17E04"]="بلوك باتش launch-control (كله 0xFF) — مش كاليبريشن أصلي";
 DEF_LOCK["RPMTHRESHOLD@0X17E06"]="بلوك باتش launch-control (كله 0xFF) — مش كاليبريشن أصلي";
 DEF_LOCK["ACCPEDALTHRESHOLD@0X17E08"]="بلوك باتش launch-control (كله 0xFF) — مش كاليبريشن أصلي";
+var DEF_FIX={"KRKTE@0X1C2BC":{f:0.000111,unit:"ms/%",prec:5,lvl:2,why:"تحويل الـXDF لـcc/min كان قسمة (307432/القيمة) والكونفرتر حوّلها ضرب — الوحدة الحقيقية ms/% بمعامل 0.000111"}};
+var DEF_DROP={"KFZW 16@0X11C72":"محور 16-بت ميت عند 0x10032 (كله 0xFF) — نفس خلايا KFZW بمحور مالوش معنى","KFZW2 16@0X11D32":"محور 16-بت ميت عند 0x10032 (كله 0xFF) — نفس خلايا KFZW2 بمحور مالوش معنى"};
 
 if(typeof DEF_XDF!=="undefined"){for(var _dx=0;_dx<DEFS.length;_dx++){if(DEFS[_dx].key===DEF_XDF.key){DEFS[_dx].maps=DEFS[_dx].maps.concat(DEF_XDF.items);DEFS[_dx].xdf=DEF_XDF.stats;break;}}}
 
@@ -1909,7 +1910,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.5.0';
+var APP_VERSION='2.5.1';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2286,6 +2287,15 @@ function groupOf(m){
   return 'other';
 }
 function applyDefLock(){
+  if(typeof DEF_DROP!=='undefined'){
+    DEFS.forEach(function(d){
+      if(!d.maps) return;
+      d.maps=d.maps.filter(function(a){
+        var k=(a[0]+'@'+String(a[2]||'')).toUpperCase();
+        return !DEF_DROP[k];
+      });
+    });
+  }
   if(typeof DEF_LOCK==='undefined') return;
   DEFS.forEach(function(d){
     (d.maps||[]).forEach(function(a){
@@ -2293,6 +2303,19 @@ function applyDefLock(){
       if(DEF_LOCK[k]){ a[19]=0; a[21]=DEF_LOCK[k]; }
     });
   });
+  if(typeof DEF_FIX!=='undefined'){
+    DEFS.forEach(function(d){
+      (d.maps||[]).forEach(function(a){
+        var k=(a[0]+'@'+String(a[2]||'')).toUpperCase(), fx=DEF_FIX[k];
+        if(!fx) return;
+        if(fx.f!==undefined) a[7]=fx.f;
+        if(fx.unit!==undefined) a[9]=fx.unit;
+        if(fx.prec!==undefined) a[10]=fx.prec;
+        if(fx.lvl!==undefined) a[19]=fx.lvl;
+        if(fx.why) a[21]=fx.why;
+      });
+    });
+  }
 }
 applyDefLock();
 function defStats(){
@@ -4362,210 +4385,145 @@ function wireCheckChg(){
 }
 try{ ensureChgUI(); }catch(e){}
 
-/* ================= MEDC17 checksum engine (2.4.0) =================
-   مبني على مواصفة Datrix MEDC17 build spec v0.1، القسم 1.
-   كشف بالبصمة (FADECAFE/CAFEAFFE) — مفيش أي جدول أو رقم سوفتوير مكتوب هنا. */
+/* ================= MEDC17 checksum engine (2.4.1 — layout v0.2) =================
+   المواصفة v0.2: الأنكور 8 بايت FE CA DE FA FE AF FE CA عند block+0x40،
+   نهاية المنطقة شاملة، CRC32 بيتقارن بمكمّل المخزون، والبلوكات التالفة بتتعرّض مش بتتشال. */
 var MEDC17=(function(){
-  var MAG1=[0xFE,0xCA,0xDE,0xFA], MAG2=[0xFE,0xAF,0xEA,0xCA];
+  var ANCH=[0xFE,0xCA,0xDE,0xFA,0xFE,0xAF,0xFE,0xCA];
+  var TYPES={0x10:1,0x20:1,0x30:1,0x40:1,0x50:1,0x60:1,0x70:1,0x80:1,0x90:1,0xA0:1,0xB0:1,0xC0:1,0xD0:1,0xE0:1,0xF0:1,0xF1:1};
+  var TYPENAME={0x10:'Startup',0x20:'Tuning protection',0x30:'Customer',0x40:'Application #0',0x50:'Application #1',
+    0x60:'Dataset #0',0x70:'Dataset #1',0x80:'Variant dataset',0x90:'Customer tuning protection',0xA0:'Application #2',
+    0xB0:'Application #3',0xC0:'Absolute constants',0xD0:'Emulation extension chip',0xE0:'Customer specific',
+    0xF0:'Ramloader',0xF1:'Application attestation'};
   var CRCT=(function(){var t=new Uint32Array(256);for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c>>>0;}return t;})();
   function u32(b,o){ return ((b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0); }
   function u16(b,o){ return (b[o]|(b[o+1]<<8))>>>0; }
-  function crc32(b,off,len,init){
-    var c=(init>>>0);
-    for(var i=0;i<len;i++) c=(CRCT[(c^b[off+i])&0xFF]^(c>>>8))>>>0;
-    return (c^0xFFFFFFFF)>>>0;
-  }
-  function sum32(b,off,len,seed){
-    var s=seed>>>0, n=len>>2;
-    for(var i=0;i<n;i++) s=(s+u32(b,off+i*4))>>>0;
-    return s>>>0;
-  }
+  function w32(b,o,v){ b[o]=v&0xFF; b[o+1]=(v>>>8)&0xFF; b[o+2]=(v>>>16)&0xFF; b[o+3]=(v>>>24)&0xFF; }
+  function crc32(b,off,len,init){ var c=init>>>0; for(var i=0;i<len;i++) c=(CRCT[(c^b[off+i])&0xFF]^(c>>>8))>>>0; return c>>>0; }
+  function sum32(b,off,len,seed){ var s=seed>>>0,n=len>>2; for(var i=0;i<n;i++) s=(s+u32(b,off+i*4))>>>0; return s>>>0; }
   function sum16(b,off,len,seed){
-    var s=seed>>>0, n=len>>1, last=(len%2)?null:(n?n-1:-1);
-    for(var i=0;i<n;i++){
-      var w=u16(b,off+i*2);
-      if(i===last) s=(s+((w<<16)>>>0))>>>0; else s=(s+w)>>>0;
-    }
+    var s=seed>>>0,n=len>>1,last=n-1;
+    for(var i=0;i<n;i++){ var w=u16(b,off+i*2); s=(i===last)?((s+((w<<16)>>>0))>>>0):((s+w)>>>0); }
     if(len%2) s=(s+(b[off+len-1]<<16))>>>0;
     return s>>>0;
   }
-  function find(b){
-    var out=[];
-    for(var i=0;i+72<=b.length;i++){
-      if(b[i]!==MAG1[0]||b[i+1]!==MAG1[1]||b[i+2]!==MAG1[2]||b[i+3]!==MAG1[3]) continue;
-      if(b[i+4]!==MAG2[0]||b[i+5]!==MAG2[1]||b[i+6]!==MAG2[2]||b[i+7]!==MAG2[3]) continue;
-      var bs=i-64;
-      if(bs<0) continue;
-      var okHdr=(b[bs+1]===0&&b[bs+3]===0&&(b[bs+0x0F]===0x80||b[bs+0x0F]===0xA0));
-      if(!okHdr) continue;
-      var blk=parseBlock(b,bs);
-      if(blk) out.push(blk);
-    }
-    return out;
-  }
-  function parseBlock(b,bs){
-    var size=u32(b,bs+4), endAddr=u32(b,bs+0x0C), cls=b[bs+0x0F];
-    if(!size||bs+size>b.length) return null;
-    var sw='';
-    for(var i=0;i<10;i++){ var ch=b[bs+0x1A+i]; sw+= (ch>=32&&ch<127)?String.fromCharCode(ch):''; }
-    var n=u32(b,bs+0x2C), adjust=u32(b,bs+0x30), stOff=u32(b,bs+0x34);
-    var reserved=(adjust===0xFFFFFFFF||adjust===0xAFAFAFAF||n===0||n>8);
-    if(stOff>=b.length) reserved=true;
-    var startMem=(endAddr-size)>>>0;
-    var base=(startMem & 0x0FFFFFFF)>>>0;
-    function foff(addr){
-      var a=(addr & 0x0FFFFFFF)>>>0;
-      return bs + (a - base);
-    }
-    var sts=[];
-    if(!reserved){
-      for(var k=0;k<n;k++){
-        var o=stOff+k*32;
-        if(o+32>b.length) break;
-        var s0=foff(u32(b,o+4)), s1=foff(u32(b,o+8));
-        sts.push({i:k, off:o, blockId:b[o], startAddr:u32(b,o+4), endAddr:u32(b,o+8),
-                  seed:u32(b,o+12), expected:u32(b,o+16), algo:(u16(b,o+28)&0xFF),
-                  start:s0, end:s1});
+  function fill(x){ return x===0xFFFFFFFF||x===0xAFAFAFAF; }
+  function scan(b){
+    var blocks=[],damaged=[],reserved=[],i=0;
+    while(i+8<=b.length){
+      var hit=-1;
+      for(;i+8<=b.length;i++){
+        if(b[i]===ANCH[0]&&b[i+1]===ANCH[1]&&b[i+2]===ANCH[2]&&b[i+3]===ANCH[3]&&
+           b[i+4]===ANCH[4]&&b[i+5]===ANCH[5]&&b[i+6]===ANCH[6]&&b[i+7]===ANCH[7]){ hit=i; break; }
       }
+      if(hit<0) break;
+      i=hit+1;
+      var bs=hit-0x40; if(bs<0) continue;
+      var size=u32(b,bs+4), endA=u32(b,bs+0x0C), cnt=u32(b,bs+0x2C), idt=u32(b,bs);
+      var tbyte=idt&0xFF, cls=(endA>>>24)&0xFF;
+      var tOk=!!TYPES[tbyte], resOk=(b[bs+1]===0&&b[bs+3]===0);
+      var sizeOk=(size>=0x40&&size<=b.length-bs);
+      var termOk=sizeOk&&(u32(b,bs+size-4)===0xDEADBEEF);
+      var addrOk=((endA>=0x80000000&&endA<=0x8FFFFFFF)||(endA>=0xA0000000&&endA<=0xAFFFFFFF));
+      var clsOk=(cls===0x80||cls===0xA0), cntOk=(cnt>=1&&cnt<=8);
+      if(!(tOk&&resOk&&clsOk&&sizeOk&&termOk&&addrOk&&cntOk)){
+        if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':(!termOk?'مفيش DEADBEEF في آخر البلوك':'الترمينيتور مش مظبوط'))});
+        continue;
+      }
+      var startMem=(endA+4-size)>>>0;
+      var adj=u32(b,bs+0x30), blkCk=u32(b,bs+0x34+32*cnt);
+      var blk={bs:bs,size:size,type:tbyte,cls:cls,id:idt,sw:'',dataset:'',adjust:adj,adjustOff:bs+0x30,
+               blockCk:blkCk,blockCkOff:bs+0x34+32*cnt,count:cnt,startMem:startMem,structs:[],reserved:false};
+      for(var q=0;q<10;q++){ var ch=b[bs+0x1A+q]; if(ch>=32&&ch<127) blk.sw+=String.fromCharCode(ch); }
+      for(var q2=0;q2<8;q2++){ var ch2=b[bs+0x24+q2]; if(ch2>=32&&ch2<127) blk.dataset+=String.fromCharCode(ch2); }
+      blk.reserved=(fill(adj)&&fill(blkCk));
+      var baseA=((startMem&0x0FFFFFFF)|0x80000000)>>>0;
+      blk.foff=function(addr){ var a=(((addr&0x0FFFFFFF)|0x80000000)>>>0); return bs+(a-baseA); };
+      for(var k=0;k<cnt;k++){
+        var o=bs+0x34+k*32;
+        var s0=u32(b,o+4), s1=u32(b,o+8), seed=u32(b,o+12), exp=u32(b,o+16), algo=u16(b,o+28)&0xFF;
+        var fs=blk.foff(s0), fe=blk.foff(s1);
+        blk.structs.push({i:k,off:o,sid:b[o],startAddr:s0,endAddr:s1,start:fs,end:fe,seed:seed,expected:exp,algo:algo});
+      }
+      if(blk.reserved){ reserved.push(blk); } else { blocks.push(blk); }
     }
-    return {bs:bs, size:size, cls:cls, sw:sw, n:n, adjustOff:bs+0x30, adjust:adjust,
-            structsOff:stOff, reserved:reserved, startMem:startMem, foff:foff, structs:sts};
+    var rows=[];
+    blocks.forEach(function(bk){ bk.structs.forEach(function(st){ rows.push({blk:bk,st:st,v:verifyOne(b,st)}); }); });
+    return {blocks:blocks,damaged:damaged,reserved:reserved,rows:rows};
   }
-  function regionOk(b,st){ return st.start>=0&&st.end>st.start&&st.end<=b.length; }
+  function regionOk(b,st){ return st.start>=0&&st.end>=st.start&&st.end<b.length; }
   function verifyOne(b,st){
-    if(!regionOk(b,st)) return {ok:false, calc:null, why:'المدى بره الملف'};
-    var len=st.end-st.start;
-    if(st.algo===0x00){ var c=crc32(b,st.start,len,st.seed); return {ok:(c===((~st.expected)>>>0)), calc:c}; }
-    if(st.algo===0x01){ var a=sum32(b,st.start,len,st.seed); return {ok:(a===st.expected), calc:a}; }
-    if(st.algo===0x10){ var s=sum16(b,st.start,len,st.seed); return {ok:(s===st.expected), calc:s}; }
-    return {ok:false, calc:null, why:'خوارزمية مش معروفة (0x'+st.algo.toString(16)+')'};
+    if(!regionOk(b,st)) return {ok:false,calc:null,why:'المدى بره الملف'};
+    var len=st.end-st.start+1;
+    if(st.algo===0x00){ var c=crc32(b,st.start,len,st.seed); return {ok:(c===((~st.expected)>>>0)),calc:c}; }
+    if(st.algo===0x01){ var a=sum32(b,st.start,len,st.seed); return {ok:(a===st.expected),calc:a}; }
+    if(st.algo===0x10){ var s=sum16(b,st.start,len,st.seed); return {ok:(s===st.expected),calc:s}; }
+    return {ok:null,calc:null,why:'خوارزمية مش معروفة (0x'+st.algo.toString(16)+')'};
   }
-  function algoName(a){ return a===0? 'CRC32' : a===1? 'ADD32' : a===0x10? 'ADD16' : '0x'+a.toString(16); }
-  function scan(bytes){
-    var blks=find(bytes), out=[];
-    blks.forEach(function(bk){
-      bk.structs.forEach(function(st){
-        var v=verifyOne(bytes,st);
-        out.push({blk:bk, st:st, ok:v.ok, calc:v.calc, why:v.why});
-      });
-    });
-    return {blocks:blks, rows:out};
-  }
-  /* ---- إصلاح ---- */
-  function writeU32(b,o,v){ b[o]=v&0xFF; b[o+1]=(v>>>8)&0xFF; b[o+2]=(v>>>16)&0xFF; b[o+3]=(v>>>24)&0xFF; }
-  function fixSum(bytes,st,adjustOff){
-    var len=st.end-st.start, res;
-    var calc=(st.algo===0x01)?sum32(bytes,st.start,len,st.seed):sum16(bytes,st.start,len,st.seed);
-    var delta=((st.expected-calc)>>>0);
-    var save=[bytes[adjustOff],bytes[adjustOff+1],bytes[adjustOff+2],bytes[adjustOff+3]];
-    var old=u32(bytes,adjustOff);
-    writeU32(bytes,adjustOff,(old+delta)>>>0);
-    res=verifyOne(bytes,st);
-    if(res.ok) return {ok:true, how:'adjust dword'};
-    // جرّب الكلمة الأخيرة (وزنها 2^16) لو دلتا من مضاعفات 0x10000
-    for(var i=0;i<4;i++) bytes[adjustOff+i]=save[i];
-    if(st.algo===0x10 && (delta%0x10000)===0){
-      var lo=st.end-2, w=u16(bytes,lo), k=(delta/0x10000)>>>0;
-      bytes[lo]=(w+k)&0xFF; bytes[lo+1]=((w+k)>>>8)&0xFF;
-      res=verifyOne(bytes,st);
-      if(res.ok) return {ok:true, how:'last word'};
-      bytes[lo]=w&0xFF; bytes[lo+1]=(w>>>8)&0xFF;
+  function algoName(a){ return a===0?'CRC32':a===1?'ADD32':a===0x10?'ADD16':'0x'+a.toString(16); }
+  function fixSum(b,st,adjustOff){
+    var len=st.end-st.start+1;
+    var calc=(st.algo===0x01)?sum32(b,st.start,len,st.seed):sum16(b,st.start,len,st.seed);
+    var delta=((st.expected-calc)>>>0), old=u32(b,adjustOff);
+    var save=[b[adjustOff],b[adjustOff+1],b[adjustOff+2],b[adjustOff+3]];
+    w32(b,adjustOff,(old+delta)>>>0);
+    if(verifyOne(b,st).ok) return {ok:true,how:'adjust word'};
+    for(var i=0;i<4;i++) b[adjustOff+i]=save[i];
+    if(st.algo===0x10&&(delta%0x10000)===0){
+      var lo=st.end-1,w=u16(b,lo),k=(delta/0x10000)>>>0;
+      b[lo]=(w+k)&0xFF; b[lo+1]=((w+k)>>>8)&0xFF;
+      if(verifyOne(b,st).ok) return {ok:true,how:'last word'};
+      b[lo]=w&0xFF; b[lo+1]=(w>>>8)&0xFF;
     }
-    for(var j=0;j<4;j++) bytes[adjustOff+j]=save[j];
-    return {ok:false, why:'مش قادر أحسب التصحيح'};
+    return {ok:false,why:'مش قادر أحسب التصحيح'};
   }
-  function fixCrc(bytes,st,holeOff){
-    var len=st.end-st.start;
-    var target=((~st.expected)>>>0);
-    var save=[bytes[holeOff],bytes[holeOff+1],bytes[holeOff+2],bytes[holeOff+3]];
-    function withHole(v){
-      bytes[holeOff]=v&0xFF; bytes[holeOff+1]=(v>>>8)&0xFF; bytes[holeOff+2]=(v>>>16)&0xFF; bytes[holeOff+3]=(v>>>24)&0xFF;
-      return crc32(bytes,st.start,len,st.seed);
+  function findHole(b,st,blk){
+    /* الخانة لازم تكون جوه المنطقة وبعد الهيدر والبنيات — مش فيهم */
+    var floor=st.start;
+    if(blk){ var after=blk.bs+0x34+32*blk.count+4; if(after>floor) floor=after; }
+    for(var o=floor;o+4<=st.end+1;o++){
+      var v=u32(b,o);
+      if(v===0x00000000||v===0xFFFFFFFF||v===0xC3C3C3C3) return o;
     }
+    return st.end-3;
+  }
+  function fixCrc(b,st,hole){
+    var len=st.end-st.start+1, target=((~st.expected)>>>0);
+    var save=[b[hole],b[hole+1],b[hole+2],b[hole+3]];
+    function withHole(v){ w32(b,hole,v); return crc32(b,st.start,len,st.seed); }
     var base=withHole(0);
-    if(base===target){ return {ok:true, how:'hole already zero'}; }
-    var cols=[];
-    for(var i=0;i<32;i++) cols.push((withHole((1<<i)>>>0)^base)>>>0);
+    if(base===target) return {ok:true,how:'hole already zero'};
+    var cols=[]; for(var i=0;i<32;i++) cols.push((withHole((1<<i)>>>0)^base)>>>0);
     var rhs=(target^base)>>>0, rows=[];
-    for(var j=0;j<32;j++){
-      var c=0;
-      for(var i2=0;i2<32;i2++) if((cols[i2]>>>j)&1) c=(c|(1<<i2))>>>0;
-      rows.push({c:c, r:(rhs>>>j)&1});
-    }
-    var pivRow=[], used=[];
+    for(var j=0;j<32;j++){ var c=0; for(var i2=0;i2<32;i2++) if((cols[i2]>>>j)&1) c=(c|(1<<i2))>>>0; rows.push({c:c,r:(rhs>>>j)&1}); }
+    var used=[],piv=[];
     for(var col=0;col<32;col++){
       var pr=-1;
       for(var r=0;r<32;r++) if(!used[r]&&((rows[r].c>>>col)&1)){ pr=r; break; }
       if(pr<0) continue;
-      used[pr]=1; pivRow.push({row:pr,col:col});
+      used[pr]=1; piv.push({row:pr,col:col});
       for(var r2=0;r2<32;r2++) if(r2!==pr&&((rows[r2].c>>>col)&1)){ rows[r2].c=(rows[r2].c^rows[pr].c)>>>0; rows[r2].r^=rows[pr].r; }
     }
-    var x=0;
-    pivRow.forEach(function(p){ if(rows[p.row].r) x=(x|(1<<p.col))>>>0; });
-    if(withHole(x)===target) return {ok:true, how:'GF(2)'};
-    for(var k=0;k<4;k++) bytes[holeOff+k]=save[k];
-    return {ok:false, why:'حل GF(2) مش متسق'};
+    var x=0; piv.forEach(function(p){ if(rows[p.row].r) x=(x|(1<<p.col))>>>0; });
+    if(withHole(x)===target) return {ok:true,how:'GF(2)'};
+    for(var k=0;k<4;k++) b[hole+k]=save[k];
+    return {ok:false,why:'حل GF(2) مش متسق'};
   }
-  function fix(bytes){
-    var sc=scan(bytes), done=[], failed=[];
+  function fix(b){
+    var sc=scan(b), done=[], failed=[];
     sc.rows.forEach(function(r){
-      if(r.ok) return;
-      var st=r.st, holeOff=null;
-      if(st.algo===0){
-        holeOff=r.blk.adjustOff;
-        if(holeOff<st.start||holeOff+4>st.end) holeOff=st.end-4;
-      }
-      var res=(st.algo===0)?fixCrc(bytes,st,holeOff):fixSum(bytes,st,r.blk.adjustOff);
-      if(res.ok) done.push({id:st.blockId, algo:algoName(st.algo), how:res.how});
-      else failed.push({id:st.blockId, algo:algoName(st.algo), why:res.why||'فشل'});
+      if(r.v.ok!==false) return;
+      var st=r.st, res;
+      if(st.algo===0){ res=fixCrc(b,st,findHole(b,st,r.blk)); }
+      else { res=fixSum(b,st,r.blk.adjustOff); }
+      if(res.ok) done.push({id:st.sid,algo:algoName(st.algo),how:res.how});
+      else failed.push({id:st.sid,algo:algoName(st.algo),why:res.why||'فشل'});
     });
-    return {done:done, failed:failed, rows:scan(bytes).rows};
+    sc.damaged.forEach(function(d){ failed.push({id:'block',algo:'—',why:'بلوك تالف عند 0x'+hex(d.bs,5).toUpperCase()+' — مش هيتصلح'}); });
+    return {done:done,failed:failed,rows:scan(b).rows};
   }
-  return {scan:scan, fix:fix, verifyOne:verifyOne, algoName:algoName, find:find};
+  return {scan:scan,fix:fix,verifyOne:verifyOne,algoName:algoName,typeName:function(t){return TYPENAME[t]||('0x'+t.toString(16));}};
 })();
-/* ---- الواجهة ---- */
-function medcRows(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],rows:[]}; } }
-function renderMedc(){
-  var card=$('#medcCard'); if(!card) return;
-  if(!state.bytes){ card.style.display='none'; return; }
-  var sc=medcRows();
-  if(!sc.blocks.length){ card.style.display='none'; return; }
-  card.style.display='';
-  var okAll=sc.rows.every(function(r){return r.ok;}), bad=sc.rows.filter(function(r){return !r.ok;}).length;
-  var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+
-    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sc.blocks.length+' بلوك · '+sc.rows.length+' بنية · '+
-    (okAll?'كله سليم':(bad+' مش مطابق'))+'</div></div>'+
-    '<button class="btn" id="btnMedcFix" type="button"'+(okAll?' disabled':'')+'>صحّح البصمات</button></div>';
-  h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
-     '<tr><th>البلوك</th><th>النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
-  sc.rows.forEach(function(r){
-    var st=r.st;
-    h+='<tr><td class="mono">0x'+hex(r.blk.bs,5).toUpperCase()+(r.blk.sw?'<span class="medcSw"> · '+esc(r.blk.sw)+'</span>':'')+'</td>'+
-       '<td class="medcType">'+(r.blk.cls===0x80?'تطبيق':'معايرة')+'</td>'+
-       '<td class="mono">'+MEDC17.algoName(st.algo)+'</td>'+
-       '<td class="mono dim medcRange">0x'+hex(st.start,5).toUpperCase()+'–0x'+hex(st.end,5).toUpperCase()+'</td>'+
-       '<td class="mono">0x'+hex(st.expected,8).toUpperCase()+'</td>'+
-       '<td class="mono">'+(r.calc===null?'—':'0x'+hex(r.calc,8).toUpperCase())+'</td>'+
-       '<td>'+(r.ok?'<span class="ok">سليم</span>':'<span class="bad">مش مطابق</span>')+'</td></tr>';
-  });
-  h+='</table></div>';
-  h+='<div class="note" id="medcMsg" style="margin-top:8px">التصحيح بيحسب الأرقام رياضيًا (مجاميع حسابية، وCRC32 بحل GF(2)) — من غير تخمين. '+
-     'اتساق البصمة ≠ إن الملف آمن على العربية.</div>';
-  card.innerHTML=h;
-  var fx=$('#btnMedcFix');
-  if(fx) fx.onclick=function(){
-    var res=MEDC17.fix(state.bytes);
-    var m=$('#medcMsg');
-    if(m) m.innerHTML=(res.failed.length?('<span class="bad">فشل تصحيح '+res.failed.length+' بنية</span> — ') :
-      '<span class="ok">اتصلحت '+res.done.length+' بنية</span> — ')+
-      'الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')+
-      '<br>راجع البصمات تاني، والملف الناتج للمراجعة على البنش.';
-    renderMedc();
-    if(typeof renderDiff==='function') renderDiff();
-    if(typeof refreshChecksumOnly==='function') refreshChecksumOnly();
-  };
-}
-
 /* ---- ربط MEDC17: تحديث البطاقة + مسار الحفظ ---- */
 function medcSave(){
   var work=Uint8Array.from(state.bytes);
@@ -4593,8 +4551,6 @@ function medcSave(){
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=outName; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
-  for(var i=0;i<work.length;i++) if(work[i]!==state.bytes[i]) state.bytes[i]=work[i];
-  try{ updateDirty(); }catch(e){}
   $('#saveMsg').innerHTML='<span class="ok">نزل الملف: '+esc(outName)+'</span> — بصمات MEDC17 متسقة. '+
     'ده ملف للمراجعة على البنش، واتساق البصمة مش دليل إن الملف آمن على العربية.';
 }
@@ -4631,6 +4587,93 @@ function medcSave(){
     return _sv.apply(this,arguments);
   };
 })();
+/* ---- واجهة MEDC17 ---- */
+function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
+function renderMedc(){
+  var card=$('#medcCard'); if(!card) return;
+  if(!state.bytes){ card.style.display='none'; return; }
+  var sc=medcScan();
+  if(!sc.blocks.length&&!sc.damaged.length&&!sc.reserved.length){ card.style.display='none'; return; }
+  card.style.display='';
+  var bad=sc.rows.filter(function(r){return r.v.ok===false;}).length;
+  var unk=sc.rows.filter(function(r){return r.v.ok===null;}).length;
+  var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+
+    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sc.blocks.length+' بلوك · '+sc.rows.length+' بنية · '+
+    (bad?(bad+' مش مطابق'):'كله سليم')+(unk?(' · '+unk+' خوارزمية مش معروفة'):'')+
+    (sc.damaged.length?(' · '+sc.damaged.length+' بلوك تالف'):'')+'</div></div>'+
+    '<button class="btn" id="btnMedcFix" type="button"'+(bad?'':' disabled')+'>صحّح البصمات</button></div>';
+  h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
+     '<tr><th>البلوك</th><th class="medcType">النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
+  sc.rows.forEach(function(r){
+    var st=r.st, v=r.v;
+    h+='<tr><td class="mono">0x'+hex(r.blk.bs,5).toUpperCase()+
+       '<span class="medcSw"> · '+esc(MEDC17.typeName(r.blk.type))+(r.blk.sw?' · '+esc(r.blk.sw):'')+'</span></td>'+
+       '<td class="medcType">'+esc(MEDC17.typeName(r.blk.type))+'</td>'+
+       '<td class="mono">'+MEDC17.algoName(st.algo)+'</td>'+
+       '<td class="mono dim medcRange">0x'+hex(st.start,5).toUpperCase()+'–0x'+hex(st.end,5).toUpperCase()+'</td>'+
+       '<td class="mono">0x'+hex(st.expected,8).toUpperCase()+'</td>'+
+       '<td class="mono">'+(v.calc===null?'—':'0x'+hex(v.calc,8).toUpperCase())+'</td>'+
+       '<td>'+(v.ok===true?'<span class="ok">سليم</span>':(v.ok===false?'<span class="bad">مش مطابق</span>':'<span class="warn">مش معروف</span>'))+'</td></tr>';
+  });
+  h+='</table></div>';
+  if(sc.damaged.length){
+    h+='<div class="warn" style="margin-top:8px;font-size:12px">'+sc.damaged.map(function(d){
+      return 'بلوك تالف عند 0x'+hex(d.bs,5).toUpperCase()+' ('+esc(d.why)+') — مش هيتصلح';
+    }).join('<br>')+'</div>';
+  }
+  if(sc.reserved.length){
+    h+='<div class="dim" style="margin-top:6px;font-size:12px">'+sc.reserved.map(function(d){
+      return 'بلوك محجوز عند 0x'+hex(d.bs,5).toUpperCase()+' — adjust وblock checksum فاضيين، بيتخطى';
+    }).join('<br>')+'</div>';
+  }
+  h+='<div class="note" id="medcMsg" style="margin-top:8px">التصحيح بيحسب الأرقام رياضيًا (مجاميع حسابية، وCRC32 بحل GF(2) في خانة ممحية) — من غير تخمين. '+
+     'اتساق البصمة ≠ إن الملف آمن على العربية.</div>';
+  card.innerHTML=h;
+  var fx=$('#btnMedcFix');
+  if(fx) fx.onclick=function(){
+    var res=MEDC17.fix(state.bytes);
+    var m=$('#medcMsg');
+    if(m) m.innerHTML=(res.failed.length?('<span class="bad">فشل '+res.failed.length+'</span> — '):'<span class="ok">اتصلحت '+res.done.length+'</span> — ')+
+      (res.done.length?('الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')):'')+
+      (res.failed.length?('<br>'+res.failed.map(function(d){return esc(d.why);}).join('<br>')):'')+
+      '<br>راجع البصمات تاني، والملف الناتج للمراجعة على البنش.';
+    renderMedc();
+    if(typeof updateDirty==='function') updateDirty();
+  };
+}
+function medcSave(){
+  var work=Uint8Array.from(state.bytes);
+  var res=MEDC17.fix(work);
+  var lines=[], bad=0;
+  lines.push('بصمات MEDC17 — تصحيح: '+res.done.length+' · فشل: '+res.failed.length);
+  res.rows.forEach(function(r){
+    if(r.v.ok===false) bad++;
+    lines.push((r.v.ok===true?'OK  ':(r.v.ok===false?'BAD ':'UNK '))+MEDC17.algoName(r.st.algo)+
+      '  مخزون=0x'+hex(r.st.expected,8).toUpperCase()+
+      '  محسوب='+(r.v.calc===null?'—':'0x'+hex(r.v.calc,8).toUpperCase())+
+      '  مدى 0x'+hex(r.st.start,5).toUpperCase()+'-0x'+hex(r.st.end,5).toUpperCase());
+  });
+  res.done.forEach(function(d){ lines.push('اتصلحت: '+d.algo+' ('+d.how+')'); });
+  res.failed.forEach(function(d){ lines.push('فشلت: '+d.why); });
+  var sc=MEDC17.scan(work);
+  sc.damaged.forEach(function(d){ lines.push('بلوك تالف: 0x'+hex(d.bs,5).toUpperCase()+' — '+d.why); bad++; });
+  $('#saveLog').textContent=lines.join('\n');
+  $('#saveCard').style.display='';
+  if(bad>0){
+    $('#saveMsg').innerHTML='<span class="bad">فيه '+(bad)+' مشكلة بصمة — مش هينزل ملف.</span> الملف ده مش هيتقبل في الـECU.';
+    return;
+  }
+  var name=state.name.replace(/\.(bin|ori|hex)$/i,'');
+  var outName=name+'_bench-review.bin';
+  var blob=new Blob([work],{type:'application/octet-stream'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=outName; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  for(var i=0;i<work.length;i++) if(work[i]!==state.bytes[i]) state.bytes[i]=work[i];
+  try{ updateDirty(); }catch(e){}
+  $('#saveMsg').innerHTML='<span class="ok">نزل الملف: '+esc(outName)+'</span> — بصمات MEDC17 متسقة. '+
+    'ده ملف للمراجعة على البنش، واتساق البصمة مش دليل إن الملف آمن على العربية.';
+}
 
 window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, defStats:defStats, findMap:findMap, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
