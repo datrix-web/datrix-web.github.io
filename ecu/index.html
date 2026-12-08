@@ -190,8 +190,10 @@ body.clientmode #clientBar{display:flex!important}
         <label class="file" style="background:#30363d">افتح مشروع<input type="file" id="clientProjOpen" accept=".json,.datrix"></label>
       </div>
       <div id="clientWarn" style="display:none;margin-top:12px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:12px">
-        <b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b>
-        <p class="note" style="margin:6px 0 0">تعريف الخرايط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>
+        <div id="clientWarnT">
+          <b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b>
+          <p class="note" style="margin:6px 0 0">تعريف الخرايط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>
+        </div>
       </div>
       <div class="note" id="clientMsg" style="margin-top:10px"></div>
     </div>
@@ -710,7 +712,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.1.6</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.1.7</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1881,7 +1883,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.1.6';
+var APP_VERSION='2.1.7';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4038,7 +4040,21 @@ function clientMode(on){
     if(sv) sv.disabled=!has; if(rp) rp.disabled=!has;
     if(msg) msg.innerHTML=has?('الملف المفتوح: <b>'+esc(window.__dtx.state.name)+'</b> — التعديلات: <b>'+window.__dtx.state.undo.length+'</b>'):'لسه مفيش ملف مفتوح.';
     var w=$('#clientWarn');
-    if(w){ var st=window.__dtx&&window.__dtx.state; w.style.display=(st&&st.bytes&&st.defImg&&!st.defImg.verified)?'block':'none'; }
+    if(w){
+      var st=window.__dtx&&window.__dtx.state;
+      var on=!!(st&&st.bytes&&(!st.defImg||!st.defImg.verified));
+      w.style.display=on?'block':'none';
+      var wt=$('#clientWarnT');
+      if(on&&wt){
+        var mode=st.defImg?'unv':'none';
+        if(wt.dataset.mode!==mode){
+          wt.dataset.mode=mode;
+          wt.innerHTML = st.defImg
+            ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرايط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
+            : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش تعريف مفتوح للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>';
+        }
+      }
+    }
   };
   setInterval(upd,700); upd();
 })();
