@@ -524,6 +524,15 @@ body.clientmode #clientBar{display:flex!important}
         <p class="note" style="margin:6px 0 0">التعريف اللي على الملف ده «كشف تلقائي»، يعني <b>مكان الخلية (العنوان) نفسه ممكن يكون غلط</b> — يعني ممكن تقرا أو تكتب بايت مش بتاع الخريطة أصلاً. أي ملف تنتجه من هنا <b>للمراجعة على البنش بس</b>، ومتحمّلوش على عربية قبل ما حد يراجعه.</p>
       </div>
     </div>
+    <div class="card advonly" id="batchCard">
+      <h2>فحص دفعة</h2>
+      <div class="row">
+        <label class="file" style="background:#30363d">اختار ملفات (ممكن كتير)<input type="file" id="batchIn" multiple accept=".bin,.ori,.hex,.BIN,.ORI"></label>
+        <button class="btn" id="batchCsvBtn" disabled>صدّر CSV</button>
+      </div>
+      <p class="note" style="margin:6px 0 0">الجدول بيقول لكل ملف: العائلة والنسخة لو عرفناها، حالة البصمة، وهل هو مطابق لملف في مكتبة الأصول وأنهي فئة — واللي مش قادرين نحدده بيتكتب صريح.</p>
+      <div id="batchOut" style="margin-top:10px"></div>
+    </div>
     <div class="card advonly" id="cmpCard">
       <h2>وضع المقارنة — أصلي مقابل معدّل</h2>
       <div class="row">
@@ -782,7 +791,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.9.9</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.10.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2358,7 +2367,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.9.9';
+var APP_VERSION='3.10.1';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -6097,6 +6106,84 @@ function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {bl
   };
 })();
 
+/* ===== فحص دفعة: جدول لكل ملفات العميل ===== */
+function bSha(d){ try{ return sha256hex(d); }catch(e){ return ''; } }
+function bIdent(d){
+  try{ if(typeof window.MS43!=='undefined'){ var id=window.MS43.identify(d); if(id&&(id.supported||id.sw)) return {fam:'Siemens MS43',sw:String(id.sw||''),how:'بصمة MS43'}; } }catch(e){}
+  try{ var e2=window.ECU.identify(d); if(e2&&e2.supported) return {fam:'Bosch '+e2.family,sw:String(e2.sw||''),how:'بصمة ME7'}; }catch(e){}
+  try{ var sc=window.MEDC17.scan(d); if(sc&&sc.blocks&&sc.blocks.length) return {fam:'Bosch MEDC17',sw:String(sc.blocks[0].sw||''),how:'حاوية MEDC17'}; }catch(e){}
+  return {fam:'مش معروف',sw:'',how:'مفيش بصمة عائلة'};
+}
+function bCheck(d){
+  try{ if(typeof window.MS43!=='undefined'){ var id=window.MS43.identify(d); if(id&&(id.supported||id.sw)){ var v=window.MS43.verify(d)||{};
+      var ch=v.checks||[], bad=(v.bad||[]).length, unk=ch.filter(function(c){return c.computed==null;}).length;
+      return {txt:(bad?(bad+' فحص مش مطابق'):(unk?(unk+' فحص مش معروف'):'سليمة'))+' · '+ch.length+' فحص', ok:(!bad&&!unk), n:ch.length}; } } }catch(e){}
+  try{ var e2=window.ECU.identify(d); if(e2&&e2.supported){ var p=window.ECU.discover(d), vv=window.ECU.verify(d,p)||{}, st=vv.stages||[];
+      var b2=st.filter(function(s){return s.ok===false;}).length;
+      return {txt:(st.length?((b2?b2+' مرحلة مش مطابقة':'سليمة')+' · '+st.length+' مرحلة'):'مفيش بلوكات اتعرّفت'), ok:(st.length>0&&!b2), n:st.length}; } }catch(e){}
+  try{ var sc=window.MEDC17.scan(d); if(sc&&sc.rows&&sc.rows.length){ var b3=sc.rows.filter(function(r){return r.v.ok===false;}).length;
+      return {txt:(b3?b3+' بنية مش مطابقة':'سليمة')+' · '+sc.rows.length+' بنية', ok:!b3, n:sc.rows.length}; } }catch(e){}
+  return {txt:'مش قادر أتحقق من البصمة لهذا الملف', ok:null, n:0};
+}
+var BATCH=[];
+function bRow(name, d){
+  var sha=bSha(d), id=bIdent(d), ck=bCheck(d), lv=libVerdict(sha);
+  var unk=[];
+  if(id.fam==='مش معروف') unk.push('العائلة');
+  if(ck.ok===null) unk.push('البصمة');
+  if(lv.s!=='yes') unk.push('مطابقة المكتبة');
+  return {name:name,size:d.length,sha:sha,fam:id.fam,sw:id.sw,ck:ck.txt,ok:ck.ok,lib:lv.txt,libS:lv.s,unknown:unk.join('، ')||'—'};
+}
+function bRender(){
+  var el=$('#batchOut'); if(!el) return;
+  if(!BATCH.length){ el.innerHTML='<div class="note">لسه مفيش ملفات.</div>'; return; }
+  var okN=BATCH.filter(function(r){return r.ok===true;}).length;
+  var badN=BATCH.filter(function(r){return r.ok===false;}).length;
+  var unkN=BATCH.filter(function(r){return r.ok===null;}).length;
+  var h='<div class="note" style="margin:6px 0">'+BATCH.length+' ملف · <span class="ok">'+okN+' بصمتهم سليمة</span> · <span class="bad">'+badN+' فيها عدم تطابق</span> · <span class="warn">'+unkN+' مش قادر أتحقق منهم</span></div>';
+  BATCH.forEach(function(r){
+    var c=r.ok===true?'<span class="ok">'+esc(r.ck)+'</span>':(r.ok===false?'<span class="bad">'+esc(r.ck)+'</span>':'<span class="warn">'+esc(r.ck)+'</span>');
+    h+='<div style="border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin:8px 0">'+
+       '<div style="font-weight:600;word-break:break-all">'+esc(r.name)+'</div>'+
+       '<div class="note" style="margin-top:4px">'+r.size+' بايت · '+esc(r.fam)+(r.sw?(' · '+esc(r.sw)):'')+'</div>'+
+       '<div class="note" style="margin-top:2px">البصمة: '+c+'</div>'+
+       '<div class="note" style="margin-top:2px">المكتبة: '+esc(r.lib)+'</div>'+
+       (r.unknown!=='—'?'<div class="note" style="margin-top:2px">مش متحدد: '+esc(r.unknown)+'</div>':'')+
+       '<div class="note mono" style="margin-top:2px;font-size:11px;direction:ltr;word-break:break-all">'+esc(r.sha)+'</div>'+
+       '</div>';
+  });
+  el.innerHTML=h;
+  var b=$('#batchCsvBtn'); if(b) b.disabled=!BATCH.length;
+}
+function bCsvText(){
+  var q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
+  var lines=[['file','size','sha256','family','sw','checksum','checksum_ok','library','library_match','undetermined'].join(',')];
+  BATCH.forEach(function(r){ lines.push([q(r.name),r.size,q(r.sha),q(r.fam),q(r.sw),q(r.ck),q(r.ok===null?'unknown':(r.ok?'clean':'mismatch')),q(r.lib),q(r.libS),q(r.unknown)].join(',')); });
+  return '\ufeff'+lines.join('\r\n');
+}
+function bCsv(){
+  var txt=bCsvText();
+  try{ var bl=new Blob([txt],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='datrix-batch.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  }catch(e){}
+}
+function bWire(){
+  var inp=$('#batchIn'); if(!inp){ setTimeout(bWire,40); return; }
+  if(inp.__w) return; inp.__w=1;
+  inp.onchange=async function(){
+    var fs=this.files||[]; BATCH=[]; bRender();
+    try{ await libEnsure(); }catch(e){}
+    for(var i=0;i<fs.length;i++){
+      var buf=await new Promise(function(res){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.readAsArrayBuffer(fs[i]); });
+      BATCH.push(bRow(fs[i].name, new Uint8Array(buf))); bRender();
+      await new Promise(function(r){ setTimeout(r,0); });
+    }
+  };
+  var b=$('#batchCsvBtn'); if(b) b.onclick=bCsv;
+  window.__dtx.batch={rows:function(){return BATCH;},csv:bCsvText,run:bWire};
+}
+bWire();
 })();
 /* ================= وضع المقارنة: أصلي مقابل معدّل ================= */
 function C$(q){ return document.querySelector(q); }
