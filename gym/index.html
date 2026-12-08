@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جيم النيل — لوحة الجيم</title>
+<meta name="description" content="لوحة الجيم: دخول اليوم وعضويات بتنتهي قريب.">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.SEED_MEMBERS = [{"code": "G-101", "name": "محمود سيد القاضي", "phone": "0100 552 7781", "plan": "Q", "start": "2026-10-15", "end": "2027-01-15", "frozen": 0, "visits": 6, "last": "2026-12-07"}, {"code": "G-102", "name": "إسلام رجب الحلواني", "phone": "0111 220 3345", "plan": "M", "start": "2026-11-10", "end": "2026-12-10", "frozen": 0, "visits": 9, "last": "2026-12-06"}, {"code": "G-103", "name": "سارة أيمن عبد الحكيم", "phone": "0128 665 1199", "plan": "H", "start": "2026-08-01", "end": "2027-02-01", "frozen": 10, "visits": 4, "last": "2026-12-05"}, {"code": "G-104", "name": "كريم أشرف الشناوي", "phone": "0106 771 2244", "plan": "M", "start": "2026-11-02", "end": "2026-12-02", "frozen": 0, "visits": 11, "last": "2026-11-28"}, {"code": "G-105", "name": "نهى صلاح الدين", "phone": "0109 552 8890", "plan": "Q", "start": "2026-09-20", "end": "2026-12-20", "frozen": 5, "visits": 7, "last": "2026-12-07"}, {"code": "G-106", "name": "أحمد فتحي بدران", "phone": "0122 908 1133", "plan": "Y", "start": "2026-05-12", "end": "2027-05-12", "frozen": 0, "visits": 14, "last": "2026-12-07"}, {"code": "G-107", "name": "مصطفى هاني عوض", "phone": "0114 330 5522", "plan": "M", "start": "2026-11-28", "end": "2026-12-28", "frozen": 0, "visits": 3, "last": "2026-12-03"}, {"code": "G-108", "name": "دينا مجدي راشد", "phone": "0101 887 3311", "plan": "Q", "start": "2026-10-05", "end": "2027-01-05", "frozen": 0, "visits": 5, "last": "2026-12-07"}, {"code": "G-109", "name": "شريف عاطف العشري", "phone": "0115 442 6677", "plan": "M", "start": "2026-10-20", "end": "2026-11-20", "frozen": 0, "visits": 8, "last": "2026-11-15"}, {"code": "G-110", "name": "هبة الله سامي", "phone": "0100 663 4455", "plan": "H", "start": "2026-07-01", "end": "2027-01-01", "frozen": 0, "visits": 12, "last": "2026-12-06"}];</script>
+<script>window.SEED_CHECKINS = [{"code": "G-101", "time": "06:40", "kind": "دخول"}, {"code": "G-106", "time": "07:15", "kind": "دخول"}, {"code": "G-105", "time": "08:05", "kind": "دخول"}, {"code": "G-108", "time": "09:10", "kind": "دخول"}];</script>
+<script>window.PLANS = [{"id": "M", "name": "شهري", "months": 1, "price": 450}, {"id": "Q", "name": "3 شهور", "months": 3, "price": 1200}, {"id": "H", "name": "6 شهور", "months": 6, "price": 2100}, {"id": "Y", "name": "سنوي", "months": 12, "price": 3600}];</script>
+<script>window.NOW = "10:20";</script>
+<script src="store.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f5f6f8;color:#141a1f;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.97);backdrop-filter:blur(10px);border-bottom:1px solid #e2e7ec}
+.topin{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px}
+.logo span{color:#c2410c}
+.nav{display:flex;gap:14px;font-size:13.5px;color:#4b5560;margin-inline-start:auto;flex-wrap:wrap}
+.nav a.on{color:#c2410c;font-weight:800}
+h1{font-size:clamp(21px,5vw,30px);margin:20px 0 6px;font-weight:900;letter-spacing:-.3px}
+h2{font-size:16px;margin:0 0 10px}
+.sub{color:#4b5560;margin:0 0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 8px}
+.kpi{background:#ffffff;border:1px solid #e2e7ec;border-radius:14px;padding:14px}
+.kpi .t{font-size:12.5px;color:#87929d}
+.kpi .v{font-size:22px;font-weight:900;margin-top:2px}
+.box{background:#ffffff;border:1px solid #e2e7ec;border-radius:14px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 6px;border-bottom:1px solid #e2e7ec;text-align:start;white-space:normal}
+th{color:#87929d;font-size:12px;font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.pill.ok{background:#e6f4ec;color:#1d7a4d}
+.pill.warn{background:#fdf1e3;color:#b45309}
+.pill.bad{background:#fbeae6;color:#a5391b}
+.pill.info{background:#e8f0f7;color:#1b5e8c}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{border:1px solid #e2e7ec;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:13px;color:#4b5560;cursor:pointer}
+.chip.on{background:#c2410c;color:#fff;border-color:#c2410c}
+input,select,textarea{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid #e2e7ec;border-radius:9px;padding:8px 10px;color:#141a1f;outline:none}
+input[type=search]{flex:1;min-width:160px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#c2410c;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#141a1f;border:1px solid #e2e7ec}
+.btn.sm{padding:7px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#87929d;margin-bottom:4px}
+.field input,.field select{width:100%}
+.note{font-size:12.5px;color:#87929d}
+.empty{text-align:center;color:#87929d;padding:28px 0}
+footer{margin-top:26px;border-top:1px solid #e2e7ec;padding:18px 0 30px;color:#87929d;font-size:12.5px}
+footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.msg{font-size:13px;font-weight:700;color:#1d7a4d;min-height:20px}
+.slist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.scard{display:block;background:#fff;border:1px solid #e2e7ec;border-radius:14px;padding:12px 14px;color:inherit}
+.scard .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.scard b{font-size:15px}
+.scard .meta{display:flex;gap:8px;color:#87929d;font-size:12px;margin-bottom:8px}
+.scard .meta span{background:#f1f3f6;border-radius:8px;padding:2px 8px}
+.scard .sm{font-size:12.5px;color:#4b5560;display:flex;justify-content:space-between;gap:8px}
+.track{height:8px;background:#eef1f4;border-radius:99px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:8px;border-radius:99px;background:#c2410c}
+.big{font-size:26px;font-weight:900}
+.card-lg{background:#fff;border:1px solid #e2e7ec;border-radius:16px;padding:18px;margin:12px 0}
+.plan{background:#fff;border:1px solid #e2e7ec;border-radius:16px;padding:16px}
+.plan .p{font-size:22px;font-weight:900;color:#c2410c}
+.plan ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;color:#4b5560}
+.classrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #e2e7ec;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="index.html">جيم <span>النيل</span></a>
+  <nav class="nav">
+    <a href="index.html" class="on">الرئيسية</a>
+    <a href="checkin.html">تسجيل دخول</a>
+    <a href="members.html">المشتركين</a>
+    <a href="plans.html">الاشتراكات</a>
+    <a href="classes.html">الحصص</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>لوحة الجيم</h1>
+<p class="sub">مين دخل النهاردة، مين عضويته بتخلص، وتسجيل دخول في ثانية.</p>
+<div class="kpis">
+  <div class="kpi"><div class="t">مشتركين نشطين</div><div class="v">8</div></div>
+  <div class="kpi"><div class="t">دخلوا النهاردة</div><div class="v">4</div></div>
+  <div class="kpi"><div class="t">بتنتهي خلال 7 أيام</div><div class="v" style="color:#b45309">1</div></div>
+  <div class="kpi"><div class="t">إيراد الشهر</div><div class="v">12,900 ج.م</div></div>
+</div>
+<div class="box">
+  <h2>تسجيل دخول سريع</h2>
+  <p class="note">اكتب اسم العضو أو الكود — لو العضوية منتهية أو متجمدة النظام هيقولك قبل ما تسجل.</p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="اسم العضو أو الكود">
+    <button class="btn sm" id="go">دوّر</button>
+  </div>
+  <div id="res"></div>
+  <div class="msg" id="msg"></div>
+</div>
+<div class="grid2">
+  <div class="box">
+    <h2>عضويات بتنتهي قريب</h2>
+    <table><thead><tr><th>العضو</th><th>الاشتراك</th><th>بينتهي</th><th>الباقي</th><th></th></tr></thead>
+    <tbody><tr><td class="wrap-cell"><a href="member.html?code=G-102">إسلام رجب الحلواني</a></td><td>شهري</td><td>2026-12-10</td><td><b>3</b> يوم</td><td><a class="btn sm ghost" href="member.html?code=G-102">جدّد</a></td></tr></tbody></table>
+  </div>
+  <div class="box">
+    <h2>آخر الدخول النهاردة</h2>
+    <div id="today"></div>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+  function drawToday(){
+    var c=W.checkins().slice(0,6);
+    document.getElementById('today').innerHTML=c.length?c.map(function(x){
+      var m=W.one(x.code)||{name:x.code};
+      return '<div class="classrow"><div><b>'+m.name+'</b> <span class="note">'+x.time+'</span></div>'
+        +'<span class="pill ok">دخول</span></div>';
+    }).join(''):'<p class="empty">محدش دخل النهاردة.</p>';
+  }
+  document.getElementById('go').addEventListener('click',function(){
+    var q=(document.getElementById('q').value||'').trim();
+    if(!q){ document.getElementById('msg').textContent='اكتب اسم أو كود'; return; }
+    var m=null, all=W.members();
+    for(var i=0;i<all.length;i++){
+      if(all[i].name.indexOf(q)>-1 || all[i].code.toLowerCase().indexOf(q.toLowerCase())>-1) { m=all[i]; break; }
+    }
+    var box=document.getElementById('res');
+    if(!m){ box.innerHTML='<p class="empty">مفيش عضو بالاسم ده.</p>'; return; }
+    var d=W.daysLeft(m.code);
+    var st=d<0?'<span class="pill bad">العضوية منتهية</span>':(d<=7?'<span class="pill warn">باقي '+W.dw(d)+'</span>':'<span class="pill ok">باقي '+W.dw(d)+'</span>');
+    box.innerHTML='<div class="card-lg"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+      +'<b>'+m.name+'</b>'+st+'</div>'
+      +'<div class="note">'+m.code+' · '+W.plan(m.plan).name+' · بينتهي '+W.fmt(m.end)+'</div>'
+      +'<div class="bar"><button class="btn sm" id="doin">سجّل دخول</button>'
+      +'<a class="btn sm ghost" href="member.html?code='+m.code+'">ملف العضو</a></div></div>';
+    document.getElementById('doin').addEventListener('click',function(){
+      if(d<0){ document.getElementById('msg').textContent='العضوية منتهية — محتاج تجديد'; return; }
+      W.checkin(m.code);
+      document.getElementById('msg').textContent='اتسجل دخول '+m.name;
+      drawToday();
+    });
+  });
+  drawToday();
+})();
+</script>
+<footer><div class="wrap">
+  <div>جيم النيل — نظام عضويات ودخول. عرض تجريبي من ENG:Datrix، والبيانات محفوظة في المتصفح.</div>
+  <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
+</div></footer>
+</body></html>

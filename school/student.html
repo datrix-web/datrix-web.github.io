@@ -104,7 +104,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
   <div class="kpi"><div class="t">باقي المصروفات</div><div class="v" id="rem">—</div></div>
 </div>
 <div class="box">
-  <h2>حضور النهاردة — 7 ديسمبر 2026</h2>
+  <h2>حضور النهاردة — <span class="js-today"></span></h2>
   <div class="att" id="att">
     <button data-v="حاضر">حاضر</button>
     <button data-v="متأخر">متأخر</button>
@@ -157,14 +157,14 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
       return '<tr><td>'+window.SUBJECTS[i]+'</td><td><b>'+v+'</b></td><td>20</td></tr>';
     }).join('');
     document.getElementById('feeline').textContent='المطلوب '+W.money(f.total)+' · المدفوع '+W.money(f.paid)+' · الباقي '+W.money(f.total-f.paid);
-    var today=(a.filter(function(r){return r.date==='2026-12-07';})[0]||{}).status||'';
+    var today=(a.filter(function(r){return r.date===window.TODAY;})[0]||{}).status||'';
     [].forEach.call(document.getElementById('att').children,function(b){ b.classList.toggle('on', b.dataset.v===today); });
   }
   function pill(st){ var k=st==='غائب'?'bad':(st==='متأخر'?'warn':'ok');
     return '<span class="pill '+k+'">'+st+'</span>'; }
   document.getElementById('att').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
-    W.setAtt(code,'2026-12-07',b.dataset.v);
+    W.setAtt(code,window.TODAY,b.dataset.v);
     document.getElementById('msg').textContent='اتسجل: '+b.dataset.v;
     draw();
   });

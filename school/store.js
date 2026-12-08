@@ -1,11 +1,29 @@
 
 (function(){
   var SK='sc.students', AK='sc.att', GK='sc.grades', FK='sc.fees';
+  var MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function pad(n){ return ('0'+n).slice(-2); }
+  function d2(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function isoOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function todayISO(){ var d=new Date(); return isoOf(d); }
+  function todayLabel(){ var d=new Date(); return d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear(); }
+  function shiftDays(iso,n){ var d=d2(iso); d.setDate(d.getDate()+n); return isoOf(d); }
+  function offsetFrom(anchor){ return Math.round((d2(todayISO())-d2(anchor))/86400000); }
+  window.TODAY=todayISO(); window.TODAY_LABEL=todayLabel();
+  document.addEventListener('DOMContentLoaded', function(){
+    [].forEach.call(document.querySelectorAll('.js-today'), function(e){ e.textContent=window.TODAY_LABEL; });
+  });
+
   function read(k,d){ try { var v=JSON.parse(localStorage.getItem(k)); return v===null?d:v; } catch(e){ return d; } }
   function write(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function shiftAtt(seed){
+    var o=offsetFrom('2026-12-06'), out={};
+    Object.keys(seed).forEach(function(k){ out[k]=seed[k].map(function(r){ return {date:shiftDays(r.date,o), status:r.status}; }); });
+    return out;
+  }
   function seed(){
     if(!localStorage.getItem(SK)) write(SK, window.SEED_STUDENTS||[]);
-    if(!localStorage.getItem(AK)) write(AK, window.SEED_ATT||{});
+    if(!localStorage.getItem(AK)) write(AK, shiftAtt(window.SEED_ATT||{}));
     if(!localStorage.getItem(GK)) write(GK, window.SEED_GRADES||{});
     if(!localStorage.getItem(FK)) write(FK, window.SEED_FEES||{});
   }

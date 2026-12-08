@@ -139,7 +139,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
     var dx=document.getElementById('dx').value.trim();
     if(!dx){ document.getElementById('msg').textContent='اكتب التشخيص الأول'; return; }
     var fee=parseInt(document.getElementById('fee').value||'0',10)||W.fee(code);
-    W.addVisit(code, {date:'2026-12-07', dx:dx, rx:document.getElementById('rx').value.trim()||'—', fee:fee});
+    W.addVisit(code, {date:window.TODAY, dx:dx, rx:document.getElementById('rx').value.trim()||'—', fee:fee});
     document.getElementById('msg').textContent='اتسجلت الزيارة — '+W.money(fee);
     document.getElementById('dx').value=''; document.getElementById('rx').value=''; document.getElementById('fee').value='';
     draw();

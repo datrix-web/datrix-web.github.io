@@ -97,7 +97,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 <h1>تسجيل الحضور</h1>
 <p class="sub">اختار الفصل، اضغط حالة كل طالب، واحفظ — الحضور بيتحدّث في ملفه على طول.</p>
 <div class="bar" id="cls"><button class="chip on" data-cls="الكل">الكل</button><button class="chip" data-cls="1/أ">1/أ</button><button class="chip" data-cls="1/ب">1/ب</button><button class="chip" data-cls="2/أ">2/أ</button></div>
-<div class="bar"><span class="note">7 ديسمبر 2026</span></div>
+<div class="bar"><span class="note js-today"></span></div>
 <div class="box">
   <div id="list"></div>
   <div class="bar"><button class="btn" id="save">حفظ الحضور</button><span class="msg" id="msg"></span></div>
@@ -112,7 +112,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
     var out='';
     W.students().forEach(function(s){
       if(cls!=='الكل' && s.cls!==cls) return;
-      var cur=(W.att(s.code).filter(function(r){return r.date==='2026-12-07';})[0]||{}).status||'حاضر';
+      var cur=(W.att(s.code).filter(function(r){return r.date===window.TODAY;})[0]||{}).status||'حاضر';
       picked[s.code]=picked[s.code]||cur;
       out+='<div class="box" style="margin:8px 0;padding:12px"><div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
         +'<div><b>'+s.name+'</b> <span class="note">'+s.code+'</span></div>'
@@ -137,7 +137,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
   });
   document.getElementById('save').addEventListener('click',function(){
     var n=0;
-    Object.keys(picked).forEach(function(code){ W.setAtt(code,'2026-12-07',picked[code]); n++; });
+    Object.keys(picked).forEach(function(code){ W.setAtt(code,window.TODAY,picked[code]); n++; });
     document.getElementById('msg').textContent='اتسجل حضور '+n+' طالب';
   });
   draw();
