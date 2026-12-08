@@ -723,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.7.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.7.3</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1948,7 +1948,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.7.2';
+var APP_VERSION='2.7.3';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4470,7 +4470,7 @@ var MEDC17=(function(){
       var lenient=(tOk&&resOk&&clsOk&&sizeOk&&addrOk&&cntOk&&!termOk);
       if(!strictOk&&!lenient){
         /* تالف = هيدر شبه بلوك حقيقي وفشل في فحص؛ أنكور في داتا = هيدر مش مؤهّل يبقى بلوك خالص */
-        if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':'الترمينيتور متزحزح — قراءة جزئية محتملة')});
+        if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':'الترمينيتور مكتوب كلمة واحدة بدري — آخر كلمة في البلوك اتمسحت، وبصمة البلوك نفسها فاشلة')});
         else falseHits.push({bs:bs,why:(!tOk?'النوع مش من جدول MEDC17':(!resOk?'بايتات محجوزة مش صفر':(!addrOk?'العنوان بره مدى الفلاش':(!cntOk?'عدد البنيات بره 1..8':'class غير معتاد'))))});
         continue;
       }
@@ -4516,7 +4516,7 @@ var MEDC17=(function(){
       noTermMode=true;
       noTermBlocks.forEach(function(bk){ bk.unverifiedFamily=true; blocks.push(bk); });
     } else {
-      noTermBlocks.forEach(function(bk){ damaged.push({bs:bk.bs,size:bk.size,why:'الترمينيتور متزحزح — قراءة جزئية محتملة'}); });
+      noTermBlocks.forEach(function(bk){ damaged.push({bs:bk.bs,size:bk.size,why:'الترمينيتور مكتوب كلمة واحدة بدري — آخر كلمة في البلوك اتمسحت، وبصمة البلوك نفسها فاشلة'}); });
     }
     var rows=[];
     blocks.forEach(function(bk){ bk.structs.forEach(function(st){ rows.push({blk:bk,st:st,v:verifyOne(b,st)}); }); });
