@@ -35,7 +35,7 @@ label.file{display:inline-block;background:#1f6feb;border-radius:8px;padding:9px
 label.file input{display:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-weight:600;font-size:12px}
+th{color:var(--dim);font-weight:600;font-size:12px;line-height:1.7;padding-top:4px}
 td.mono,th.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
 span.mono{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .ok{color:var(--acc)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
@@ -61,9 +61,9 @@ canvas.chart{width:100%;height:260px;display:block;border:1px solid var(--line);
 .advgrp{display:none}
 .advgrp.on{display:flex}
 #mapAdvWrap.on{display:block}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:60}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:60;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 0 28px}
 .sheet.on{display:block}
-.sheetbox{max-width:640px;margin:6vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.sheetbox{max-width:640px;margin:3vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
 .chip{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px}
 .chip.on{background:#12324f;border-color:var(--blue);color:#cfe8ff}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:#f0b429;white-space:nowrap}
@@ -710,7 +710,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.1.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.1.6</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1490,7 +1490,12 @@ function matchDefs(){
     if(defSwNear(state.bytes,at,DEFS[j].sw)){ state.defImg=DEFS[j]; state.defHow='رقم القطعة والنسخة في الملف'; return; }
     if(!partOnly) partOnly=DEFS[j];
   }
-  if(partOnly){ state.defImg=partOnly; state.defHow='رقم القطعة في الملف'; return; }
+  if(partOnly){
+    /* مطابقة برقم القطعة بس (نسخة السوفتوير مختلفة) = عناوين من نسخة تانية، ممنوع نعتبرها متحققة */
+    var cl={}; for(var k in partOnly) cl[k]=partOnly[k];
+    cl.verified=false; cl.partOnly=true;
+    state.defImg=cl; state.defHow='رقم القطعة بس — نسخة السوفتوير مختلفة، مش متحقق'; return;
+  }
 }
 
 var defCur=[];
@@ -1876,7 +1881,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.1.0';
+var APP_VERSION='2.1.6';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3381,13 +3386,23 @@ function s1Plan(){
     var off=dm.addr+i*st; if(off+st>state.bytes.length) break;
     var oldRaw=valAt(state.bytes,off,order), oldD=oldRaw*f+o;
     var newD=Math.min(oldD*(1+STAGE1.pct),hardCap);
-    var newRaw=Math.max(0,Math.min(maxOf(order),Math.round((newD-o)/f)));
+    var newRaw=Math.max(0,Math.min(maxOf(order),Math.floor((newD-o)/f+1e-9)));
+    if(newRaw<oldRaw) newRaw=oldRaw;
     var nd=newRaw*f+o;
     rows.push({i:i,old:oldD,n:nd});
     if(oldD<mn0)mn0=oldD; if(oldD>mx0)mx0=oldD;
     if(nd<mn1)mn1=nd; if(nd>mx1)mx1=nd;
     plan.push({off:off,oldRaw:oldRaw,newRaw:newRaw});
   }
+  /* حماية: أي خلية تقل = تحويل غلط، مفيش تطبيق */
+  var dropped=0, maxAbs=-Infinity, minAbs=Infinity;
+  rows.forEach(function(r3){
+    if(r3.n<r3.old-1e-6) dropped++;
+    if(r3.old>maxAbs) maxAbs=r3.old;
+    if(r3.old<minAbs) minAbs=r3.old;
+  });
+  if(dropped>0) return {ok:false,msg:'التحويل غلط — مش هيتم التطبيق ('+dropped+' خلية كانت هتقل بدل ما تزيد).'};
+  if(maxAbs>400||minAbs<0) return {ok:false,msg:'قيم الخريطة في مقياس مش مفهوم ('+minAbs.toFixed(1)+'–'+maxAbs.toFixed(1)+'%) — التعريف ممكن يكون فيه معامل تحويل غلط، ومش هطبّق Stage 1 على الملف ده.'};
   var ch=[], tmp=new Uint8Array(state.bytes), nch=0;
   plan.forEach(function(p2){
     if(p2.newRaw===p2.oldRaw) return;
@@ -3409,11 +3424,15 @@ function s1Show(){
   }
   $('#btnS1Apply').disabled=false; $('#btnS1Apply').style.opacity=1;
   var h='';
+  h+='<div class="note">التعريف: <span dir="ltr">'+esc(state.defImg.part+' '+state.defImg.sw)+'</span> · مطابقة: '+esc(state.defHow||'—')+'</div>';
   h+='<div class="note">الخريطة: <b>'+esc(p.dm.id)+'</b> — '+esc(p.dm.desc)+'</div>';
   h+='<div class="note mono" dir="ltr" style="text-align:right">0x'+hex(p.dm.addr,5).toUpperCase()+' · '+p.dm.rows+'×'+p.dm.cols+'</div>';
   h+='<div class="note">التغيير: +'+Math.round(STAGE1.pct*100)+'% لكل خلية، بسقف '+p.hardCap+'% حمل نسبي'+
      (p.axisMax!==null?' (آخر نقطة حمل في خريطة اللامبدا '+p.axisMax+'%)':'')+'.</div>';
-  h+='<div class="note">القيم: <span dir="ltr">'+p.mn0.toFixed(1)+'–'+p.mx0.toFixed(1)+' → '+p.mn1.toFixed(1)+'–'+p.mx1.toFixed(1)+'</span></div>';
+  h+='<div class="note">القيم قبل: <span dir="ltr">'+p.mn0.toFixed(1)+' – '+p.mx0.toFixed(1)+'</span></div>';
+  h+='<div class="note">القيم بعد: <span dir="ltr">'+p.mn1.toFixed(1)+' – '+p.mx1.toFixed(1)+'</span>'+
+     ' <span class="dim">(مقياس الخلية: ×'+p.dm.f+(p.dm.o?(' + '+p.dm.o):'')+')</span></div>';
+  h+='<div class="note">أي خلية لازم تزيد أو تفضل زي ما هي — مفيش خلية بتنقص. التقريب لتحت عشان الزيادة متعدّيش النسبة.</div>';
   h+='<div class="note">الخلايا اللي هتتغير: '+p.nchanged+' من '+p.rows.length+'</div>';
   h+='<div class="note">التوقيت والوقود: ما اتلمسوش.</div>';
   h+='<div class="note">كل التغييرات بتتسجل عملية واحدة اسمها «Stage 1» وليها تراجع واحد.</div>';
