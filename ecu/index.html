@@ -723,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.6.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.7.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1193,6 +1193,7 @@ function setBar(t){$('#ecubar').textContent=t}
 /* ---------- load ---------- */
 $('#fileInput').onchange=function(e){
   var f=e.target.files[0]; if(!f) return;
+  try{ medcMsgOverride=''; }catch(err){}
   var r=new FileReader();
   r.onload=function(){
     var buf=new Uint8Array(r.result);
@@ -1505,6 +1506,32 @@ function defCounts(){
   for(var i=0;i<DEFS.length;i++) if(DEFS[i].verified) v++;
   return {verified:v,total:DEFS.length,unverified:DEFS.length-v};
 }
+/* بصمة منطقة المعايرة (0x0–0x1FFFF) للصورة المرجعية لكل تعريف متحقق عنده صورة.
+   محسوبة بنفس دالة crc32Hex المستخدمة في بصمة الكود (zlib crc32). */
+var CALREF={'8D0907551M-0002':0x9CDD2D60};
+function verifyLines(){
+  var im=state.defImg;
+  if(!im||!state.bytes) return null;
+  var byFp=(state.defHow==='بصمة منطقة الكود');
+  var code, cal;
+  if(byFp) code='منطقة الكود: مطابقة لصورة معروفة';
+  else if(im.verified) code='منطقة الكود: مش مطابقة للصورة المرجعية — المطابقة من نص رقم القطعة والنسخة';
+  else code='منطقة الكود: مش متحقق منها';
+  var key=(im.part||'')+'-'+(im.sw||'');
+  var ref=CALREF[key];
+  if(!im.verified||ref===undefined){ cal='المعايرة: مش متحقق منها'; }
+  else{
+    var h=parseInt(crc32Hex(state.bytes,0,0x20000),16)>>>0;
+    cal=(h===ref)?'المعايرة: مطابقة للصورة المرجعية':'المعايرة مختلفة عن الصورة المرجعية';
+  }
+  return {code:code, cal:cal, codeDiff:!byFp, calDiff:(cal.indexOf('مختلفة')>=0)};
+}
+function verifyHtml(){
+  var v=verifyLines(); if(!v) return '';
+  return '<div style="margin-top:6px;font-size:12px;line-height:1.8">'+
+    '<div style="'+(v.codeDiff?'color:#a33':'opacity:.75')+'">'+esc(v.code)+'</div>'+
+    '<div style="'+(v.calDiff?'color:#c62828;font-weight:700':'opacity:.75')+'">'+esc(v.cal)+'</div></div>';
+}
 function matchDefs(){
   state.defImg=null; state.defHow='';
   if(!state.bytes) return;
@@ -1557,7 +1584,8 @@ function renderDefs(){
   var im=state.defImg;
   st.innerHTML='<b class="mono">'+im.part+' '+im.sw+'</b> — '+im.label+' · <b>'+im.maps.length+'</b> خريطة · '+
     (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">مش متحقق</span>')+
-    (im.verified?'':'<br><span class="warn">تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</span>');
+    (im.verified?'':'<br><span class="warn">تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</span>')+
+    verifyHtml();
   tw.style.display=''; lw.style.display=''; nd.style.display='none';
   var qp=$('#defQuick'), have={};
   im.maps.forEach(function(a){ have[a[0]]=1; });
@@ -1829,6 +1857,7 @@ $('#btnReport').onclick=function(){
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
      '<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>'+
      (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(im.part)+' '+esc(im.sw)+') '+(im.verified?'متحقق':'كشف تلقائي')+'</td></tr>'):'')+
+     (function(){ var v=verifyLines(); return v?('<tr><th>التحقق</th><td>'+esc(v.code)+'<br>'+esc(v.cal)+'</td></tr>'):''; })()+
      '</table>';
   h+='<h2>التعديلات</h2>';
   if(!rs.length) h+='<p>مفيش تعديلات على الملف.</p>';
@@ -1910,7 +1939,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.6.1';
+var APP_VERSION='2.7.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4430,7 +4459,7 @@ var MEDC17=(function(){
       var clsOk=endErased||(cls===0x80||cls===0xA0), cntOk=(cnt>=1&&cnt<=8);
       if(!(tOk&&resOk&&clsOk&&sizeOk&&termOk&&addrOk&&cntOk)){
         /* تالف = هيدر شبه بلوك حقيقي وفشل في فحص؛ أنكور في داتا = هيدر مش مؤهّل يبقى بلوك خالص */
-        if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':(!termOk?'مفيش DEADBEEF في آخر البلوك':'الترمينيتور مش مظبوط'))});
+        if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':'الترمينيتور متزحزح — قراءة جزئية محتملة')});
         else falseHits.push({bs:bs,why:(!tOk?'النوع مش من جدول MEDC17':(!resOk?'بايتات محجوزة مش صفر':(!addrOk?'العنوان بره مدى الفلاش':(!cntOk?'عدد البنيات بره 1..8':'class غير معتاد'))))});
         continue;
       }
@@ -4656,6 +4685,7 @@ function updateH1Sub(){
   window.__afterLoad=function(){ if(prev){ try{ prev(); }catch(e){} } try{ updateH1Sub(); renderMedc(); }catch(e){} };
 })();
 /* ---- واجهة MEDC17 ---- */
+var medcMsgOverride='';
 function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
 function renderMedc(){
   var card=$('#medcCard'); if(!card) return;
@@ -4727,17 +4757,18 @@ function renderMedc(){
       return 'بلوك محجوز عند 0x'+hex(d.bs,5).toUpperCase()+' — adjust وblock checksum فاضيين، بيتخطى';
     }).join('<br>')+'</div>';
   }
-  h+='<div class="note" id="medcMsg" style="margin-top:8px">التصحيح بيحسب الأرقام رياضيًا (مجاميع حسابية، وCRC32 بحل GF(2) في خانة ممحية) — من غير تخمين. '+
-     'اتساق البصمة ≠ إن الملف آمن على العربية.</div>';
+  h+='<div class="note" id="medcMsg" style="margin-top:8px">'+(medcMsgOverride||('التصحيح بيحسب الأرقام رياضيًا (مجاميع حسابية، وCRC32 بحل GF(2) في خانة ممحية) — من غير تخمين. '+
+     'اتساق البصمة ≠ إن الملف آمن على العربية.'))+'</div>';
   card.innerHTML=h;
   var fx=$('#btnMedcFix');
   if(fx) fx.onclick=function(){
     var res=MEDC17.fix(state.bytes);
-    var m=$('#medcMsg');
-    if(m) m.innerHTML=(res.failed.length?('<span class="bad">فشل '+res.failed.length+'</span> — '):'<span class="ok">اتصلحت '+res.done.length+'</span> — ')+
-      (res.done.length?('الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')):'')+
+    var msg='<span class="ok">اتصلحت '+res.done.length+'</span>'+
+      (res.failed.length?(' · <span class="bad">فشل '+res.failed.length+'</span>'):'')+
+      (res.done.length?(' — الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')):'')+
       (res.failed.length?('<br>'+res.failed.map(function(d){return esc(d.why);}).join('<br>')):'')+
       '<br>راجع البصمات تاني، والملف الناتج للمراجعة على البنش.';
+    medcMsgOverride=msg;
     renderMedc();
     if(typeof updateDirty==='function') updateDirty();
   };
@@ -4776,7 +4807,7 @@ function medcSave(){
     'ده ملف للمراجعة على البنش، واتساق البصمة مش دليل إن الملف آمن على العربية.';
 }
 
-window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, defStats:defStats, findMap:findMap, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
+window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, defStats:defStats, findMap:findMap, verifyLines:verifyLines, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
