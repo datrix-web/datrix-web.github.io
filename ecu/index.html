@@ -331,6 +331,12 @@ tr.liveok td{background:#0d2114}
   </section>
 
   <section class="pane" id="p-explain">
+    <div class="card" id="torqueCard">
+      <h2>تقدير العزم من الخرايط</h2>
+      <div class="row"><button class="btn" id="btnTorque">احسب التقدير</button></div>
+      <div id="torqueBody" style="margin-top:8px"></div>
+    </div>
+
     <div class="card" id="expEmpty">
       <h2>شرح</h2>
       <p class="note" style="margin:0">افتح ملف ECU الأول.</p>
@@ -674,7 +680,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.8.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.9.4</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1237,6 +1243,8 @@ function findMap(id){
 
 function orderOf(m){ return m.bits===8?'8':(m.le?'le':'be'); }
 
+function fmtDate(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate());}
+function fmtDateTime(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return fmtDate(t)+' '+p(d.getHours())+':'+p(d.getMinutes());}
 function sizeTxt(n){
   if(n>=1048576) return (n/1048576)+' ميجا بايت';
   return Math.round(n/1024)+' كيلوبايت';
@@ -1659,7 +1667,7 @@ function renderLib(){
     h+='<div style="border-bottom:1px solid #1e2733;padding:8px 0">'+
        '<div style="font-weight:600;overflow-wrap:anywhere">'+esc(x.name)+'</div>'+
        '<div class="dim" style="font-size:12px">'+Math.round(x.size/1024)+' كيلو · '+esc(String(x.ecu||'').slice(0,40))+
-       (x.verified===false?' <span class="badge y">مش متحقق</span>':'')+' · '+esc(new Date(x.ts).toLocaleDateString('ar-EG'))+'</div>'+
+       (x.verified===false?' <span class="badge y">مش متحقق</span>':'')+' · '+esc(fmtDate(x.ts))+'</div>'+
        '<div class="dim" style="font-size:11px;direction:ltr;text-align:right">'+esc(String(x.md5||'').slice(0,12))+'…</div>'+
        (x.notes?('<div class="note" style="font-size:12px;margin-top:4px">ملاحظة: '+esc(x.notes)+'</div>'):'')+
        '<div class="row" style="margin-top:6px;gap:6px">'+
@@ -1720,7 +1728,7 @@ $('#btnReport').onclick=function(){
   var rs=diffRanges();
   var id=ECU.identify(state.bytes);
   var im=state.defImg;
-  var when=new Date().toLocaleString('ar-EG');
+  var when=fmtDateTime();
   var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ENG:Datrix — تقرير '+esc(state.name)+'</title>';
   h+='<style>body{font:15px/1.7 system-ui,Tahoma,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#111}'+
      'h1{font-size:20px}h2{font-size:16px;margin-top:24px;border-bottom:1px solid #ccc;padding-bottom:4px}'+
@@ -1814,7 +1822,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.8.2';
+var APP_VERSION='1.9.4';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3825,6 +3833,115 @@ function cmp3Grid(m){
   var el=$(sel); if(!el) return;
   el.onchange=function(){ cmp3Read(idx,this); };
 });
+
+/* ================= تقدير العزم من الخرايط ================= */
+function _interp1(xs, ys, x){
+  if(!xs||!ys||!xs.length) return null;
+  if(x<=xs[0]) return ys[0];
+  if(x>=xs[xs.length-1]) return ys[ys.length-1];
+  for(var i=1;i<xs.length;i++){
+    if(x<=xs[i]){
+      var t=(x-xs[i-1])/(xs[i]-xs[i-1]);
+      return ys[i-1]+t*(ys[i]-ys[i-1]);
+    }
+  }
+  return ys[ys.length-1];
+}
+function torqueMaps(){
+  var im=state.defImg; if(!im) return null;
+  var o={kf:null,ld:null,md:null};
+  im.maps.forEach(function(raw){
+    var m=defObj(raw);
+    if(m.id==='KFMIOP'&&!o.kf) o.kf=m;
+    if(m.id==='LDRXN'&&!o.ld) o.ld=m;
+    if(m.id==='MDNORM'&&!o.md) o.md=m;
+  });
+  return (o.kf&&o.ld&&o.md)?o:null;
+}
+function cellVal(bytes,m,r,c){
+  var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be');
+  var off=m.addr+(r*m.cols+c)*st;
+  if(off+st>bytes.length) return null;
+  return valAt(bytes,off,order)*(m.f||1)+(m.o||0);
+}
+function oneVal(bytes,m){
+  var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be');
+  if(m.addr+st>bytes.length) return null;
+  return valAt(bytes,m.addr,order)*(m.f||1)+(m.o||0);
+}
+function myAxis(bytes,addr,n,bits,f){
+  if(!addr) return null;
+  var off=parseInt(addr,16); if(isNaN(off)) return null;
+  var wide=(parseInt(bits,10)===8)?1:2, out=[];
+  for(var i=0;i<n;i++){
+    var o=off+i*wide;
+    if(o+wide>bytes.length){ out.push(null); continue; }
+    var raw=wide===1?bytes[o]:(bytes[o]|(bytes[o+1]<<8));
+    out.push(raw*(isNaN(f)?1:f));
+  }
+  return out;
+}
+function torqueAt(bytes,o,rpm,load){
+  var xs=myAxis(bytes,o.kf.xa,o.kf.cols,o.kf.xb,o.kf.xf);
+  var ys=myAxis(bytes,o.kf.ya,o.kf.rows,o.kf.yb,o.kf.yf);
+  var md=oneVal(bytes,o.md);
+  if(!xs||!ys||md===null) return null;
+  var c=0; while(c<xs.length-2 && xs[c+1]<load) c++;
+  var r=0; while(r<ys.length-2 && ys[r+1]<rpm) r++;
+  var ct=(xs[c+1]!==xs[c])?Math.min(1,Math.max(0,(load-xs[c])/(xs[c+1]-xs[c]))):0;
+  var rt=(ys[r+1]!==ys[r])?Math.min(1,Math.max(0,(rpm-ys[r])/(ys[r+1]-ys[r]))):0;
+  var v00=cellVal(bytes,o.kf,r,c), v01=cellVal(bytes,o.kf,r,c+1), v10=cellVal(bytes,o.kf,r+1,c), v11=cellVal(bytes,o.kf,r+1,c+1);
+  if(v00===null||v01===null||v10===null||v11===null) return null;
+  var pct=(v00*(1-ct)+v01*ct)*(1-rt)+(v10*(1-ct)+v11*ct)*rt;
+  return pct/100*md;
+}
+function torqueRows(){
+  var o=torqueMaps(); if(!o||!state.orig||!state.bytes) return null;
+  var lx=myAxis(state.bytes,o.ld.xa,o.ld.cols,o.ld.xb,o.ld.xf);
+  if(!lx) return null;
+  var l0=[], l1=[];
+  for(var c=0;c<o.ld.cols;c++){ l0.push(cellVal(state.orig,o.ld,0,c)); l1.push(cellVal(state.bytes,o.ld,0,c)); }
+  var rows=[];
+  for(var rpm=1500;rpm<=5000;rpm+=250){
+    var lb=_interp1(lx,l0,rpm), la=_interp1(lx,l1,rpm);
+    var tb=torqueAt(state.orig,o,rpm,lb), ta=torqueAt(state.bytes,o,rpm,la);
+    rows.push({rpm:rpm,lb:lb,la:la,tb:tb,ta:ta});
+  }
+  return rows;
+}
+function renderTorque(){
+  var el=$('#torqueBody'); if(!el) return;
+  var im=state.defImg;
+  if(!state.bytes){ el.innerHTML='<div class="note">افتح ملف الأول.</div>'; return; }
+  if(!im||!im.verified){
+    el.innerHTML='<div class="note">العزم مش متاح — تعريف الخرايط على الملف ده مش متحقق، ومش هطلع رقم تقديري من خريطة مش متحقق منها.</div>';
+    return;
+  }
+  var rows=torqueRows();
+  if(!rows){ el.innerHTML='<div class="note">العزم مش متاح — خرايط العزم (KFMIOP/MDNORM) أو أقصى حمل (LDRXN) مش موجودة في تعريف الملف ده.</div>'; return; }
+  var h='<div class="note" style="margin-bottom:6px">أرقام تقديرية من خرايط المصنع — <b>تقدير</b>، مش قياس. محسوبة على منحنى أقصى حمل مسموح (LDRXN) مع خريطة العزم (KFMIOP)، وبتتقارن قبل/بعد التعديل.</div>';
+  h+='<div class="mapwrap" style="max-height:320px"><table><tr><th>اللفة</th><th>عزم قبل (تقدير)</th><th>عزم بعد (تقدير)</th><th>الفرق</th></tr>';
+  rows.forEach(function(x){
+    var d=(x.tb!==null&&x.ta!==null)?(x.ta-x.tb):null;
+    h+='<tr><td class="mono">'+x.rpm+'</td><td class="mono">'+(x.tb===null?'-':x.tb.toFixed(0)+' نيوتن متر')+
+       '</td><td class="mono">'+(x.ta===null?'-':x.ta.toFixed(0)+' نيوتن متر')+
+       '</td><td class="mono">'+(d===null?'-':((d>0?'+':'')+d.toFixed(0)))+'</td></tr>';
+  });
+  h+='</table></div>';
+  h+='<div class="note" style="margin-top:8px">القدرة بالحصان: <b>مش متاح</b> — مفيش طريقة متحققة تحوّل الخرايط لقدرة على العجلات، ومش هحط رقم تقديري هنا.</div>';
+  h+='<div class="note">المصنع: <b>250 حصان عند 5800 لفة / 350 نيوتن متر من 1800 لـ4500 لفة</b> — '+
+     'من ورقة البيانات الفنية الرسمية لـAudi A6 2.7 T quattro (يوليو 2001): '+
+     '<span style="direction:ltr;display:inline-block;font-size:11px;overflow-wrap:anywhere">https://press.audi.co.uk/assets/documents/original/17211-AudiUK00001915A627TquattroTechnical.pdf</span>'+
+     '. الفرق بين التقدير ورقم المصنع هو اللي بيوضح إن التقدير تقديري.</div>';
+  h+='<div class="note" style="margin-top:6px">الافتراضات: (1) القيم نسبة من MDNORM، يعني عزم مؤشّر على الموتور بأحسن توقيت، مش العزم اللي بيوصل للعجلات. '+
+     '(2) من 1500 لـ5000 لفة بس — فوق كده خريطة الحمل مش بتعكس الهوا اللي الموتور بيسحبه فعلاً. '+
+     '(3) مبيحسبش تعديل توقيت الشرارة ولا البنزين ولا حرارة الهوا. (4) ده تقدير من تعريف متحقق، ومش بديل عن قياس على دينو.</div>';
+  el.innerHTML=h;
+}
+(function(){
+  var b=$('#btnTorque'); if(b) b.onclick=function(){ renderTorque(); var c=$('#torqueCard'); if(c) c.scrollIntoView({block:'start'}); };
+  renderTorque();
+})();
 
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
