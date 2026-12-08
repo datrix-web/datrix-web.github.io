@@ -136,9 +136,9 @@ tr.liveok td{background:#0d2114}
 
 <nav>
   <button data-p="home" class="on">البداية</button>
-  <button data-p="tune">Tuning</button>
+  <button data-p="tune">الضبط</button>
   <button data-p="explain">شرح</button>
-  <button data-p="obd">OBD</button>
+  <button data-p="obd">العربية</button>
   <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
 </nav>
@@ -213,10 +213,20 @@ tr.liveok td{background:#0d2114}
       </div>
     </div>
 
+    <div class="card" id="checkCard" style="display:none">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <b>فحص قبل الحفظ</b>
+          <div class="dim" id="checkSummary" style="font-size:12px;margin-top:2px">—</div>
+        </div>
+        <button class="btn" id="btnChecks">اعرض الفحص</button>
+      </div>
+    </div>
+
     <div class="card" id="stage1Card" style="display:none">
       <div class="row" style="justify-content:space-between;align-items:center">
         <div>
-          <b>Stage 1 (موجّه)</b>
+          <b>مرحلة 1 (Stage 1) — موجّه</b>
           <div class="dim" style="font-size:12px;margin-top:2px">سقف الحمل +8% بحد أقصى 155% · مراجعة قبل التطبيق</div>
         </div>
         <button class="btn" id="btnStage1">راجع الخطة</button>
@@ -330,7 +340,7 @@ tr.liveok td{background:#0d2114}
       <div class="row" style="justify-content:space-between;align-items:center">
         <h2 id="expTitle" style="margin:0">—</h2>
         <span class="row" style="gap:6px">
-          <button class="btn" id="btnExpOpen">افتح في Tuning</button>
+          <button class="btn" id="btnExpOpen">افتح في الضبط</button>
           <button class="btn" id="btnExpClose">✕</button>
         </span>
       </div>
@@ -342,12 +352,40 @@ tr.liveok td{background:#0d2114}
   <div class="sheet" id="stage1Sheet">
     <div class="sheetbox">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <b>مراجعة Stage 1</b>
+        <b>مراجعة مرحلة 1 (Stage 1)</b>
         <button class="btn" id="btnS1Close">إلغاء</button>
       </div>
       <div id="s1Body"></div>
       <div class="row" style="margin-top:12px;justify-content:flex-end">
         <button class="btn pri" id="btnS1Apply">طبّق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="checkSheet">
+    <div class="sheetbox">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>فحص قبل الحفظ</b>
+        <button class="btn" id="btnCheckClose">اقفل</button>
+      </div>
+      <div id="checkBody"></div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="btn pri" id="btnCheckSave">كمّل الحفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="reportSheet">
+    <div class="sheetbox" style="max-width:780px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>تقرير العميل</b>
+        <button class="btn" id="btnReportClose">اقفل</button>
+      </div>
+      <iframe id="reportFrame" style="width:100%;height:58vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>
+      <div class="row" style="margin-top:10px;justify-content:flex-end">
+        <button class="btn" id="btnReportTech">نسخة فنية (بايتات)</button>
+        <button class="btn" id="btnReportDl">نزّل الصفحة (HTML)</button>
+        <button class="btn pri" id="btnReportPrint">اطبع / احفظ PDF</button>
       </div>
     </div>
   </div>
@@ -571,6 +609,10 @@ tr.liveok td{background:#0d2114}
 
   <!-- ============ HELP ============ -->
   <section class="pane" id="p-help">
+    <div class="card">
+      <h2>مصطلحات — كل كلمة إنجليزية ومعناها</h2>
+      <table id="glossBody"></table>
+    </div>
     <div class="card" style="border-color:#2b6">
       <h2>محتاج إيه بالظبط — كابل إيه ومين بيعمل إيه</h2>
       <table>
@@ -613,7 +655,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.5.6</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.6.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1098,7 +1140,7 @@ function renderFile(){
 
   var bad=v.bad;
   $('#ckSummary').innerHTML = bad===0
-    ? '<span class="badge g">كل الـchecksums سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
+    ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
     : '<span class="badge r">'+bad+' فحص فيه مشكلة</span> <span class="dim">الملف ده مش سليم — لو مش انت اللي عدّلته، متفلّشه.</span>';
 
   var html='<tr><th>الفحص</th><th class="mono">المكان</th><th class="mono">المخزّن</th><th class="mono">المحسوب</th><th>النتيجة</th></tr>';
@@ -1727,12 +1769,15 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
+var APP_VERSION='1.6.5';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
+ ['nav button[data-p="tune"]',['الضبط','Tuning']],
+ ['nav button[data-p="obd"]',['العربية','Live data']],
  ['nav button[data-p="adv"]',['متقدم','Advanced']],
  ['nav button[data-p="help"]',['معلومات','Info']],
  ['nav button[data-p="explain"]',['شرح','Explain']],
- ['#btnExpOpen',['افتح في Tuning','Open in Tuning']],
+ ['#btnExpOpen',['افتح في الضبط','Open in Tuning']],
  ['#btnStage1',['راجع الخطة','Review plan']],
  ['#btnS1Apply',['طبّق','Apply']],
  ['#btnS1Close',['إلغاء','Cancel']],
@@ -2075,6 +2120,7 @@ function tuneState(){
   if(!state.undo.length) $('#stage1Check').style.display='none';
   if(!curMap) $('#mapEditCard').style.display='none';
   if(has){ renderTuneList(); renderTuneOps(); renderTuneBar(); }
+  if(typeof renderCheckCard==='function') renderCheckCard();
 }
 function tuneBarPad(){
   var b=$('#tuneBar'), p=$('#p-tune'); if(!b||!p) return;
@@ -2141,7 +2187,10 @@ function renderTuneList(){
   var ro=!(state.defImg&&state.defImg.verified)&&!state.allowUnknown;
   var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
   rows.slice(0,300).forEach(function(m,k){
-    h+='<tr class="tunerow" data-k="'+k+'"><td class="mono">'+esc(m.id)+
+    var e2=expOf(m);
+    h+='<tr class="tunerow" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono">'+esc(m.id)+
+       '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
+       esc(e2.known?e2.what:'مش معروف في التعريف')+'</div>'+
        (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
        hex(m.addr,5).toUpperCase()+'</td><td class="dim">'+m.rows+'×'+m.cols+'</td></tr>';
   });
@@ -2181,6 +2230,7 @@ function renderTuneBar(){
   if($('#tuneOpsCount')) $('#tuneOpsCount').textContent=state.undo.length?(state.undo.length+' عملية في الجلسة'):'';
   $('#tuneOpsCard').style.display=(barOpen&&state.undo.length)?'':'none';
   if(!state.undo.length&&$('#stage1Check')) $('#stage1Check').style.display='none';
+  if(typeof renderCheckCard==='function') renderCheckCard();
   tuneBarPad();
 }
 
@@ -2358,11 +2408,11 @@ function refreshChecksumOnly(){
   if(!state.plan) return;
   var v=ECU.verify(state.bytes,state.plan);
   $('#ckSummary').innerHTML = v.bad===0
-    ? '<span class="badge g">كل الـchecksums سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
+    ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
     : '<span class="badge r">'+v.bad+' فحص فيه مشكلة — ده متوقع بعد التعديل، وهيتصلح وقت الحفظ</span>';
   var tc=$('#tuneCk');
   if(tc) tc.innerHTML = v.bad===0
-    ? '<span class="ok">الـchecksum سليم</span>'
+    ? '<span class="ok">بصمة التحقق سليمة</span>'
     : '<span class="warn">'+v.bad+' فحص محتاج تصحيح وقت الحفظ</span>';
 }
 
@@ -2474,7 +2524,11 @@ function applySelOp(kind){
   for(var pj=0;pj<pl.length;pj++){ if(setRawAt(pl[pj][0],pl[pj][1],pl[pj][2],ch)) changed++; }
   if(!changed){ flashSel('مفيش خلية اتغيرت.'); return; }
   var nm={set:'=',add:'+',sub:'−',mul:'×',pct:'%',smooth:'نعومة',interp:'تدرّج',cap:'سقف'};
-  pushOp((m.dm?m.dm.id:'جدول')+' — '+(nm[kind]||kind)+' على '+changed+' خلية', ch);
+  var wd={set:'ضبط القيمة على',add:'زيادة',sub:'تقليل',mul:'ضرب في',pct:'نسبة',smooth:'تنعيم',interp:'تدرّج',cap:'سقف عند'};
+  var lbl=(m.dm?m.dm.id:'جدول')+' — '+(wd[kind]||nm[kind]||kind);
+  if(kind!=='smooth'&&kind!=='interp') lbl+=' '+arg;
+  lbl+=' على '+changed+' خلية';
+  pushOp(lbl, ch);
   renderMap(); updateDirty(); refreshChecksumOnly(); renderDiff(); syncUndo();
   flashSel(changed+' خلية اتعدلت — الـchecksum اتعاد حسابه.');
 }
@@ -3282,6 +3336,301 @@ $('#btnStage1').onclick=function(){ $('#s1Msg').innerHTML=''; s1Show(); };
 $('#btnS1Close').onclick=function(){ $('#stage1Sheet').classList.remove('on'); };
 $('#btnS1Apply').onclick=function(){ s1Apply(); };
 
+var __techReport=null;
+try{ __techReport=$('#btnReport').onclick; }catch(e){}
+/* ================= فحص قبل الحفظ ================= */
+function axisProblems(){
+  var im=state.defImg; if(!im||!state.bytes) return [];
+  var out=[], seen={};
+  im.maps.forEach(function(raw){
+    var m=defObj(raw); if(!m.id) return;
+    [['x',m.xa,m.xb,m.xf,m.cols],['y',m.ya,m.yb,m.yf,m.rows]].forEach(function(a){
+      if(!a[1]) return;
+      var vals=axisVals(a[1],a[4],a[2],a[3]);
+      if(!vals||vals.length<2) return;
+      var up=true,dn=true;
+      for(var i=1;i<vals.length;i++){
+        var p=Number(vals[i-1]),c=Number(vals[i]);
+        if(!(c>p)) up=false;
+        if(!(c<p)) dn=false;
+      }
+      if(!up&&!dn){
+        var k=m.id+(a[0]==='x'?'|x':'|y');
+        if(!seen[k]){ seen[k]=1; out.push({id:m.id+(a[0]==='x'?' (أعمدة)':' (صفوف)'),m:m}); }
+      }
+    });
+  });
+  return out;
+}
+function mapTouched(m){
+  if(!state.orig||!state.bytes) return false;
+  var st=m.bits===8?1:2;
+  for(var i=0;i<m.rows*m.cols;i++){
+    var off=m.addr+i*st; if(off+st>state.bytes.length) break;
+    for(var j=0;j<st;j++){ if(state.orig[off+j]!==state.bytes[off+j]) return true; }
+  }
+  return false;
+}
+function bigChanges(pct){
+  var im=state.defImg; if(!im||!state.orig) return [];
+  var out=[], seen={};
+  im.maps.forEach(function(raw){
+    var m=defObj(raw); if(!m.id) return;
+    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), f=m.f||1, n=0;
+    for(var i=0;i<m.rows*m.cols;i++){
+      var off=m.addr+i*st; if(off+st>state.bytes.length) break;
+      var a=valAt(state.orig,off,order), b=valAt(state.bytes,off,order);
+      if(a===b) continue;
+      var da=a*f, db=b*f;
+      if(Math.abs(da)>0.0001 && Math.abs(db/da-1)*100>pct) n++;
+    }
+    if(n){ var k=m.id; if(!seen[k]){ seen[k]=1; out.push(m.id+' ('+n+' خلية)'); } }
+  });
+  return out;
+}
+function runChecks(){
+  var out=[];
+  if(!state.bytes){
+    return [{t:'الملف',s:'bad',d:'مفيش ملف مفتوح'}];
+  }
+  out.push({t:'الملف',s:'ok',d:state.name+' · '+sizeTxt(state.bytes.length)});
+  var im=state.defImg;
+  out.push({t:'تعريف الخرايط',s:im?(im.verified?'ok':'warn'):'bad',
+    d:im?(im.label+' — '+(im.verified?'متحقق 100%':'كشف تلقائي، مش متحقق')):'مفيش تعريف للملف ده'});
+  var v=null;
+  try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ v=null; }
+  if(!v) out.push({t:'بصمة التحقق (checksum)',s:'bad',d:'مش قادر أحسبها على الملف ده'});
+  else if(v.bad===0) out.push({t:'بصمة التحقق (checksum)',s:'ok',d:'كل الـ'+v.stages.length+' فحص سليم'});
+  else out.push({t:'بصمة التحقق (checksum)',s:state.undo.length?'warn':'bad',
+    d:v.bad+' فحص فيه مشكلة'+(state.undo.length?' — بيتصلح تلقائي وقت الحفظ':' — الملف جاي من بره وبصمته مش سليمة')});
+  var ax=axisProblems();
+  var axIds=ax.map(function(a){return a.id;});
+  var axMine=ax.filter(function(a){return mapTouched(a.m);}).map(function(a){return a.id;});
+  if(axMine.length) out.push({t:'محاور الخرايط متزايدة',s:'bad',
+    d:'الخريطة اللي اتعدلت محورها مش متزايد: '+axMine.slice(0,4).join('، ')});
+  else if(axIds.length) out.push({t:'محاور الخرايط متزايدة',s:'ok',
+    d:'في الملف الأصلي '+axIds.length+' محور مش متزايد بطبيعته (مش من تعديلنا) — ملمسناهوش'});
+  else out.push({t:'محاور الخرايط متزايدة',s:'ok',d:'كل المحاور منتظمة'});
+  var revBad=[];
+  if(im){ im.maps.forEach(function(raw){
+    var m=defObj(raw);
+    if(!m.id||!REV_IDS[m.id]) return;
+    if(revStockRpm(m)>revCapRpm(m)) revBad.push(m.id);
+  }); }
+  var revNow=[];
+  if(im){ im.maps.forEach(function(raw){
+    var m=defObj(raw);
+    if(!m.id||!REV_IDS[m.id]) return;
+    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), mx=-Infinity;
+    for(var i=0;i<m.rows*m.cols;i++){
+      var off=m.addr+i*st; if(off+st>state.bytes.length) break;
+      var val=valAt(state.bytes,off,order)*(m.f||1)+(m.o||0);
+      if(val>mx) mx=val;
+    }
+    if(mx>revCapRpm(m)+0.001) revNow.push(m.id+' = '+Math.round(mx)+' (السقف '+Math.round(revCapRpm(m))+')');
+  }); }
+  out.push({t:'حد اللف داخل السقف',s:(revBad.length||revNow.length)?'bad':'ok',
+    d:(revNow.length?revNow.join('، '):(revBad.length?('الملف الأصلي فوق السقف: '+revBad.join('، ')):'داخل السقف الآمن'))});
+  var load=null;
+  if(im){ im.maps.forEach(function(raw){ var m=defObj(raw); if(m.id==='LDRXN'&&!load) load=m; }); }
+  if(load){
+    var st2=load.bits===8?1:2, ord2=(load.bits===8)?'8':(load.le?'le':'be'), mx2=-Infinity;
+    for(var i2=0;i2<load.rows*load.cols;i2++){
+      var o2=load.addr+i2*st2; if(o2+st2>state.bytes.length) break;
+      var v2=valAt(state.bytes,o2,ord2)*(load.f||1)+(load.o||0);
+      if(v2>mx2) mx2=v2;
+    }
+    out.push({t:'سقف الحمل (LDRXN)',s:mx2>155.001?'warn':'ok',
+      d:'أعلى قيمة '+mx2.toFixed(1)+'% — السقف المستحسن 155%'});
+  }
+  var bc=bigChanges(50);
+  out.push({t:'تغييرات كبيرة (أكتر من 50%)',s:bc.length?'warn':'ok',
+    d:bc.length?('راجع: '+bc.slice(0,4).join('، ')):'مفيش تغيير كبير في أي خلية'});
+  out.push({t:'التعديلات في الجلسة',s:'ok',
+    d:state.undo.length?(state.undo.length+' عملية — كلها ليها تراجع'):'مفيش تعديلات لسه'});
+  return out;
+}
+function checkCounts(){
+  var r=runChecks(), c={ok:0,warn:0,bad:0};
+  r.forEach(function(x){ c[x.s]=(c[x.s]||0)+1; });
+  return {list:r,c:c};
+}
+function checkRowHtml(x){
+  var lab=x.s==='ok'?'<span class="badge g">تمام</span>':(x.s==='warn'?'<span class="badge y">راجع</span>':'<span class="badge r">مشكلة</span>');
+  return '<div class="row" style="justify-content:space-between;align-items:flex-start;border-bottom:1px solid #1e2733;padding:7px 0">'+
+    '<span style="flex:1">'+esc(x.t)+'<div class="dim" style="font-size:12px;margin-top:2px">'+esc(x.d)+'</div></span>'+lab+'</div>';
+}
+function renderCheckCard(){
+  var el=$('#checkCard'); if(!el) return;
+  if(!state.bytes){ el.style.display='none'; return; }
+  el.style.display='';
+  var k=checkCounts(), c=k.c;
+  $('#checkSummary').innerHTML=(c.bad?('<span class="bad">'+c.bad+' مشكلة</span>'):'<span class="ok">مفيش مشكلة</span>')+
+    ' · '+c.ok+' تمام'+(c.warn?(' · '+c.warn+' راجع'):'');
+}
+function showCheckSheet(){
+  var k=checkCounts(), h='';
+  h+=k.list.map(checkRowHtml).join('');
+  h+='<p class="note" style="margin:10px 0 0">الفحص مش بديل عن التجربة — <b>متسق ≠ آمن</b>.</p>';
+  $('#checkBody').innerHTML=h;
+  $('#checkSheet').classList.add('on');
+}
+$('#btnChecks').onclick=function(){ showCheckSheet(); };
+$('#btnCheckClose').onclick=function(){ $('#checkSheet').classList.remove('on'); };
+$('#btnCheckSave').onclick=function(){
+  $('#checkSheet').classList.remove('on');
+  window.__saveOk=true;
+  $('#btnSave').click();
+};
+
+/* ================= تقرير العميل ================= */
+function changedMaps(){
+  if(!state.bytes||!state.orig||!state.defImg) return [];
+  var out=[], seen={};
+  state.defImg.maps.forEach(function(raw){
+    var m=defObj(raw); if(!m.id) return;
+    var key=m.id+'@'+m.addr;
+    if(seen[key]) return;
+    seen[key]=1;
+    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), f=m.f||1, o=m.o||0;
+    var cnt=0, mn0=Infinity,mx0=-Infinity,mn1=Infinity,mx1=-Infinity;
+    for(var i=0;i<m.rows*m.cols;i++){
+      var off=m.addr+i*st; if(off+st>state.bytes.length) break;
+      var a=valAt(state.orig,off,order), b=valAt(state.bytes,off,order);
+      if(a===b) continue;
+      cnt++;
+      var da=a*f+o, db=b*f+o;
+      if(da<mn0)mn0=da; if(da>mx0)mx0=da; if(db<mn1)mn1=db; if(db>mx1)mx1=db;
+    }
+    if(cnt) out.push({dm:m,cells:cnt,total:m.rows*m.cols,mn0:mn0,mx0:mx0,mn1:mn1,mx1:mx1});
+  });
+  return out;
+}
+function clientReportHtml(){
+  var im=state.defImg, id=ECU.identify(state.bytes), when=new Date().toLocaleString('ar-EG');
+  var cm=changedMaps(), k=runChecks();
+  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير تعديل — '+esc(state.name)+'</title>';
+  h+='<style>body{font:15px/1.8 "Segoe UI",Tahoma,system-ui,sans-serif;max-width:820px;margin:24px auto;padding:0 18px;color:#111}'+
+     'h1{font-size:21px;margin:0 0 2px}h2{font-size:16px;margin:26px 0 8px;border-bottom:2px solid #eee;padding-bottom:5px}'+
+     '.brand{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #0b6;padding-bottom:10px}'+
+     '.brand b{font-size:22px}.brand span{color:#555;font-size:13px}'+
+     'table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}'+
+     'td,th{border:1px solid #e2e2e2;padding:7px 9px;text-align:right;vertical-align:top}'+
+     'th{background:#f6f8f9}.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}'+
+     '.ok{color:#0a7a3d;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#9a6700;font-weight:600}'+
+     '.box{border:1px solid #ddd;background:#fafafa;padding:12px;border-radius:8px}'+
+     '.red{border:1px solid #d9a3a3;background:#fff5f5;padding:12px;border-radius:8px}'+
+     'ul{margin:6px 18px 0 0;padding:0}li{margin:4px 0}</style>';
+  h+='<div class="brand"><b>ENG:Datrix</b><span>تقرير تعديل ملف — نسخة للعميل</span></div>';
+  h+='<p style="color:#555;margin:8px 0 0">التاريخ: '+esc(when)+'</p>';
+  h+='<h2>ملف العربية</h2><table>';
+  h+='<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>';
+  h+='<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>';
+  h+='<tr><th>نوع الكومبيوتر</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>';
+  h+= im?('<tr><th>تعريف الخرايط</th><td>'+esc(im.label)+' — '+(im.verified?'متحقق 100%':'كشف تلقائي (مش متحقق)')+'</td></tr>'):'';
+  h+='</table>';
+  h+='<h2>إيه اللي اتغيّر</h2>';
+  if(!cm.length){ h+='<p class="box">الملف زي ما هو — مفيش تعديلات محفوظة.</p>'; }
+  else{
+    h+='<table><tr><th>الخريطة</th><th>بتتحكم في إيه</th><th>خلايا اتغيّرت</th><th>قبل</th><th>بعد</th></tr>';
+    h+='<tr><td colspan="5" style="color:#666;font-size:12px;background:#fbfbfb">«قبل» و«بعد» بيتقاسوا على الخلايا اللي اتغيرت بس.</td></tr>';
+    var editIds={};
+    state.undo.forEach(function(u){ var t=String(u.label||'').split(' — ')[0].trim(); if(t) editIds[t]=1; });
+    var groups={}, gorder=[], notes=[];
+    cm.forEach(function(x){
+      var k=x.dm.addr+'|'+(x.dm.rows*x.dm.cols)+'|'+(x.dm.bits||8);
+      if(!groups[k]){ groups[k]={dms:[],cells:x.cells,total:x.total,mn0:x.mn0,mx0:x.mx0,mn1:x.mn1,mx1:x.mx1}; gorder.push(k); }
+      groups[k].dms.push(x.dm);
+    });
+    gorder.forEach(function(k){
+      var g=groups[k], prim=g.dms[0];
+      for(var gi=0;gi<g.dms.length;gi++){ if(editIds[g.dms[gi].id]){ prim=g.dms[gi]; break; } }
+      var others=[];
+      g.dms.forEach(function(d){ if(d!==prim && others.indexOf(d.id)<0) others.push(d.id); });
+      var e=expOf(prim);
+      if(others.length) notes.push(prim.id+' بتتعرض كمان باسم: '+others.join('، ')+' (نفس البايتات)');
+      h+='<tr><td class="mono">'+esc(prim.id)+
+         '</td><td>'+esc(e.known?e.what:'مش معروف في التعريف')+
+         '</td><td>'+g.cells+' من '+g.total+'</td><td class="mono">'+g.mn0.toFixed(1)+'–'+g.mx0.toFixed(1)+
+         '</td><td class="mono">'+g.mn1.toFixed(1)+'–'+g.mx1.toFixed(1)+'</td></tr>';
+    });
+    h+='</table>';
+    if(notes.length) h+='<p style="font-size:12px;color:#777;margin:6px 0 0">ملاحظة: '+esc(notes.join(' — '))+'</p>';
+    h+='<p style="font-size:13px;color:#555">خطوات التعديل: '+state.undo.map(function(o){return esc(o.label)}).join(' ← ')+'</p>';
+  }
+  h+='<h2>فحص الملف</h2><table>';
+  k.forEach(function(x){
+    var lab=x.s==='ok'?'<span class="ok">تمام</span>':(x.s==='warn'?'<span class="warn">راجع</span>':'<span class="bad">مشكلة</span>');
+    h+='<tr><td>'+esc(x.t)+'<div style="color:#666;font-size:12px">'+esc(x.d)+'</div></td><td style="width:70px">'+lab+'</td></tr>';
+  });
+  h+='</table>';
+  h+='<h2>اللي لازم تعمله بعد التحميل</h2><div class="box"><ul>'+
+     '<li>اعمل <b>داتا لوج</b> أول ما تجرّب العربية، وراجع الأرقام قبل أي مشوار طويل.</li>'+
+     '<li>راقب أي <b>أعراض</b>: طرقعة، تقطيع، لمبة أعطال، سحب متغيّر.</li>'+
+     '<li>راقب <b>حرارة الموتور</b> في أول مشوارين.</li></ul></div>';
+  h+='<h2>تنبيه</h2><div class="red"><b>متسق ≠ آمن.</b> البرنامج بيتأكد إن حساب بصمة الملف مظبوط، '+
+     'مش إن التعديل آمن على موتور معيّن. الملف الناتج <b>نسخة للمراجعة على البنش</b>، '+
+     'ومسؤولية تحميله على العربية على اللي بيفلش.</div>';
+  h+='<p style="color:#888;font-size:12px;margin-top:22px">ENG:Datrix — النسخة '+esc(APP_VERSION)+' — تقرير مُولّد على الجهاز، من غير أي إرسال للنت.</p>';
+  h+='</html>';
+  return h;
+}
+$('#btnReport').onclick=function(){
+  if(!state.bytes) return;
+  var html=clientReportHtml();
+  $('#reportFrame').srcdoc=html;
+  $('#reportSheet').classList.add('on');
+};
+$('#btnReportClose').onclick=function(){ $('#reportSheet').classList.remove('on'); };
+$('#btnReportPrint').onclick=function(){
+  var f=$('#reportFrame');
+  try{ f.contentWindow.focus(); f.contentWindow.print(); }
+  catch(e){ alert('المتصفح منع الطباعة — استخدم «نزّل الصفحة» واطبعها من برّه.'); }
+};
+$('#btnReportDl').onclick=function(){
+  var base=state.name.replace(/\.(bin|ori|hex)$/i,'');
+  download(base+'_report.html',new Blob([clientReportHtml()],{type:'text/html;charset=utf-8'}));
+};
+$('#btnReportTech').onclick=function(){
+  if(typeof __techReport==='function') __techReport();
+};
+
+/* ================= مصطلحات ================= */
+var GLOSS=[
+ ['checksum','بصمة التحقق — رقم بيتأكد إن الملف سليم ومحسوب صح'],
+ ['Tuning','الضبط — تعديل خرايط الموتور'],
+ ['OBD','قراية بيانات العربية والأعطال من الكومبيوتر'],
+ ['DTC','كود العطل اللي العربية بتخزّنه'],
+ ['PID','معرّف القياس اللي بيتقرا من العربية'],
+ ['MAP','ضغط المانيفولد (هوا السحب)'],
+ ['MAF','حساس كتلة الهوا'],
+ ['CSV','ملف قيم مفصولة بفواصل — يفتح في إكسل'],
+ ['Stage 1','مرحلة 1 — تعديل موجّه بحدود محسوبة'],
+ ['ECU','كومبيوتر العربية'],
+ ['bin','ملف الكومبيوتر الخام'],
+ ['Flash','تحميل الملف على العربية'],
+ ['البنش','تجربة الملف على البنش بره العربية'],
+ ['LDRXN وأمثالها','أسماء خرايط من تعريف Bosch — شرحها في تاب «شرح»']
+];
+function renderGloss(){
+  var el=$('#glossBody'); if(!el) return;
+  var h='<tr><th>المصطلح</th><th>معناه بالعربي</th></tr>';
+  GLOSS.forEach(function(g){ h+='<tr><td class="mono">'+esc(g[0])+'</td><td>'+esc(g[1])+'</td></tr>'; });
+  el.innerHTML=h;
+}
+renderGloss();
+
+/* ---- save gate: فحص قبل الحفظ ---- */
+(function(){
+  var impl=$('#btnSave').onclick;
+  $('#btnSave').onclick=function(){
+    if(!state.bytes) return;
+    var k=checkCounts();
+    if(k.c.bad>0 && !window.__saveOk){ showCheckSheet(); return; }
+    window.__saveOk=false;
+    return impl.apply(this,arguments);
+  };
+})();
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
