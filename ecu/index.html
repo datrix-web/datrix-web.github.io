@@ -732,7 +732,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.7.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.7.3</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2085,7 +2085,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.7.2';
+var APP_VERSION='3.7.3';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4678,12 +4678,14 @@ var MEDC17=(function(){
   }
   function regionOk(b,st){ return st.start>=0&&st.end>=st.start&&st.end<b.length; }
   function verifyOne(b,st){
-    if(!regionOk(b,st)) return {ok:false,calc:null,why:'المدى بره الملف'};
+    if(!regionOk(b,st)) return {ok:false,stored:null,calc:null,why:'المدى بره الملف'};
     var len=st.end-st.start+1;
-    if(st.algo===0x00){ var c=crc32(b,st.start,len,st.seed); return {ok:(c===((~st.expected)>>>0)),calc:c}; }
-    if(st.algo===0x01){ var a=sum32(b,st.start,len,st.seed); return {ok:(a===st.expected),calc:a}; }
-    if(st.algo===0x10){ var s=sum16(b,st.start,len,st.seed); return {ok:(s===st.expected),calc:s}; }
-    return {ok:null,calc:null,why:'خوارزمية مش معروفة (0x'+st.algo.toString(16)+')'};
+    /* stored = القيمة اللي الحكم بيتقارن بيها فعلاً. لـCRC32 الحقل المخزّن معكوس،
+       فلازم نرجّعه هو نفسه مش الحقل الخام — عشان الكارت يعرض رقم الحكم مش رقم تاني. */
+    if(st.algo===0x00){ var c=crc32(b,st.start,len,st.seed); var s0=((~st.expected)>>>0); return {ok:(c===s0),stored:s0,calc:c}; }
+    if(st.algo===0x01){ var a=sum32(b,st.start,len,st.seed); return {ok:(a===st.expected),stored:st.expected,calc:a}; }
+    if(st.algo===0x10){ var s=sum16(b,st.start,len,st.seed); return {ok:(s===st.expected),stored:st.expected,calc:s}; }
+    return {ok:null,stored:null,calc:null,why:'خوارزمية مش معروفة (0x'+st.algo.toString(16)+')'};
   }
   function algoName(a){ return a===0?'CRC32':a===1?'ADD32':a===0x10?'ADD16':'0x'+a.toString(16); }
   /* الخانة اللي بتخزن البصمة لو كانت بره المنطقة اللي بتتحسب، الحل المباشر هو الصح:
@@ -4807,7 +4809,7 @@ function medcSave(){
   res.rows.forEach(function(r){
     if(!r.ok) bad++;
     lines.push((r.ok?'OK  ':'BAD ')+MEDC17.algoName(r.st.algo)+
-      '  مخزون=0x'+hex(r.st.expected,8).toUpperCase()+
+      '  مخزون='+(r.v&&r.v.stored!=null?('0x'+hex(r.v.stored,8).toUpperCase()):'—')+
       '  محسوب='+(r.calc===null?'—':'0x'+hex(r.calc,8).toUpperCase())+
       '  مدى 0x'+hex(r.st.start,5).toUpperCase()+'-0x'+hex(r.st.end,5).toUpperCase());
   });
@@ -5093,8 +5095,8 @@ function renderMedc(){
        '<td class="medcType">'+esc(MEDC17.typeName(r.blk.type))+'</td>'+
        '<td class="mono">'+MEDC17.algoName(st.algo)+'</td>'+
        '<td class="mono dim medcRange">0x'+hex(st.start,5).toUpperCase()+'–0x'+hex(st.end,5).toUpperCase()+'</td>'+
-       '<td class="mono">0x'+hex(st.expected,8).toUpperCase()+'</td>'+
-       '<td class="mono">'+(v.calc===null?'—':'0x'+hex(v.calc,8).toUpperCase())+'</td>'+
+       '<td class="mono" data-f="stored">'+(v.stored==null?'—':'0x'+hex(v.stored,8).toUpperCase())+'</td>'+
+       '<td class="mono" data-f="calc">'+(v.calc==null?'—':'0x'+hex(v.calc,8).toUpperCase())+'</td>'+
        '<td>'+(v.ok===true?'<span class="ok">سليم</span>':(v.ok===false?'<span class="bad">مش مطابق</span>':'<span class="warn">مش معروف</span>'))+'</td></tr>';
   });
   h+='</table></div>';
@@ -5160,7 +5162,7 @@ function medcSave(){
   res.rows.forEach(function(r){
     if(r.v.ok===false) bad++;
     lines.push((r.v.ok===true?'OK  ':(r.v.ok===false?'BAD ':'UNK '))+MEDC17.algoName(r.st.algo)+
-      '  مخزون=0x'+hex(r.st.expected,8).toUpperCase()+
+      '  مخزون='+(r.v&&r.v.stored!=null?('0x'+hex(r.v.stored,8).toUpperCase()):'—')+
       '  محسوب='+(r.v.calc===null?'—':'0x'+hex(r.v.calc,8).toUpperCase())+
       '  مدى 0x'+hex(r.st.start,5).toUpperCase()+'-0x'+hex(r.st.end,5).toUpperCase());
   });
