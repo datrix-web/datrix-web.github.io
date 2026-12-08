@@ -59,6 +59,10 @@ canvas.chart{width:100%;height:260px;display:block;border:1px solid var(--line);
 .pane:not(.advOn) .advonly{display:none !important}
 .advgrp{display:none}
 .advgrp.on{display:flex}
+.tunebar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;z-index:5}
+table#tuneList td,table#tuneList th{padding:6px 8px}
+tr.tunerow{cursor:pointer}
+tr.tunerow:hover td{background:#18212b}
 textarea#notesBox{width:100%;background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px;font:inherit;line-height:1.8;resize:vertical}
 .heat{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:6px}
 input.num{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 8px;width:110px;font:inherit;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
@@ -120,6 +124,7 @@ tr.liveok td{background:#0d2114}
 
 <nav>
   <button data-p="home" class="on">البداية</button>
+  <button data-p="tune">Tuning</button>
   <button data-p="obd">OBD</button>
   <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
@@ -179,6 +184,79 @@ tr.liveok td{background:#0d2114}
         <button class="btn" id="btnFetchStockHome">افتح ملف فيه قيم مسماة</button>
         <span class="dim" id="fetchInfoHome"></span>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ TUNING ============ -->
+  <section class="pane" id="p-tune">
+    <div class="card" id="tuneEmpty">
+      <h2>Tuning</h2>
+      <p class="note" style="margin:0 0 10px">افتح ملف ECU الأول.</p>
+      <button class="btn pri" id="btnTuneGoHome">افتح ملف</button>
+    </div>
+    <div class="card" id="tunePickCard" style="display:none">
+      <h2>اختار الخريطة</h2>
+      <div class="row" style="margin-bottom:8px">
+        <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:200px">
+        <span class="dim" id="tuneCount"></span>
+      </div>
+      <div id="tuneListWrap" style="max-height:300px;overflow:auto;border:1px solid #223;border-radius:6px">
+        <table id="tuneList"></table>
+      </div>
+      <div class="row" id="tuneManual" style="margin-top:8px;display:none">
+        <span class="dim">عنوان:</span>
+        <input class="num" id="tuneAddr" value="0x10000" style="width:110px">
+        <input class="num" id="tuneRows" value="16" style="width:64px">
+        <input class="num" id="tuneCols" value="16" style="width:64px">
+        <button class="btn" id="btnTuneManual">افتح</button>
+      </div>
+    </div>
+<div class="card" id="mapEditCard" style="display:none">
+      <h2 id="mapTitle">جدول</h2>
+      <div class="tool">
+        <span class="dim">المحدد:</span>
+        <input class="num" id="selVal" type="number" value="0" step="0.1" style="width:96px">
+        <button class="btn" id="opSet" title="حطّ القيمة دي">=</button>
+        <button class="btn" id="opAdd" title="زوّد">+</button>
+        <button class="btn" id="opSub" title="قلّل">−</button>
+        <button class="btn" id="opPct" title="نسبة مئوية">%</button>
+        <button class="btn" id="btnMapClose">اقفل</button>
+      </div>
+      <div class="tool advgrp" id="mapAdvOps">
+        <button class="btn" id="opMul" title="اضرب">×</button>
+        <button class="btn" id="opSmooth" title="متوسط 3×3 جوه المحدد">نعومة</button>
+        <button class="btn" id="opInterp" title="تدرّج خطّي من الأربع أركان">تدرّج</button>
+        <button class="btn" id="opCap" title="أي قيمة أعلى من الرقم تتحط على الرقم">سقف</button>
+        <button class="btn" id="btnSelAll">الكل</button>
+        <button class="btn" id="btnSelNone">إلغاء التحديد</button>
+      </div>
+      <div class="note" id="selInfo" style="margin:0 0 8px"></div>
+      <div class="tool">
+        <button class="btn" id="btnAdvMap">متقدم ▾</button>
+        <span class="dim">الرسم:</span>
+        <select class="num" id="chartMode" style="width:130px">
+          <option value="off">مقفول</option>
+          <option value="2d">منحنى 2D</option>
+          <option value="3d">سطح 3D</option>
+        </select>
+        <span class="dim" id="chartRowLbl" style="display:none">صف:</span>
+        <select class="num" id="chartRow" style="display:none;width:110px"></select>
+      </div>
+      <canvas class="chart" id="mapChart" style="display:none"></canvas>
+      <div class="mapwrap" style="margin-top:10px"><table class="map" id="mapGrid"></table></div>
+      <p class="note" style="margin:10px 0 0">كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.</p>
+    </div>
+
+  
+    <div class="card" id="tuneOpsCard" style="display:none">
+      <h2>التغييرات في الجلسة</h2>
+      <div id="tuneOps"></div>
+    </div>
+    <div class="tunebar" id="tuneBar" style="display:none">
+      <span id="tuneCells" class="dim">مفيش تعديل</span>
+      <span id="tuneCk" class="dim"></span>
+      <button class="btn pri" id="btnTuneSave" disabled>احفظ نسخة</button>
+      <button class="btn" id="btnTuneRevert" disabled>رجّع الأصل</button>
     </div>
   </section>
 
@@ -287,43 +365,7 @@ tr.liveok td{background:#0d2114}
       <p class="note" style="margin:8px 0 0">مثال: لو حد السرعة عندك 250، ابحث عن 250 أو عن قيمته الخام. البرنامج بيوريك كل الأماكن اللي فيها القيمة دي، وأنت تفتح اللي تشك فيه.</p>
       <div id="vResults" class="grid" style="margin-top:10px"></div>
     </div>
-    <div class="card" id="mapEditCard" style="display:none">
-      <h2 id="mapTitle">جدول</h2>
-      <div class="tool">
-        <span class="dim">المحدد:</span>
-        <input class="num" id="selVal" type="number" value="0" step="0.1" style="width:96px">
-        <button class="btn" id="opSet" title="حطّ القيمة دي">=</button>
-        <button class="btn" id="opAdd" title="زوّد">+</button>
-        <button class="btn" id="opSub" title="قلّل">−</button>
-        <button class="btn" id="opPct" title="نسبة مئوية">%</button>
-        <button class="btn" id="btnMapClose">اقفل</button>
-      </div>
-      <div class="tool advgrp" id="mapAdvOps">
-        <button class="btn" id="opMul" title="اضرب">×</button>
-        <button class="btn" id="opSmooth" title="متوسط 3×3 جوه المحدد">نعومة</button>
-        <button class="btn" id="opInterp" title="تدرّج خطّي من الأربع أركان">تدرّج</button>
-        <button class="btn" id="opCap" title="أي قيمة أعلى من الرقم تتحط على الرقم">سقف</button>
-        <button class="btn" id="btnSelAll">الكل</button>
-        <button class="btn" id="btnSelNone">إلغاء التحديد</button>
-      </div>
-      <div class="note" id="selInfo" style="margin:0 0 8px"></div>
-      <div class="tool">
-        <button class="btn" id="btnAdvMap">متقدم ▾</button>
-        <span class="dim">الرسم:</span>
-        <select class="num" id="chartMode" style="width:130px">
-          <option value="off">مقفول</option>
-          <option value="2d">منحنى 2D</option>
-          <option value="3d">سطح 3D</option>
-        </select>
-        <span class="dim" id="chartRowLbl" style="display:none">صف:</span>
-        <select class="num" id="chartRow" style="display:none;width:110px"></select>
-      </div>
-      <canvas class="chart" id="mapChart" style="display:none"></canvas>
-      <div class="mapwrap" style="margin-top:10px"><table class="map" id="mapGrid"></table></div>
-      <p class="note" style="margin:10px 0 0">كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.</p>
-    </div>
-
-  <div class="hexblock advonly">
+    <div class="hexblock advonly">
     <div class="card">
       <h2>عرض HEX</h2>
       <div class="row">
@@ -457,7 +499,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.3.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.3.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -895,12 +937,14 @@ var $=function(s){return document.querySelector(s)};
 var state={bytes:null,orig:null,plan:null,name:'',dirty:false,allowUnknown:false,undo:[],redo:[],dtcs:[]};
 
 /* tabs */
+function gotoPane(p){
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on', x.dataset.p===p)});
+  document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+  var el=document.getElementById('p-'+p); if(el) el.classList.add('on');
+  window.scrollTo(0,0);
+}
 document.querySelectorAll('nav button').forEach(function(b){
-  b.onclick=function(){
-    document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
-    document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
-    b.classList.add('on'); $('#p-'+b.dataset.p).classList.add('on');
-  };
+  b.onclick=function(){ gotoPane(b.dataset.p); };
 });
 
 function hex(v,w){return ECU.hex(v,w)}
@@ -971,6 +1015,7 @@ function renderFile(){
   $('#btnProjSave').disabled=false;
   $('#btnLibAdd').disabled=false;
   notesLoad();
+  tuneState();
 }
 
 function updateSaveState(){
@@ -980,6 +1025,7 @@ function updateSaveState(){
   var canSave=!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown);
   $('#btnSave').disabled=!canSave;
   $('#btnSaveHome').disabled=!canSave;
+  if($('#btnTuneSave')) $('#btnTuneSave').disabled=!canSave;
   if(!canSave && !known && !state.allowUnknown){
     $('#saveMsg').innerHTML='<span class="warn">الملف ده مش متعرّف عليه بقيم مسماة — للقراءة بس.</span> لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم.';
   }
@@ -995,6 +1041,7 @@ function updateDirty(){
   $('#dirtyFlag').innerHTML=txt;
   if($('#dirtyFlagAdv')) $('#dirtyFlagAdv').innerHTML=diff?('<span class="warn">'+diff+' بايت متغيّر</span>'):'<span class="dim">مفيش تعديل</span>';
   if($('#diffCard')) renderDiff();
+  if(typeof renderTuneBar==='function') renderTuneBar();
 }
 
 /* ---------- home screen: named values ---------- */
@@ -1341,6 +1388,7 @@ function pushOp(label,ch){
   if(state.undo.length>300) state.undo.shift();
   state.redo.length=0;
   syncUndo();
+  if(typeof renderTuneOps==='function'){ renderTuneOps(); renderTuneBar(); }
 }
 function syncUndo(){
   $('#btnUndo').disabled=!state.undo.length;
@@ -1349,6 +1397,7 @@ function syncUndo(){
 function applyCh(ch,fwd){ ch.forEach(function(c){ state.bytes[c.off]= fwd?c.new:c.old; }); }
 function afterHist(){
   updateDirty(); refreshChecksumOnly(); renderDiff(); syncUndo();
+  if(typeof renderTuneOps==='function'){ renderTuneOps(); renderTuneBar(); }
   if(curMap) renderMap();
   renderHome();
 }
@@ -1720,6 +1769,110 @@ advBind('btnAdvHome','p-home'); advBind('btnAdvAdv','p-adv'); advBind('btnAdvObd
 $('#btnAdvMap').onclick=function(){ $('#mapAdvOps').classList.toggle('on'); advLabels(); };
 advLabels();
 
+/* ---------- Tuning tab ---------- */
+function tuneState(){
+  var has=!!state.bytes, known=!!state.defImg;
+  $('#tuneEmpty').style.display=has?'none':'';
+  $('#tunePickCard').style.display=has?'':'none';
+  $('#tuneBar').style.display=has?'flex':'none';
+  $('#tuneListWrap').style.display=known?'':'none';
+  $('#tuneSearch').style.display=known?'':'none';
+  $('#tuneManual').style.display=known?'none':'flex';
+  if(has){ renderTuneList(); renderTuneOps(); renderTuneBar(); }
+}
+function renderTuneList(){
+  var el=$('#tuneList'); if(!el) return;
+  var im=state.defImg;
+  if(!im){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرايط بالاسم'; return; }
+  var q=($('#tuneSearch').value||'').trim().toLowerCase(), rows=[], seen={};
+  for(var i=0;i<im.maps.length;i++){
+    var m=defObj(im.maps[i]), at='0x'+hex(m.addr,5).toUpperCase();
+    if(!m.id) continue;
+    var dup=m.id+'@'+m.addr;
+    if(seen[dup]) continue;
+    seen[dup]=1;
+    if(q && (m.id+' '+m.desc+' '+at).toLowerCase().indexOf(q)<0) continue;
+    rows.push(m);
+  }
+  rows.sort(function(a,b){
+    var sa=(a.rows*a.cols>1)?0:1, sb=(b.rows*b.cols>1)?0:1;
+    if(sa!==sb) return sa-sb;
+    return a.id<b.id?-1:(a.id>b.id?1:0);
+  });
+  var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
+  rows.slice(0,300).forEach(function(m,k){
+    h+='<tr class="tunerow" data-k="'+k+'"><td class="mono">'+esc(m.id)+'</td><td class="mono dim">0x'+
+       hex(m.addr,5).toUpperCase()+'</td><td class="dim">'+m.rows+'×'+m.cols+'</td></tr>';
+  });
+  el.innerHTML=h;
+  el.querySelectorAll('tr.tunerow').forEach(function(tr){
+    tr.onclick=function(){
+      var m=rows[parseInt(tr.dataset.k,10)];
+      openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m);
+    };
+  });
+  $('#tuneCount').textContent=rows.length+' خريطة';
+}
+function changedCells(){
+  var rs=diffRanges(), seen={}, cells=0, bytes=0, im=state.defImg;
+  rs.forEach(function(r){
+    for(var i=r.start;i<=r.end;i++){
+      bytes++;
+      var hit=null;
+      if(im){
+        for(var k=0;k<im.maps.length;k++){
+          var m=defObj(im.maps[k]), st=m.bits===8?1:2, n=m.rows*m.cols*st;
+          if(i>=m.addr&&i<m.addr+n){ hit=m.id+':'+Math.floor((i-m.addr)/st); break; }
+        }
+      }
+      if(hit){ if(!seen[hit]){ seen[hit]=1; cells++; } }
+    }
+  });
+  return {cells:cells,bytes:bytes};
+}
+function renderTuneBar(){
+  var el=$('#tuneCells'); if(!el||!state.bytes||!state.orig) return;
+  var c=changedCells();
+  el.textContent=c.bytes?(c.cells+' خلية متغيّرة · '+c.bytes+' بايت'):'مفيش تعديل';
+  $('#btnTuneSave').disabled=$('#btnSave').disabled;
+  $('#btnTuneRevert').disabled=$('#btnRevert').disabled;
+  $('#tuneOpsCard').style.display=state.undo.length?'':'none';
+}
+function renderTuneOps(){
+  var el=$('#tuneOps'); if(!el) return;
+  if(!state.undo.length){ el.innerHTML='<div class="note">مفيش تغييرات في الجلسة.</div>'; return; }
+  var h='';
+  for(var i=state.undo.length-1;i>=0;i--){
+    var op=state.undo[i];
+    h+='<div class="row" style="justify-content:space-between;border-bottom:1px solid #1e2733;padding:6px 0">'+
+       '<span>'+esc(op.label)+' <span class="dim">('+op.ch.length+' بايت)</span></span>'+
+       '<button class="btn" data-op="'+i+'">تراجع</button></div>';
+  }
+  el.innerHTML=h;
+  el.querySelectorAll('button[data-op]').forEach(function(b){
+    b.onclick=function(){ revertOp(parseInt(b.dataset.op,10)); };
+  });
+}
+function revertOp(idx){
+  if(!state.undo.length||idx<0||idx>=state.undo.length) return;
+  var ops=state.undo.slice(); ops.splice(idx,1);
+  var nb=new Uint8Array(state.orig);
+  ops.forEach(function(op){ op.ch.forEach(function(c){ if(c.off<nb.length) nb[c.off]=c.new; }); });
+  state.bytes=nb; state.undo=ops; state.redo=[];
+  afterHist();
+}
+$('#tuneSearch').oninput=function(){ renderTuneList(); };
+$('#btnTuneGoHome').onclick=function(){ gotoPane('home'); };
+$('#btnTuneSave').onclick=function(){ $('#btnSave').click(); };
+$('#btnTuneRevert').onclick=function(){ $('#btnRevert').click(); };
+$('#btnTuneManual').onclick=function(){
+  var a=parseInt(String($('#tuneAddr').value).replace(/^0x/i,''),16);
+  if(isNaN(a)) return;
+  var r=Math.max(1,Math.min(64,parseInt($('#tuneRows').value,10)||16));
+  var c=Math.max(1,Math.min(64,parseInt($('#tuneCols').value,10)||16));
+  openMap(a,r,c,'be');
+};
+
 /* ---------- PWA ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(function(){});
@@ -1754,6 +1907,7 @@ function openMap(addr,rows,cols,order,dm){
   }
   $('#mapEditCard').style.display='';
   renderMap();
+  if(typeof gotoPane==='function') gotoPane('tune');
   $('#mapEditCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -1806,7 +1960,7 @@ function renderMap(){
       if(document.activeElement&&document.activeElement!==td&&document.activeElement.blur) document.activeElement.blur();
     };
   });
-  chartFillRows(); selPaint(); drawChart();
+  chartFillRows(); selUpdate(); drawChart();
 }
 
 function commitCell(td){
@@ -1837,6 +1991,10 @@ function refreshChecksumOnly(){
   $('#ckSummary').innerHTML = v.bad===0
     ? '<span class="badge g">كل الـchecksums سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
     : '<span class="badge r">'+v.bad+' فحص فيه مشكلة — ده متوقع بعد التعديل، وهيتصلح وقت الحفظ</span>';
+  var tc=$('#tuneCk');
+  if(tc) tc.innerHTML = v.bad===0
+    ? '<span class="ok">الـchecksum سليم</span>'
+    : '<span class="warn">'+v.bad+' فحص محتاج تصحيح وقت الحفظ</span>';
 }
 
 $('#btnMapClose').onclick=function(){curMap=null;$('#mapEditCard').style.display='none'};
