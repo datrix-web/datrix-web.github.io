@@ -782,7 +782,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.9.7</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.9.9</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1795,13 +1795,14 @@ function xdfImport(text,name){
   if(bo){ var bv=xdfNum(bo.getAttribute('offset')||bo.textContent||'0'); if(!isNaN(bv)) base=bv; }
   var cats={};
   [].forEach.call(root.getElementsByTagName('CATEGORY'),function(c){ cats[c.getAttribute('index')]=c.getAttribute('name'); });
-  var maps=[], notes=[], bad=0, tables=0, usedPlus=false;
+  var maps=[], notes=[], bad=0, tables=0, usedPlus=false, oor=0, maxRaw=0;
   var LEN=(state.bytes?state.bytes.length:0);
   /* عنوان XDF: بعض الملفات بتحط BASEOFFSET كإضافة (مثال MS43: 0xA38 + 0x70000 = 0x70A38)
      وبعضها كطرح. بنختار التفسير اللي يقع جوه الملف، ولو الاتنين جوه الملف بنسيب السلوك القديم. */
   function xdfAddr(raw){
     var a=xdfNum(raw);
     if(isNaN(a)) return NaN;
+    if(a>maxRaw) maxRaw=a;
     var minus=a-base, plus=a+base;
     var inM=(minus>=0&&minus<LEN), inP=(plus>=0&&plus<LEN);
     if(inM) return minus;
@@ -1825,7 +1826,11 @@ function xdfImport(text,name){
     var z=t.querySelector('XDFAXIS[id="z"]'), ed=z?z.querySelector('EMBEDDEDDATA'):null;
     if(!z||!ed||ed.getAttribute('mmedaddress')==null){ notes.push(title+': العنوان مش موجود في الـXDF'); bad++; return; }
     var addr=xdfAddr(ed.getAttribute('mmedaddress'));
-    if(isNaN(addr)){ notes.push(title+': العنوان مش مفهوم'); bad++; return; }
+    if(isNaN(addr)){
+      var rawA=xdfNum(ed.getAttribute('mmedaddress'));
+      if(isFinite(rawA) && rawA>=LEN) oor++;
+      notes.push(title+': العنوان مش مفهوم'); bad++; return;
+    }
     var bits=xdfNum(ed.getAttribute('mmedelementsizebits'))||8;
     var rows=xdfNum(ed.getAttribute('mmedrowcount'))||1, cols=xdfNum(ed.getAttribute('mmedcolcount'))||1;
     var m=z.querySelector('MATH'), eq=m?(m.getAttribute('equation')||'X'):'X';
@@ -1849,19 +1854,20 @@ function xdfImport(text,name){
   });
   var consts=root.getElementsByTagName('XDFCONSTANT').length;
   if(usedPlus) notes.push('عناوين الـXDF اتحسبت بإضافة BASEOFFSET 0x'+base.toString(16).toUpperCase()+' — الملف '+Math.round(LEN/1024)+' كيلو');
-  return {maps:maps,notes:notes,bad:bad,tables:tables,consts:consts,base:base,title:name};
+  return {maps:maps,notes:notes,bad:bad,tables:tables,consts:consts,base:base,title:name,oor:oor,maxRaw:maxRaw};
 }
 function xdfApply(text,name){
   var r;
   try{ r=xdfImport(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
   if(r.err){ if($('#xdfStatus')) $('#xdfStatus').textContent=r.err; return r; }
-  if(!r.maps.length){ if($('#xdfStatus')) $('#xdfStatus').textContent='مفيش خرايط قابلة للقراءة في الملف ده'; return r; }
+  if(!r.maps.length && r.oor){ var msg='مفيش خرايط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'; if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
+  if(!r.maps.length){ var m2='مفيش خرايط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):''); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
   state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
                 src:'تعريف XDF مستورد: '+name,maps:r.maps};
   state.defHow='تعريف XDF مستورد';
   try{ renderTuneList(); }catch(e){}
   try{ if(curMap){ curMap=null; } }catch(e){}
-  var msg=r.maps.length+' خريطة'+(r.consts?(' · '+r.consts+' ثابت'):'')+(r.bad?(' · '+r.bad+' مش قابلة للقراءة'):'')+(r.notes.length?(' · '+r.notes.length+' ملاحظة'):'');
+  var msg=r.maps.length+' خريطة'+(r.consts?(' · '+r.consts+' ثابت'):'')+(r.bad?(' · '+r.bad+' مش قابلة للقراءة — '+r.notes.slice(0,3).join(' | ')):'')+(r.notes.length?(' · '+r.notes.length+' ملاحظة'):'');
   if($('#xdfStatus')) $('#xdfStatus').textContent=msg;
   return r;
 }
@@ -2352,7 +2358,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.9.7';
+var APP_VERSION='3.9.9';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
