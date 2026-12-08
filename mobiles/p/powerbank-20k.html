@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>باور بانك 20000 — موبايل زون</title>
-<meta name="description" content="بيشحن الموبايل ٤ مرات، ومخرجين شحن في نفس الوقت.">
+<meta name="description" content="بيشحن الموبايل 4 مرات، ومخرجين شحن في نفس الوقت.">
 <meta name="theme-color" content="#f5f7fb">
 <link rel="stylesheet" href="../assets/fonts/cairo.css">
 <script src="../store.js"></script>
@@ -102,7 +102,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
     <h1>باور بانك 20000</h1>
     <div class="rate">★ 4.6 · اتباع 265 · Anker</div>
     <div class="price" style="font-size:26px">1,550 ج.م </div>
-    <p style="color:#475569">بيشحن الموبايل ٤ مرات، ومخرجين شحن في نفس الوقت.</p>
+    <p style="color:#475569">بيشحن الموبايل 4 مرات، ومخرجين شحن في نفس الوقت.</p>
     <span class="lbl">السعة / النسخة</span>
     <div class="sizes"><button class="sz on">20000 مللي</button></div>
     <span class="lbl">اللون</span>
@@ -119,7 +119,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
       <h2 style="font-size:16px;margin:0 0 8px">التقسيط</h2>
       <div class="seg" id="seg"><button class="on" data-m="6">6 شهور</button><button data-m="12">12 شهر</button><button data-m="18">18 شهر</button></div>
       <div class="row" style="margin-top:10px"><span>القسط الشهري</span><b id="inst">258 ج.م</b></div>
-      <div class="note" id="instnote">بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.</div>
+      <div class="note" id="instnote">بدون فوايد على 6 شهور — أول قسط بعد شهر من الاستلام.</div>
     </div>
     <div class="box" style="margin-top:12px">
       <h2 style="font-size:16px;margin:0 0 8px">استبدال جهازك</h2>
@@ -172,7 +172,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
     [].forEach.call(this.children, function(x){ x.classList.toggle('on', x===b); });
     var m=+b.dataset.m, monthly=Math.round(price/m/10)*10;
     document.getElementById('inst').textContent=monthly.toLocaleString('en-US')+' ج.م';
-    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على ٦ شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة 2% شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
+    document.getElementById('instnote').textContent = m===6 ? 'بدون فوايد على 6 شهور — أول قسط بعد شهر من الاستلام.' : 'فايدة 2% شهريًا على '+m+' شهر، والقسط شامل الفايدة.';
   });
   document.getElementById('tbtn').onclick=function(){
     var name=document.getElementById('tmodel').value.trim();
