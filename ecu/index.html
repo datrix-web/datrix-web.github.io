@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Datrix ECU</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ENG:Datrix">
+<title>ENG:Datrix</title>
 <style>
 :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c232c;--line:#2a333f;--fg:#e6edf3;--dim:#8b98a5;--acc:#3fb950;--bad:#f85149;--warn:#d29922;--blue:#58a6ff}
 *{box-sizing:border-box}
@@ -96,8 +101,9 @@ tr.liveok td{background:#0d2114}
 </head>
 <body>
 <header>
-  <h1>Datrix ECU <span>محرر ملفات Bosch ME7</span></h1>
+  <h1>ENG:Datrix <span id="h1sub">محرر ملفات Bosch ME7 + تشخيص</span></h1>
   <div id="ecubar">مفيش ملف مفتوح</div>
+  <button class="btn" id="btnLang" style="margin-inline-start:auto;padding:6px 12px">EN</button>
 </header>
 
 <nav>
@@ -157,6 +163,10 @@ tr.liveok td{background:#0d2114}
     <div class="card" id="supCard">
       <h2>الملفات المدعومة بالقيم المسماة</h2>
       <table id="supTable"></table>
+      <div class="row" style="margin-bottom:10px">
+        <input id="supSearch" placeholder="اكتب رقم قطعة: 8D0907551M" style="min-width:220px">
+        <span class="dim" id="supResult"></span>
+      </div>
       <p class="note" style="margin-bottom:0">البرنامج بيتعرف على الملف من بصمة منطقة الكود أو من رقم القطعة اللي جواه. أي ملف تاني بيفتح عادي ويتعدل بالجداول، بس من غير أسماء.</p>
     </div>
     <div class="card" id="idCard">
@@ -176,6 +186,14 @@ tr.liveok td{background:#0d2114}
       <div class="row" style="margin-top:10px">
         <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="allowUnknown"> اسمح بتعديل وحفظ ملف مش متعرّف عليه (مسؤوليتك)</label>
       </div>
+    </div>
+    <div class="card">
+      <h2>قارن ملفين</h2>
+      <div class="row">
+        <label class="file" style="background:#30363d">اختار الملف التاني<input type="file" id="cmpFile" accept=".bin,.ori,.hex,.BIN"></label>
+        <span class="dim" id="cmpInfo">الملف المفتوح دلوقتي هو الأساس</span>
+      </div>
+      <div id="cmpOut" style="margin-top:10px"></div>
     </div>
     <div class="card" id="diffCard" style="display:none">
       <h2>إيه اللي اتغيّر بالظبط</h2>
@@ -365,6 +383,11 @@ tr.liveok td{background:#0d2114}
         <li><b>تغطية أوسع:</b> PCMflash + OpenPort، أو KESS/MPPS — مدفوعة.</li>
       </ul>
       <p class="note">يعني الشغلانة كده: فلاشر يقرا الملف → البرنامج ده يعدّل ويحسب الـchecksum → نفس الفلاشر يكتب الملف. ده نفس وضع WinOLS بالظبط.</p>
+    </div>
+    <div class="card">
+      <h2>النسخة والتثبيت</h2>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.1.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
     <div class="card">
       <h2>حدود الأداة</h2>
@@ -903,10 +926,10 @@ function updateDirty(){
 
 /* ---------- home screen: named values ---------- */
 var HOT=[
-  {id:'NMAX',   label:'حد الـRPM',      unit:'لفة/دقيقة'},
-  {id:'VMAXNB', label:'حد السرعة',      unit:'كم/س'},
-  {id:'NLLM',   label:'السلانسيه',      unit:'لفة/دقيقة'},
-  {id:'',       label:'حرارة المروحة',  unit:'درجة'}
+  {id:'NMAX',   label:'حد الـRPM',      en:'RPM limit',      unit:'لفة/دقيقة', enu:'rpm'},
+  {id:'VMAXNB', label:'حد السرعة',      en:'Speed limit',    unit:'كم/س',      enu:'km/h'},
+  {id:'NLLM',   label:'السلانسيه',      en:'Idle speed',     unit:'لفة/دقيقة', enu:'rpm'},
+  {id:'',       label:'حرارة المروحة',  en:'Fan temperature',unit:'درجة',      enu:'deg'}
 ];
 
 function findMap(id){
@@ -958,7 +981,7 @@ function renderHome(){
   HOT.forEach(function(it,i){
     var m=findMap(it.id);
     if(!m){
-      html+='<div class="valrow off"><label>'+it.label+'</label><div class="valbox"><span class="livetag dim">معطّلة</span> مش موجود في تعريف متحقق للملف ده</div></div>';
+      html+='<div class="valrow off"><label>'+t(it.label,it.en)+'</label><div class="valbox"><span class="livetag dim">'+t('معطّلة','disabled')+'</span> '+t('مش موجود في تعريف متحقق للملف ده','no verified definition for this file')+'</div></div>';
       return;
     }
     any=true;
@@ -966,9 +989,9 @@ function renderHome(){
     var v=raw*m.f+(m.o||0);
     var txt=fmtNum(v,m.prec);
     var n=m.rows*m.cols;
-    html+='<div class="valrow"><label>'+it.label+'</label><div class="valbox">'+
+    html+='<div class="valrow"><label>'+t(it.label,it.en)+'</label><div class="valbox">'+
       '<input data-hot="'+i+'" value="'+esc(txt)+'" inputmode="decimal">'+
-      '<span class="unit">'+esc(it.unit)+'</span>'+
+      '<span class="unit">'+esc(t(it.unit,it.enu))+'</span>'+
       (n>1?'<span class="dim">('+n+' خانة)</span>':'')+'</div></div>';
   });
   $('#valList').innerHTML=html;
@@ -1392,13 +1415,13 @@ $('#btnReport').onclick=function(){
   var id=ECU.identify(state.bytes);
   var im=state.defImg;
   var when=new Date().toLocaleString('ar-EG');
-  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير — '+esc(state.name)+'</title>';
+  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ENG:Datrix — تقرير '+esc(state.name)+'</title>';
   h+='<style>body{font:15px/1.7 system-ui,Tahoma,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#111}'+
      'h1{font-size:20px}h2{font-size:16px;margin-top:24px;border-bottom:1px solid #ccc;padding-bottom:4px}'+
      'table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:right}'+
      '.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}'+
      '.warn{border:1px solid #a33;background:#fff4f4;padding:10px;border-radius:6px}</style>';
-  h+='<h1>تقرير مراجعة ملف ECU</h1><p>التاريخ: '+esc(when)+'</p>';
+  h+='<h1>ENG:Datrix — تقرير مراجعة ملف ECU</h1><p>التاريخ: '+esc(when)+'</p>';
   h+='<h2>العربية</h2><table>'+
      '<tr><th>النوع</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>'+
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
@@ -1481,6 +1504,93 @@ $('#btnFreeze').onclick=async function(){
 
 try{ renderLib(); }catch(e){}
 syncUndo();
+
+
+/* ---------- language toggle (shell) ---------- */
+var LANG='ar';
+var I18N=[
+ ['nav button[data-p="home"]',['البداية','Home']],
+ ['nav button[data-p="adv"]',['متقدم','Advanced']],
+ ['nav button[data-p="help"]',['معلومات','Info']],
+ ['#btnSaveHome',['احفظ نسخة معدّلة','Save a modified copy']],
+ ['#btnRevertHome',['رجّع الأصل','Revert to original']],
+ ['#btnUndo',['تراجع','Undo']],
+ ['#btnRedo',['إعادة','Redo']],
+ ['#btnReport',['تقرير للعميل','Client report']],
+ ['#btnGoAdv',['افتح الجداول (متقدم)','Open tables (advanced)']],
+ ['#btnFetchStockHome',['افتح ملف فيه قيم مسماة','Open a file with named values']],
+ ['#btnFetchStock',['نزّل ملف stock معروف للتجربة','Download a known stock file']],
+ ['#btnSave',['احفظ ملف معدّل','Save modified file']],
+ ['#btnRevert',['رجّع للأصل','Revert to original']],
+ ['#btnProjSave',['احفظ المشروع (ملف)','Save project (file)']],
+ ['#btnLibAdd',['ضيف الملف الحالي للمكتبة','Add current file to library']],
+ ['#btnObdConnect',['وصّل الكابل','Connect cable']],
+ ['#btnObdTest',['اختبار الاتصال','Connection test']],
+ ['#btnDtc',['اقرا الأعطال','Read DTCs']],
+ ['#btnClearDtc',['امسح الأعطال','Clear DTCs']],
+ ['#btnPending',['الأعطال المعلّقة','Pending DTCs']],
+ ['#btnFreeze',['لقطة الأعطال','Freeze frame']],
+ ['#btnLive',['اقرا','Read live data']]
+];
+function t(ar,en){ return LANG==='en'?en:ar; }
+function applyLang(){
+  var en = LANG==='en';
+  document.documentElement.dir = en?'ltr':'rtl';
+  document.documentElement.lang = en?'en':'ar';
+  I18N.forEach(function(pair){
+    var el=document.querySelector(pair[0]);
+    if(el) el.textContent=pair[1][en?1:0];
+  });
+  $('#btnLang').textContent = en?'ع':'EN';
+  $('#h1sub').textContent = en?'Bosch ME7 file editor + diagnostics':'محرر ملفات Bosch ME7 + تشخيص';
+  if(state.bytes) renderHome();
+}
+$('#btnLang').onclick=function(){ LANG=(LANG==='en')?'ar':'en'; applyLang(); };
+
+/* ---------- compare two files ---------- */
+$('#cmpFile').onchange=function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    var b=new Uint8Array(r.result), a=state.orig||state.bytes;
+    if(!a){ $('#cmpOut').innerHTML='<div class="note">افتح ملف الأول.</div>'; return; }
+    var n=Math.min(a.length,b.length), diffs=[];
+    for(var i=0;i<n;i++) if(a[i]!==b[i]) diffs.push(i);
+    $('#cmpInfo').textContent=f.name+' · '+sizeTxt(b.length);
+    var h='<div class="note" style="margin-bottom:8px">الأساس: '+esc(state.name)+' ('+sizeTxt(a.length)+') · المقارن: '+esc(f.name)+' ('+sizeTxt(b.length)+') — <b>'+diffs.length+'</b> بايت مختلف</div>';
+    if(a.length!==b.length) h+='<div class="note warn">الحجمين مختلفين — المقارنة على '+sizeTxt(n)+' بس.</div>';
+    if(diffs.length){
+      h+='<div class="mapwrap" style="max-height:320px"><table><tr><th>المكان</th><th>الخريطة</th><th>الأساس</th><th>المقارن</th></tr>';
+      var shown=0;
+      for(var k=0;k<diffs.length && shown<300;k+=8){
+        var off=diffs[k];
+        h+='<tr><td class="mono">0x'+hex(off,5)+'</td><td class="dim">'+esc(mapAt(off)||'-')+'</td><td class="mono">'+hex(a[off],2)+'</td><td class="mono">'+hex(b[off],2)+'</td></tr>';
+        shown++;
+      }
+      h+='</table></div>';
+      if(diffs.length>300) h+='<div class="note">بيظهر أول 300 اختلاف.</div>';
+    }
+    $('#cmpOut').innerHTML=h;
+  };
+  r.readAsArrayBuffer(f);
+};
+
+/* ---------- supported part lookup ---------- */
+$('#supSearch').oninput=function(){
+  var q=this.value.trim().toUpperCase().replace(/\s+/g,''), el=$('#supResult');
+  if(!q){ el.textContent=''; return; }
+  var hit=DEFS.filter(function(d){ return (d.part+' '+d.sw).toUpperCase().indexOf(q)>=0; });
+  if(!hit.length){ el.innerHTML='<span class="bad">مش مدعوم بالاسم</span> — يفتح ويتعدل بالجداول بس من غير أسماء.'; return; }
+  el.innerHTML=hit.map(function(d){
+    return '<span class="ok">مدعوم</span> '+esc(d.part+' '+d.sw)+' — '+esc(d.label)+' · '+d.maps.length+' خريطة · '+
+           (d.verified?'<span class="badge g">متحقق</span>':'<span class="badge y">كشف تلقائي</span>');
+  }).join('<br>');
+};
+
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
 
 /* ---------- map table ---------- */
 function axisVals(a,n,bits,f){
