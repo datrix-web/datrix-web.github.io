@@ -142,7 +142,7 @@ body.clientmode #clientBar{display:flex!important}
 </head>
 <body>
 <header>
-  <h1>ENG:Datrix <span id="h1sub">محرر ملفات Bosch ME7 + تشخيص</span></h1>
+  <h1>ENG:Datrix <span id="h1sub">محرر ملفات ECU + بصمات</span></h1>
   <div id="ecubar">مفيش ملف مفتوح</div>
   <button class="btn" id="btnLang" style="margin-inline-start:auto;padding:6px 12px">EN</button>
 </header>
@@ -723,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.5.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.6.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1910,7 +1910,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.5.1';
+var APP_VERSION='2.6.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -1959,7 +1959,7 @@ function applyLang(){
     if(el) el.textContent=pair[1][en?1:0];
   });
   $('#btnLang').textContent = en?'ع':'EN';
-  $('#h1sub').textContent = en?'Bosch ME7 file editor + diagnostics':'محرر ملفات Bosch ME7 + تشخيص';
+  updateH1Sub();
   advLabels();
   if(state.bytes) renderHome();
 }
@@ -4409,7 +4409,7 @@ var MEDC17=(function(){
   }
   function fill(x){ return x===0xFFFFFFFF||x===0xAFAFAFAF; }
   function scan(b){
-    var blocks=[],damaged=[],reserved=[],i=0;
+    var blocks=[],damaged=[],reserved=[],dataBlocks=[],classes={},hits=0,i=0;
     while(i+8<=b.length){
       var hit=-1;
       for(;i+8<=b.length;i++){
@@ -4417,6 +4417,7 @@ var MEDC17=(function(){
            b[i+4]===ANCH[4]&&b[i+5]===ANCH[5]&&b[i+6]===ANCH[6]&&b[i+7]===ANCH[7]){ hit=i; break; }
       }
       if(hit<0) break;
+      hits++;
       i=hit+1;
       var bs=hit-0x40; if(bs<0) continue;
       var size=u32(b,bs+4), endA=u32(b,bs+0x0C), cnt=u32(b,bs+0x2C), idt=u32(b,bs);
@@ -4424,19 +4425,29 @@ var MEDC17=(function(){
       var tOk=!!TYPES[tbyte], resOk=(b[bs+1]===0&&b[bs+3]===0);
       var sizeOk=(size>=0x40&&size<=b.length-bs);
       var termOk=sizeOk&&(u32(b,bs+size-4)===0xDEADBEEF);
-      var addrOk=((endA>=0x80000000&&endA<=0x8FFFFFFF)||(endA>=0xA0000000&&endA<=0xAFFFFFFF));
-      var clsOk=(cls===0x80||cls===0xA0), cntOk=(cnt>=1&&cnt<=8);
+      var endErased=fill(endA);
+      var addrOk=endErased||((endA>=0x80000000&&endA<=0x8FFFFFFF)||(endA>=0xA0000000&&endA<=0xAFFFFFFF));
+      var clsOk=endErased||(cls===0x80||cls===0xA0), cntOk=(cnt>=1&&cnt<=8);
       if(!(tOk&&resOk&&clsOk&&sizeOk&&termOk&&addrOk&&cntOk)){
         if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':(!termOk?'مفيش DEADBEEF في آخر البلوك':'الترمينيتور مش مظبوط'))});
         continue;
       }
       var startMem=(endA+4-size)>>>0;
+      if(endErased){
+        /* الهيدر ممحي (0xAF): العنوان المخزون مش موجود — ناخده من أول سجل، بشرط إن مداه جوّه البلوك */
+        var r0s0=u32(b,bs+0x34+4), r0s1=u32(b,bs+0x34+8);
+        var d0=((r0s1-r0s0)>>>0);
+        if(!(r0s0>=0x80000000&&r0s0<=0x8FFFFFFF&&d0>0&&d0<size)) continue;
+        startMem=r0s0;
+      }
       var adj=u32(b,bs+0x30), blkCk=u32(b,bs+0x34+32*cnt);
       var blk={bs:bs,size:size,type:tbyte,cls:cls,id:idt,sw:'',dataset:'',adjust:adj,adjustOff:bs+0x30,
                blockCk:blkCk,blockCkOff:bs+0x34+32*cnt,count:cnt,startMem:startMem,structs:[],reserved:false};
       for(var q=0;q<10;q++){ var ch=b[bs+0x1A+q]; if(ch>=32&&ch<127) blk.sw+=String.fromCharCode(ch); }
       for(var q2=0;q2<8;q2++){ var ch2=b[bs+0x24+q2]; if(ch2>=32&&ch2<127) blk.dataset+=String.fromCharCode(ch2); }
+      blk.endErased=endErased;
       blk.reserved=(fill(adj)&&fill(blkCk));
+
       var baseA=((startMem&0x0FFFFFFF)|0x80000000)>>>0;
       blk.foff=function(addr){ var a=(((addr&0x0FFFFFFF)|0x80000000)>>>0); return bs+(a-baseA); };
       for(var k=0;k<cnt;k++){
@@ -4445,11 +4456,17 @@ var MEDC17=(function(){
         var fs=blk.foff(s0), fe=blk.foff(s1);
         blk.structs.push({i:k,off:o,sid:b[o],startAddr:s0,endAddr:s1,start:fs,end:fe,seed:seed,expected:exp,algo:algo});
       }
-      if(blk.reserved){ reserved.push(blk); } else { blocks.push(blk); }
+      var r0=blk.structs[0];
+      /* سجل واصف: السجل فيه زوج FADECAFE/CAFEAFFE بس البلوك من غير adjust وblock checksum
+         (ممحيين 0xFF/0xAFAFAFAF) — مفيش حاجة تتحقق، ومش تالف. مش مربوط بنوع 0xD0. */
+      blk.descriptor=!!(blk.reserved&&r0&&r0.seed===0xFADECAFE&&r0.expected===0xCAFEAFFE);
+      if(blk.descriptor){ dataBlocks.push(blk); }
+      else if(blk.reserved){ reserved.push(blk); }
+      else { blocks.push(blk); if(cls!==0x80) classes[cls]=(classes[cls]||0)+1; }
     }
     var rows=[];
     blocks.forEach(function(bk){ bk.structs.forEach(function(st){ rows.push({blk:bk,st:st,v:verifyOne(b,st)}); }); });
-    return {blocks:blocks,damaged:damaged,reserved:reserved,rows:rows};
+    return {blocks:blocks,damaged:damaged,reserved:reserved,data:dataBlocks,rows:rows,hits:hits,classes:classes};
   }
   function regionOk(b,st){ return st.start>=0&&st.end>=st.start&&st.end<b.length; }
   function verifyOne(b,st){
@@ -4522,7 +4539,8 @@ var MEDC17=(function(){
     sc.damaged.forEach(function(d){ failed.push({id:'block',algo:'—',why:'بلوك تالف عند 0x'+hex(d.bs,5).toUpperCase()+' — مش هيتصلح'}); });
     return {done:done,failed:failed,rows:scan(b).rows};
   }
-  return {scan:scan,fix:fix,verifyOne:verifyOne,algoName:algoName,typeName:function(t){return TYPENAME[t]||('0x'+t.toString(16));}};
+  return {scan:scan,fix:fix,verifyOne:verifyOne,algoName:algoName,
+    typeName:function(t){ if(t===0xD0) return 'بيانات (0xD0)'; return TYPENAME[t]||('0x'+t.toString(16)); }};
 })();
 /* ---- ربط MEDC17: تحديث البطاقة + مسار الحفظ ---- */
 function medcSave(){
@@ -4556,7 +4574,7 @@ function medcSave(){
 }
 (function(){
   var _ud=updateDirty;
-  updateDirty=function(){ var r=_ud.apply(this,arguments); try{ renderMedc(); }catch(e){} return r; };
+  updateDirty=function(){ var r=_ud.apply(this,arguments); try{ renderMedc(); updateH1Sub(); }catch(e){} return r; };
   var _us=updateSaveState;
   updateSaveState=function(){
     var r=_us.apply(this,arguments);
@@ -4587,18 +4605,81 @@ function medcSave(){
     return _sv.apply(this,arguments);
   };
 })();
+/* ---- هوية الـECU من الحاوية ---- */
+function fmtMB(n){ return (n<1048576)?(Math.round(n/1024)+' كيلو'):((n/1048576).toFixed(1)+' ميجا'); }
+function cleanAscii(s){
+  var v=(s||'').replace(/[^\x20-\x7E]/g,'').trim();
+  return (v.length>=4 && /^[\x20-\x7E]+$/.test(v)) ? v : '';
+}
+function ecuIdentity(){
+  var id={kind:'none'};
+  try{
+    if(state.bytes){
+      var sc=MEDC17.scan(state.bytes);
+      if(sc.blocks.length){
+        var b0=sc.blocks[0];
+        for(var bi=1;bi<sc.blocks.length;bi++) if(sc.blocks[bi].size>b0.size) b0=sc.blocks[bi];
+        id={kind:'container', sw:cleanAscii(b0.sw), ds:cleanAscii(b0.dataset),
+            size:state.bytes.length, blocks:sc.blocks.length,
+            structs:sc.rows.length, valid:sc.rows.filter(function(r){return r.v.ok===true;}).length,
+            damaged:sc.damaged.length, types:sc.blocks.map(function(b){return b.type;}),
+            dataBlocks:(sc.data?sc.data.length:0)};
+        return id;
+      }
+    }
+    if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
+    if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
+  }catch(e){}
+  return id;
+}
+function updateH1Sub(){
+  var el=$('#h1sub'); if(!el) return;
+  var en=(typeof LANG!=='undefined'&&LANG==='en');
+  var id=ecuIdentity(), txt;
+  if(id.kind==='container'){
+    txt=(en?'Bosch container':'حاوية Bosch')+' · SW '+(id.sw||'—')+
+        (id.ds?' · DS '+id.ds:'')+' · '+fmtMB(id.size)+' · '+
+        (en?(id.blocks+' blocks / '+id.structs+' structs'):((id.blocks+(id.dataBlocks||0))+' بلوك / '+id.structs+' بنية'));
+  }else if(id.kind==='me7'){
+    txt=(en?'Bosch ME7 file':'ملف Bosch ME7')+' · '+id.part+' '+id.sw;
+  }else if(id.kind==='unknown'){
+    txt=(en?'Unrecognised file':'ملف مش متعرّف عليه')+' · '+fmtMB(id.size);
+  }else{
+    txt=(en?'ECU file editor + checksums':'محرر ملفات ECU + بصمات');
+  }
+  el.textContent=txt;
+}
+(function(){
+  var prev=window.__afterLoad;
+  window.__afterLoad=function(){ if(prev){ try{ prev(); }catch(e){} } try{ updateH1Sub(); renderMedc(); }catch(e){} };
+})();
 /* ---- واجهة MEDC17 ---- */
 function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
 function renderMedc(){
   var card=$('#medcCard'); if(!card) return;
   if(!state.bytes){ card.style.display='none'; return; }
   var sc=medcScan();
-  if(!sc.blocks.length&&!sc.damaged.length&&!sc.reserved.length){ card.style.display='none'; return; }
+  var noblk=!sc.blocks.length&&!sc.damaged.length&&!sc.reserved.length&&!(sc.data&&sc.data.length);
+  if(noblk&&!sc.hits){ card.style.display='none'; return; }
+  if(noblk){
+    card.style.display='';
+    card.innerHTML='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+
+      '<div class="dim" style="font-size:12px;margin-top:2px">'+fmtMB(state.bytes.length)+' · مفيش بلوك صالح في الملف ده</div></div></div>'+
+      '<div class="warn" style="margin-top:8px;font-size:12px">لقيت '+sc.hits+' مكان بأنكور FADECAFE بس مفيش هيدر بلوك عدّى الفحص — غالبًا قراءة جزئية أو ملف مش كامل. '+
+      'مفيش حاجة تتحقق ومفيش حاجة هتتعدل.</div>';
+    return;
+  }
   card.style.display='';
   var bad=sc.rows.filter(function(r){return r.v.ok===false;}).length;
   var unk=sc.rows.filter(function(r){return r.v.ok===null;}).length;
-  var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+
-    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sc.blocks.length+' بلوك · '+sc.rows.length+' بنية · '+
+  var idn=ecuIdentity();
+  var idLine=(idn.kind==='container')?('<div class="dim" style="font-size:12px;margin-top:2px">'+
+    'SW '+esc(idn.sw||'—')+(idn.ds?' · dataset '+esc(idn.ds):'')+' · '+fmtMB(idn.size)+
+    ' · '+(idn.blocks+(idn.dataBlocks||0))+' بلوك · '+idn.structs+' بنية · '+idn.valid+' سليمة'+
+    (idn.damaged?(' · '+idn.damaged+' بلوك تالف'):'')+'</div>'):'';
+  var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
+    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+(sc.blocks.length+(sc.data?sc.data.length:0))+' بلوك'+
+    (sc.data&&sc.data.length?(' ('+sc.data.length+' بيانات، مش متحقق)'):'')+' · '+sc.rows.length+' بنية · '+
     (bad?(bad+' مش مطابق'):'كله سليم')+(unk?(' · '+unk+' خوارزمية مش معروفة'):'')+
     (sc.damaged.length?(' · '+sc.damaged.length+' بلوك تالف'):'')+'</div></div>'+
     '<button class="btn" id="btnMedcFix" type="button"'+(bad?'':' disabled')+'>صحّح البصمات</button></div>';
@@ -4616,10 +4697,24 @@ function renderMedc(){
        '<td>'+(v.ok===true?'<span class="ok">سليم</span>':(v.ok===false?'<span class="bad">مش مطابق</span>':'<span class="warn">مش معروف</span>'))+'</td></tr>';
   });
   h+='</table></div>';
+  if(sc.data&&sc.data.length){
+    h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
+       '<tr><th>بلوك بيانات</th><th>النوع</th><th>الحجم</th><th>الحالة</th></tr>'+
+       sc.data.map(function(d){
+         return '<tr><td class="mono">0x'+hex(d.bs,5).toUpperCase()+'</td><td>'+esc(MEDC17.typeName(d.type))+'</td>'+
+                '<td class="mono dim">0x'+hex(d.size,4).toUpperCase()+'</td>'+
+                '<td class="dim">بلوك بيانات، مش متحقق — مفيش حاجة تتحقق</td></tr>';
+       }).join('')+'</table></div>';
+  }
   if(sc.damaged.length){
     h+='<div class="warn" style="margin-top:8px;font-size:12px">'+sc.damaged.map(function(d){
       return 'بلوك تالف عند 0x'+hex(d.bs,5).toUpperCase()+' ('+esc(d.why)+') — مش هيتصلح';
     }).join('<br>')+'</div>';
+  }
+  var clsKeys=Object.keys(sc.classes||{});
+  if(clsKeys.length){
+    h+='<div class="warn" style="margin-top:6px;font-size:12px">class غير معتاد: '+clsKeys.map(function(k){
+      return '0x'+(+k).toString(16).toUpperCase()+' ('+sc.classes[k]+')'; }).join(' · ')+' — في الملفات المعروفة كلها 0x80</div>';
   }
   if(sc.reserved.length){
     h+='<div class="dim" style="margin-top:6px;font-size:12px">'+sc.reserved.map(function(d){
