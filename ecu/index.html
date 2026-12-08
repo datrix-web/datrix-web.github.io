@@ -736,7 +736,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.7.6</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.7.8</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1433,7 +1433,9 @@ function updateSaveState(){
   if(!state.bytes||!state.plan) return;
   var id=ECU.identify(state.bytes);
   var known=!!state.defImg;
-  var canSave=!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown);
+  var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
+  /* MS43 عائلة معروفة ومحرّكها متحقق: الحفظ مسموح من غير ما نطلب «اسمح بتعديل ملف مش متعرّف عليه» */
+  var canSave=_m43?true:(!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown));
   $('#btnSave').disabled=!canSave;
   $('#btnSaveHome').disabled=!canSave;
   if($('#btnTuneSave')) $('#btnTuneSave').disabled=!canSave;
@@ -1579,6 +1581,44 @@ $('#btnSave').onclick=function(){
   if(!state.bytes) return;
   var work=Uint8Array.from(state.bytes);
   var res;
+  var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
+  if(_m43){
+    var mres=null; try{ mres=MS43.fix(work); }catch(e1){ mres=null; }
+    if(mres&&mres.length===work.length) work=Uint8Array.from(mres);
+    var mv=MS43.verify(work), mlines=[];
+    mlines.push('MS43 · SW '+_m43.sw+' · '+(_m43.calOnly?'معايرة 64 كيلو':'صورة كاملة 512 كيلو'));
+    (mv.checks||[]).forEach(function(c){
+      mlines.push((c.computed==null?'UNK ':(c.stored===c.computed?'OK  ':'BAD '))+c.name+' @0x'+hex(c.at,5).toUpperCase()+
+        (c.computed==null?'  (مش معروف)':'  stored='+c.stored+' calc='+c.computed));
+    });
+    var munk=(mv.checks||[]).filter(function(c){return c.computed==null;}).length;
+    if(!mv.ok||munk){
+      mlines.push('');
+      mlines.push('مش هينزل ملف: '+(munk?('فيه '+munk+' فحص مش معروف — مش بنخمّن'):'البصمات مش مظبوطة'));
+      $('#saveLog').textContent=mlines.join('\n');
+      $('#saveCard').style.display='';
+      $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — '+(munk?'فحص مش معروف في العائلة دي':'البصمات مش متسقة')+'.</span> التفاصيل في «متقدم».';
+      return;
+    }
+    var mchanged=0;
+    for(var mi=0;mi<work.length;mi++) if(work[mi]!==state.bytes[mi]) mchanged++;
+    mlines.push('');
+    mlines.push('بايتات اتغيّرت في الملف الناتج: '+mchanged+' (تعديلاتك + بايتات البصمة)');
+    var mname=state.name.replace(/\.(bin|ori|hex)$/i,'');
+    var mout=mname+'_bench-review.bin';
+    var mblob=new Blob([work],{type:'application/octet-stream'});
+    var ma=document.createElement('a');
+    ma.href=URL.createObjectURL(mblob); ma.download=mout;
+    document.body.appendChild(ma); ma.click(); ma.remove();
+    setTimeout(function(){URL.revokeObjectURL(ma.href)},4000);
+    mlines.push('نزل الملف: '+mout);
+    mlines.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
+    $('#saveLog').textContent=mlines.join('\n');
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(mout)+'</span> — نسخة للمراجعة على البنش. البصمات متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
+    updateDirty();
+    return;
+  }
   try{ res=ECU.fix(work); }catch(err){ $('#saveLog').textContent='خطأ: '+err.message; $('#saveCard').style.display=''; return; }
 
   var lines=[];
@@ -1703,17 +1743,30 @@ function xdfImport(text,name){
   if(doc.getElementsByTagName('parsererror').length) return {err:'الملف مش XML صالح'};
   var root=doc.documentElement;
   if(!root||root.nodeName!=='XDFFORMAT') return {err:'ده مش ملف XDF'};
-  var base=0, bo=root.getElementsByTagName('baseoffset')[0];
-  if(bo){ var bv=xdfNum(bo.textContent); if(!isNaN(bv)) base=bv; }
+  var base=0, bo=root.getElementsByTagName('BASEOFFSET')[0]||root.getElementsByTagName('baseoffset')[0];
+  /* BASEOFFSET قيمته في الأتريبوت offset، مش في نص العنصر (كان بيقرا فاضي = صفر دايمًا) */
+  if(bo){ var bv=xdfNum(bo.getAttribute('offset')||bo.textContent||'0'); if(!isNaN(bv)) base=bv; }
   var cats={};
   [].forEach.call(root.getElementsByTagName('CATEGORY'),function(c){ cats[c.getAttribute('index')]=c.getAttribute('name'); });
-  var maps=[], notes=[], bad=0, tables=0;
+  var maps=[], notes=[], bad=0, tables=0, usedPlus=false;
+  var LEN=(state.bytes?state.bytes.length:0);
+  /* عنوان XDF: بعض الملفات بتحط BASEOFFSET كإضافة (مثال MS43: 0xA38 + 0x70000 = 0x70A38)
+     وبعضها كطرح. بنختار التفسير اللي يقع جوه الملف، ولو الاتنين جوه الملف بنسيب السلوك القديم. */
+  function xdfAddr(raw){
+    var a=xdfNum(raw);
+    if(isNaN(a)) return NaN;
+    var minus=a-base, plus=a+base;
+    var inM=(minus>=0&&minus<LEN), inP=(plus>=0&&plus<LEN);
+    if(inM) return minus;
+    if(inP){ usedPlus=true; return plus; }
+    return NaN;
+  }
   function axisInfo(ax){
     if(!ax) return null;
     var e=ax.querySelector('EMBEDDEDDATA');
     if(!e||e.getAttribute('mmedaddress')==null) return null;
-    var a=xdfNum(e.getAttribute('mmedaddress'))-base;
-    if(isNaN(a)||a<0) return null;
+    var a=xdfAddr(e.getAttribute('mmedaddress'));
+    if(isNaN(a)) return null;
     var bits=xdfNum(e.getAttribute('mmedelementsizebits'))||8;
     var m=ax.querySelector('MATH'), l=xdfLinear(m?m.getAttribute('equation'):'X');
     if(!l) return null;
@@ -1724,8 +1777,8 @@ function xdfImport(text,name){
     var title=(t.querySelector('title')||{}).textContent||'';
     var z=t.querySelector('XDFAXIS[id="z"]'), ed=z?z.querySelector('EMBEDDEDDATA'):null;
     if(!z||!ed||ed.getAttribute('mmedaddress')==null){ notes.push(title+': العنوان مش موجود في الـXDF'); bad++; return; }
-    var addr=xdfNum(ed.getAttribute('mmedaddress'))-base;
-    if(isNaN(addr)||addr<0){ notes.push(title+': العنوان مش مفهوم'); bad++; return; }
+    var addr=xdfAddr(ed.getAttribute('mmedaddress'));
+    if(isNaN(addr)){ notes.push(title+': العنوان مش مفهوم'); bad++; return; }
     var bits=xdfNum(ed.getAttribute('mmedelementsizebits'))||8;
     var rows=xdfNum(ed.getAttribute('mmedrowcount'))||1, cols=xdfNum(ed.getAttribute('mmedcolcount'))||1;
     var m=z.querySelector('MATH'), eq=m?(m.getAttribute('equation')||'X'):'X';
@@ -1733,7 +1786,11 @@ function xdfImport(text,name){
     var pd=z.querySelector('decimalpl'), prec=pd?parseInt(pd.textContent,10):0; if(isNaN(prec)) prec=0;
     var un=z.querySelector('units'), units=un?(un.textContent||''):'';
     var cat=''; var cm=t.querySelector('CATEGORYMEM'); if(cm) cat=cats[cm.getAttribute('category')]||'';
-    var idm=title.match(/\(([A-Za-z0-9_]+)/); var id=idm?idm[1]:('XDF'+t.getAttribute('uniqueid'));
+    /* اسم الخريطة من عنوان الـXDF نفسه — العنوان بين قوسين لو موجود، وإلا العنوان كامل.
+       (قبل كده كان بيعرض XDF0x1051 بدل اسم زي ip_dri_acin_n_sp_add_heat__tco) */
+    var idm=title.match(/\(([A-Za-z0-9_]+)/);
+    var id=idm?idm[1]:(title?String(title).replace(/\s+/g,' ').trim().slice(0,32):('XDF'+t.getAttribute('uniqueid')));
+    if(!id) id='XDF'+t.getAttribute('uniqueid');
     var xa='',xb='1',xf='1',ya='',yb='1',yf='1';
     var ax=t.querySelector('XDFAXIS[id="x"]'), ay=t.querySelector('XDFAXIS[id="y"]');
     var xi=axisInfo(ax), yi=axisInfo(ay);
@@ -1744,6 +1801,7 @@ function xdfImport(text,name){
                (lin?lin.f:1),(lin?lin.o:0),units,prec,cat,0,xa,xb,xf,ya,yb,yf]);
   });
   var consts=root.getElementsByTagName('XDFCONSTANT').length;
+  if(usedPlus) notes.push('عناوين الـXDF اتحسبت بإضافة BASEOFFSET 0x'+base.toString(16).toUpperCase()+' — الملف '+Math.round(LEN/1024)+' كيلو');
   return {maps:maps,notes:notes,bad:bad,tables:tables,consts:consts,base:base,title:name};
 }
 function xdfApply(text,name){
@@ -2224,7 +2282,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.7.6';
+var APP_VERSION='3.7.8';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2705,7 +2763,10 @@ function renderTuneList(){
     if(sa!==sb) return sa-sb;
     return a.id<b.id?-1:(a.id>b.id?1:0);
   });
-  var ro=!(state.defImg&&state.defImg.verified)&&!state.allowUnknown;
+  /* تعريف XDF مستورد: الخرايط بتفتح قابلة للتعديل (mapReadOnly بيستثنيها)،
+     فالسطر مايقولش «للعرض بس» — الكلام ده كان بيقول حاجة والزرار بيعمل عكسها. */
+  var xdImp=!!(state.defImg&&state.defImg.xdf);
+  var ro=!xdImp&&!(state.defImg&&state.defImg.verified)&&!state.allowUnknown;
   var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
   rows.slice(0,300).forEach(function(m,k){
     var e2=expOf(m);
@@ -2715,7 +2776,7 @@ function renderTuneList(){
       :(m.lvl===2?' <span class="tag" style="border-color:#2f6b47;color:#7fc79a">مستوى 2</span>':''));
     h+='<tr class="tunerow'+(picked?' picked':'')+'" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono">'+esc(m.id)+lvlTxt+
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
-       esc(e2.known?e2.what:'مش معروف في التعريف')+'</div>'+
+       esc(e2.known?e2.what:(xdImp?'من تعريف XDF مستورد — القيم خام':'مش معروف في التعريف'))+'</div>'+
        (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
        hex(m.addr,5).toUpperCase()+'</td><td class="dim">'+m.rows+'×'+m.cols+'</td></tr>';
   });
