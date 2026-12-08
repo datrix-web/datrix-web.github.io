@@ -731,7 +731,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.2.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.3.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1347,7 +1347,7 @@ function hotEdit(i,inp){
 function renderDefCountLine(){
   var el=$('#defCountLine'); if(!el) return;
   var c=defCounts();
-  el.innerHTML='<b>'+c.verified+'</b> تعريف متحقق 100% · <b>'+c.unverified+'</b> تعريف كشف تلقائي';
+  el.innerHTML='<b>'+c.verified+'</b> تعريف متحقق 100% · <b>'+c.unverified+'</b> تعريف كشف تلقائي'+stockCoverLine();
 }
 function renderHome(){
   renderDefCountLine();
@@ -2067,7 +2067,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.2.0';
+var APP_VERSION='3.3.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3853,7 +3853,11 @@ function runChecks(){
   var v=null;
   try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ v=null; }
   if(!v) out.push({t:'بصمة التحقق (checksum)',s:'bad',d:'مش قادر أحسبها على الملف ده'});
-  else if(v.bad===0) out.push({t:'بصمة التحقق (checksum)',s:'ok',d:'كل الـ'+v.stages.length+' فحص سليم'});
+  else if(v.bad===0){
+    var fe=null; try{ fe=me7FamEvidence(); }catch(e){}
+    out.push({t:'بصمة التحقق (checksum)',s:'ok',d:'كل الـ'+v.stages.length+' فحص سليم'+
+      (fe?(' · عائلة '+fe.name+' متحققة على '+fe.files+' ملف بصفر اختلاف'):'')});
+  }
   else out.push({t:'بصمة التحقق (checksum)',s:state.undo.length?'warn':'bad',
     d:v.bad+' فحص فيه مشكلة'+(state.undo.length?' — بيتصلح تلقائي وقت الحفظ':' — الملف جاي من بره وبصمته مش سليمة')});
   var ax=axisProblems();
@@ -4814,8 +4818,21 @@ var VERIFIED_FAM={
  'ME17.9.11': {name:'ME17.9.11', files:117, structs:1050, wrong:0, what:'بصمات كل بلوك — صفر بصمة غلط، و56 ملف فيهم بلوك تالف اترفض'},
  'ME17.9.12': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
  'ME17.9.13': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
- 'ME7.1':     {name:'Bosch ME7.1', files:2, structs:0, wrong:0, what:'تعريفين متحققين 100% — محرك ME7 منفصل'}
+ 'ME7.1':     {name:'Bosch ME7.1', files:2, structs:0, wrong:0, what:'تعريفين متحققين 100% — محرك ME7 منفصل'},
+ 'ME7.5':     {name:'Bosch ME7.5', files:12, structs:0, wrong:0,
+               sw:'06A906032HJ 0002 · 06A906032HN 0002 · 06A906032HS 0008 · 4B0906018 0004 · 4B0906018AR · 4B0906018CH · 4B0906018DC 0001 · 4B0906018DH · 4B0906018Q 0008 · 4B0906018R · 8E0909518AK 0003 · 8E0909518AK 0004',
+               what:'12 ملف ME7.5 حقيقي — بصمات ME7 اتقاست على كل ملف: صفر اختلاف'}
 };
+/* دليل عائلة ME7 من نص التعريف (تعريفات ME7 مش فيها حقل عائلة) */
+function me7FamEvidence(){
+  var d=state.defImg; if(!d) return null;
+  var lab=String(d.label||'');
+  var part=String(d.key||d.part||'').split('-')[0];
+  var ev75=VERIFIED_FAM['ME7.5'];
+  if(lab.indexOf('ME7.5')>=0||(part&&ev75.sw.indexOf(part)>=0)) return ev75;
+  if(lab.indexOf('ME7.1.1')>=0||lab.indexOf('ME7.1')>=0) return VERIFIED_FAM['ME7.1'];
+  return null;
+}
 function famAllowed(key){ return (key&&VERIFIED_FAM[key])?VERIFIED_FAM[key]:null; }
 function famOf(b){
   for(var k=0;k<_FAMS.length;k++){
@@ -4906,6 +4923,18 @@ function sha256hex(b){
   }
   return H.map(function(x){ return ('00000000'+x.toString(16)).slice(-8); }).join('');
 }
+function stockCoverage(){
+  if(typeof STOCK==='undefined'||!STOCK||!STOCK.sha) return null;
+  var fams={},n=0,nofam=0;
+  for(var k in STOCK.sha){ if(!STOCK.sha.hasOwnProperty(k)) continue; n++; var f=STOCK.sha[k].fam||''; if(f) fams[f]=1; else nofam++; }
+  return {files:n,families:Object.keys(fams).length,noFamily:nofam};
+}
+function stockCoverLine(){
+  var c=stockCoverage(); if(!c) return '';
+  var en=(typeof LANG!=='undefined'&&LANG==='en');
+  return ' · <span class="dim">'+(en?('known originals: <b>'+c.files+'</b> files · families we can name: <b>'+c.families+'</b> · no family: <b>'+c.noFamily+'</b>'):
+    ('أصول معروفة: <b>'+c.files+'</b> ملف · عائلات نعرف نسميها: <b>'+c.families+'</b> · بدون عائلة: <b>'+c.noFamily+'</b>'))+'</span>';
+}
 function stockStatus(){
   if(typeof STOCK==='undefined'||!state.bytes||!state.bytes.length) return null;
   var h; try{ h=sha256hex(state.bytes); }catch(e){ return null; }
@@ -4913,7 +4942,7 @@ function stockStatus(){
   var sc=null; try{ sc=medcScan(); }catch(x){}
   if(e2){
     var dmg=sc?(sc.damaged||[]).length:0;
-    return {s:'orig',sha:h,txt:'ملف أصلي معروف — SW '+(e2.sw||'—')+(dmg?(' · بس فيه '+dmg+' بلوك تالف'):'')};
+    return {s:'orig',sha:h,txt:(e2.sw?('ملف أصلي معروف — SW '+e2.sw):'ملف أصلي معروف (من البصمة)')+(dmg?(' · بس فيه '+dmg+' بلوك تالف'):'')};
   }
   var sw=''; try{ if(sc&&sc.blocks&&sc.blocks.length) sw=sc.blocks[0].sw||''; }catch(x2){}
   var cand=sw&&STOCK.sw[sw]?STOCK.sw[sw]:null;
