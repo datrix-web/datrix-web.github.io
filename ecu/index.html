@@ -731,7 +731,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.4.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.5.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2069,7 +2069,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.4.2';
+var APP_VERSION='3.5.5';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4668,6 +4668,21 @@ var MEDC17=(function(){
     return {ok:null,calc:null,why:'خوارزمية مش معروفة (0x'+st.algo.toString(16)+')'};
   }
   function algoName(a){ return a===0?'CRC32':a===1?'ADD32':a===0x10?'ADD16':'0x'+a.toString(16); }
+  /* الخانة اللي بتخزن البصمة لو كانت بره المنطقة اللي بتتحسب، الحل المباشر هو الصح:
+     بنكتب القيمة المحسوبة في الخانة نفسها، ومفيش أي حاجة تانية بتتغير.
+     (ده اللي كان ناقص: كنا بنعدّل كلمة adjust جوه الهيدر وهي بره المنطقة، فالمجموع مكانش بيتغير أصلًا.) */
+  function fixDirect(b,st){
+    if(st.off>=st.start && st.off<=st.end) return null;   /* الخانة جوه المنطقة: محتاجة طريقة الخانة */
+    var len=st.end-st.start+1, val;
+    if(st.algo===0x00) val=(~crc32(b,st.start,len,st.seed))>>>0;
+    else if(st.algo===0x01) val=sum32(b,st.start,len,st.seed);
+    else if(st.algo===0x10) val=sum16(b,st.start,len,st.seed);
+    else return null;
+    /* مش بنتحقق هنا بالـst القديم: القيمة المخزّنة هي اللي بتتغير، فالفحص الصح بعد إعادة المسح.
+       اللي بيحصل: المنطقة نفسها مالمسناهاش، فالمجموع/الـCRC زي ما هو، والفحص بيقارن بالخانة الجديدة. */
+    w32(b,st.off,val);
+    return {ok:true,how:'write field'};
+  }
   function fixSum(b,st,adjustOff){
     var len=st.end-st.start+1;
     var calc=(st.algo===0x01)?sum32(b,st.start,len,st.seed):sum16(b,st.start,len,st.seed);
@@ -4684,13 +4699,19 @@ var MEDC17=(function(){
     }
     return {ok:false,why:'مش قادر أحسب التصحيح'};
   }
-  function findHole(b,st,blk){
-    /* الخانة لازم تكون جوه المنطقة وبعد الهيدر والبنيات — مش فيهم */
+  function findHole(b,st,blk,avoid){
+    /* الخانة لازم تكون جوه المنطقة وبعد الهيدر والبنيات — ومش جوه أي منطقة مجموع (ADD32/ADD16)،
+       لأن الكتابة هناك بتغيّر مجموع بنية تانية ونرجع نلف في نفس المكان. */
     var floor=st.start;
     if(blk){ var after=blk.bs+0x34+32*blk.count+4; if(after>floor) floor=after; }
+    function blocked(o){
+      if(!avoid) return false;
+      for(var i=0;i<avoid.length;i++) if(o>=avoid[i][0] && o+4<=avoid[i][1]+1) return true;
+      return false;
+    }
     for(var o=floor;o+4<=st.end+1;o++){
       var v=u32(b,o);
-      if(v===0x00000000||v===0xFFFFFFFF||v===0xC3C3C3C3) return o;
+      if((v===0x00000000||v===0xFFFFFFFF||v===0xC3C3C3C3) && !blocked(o)) return o;
     }
     return st.end-3;
   }
@@ -4717,18 +4738,38 @@ var MEDC17=(function(){
     return {ok:false,why:'حل GF(2) مش متسق'};
   }
   function fix(b){
-    var sc=scan(b), done=[], failed=[];
-    if(sc.noTermMode) return {done:[],failed:[],rows:sc.rows,noTermMode:true};
-    sc.rows.forEach(function(r){
-      if(r.v.ok!==false) return;
-      var st=r.st, res;
-      if(st.algo===0){ res=fixCrc(b,st,findHole(b,st,r.blk)); }
-      else { res=fixSum(b,st,r.blk.adjustOff); }
-      if(res.ok) done.push({id:st.sid,algo:algoName(st.algo),how:res.how});
-      else failed.push({id:st.sid,algo:algoName(st.algo),why:res.why||'فشل'});
-    });
+    /* التصحيح كله أو مفيش: بنلف لحد ما الحالة تستقر، وبعد آخر لفة بنعيد المسح
+       وبنقول complete بس لما كل بنية تتحقق ومفيش بلوك تالف.
+       السبب: تصحيح CRC32 بيكتب بايتات جوه المنطقة، وADD32 في نفس البلوك بيجمع نفس البايتات —
+       فمرور واحد ممكن يخلي تصحيح يهدم تصحيح تاني. */
+    var sc=scan(b), done=[], failed=[], passes=0, seenFail={};
+    if(sc.noTermMode) return {done:[],failed:[],rows:sc.rows,noTermMode:true,complete:false,passes:0};
+    for(var pass=0; pass<4; pass++){
+      var badRows=sc.rows.filter(function(r){ return r.v.ok===false; });
+      if(!badRows.length) break;
+      var progress=false;
+      badRows.forEach(function(r){
+        var st=r.st, res;
+        res=fixDirect(b,st);
+        if(!res){
+          if(st.algo===0){
+            var avoid=[];
+            sc.rows.forEach(function(rr){ if(rr.st.algo!==0){ avoid.push([rr.st.start,rr.st.end]); avoid.push([rr.st.off,rr.st.off+3]); } });
+            res=fixCrc(b,st,findHole(b,st,r.blk,avoid));
+          } else res=fixSum(b,st,r.blk.adjustOff);
+        }
+        if(res.ok){ done.push({id:st.sid,algo:algoName(st.algo),how:res.how}); progress=true; }
+        else { var k=st.sid+'|'+(res.why||'فشل'); if(!seenFail[k]){ seenFail[k]=1;
+                 failed.push({id:st.sid,algo:algoName(st.algo),why:res.why||'فشل'}); } }
+      });
+      passes=pass+1;
+      sc=scan(b);
+      if(!progress) break;
+    }
+    var stillBad=sc.rows.filter(function(r){ return r.v.ok===false; });
     sc.damaged.forEach(function(d){ failed.push({id:'block',algo:'—',why:'بلوك تالف عند 0x'+hex(d.bs,5).toUpperCase()+' — مش هيتصلح'}); });
-    return {done:done,failed:failed,rows:scan(b).rows};
+    return {done:done,failed:failed,rows:sc.rows,passes:passes,
+            complete:(stillBad.length===0 && sc.damaged.length===0)};
   }
   return {scan:scan,fix:fix,verifyOne:verifyOne,algoName:algoName,
     typeName:function(t){ if(t===0xD0) return 'بيانات (0xD0)'; return TYPENAME[t]||('0x'+t.toString(16)); }};
@@ -5103,11 +5144,21 @@ function renderMedc(){
   var fx=$('#btnMedcFix');
   if(fx) fx.onclick=function(){
     var res=MEDC17.fix(state.bytes);
-    var msg='<span class="ok">اتصلحت '+res.done.length+'</span>'+
-      (res.failed.length?(' · <span class="bad">فشل '+res.failed.length+'</span>'):'')+
-      (res.done.length?(' — الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')):'')+
-      (res.failed.length?('<br>'+res.failed.map(function(d){return esc(d.why);}).join('<br>')):'')+
-      '<br>راجع البصمات تاني، والملف الناتج للمراجعة على البنش.';
+    var still=(res.rows||[]).filter(function(r){ return r.v.ok===false; });
+    var msg;
+    if(!res.complete){
+      /* تصحيح نصّي ممنوع: إما كله أو بنقول بالاسم إيه اللي لسه فاشل */
+      msg='<span class="bad">التصحيح مكتملش — مفيش تصحيح نصّي ومفيش ملف هينزل.</span>'+
+        (still.length?('<br>لسه مش مطابق: '+still.map(function(r){
+            return MEDC17.algoName(r.st.algo)+' على المدى 0x'+hex(r.st.start,5).toUpperCase()+'-0x'+hex(r.st.end,5).toUpperCase();
+          }).join(' · ')):'')+
+        (res.failed.length?('<br>'+res.failed.map(function(d){return esc(d.why);}).join('<br>')):'')+
+        '<br>الملف كده مش متسق — متحفظوش ومتفلّشه.';
+    }else{
+      msg='<span class="ok">اتصلحت '+res.done.length+' — وكل البنيات بتتحقق دلوقتي ('+(res.passes)+' لفة)</span>'+
+        (res.done.length?(' — الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')):'')+
+        '<br>الملف الناتج للمراجعة على البنش.';
+    }
     medcMsgOverride=msg;
     renderMedc();
     if(typeof updateDirty==='function') updateDirty();
@@ -5129,6 +5180,7 @@ function medcSave(){
   res.failed.forEach(function(d){ lines.push('فشلت: '+d.why); });
   var sc=MEDC17.scan(work);
   sc.damaged.forEach(function(d){ lines.push('بلوك تالف: 0x'+hex(d.bs,5).toUpperCase()+' — '+d.why); bad++; });
+  if(!res.complete) bad=Math.max(bad,1);
   $('#saveLog').textContent=lines.join('\n');
   $('#saveCard').style.display='';
   if(bad>0){
