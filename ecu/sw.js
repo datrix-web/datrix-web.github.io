@@ -1,34 +1,66 @@
-/* ENG:Datrix service worker — offline app shell */
-const CACHE = 'eng-datrix-v1';
-const ASSETS = ['./', './index.html', './datrix-ecu.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+/* ENG:Datrix service worker
+   navigation (فتح الصفحة): network-first — الكاش fallback للأوفلاين بس
+   أصول ثابتة (أيقونات، manifest): cache-first
+   اسم الكاش فيه رقم الإصدار، والكاشات القديمة بتتمسح في activate
+   VERSION هنا لازم يساوي APP_VERSION في index.html — الاتنين بيتكتبوا من build2.py */
+const VERSION = '1.2.0';
+const CACHE = 'eng-datrix-' + VERSION;
+const BASE = new URL('./', self.location).href;
+const SHELL = new URL('index.html', BASE).href;
+const ROOT = BASE;
+const ASSETS = [ROOT, SHELL, new URL('manifest.webmanifest', BASE).href,
+                new URL('icon-32.png', BASE).href, new URL('icon-192.png', BASE).href,
+                new URL('icon-512.png', BASE).href];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => Promise.all(ASSETS.map((a) => c.add(a).catch(() => null))))
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(ASSETS.map((a) => c.add(new Request(a, { cache: 'reload' })).catch(() => null)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
+
+async function networkFirst(req) {
+  const c = await caches.open(CACHE);
+  try {
+    const res = await fetch(req, { cache: 'no-store' });
+    if (res && res.ok) { c.put(SHELL, res.clone()).catch(() => {}); }
+    return res;
+  } catch (err) {
+    const hit = (await c.match(SHELL)) || (await c.match(ROOT));
+    if (hit) return hit;
+    return new Response('<!doctype html><meta charset="utf-8"><h1>ENG:Datrix</h1><p>offline — الصفحة مش محفوظة على الجهاز</p>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+}
+
+async function cacheFirst(req) {
+  const c = await caches.open(CACHE);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) { c.put(req, res.clone()).catch(() => {}); }
+    return res;
+  } catch (err) {
+    return Response.error();
+  }
+}
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match('./datrix-ecu.html'));
-    })
-  );
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (_) { return; }
+  if (url.origin !== self.location.origin) return;
+  if (req.mode === 'navigate') { e.respondWith(networkFirst(req)); return; }
+  e.respondWith(cacheFirst(req));
 });
