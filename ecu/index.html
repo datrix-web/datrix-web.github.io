@@ -731,7 +731,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.3.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.4.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1236,17 +1236,19 @@ function renderFile(){
   $('#idTable').innerHTML=rows.map(function(r){return '<tr><th style="width:190px">'+r[0]+'</th><td>'+r[1]+'</td></tr>'}).join('');
   $('#idCard').style.display='';
 
-  var bad=v.bad;
+  var bad=v.bad, erz=v.stages.filter(erasedRow).length;
   $('#ckSummary').innerHTML = bad===0
     ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
-    : '<span class="badge r">'+bad+' فحص فيه مشكلة</span> <span class="dim">الملف ده مش سليم — لو مش انت اللي عدّلته، متفلّشه.</span>';
+    : (bad===erz
+        ? '<span class="badge y">خانة البصمة ممسحة</span> <span class="dim">'+erz+' فحص مخزّن فيه 0xFFFFFFFF — الملف شكله قراءة ناقصة أو مش مكتمل، مش إن البايتات اتغيرت</span>'
+        : '<span class="badge r">'+bad+' فحص فيه مشكلة</span> <span class="dim">الملف ده مش سليم — لو مش انت اللي عدّلته، متفلّشه.</span>');
 
   var html='<tr><th>الفحص</th><th class="mono">المكان</th><th class="mono">المخزّن</th><th class="mono">المحسوب</th><th>النتيجة</th></tr>';
   v.stages.forEach(function(s){
     html+='<tr><td>'+s.name+'</td><td class="mono">'+(s.off?'0x'+hex(s.off,5):'-')+'</td>'+
       '<td class="mono">'+(s.stored!==null?hex(s.stored):(s.detail||'-'))+'</td>'+
       '<td class="mono">'+(s.calc!==null?hex(s.calc):'-')+'</td>'+
-      '<td>'+(s.ok?'<span class="ok">OK</span>':'<span class="bad">مش مطابق</span>')+'</td></tr>';
+      '<td>'+(s.ok?'<span class="ok">OK</span>':(erasedRow(s)?'<span class="warn">خانة البصمة ممسحة</span>':'<span class="bad">مش مطابق</span>'))+'</td></tr>';
   });
   $('#ckTable').innerHTML=html;
   $('#ckCard').style.display='';
@@ -2067,7 +2069,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.3.0';
+var APP_VERSION='3.4.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2802,6 +2804,7 @@ function commitCell(td){
   redrawGridKeepScroll();
 }
 
+function erasedRow(s){ return !!(s && s.ok===false && (s.stored===0xFFFFFFFF || s.stored===-1)); }
 function refreshChecksumOnly(){
   if(!state.plan) return;
   var v=ECU.verify(state.bytes,state.plan);
@@ -3858,8 +3861,13 @@ function runChecks(){
     out.push({t:'بصمة التحقق (checksum)',s:'ok',d:'كل الـ'+v.stages.length+' فحص سليم'+
       (fe?(' · عائلة '+fe.name+' متحققة على '+fe.files+' ملف بصفر اختلاف'):'')});
   }
-  else out.push({t:'بصمة التحقق (checksum)',s:state.undo.length?'warn':'bad',
-    d:v.bad+' فحص فيه مشكلة'+(state.undo.length?' — بيتصلح تلقائي وقت الحفظ':' — الملف جاي من بره وبصمته مش سليمة')});
+  else {
+    var erz=v.stages.filter(erasedRow).length;
+    if(erz===v.bad) out.push({t:'بصمة التحقق (checksum)',s:'warn',
+      d:'خانة البصمة ممسحة — '+erz+' فحص مخزّن فيه 0xFFFFFFFF، يعني الملف غالبًا قراءة ناقصة أو مش مكتمل، مش إن حد عدّل البايتات'});
+    else out.push({t:'بصمة التحقق (checksum)',s:state.undo.length?'warn':'bad',
+      d:v.bad+' فحص فيه مشكلة'+(erz?(' ('+erz+' منهم خانته ممسحة)'):'')+(state.undo.length?' — بيتصلح تلقائي وقت الحفظ':' — الملف جاي من بره وبصمته مش سليمة')});
+  }
   var ax=axisProblems();
   var axIds=ax.map(function(a){return a.id;});
   var axMine=ax.filter(function(a){return mapTouched(a.m);}).map(function(a){return a.id;});
@@ -4809,7 +4817,9 @@ var _FAMS=[['MED17.5.20','MED17.5.20'],['MED17.5.5','MED17.5.5'],['MED17.5.1','M
            ['MED17.1','MED17.1'],['EDC17_CP20','EDC17CP20'],['EDC17_CP14','EDC17CP14'],
            ['EDC17CP20','EDC17CP20'],['EDC17CP14','EDC17CP14'],['/D171','MED17.1'],['/D175','MED17.5'],
            ['ME17.9.11','ME17.9.11'],['ME17.9.12','ME17.9.12'],['ME17.9.13','ME17.9.13'],
-           ['ME17921','MEDG17.9.21'],['ME1798','MEDG17.9.8']];
+           ['ME17921','MEDG17.9.21'],['ME1798','MEDG17.9.8'],
+           ['EDC17CP02','EDC17CP02'],['EDC17CP04','EDC17CP04'],['EDC17CP06','EDC17CP06'],
+           ['EDC17C49','EDC17C49'],['EDC17CP52','EDC17CP52']];
 /* العائلات المسموح فيها بالتصحيح — قائمة مقفولة بالأدلة، مش بالتعرف على توكن.
    كل مدخل: العائلة، عدد الملفات اللي اتقاست، عدد البنيات، عدد البصمات الغلط، واللي اتفحص. */
 var VERIFIED_FAM={
@@ -4818,10 +4828,28 @@ var VERIFIED_FAM={
  'ME17.9.11': {name:'ME17.9.11', files:117, structs:1050, wrong:0, what:'بصمات كل بلوك — صفر بصمة غلط، و56 ملف فيهم بلوك تالف اترفض'},
  'ME17.9.12': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
  'ME17.9.13': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
- 'ME7.1':     {name:'Bosch ME7.1', files:2, structs:0, wrong:0, what:'تعريفين متحققين 100% — محرك ME7 منفصل'},
- 'ME7.5':     {name:'Bosch ME7.5', files:12, structs:0, wrong:0,
+ 'ME7.1':     {name:'Bosch ME7.1', files:2, structs:0, wrong:0, what:'تعريفين متحققين 100% — محرك ME7 منفصل',
+               src:'تعريفين مفتوحين متحققين 100%',
+               probe:'7 ملفات ME7.1 حقيقية من KAT-Dumps: 47 بنية، 6 سليمة وواحد خانة بصمته ممسحة (0x0FFFE0 = 0xFFFFFFFF)'},
+ 'ME7.5':     {name:'Bosch ME7.5', files:24, structs:150, wrong:0,
+               src:'12 من Skylakc/BoschME7.5-Tools (عيّنة ME7Sum) + 12 من KAT-Dumps',
                sw:'06A906032HJ 0002 · 06A906032HN 0002 · 06A906032HS 0008 · 4B0906018 0004 · 4B0906018AR · 4B0906018CH · 4B0906018DC 0001 · 4B0906018DH · 4B0906018Q 0008 · 4B0906018R · 8E0909518AK 0003 · 8E0909518AK 0004',
-               what:'12 ملف ME7.5 حقيقي — بصمات ME7 اتقاست على كل ملف: صفر اختلاف'}
+               what:'24 ملف ME7.5 حقيقي من مصدرين — بصمات ME7 اتقاست على كل ملف: صفر اختلاف'},
+ 'ME7.1.1':   {name:'Bosch ME7.1.1', files:5, structs:25, wrong:0,
+               src:'KAT-Dumps — 5 ملفات (0261207565 · 0261207350 · 0261207881 · 0261208668 · 367687)',
+               what:'عيّنة صغيرة: 5 ملفات، 25 بنية، صفر اختلاف — الحجم مكتوب في الخانة عمدًا'},
+ 'EDC17_CP14':{name:'EDC17CP14', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'بصمات MEDC17 على 39 ملف حقيقي: صفر اختلاف (3 ملفات إيبروم/قراءة ناقصة اترفضوا)'},
+ 'EDC17_CP20':{name:'EDC17CP20', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17CP14': {name:'EDC17CP14', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'بصمات MEDC17 على 39 ملف حقيقي: صفر اختلاف (3 ملفات إيبروم/قراءة ناقصة اترفضوا)'},
+ 'EDC17CP20': {name:'EDC17CP20', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17CP02': {name:'EDC17CP02', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17CP04': {name:'EDC17CP04', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17CP06': {name:'EDC17CP06', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17C49':  {name:'EDC17C49', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17CP52': {name:'EDC17CP52', files:39, structs:225, wrong:0, src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة — صفر اختلاف'},
+ 'EDC17':     {name:'Bosch EDC17', files:39, structs:225, wrong:0,
+               src:'KAT-Dumps — 39 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52',
+               what:'بصمات MEDC17 على 39 ملف حقيقي: صفر اختلاف. 3 ملفات المحرّك مقراهاش (إتنين إيبروم وواحد قراءة ناقصة) واترفضوا'}
 };
 /* دليل عائلة ME7 من نص التعريف (تعريفات ME7 مش فيها حقل عائلة) */
 function me7FamEvidence(){
@@ -4830,7 +4858,8 @@ function me7FamEvidence(){
   var part=String(d.key||d.part||'').split('-')[0];
   var ev75=VERIFIED_FAM['ME7.5'];
   if(lab.indexOf('ME7.5')>=0||(part&&ev75.sw.indexOf(part)>=0)) return ev75;
-  if(lab.indexOf('ME7.1.1')>=0||lab.indexOf('ME7.1')>=0) return VERIFIED_FAM['ME7.1'];
+  if(lab.indexOf('ME7.1.1')>=0) return VERIFIED_FAM['ME7.1.1']||VERIFIED_FAM['ME7.1'];
+  if(lab.indexOf('ME7.1')>=0) return VERIFIED_FAM['ME7.1'];
   return null;
 }
 function famAllowed(key){ return (key&&VERIFIED_FAM[key])?VERIFIED_FAM[key]:null; }
@@ -4997,7 +5026,7 @@ function renderMedc(){
   var famEv=famAllowed(famKey);
   var fixDis=(bad&&!sc.noTermMode&&famEv)?'':' disabled';
   var fixLbl=famEv?'صحّح البصمات':'التصحيح مش متاح للعائلة دي';
-  var gateTxt=famEv?('التصحيح مسموح — '+esc(famEv.name)+' متحققة على '+famEv.files+' ملف / '+famEv.structs+' بنية، صفر بصمة غلط'):
+  var gateTxt=famEv?('التصحيح مسموح — '+esc(famEv.name)+' متحققة على '+famEv.files+' ملف / '+famEv.structs+' بنية، صفر بصمة غلط'+(famEv.src?(' · المصدر: '+esc(famEv.src)):'')):
     ('التصحيح مش متاح للعائلة دي بعد'+(famKey?(' ('+esc(idn.fam.fam)+')'):' (العائلة مش متحددة من الملف)')+
      ' · اللي اتحقق منه عندنا: MEDG17.9.8/17.9.21 · ME17.9.11/12/13 · ME7.1 — والباقي قراءة وتحقق بس');
   var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
