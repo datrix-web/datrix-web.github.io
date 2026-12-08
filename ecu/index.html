@@ -51,6 +51,7 @@ table.map td.hdr{background:#1b232d;color:var(--dim);text-align:center;position:
 table.map td.idx{background:#1b232d;color:var(--dim);text-align:center;position:sticky;right:0}
 table.map td[contenteditable]:focus{outline:2px solid var(--blue);background:#12324f}
 table.map td.sel{box-shadow:inset 0 0 0 2px var(--blue)}
+#tuneSearch{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 10px;font:inherit}
 select.num{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 8px;font:inherit}
 .tool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .tool .btn{padding:6px 10px;font-size:13px}
@@ -59,6 +60,12 @@ canvas.chart{width:100%;height:260px;display:block;border:1px solid var(--line);
 .pane:not(.advOn) .advonly{display:none !important}
 .advgrp{display:none}
 .advgrp.on{display:flex}
+#mapAdvWrap.on{display:block}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:60}
+.sheet.on{display:block}
+.sheetbox{max-width:640px;margin:6vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+table.map td.hit{box-shadow:inset 0 0 0 2px #d29922}
+table.map td.hit.sel{box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #d29922}
 .tunebar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;z-index:5}
 table#tuneList td,table#tuneList th{padding:6px 8px}
 tr.tunerow{cursor:pointer}
@@ -181,8 +188,6 @@ tr.liveok td{background:#0d2114}
       <p class="note" id="noDefMsg" style="margin-top:0"></p>
       <div class="row">
         <button class="btn" id="btnGoAdv">افتح الجداول (متقدم)</button>
-        <button class="btn" id="btnFetchStockHome">افتح ملف فيه قيم مسماة</button>
-        <span class="dim" id="fetchInfoHome"></span>
       </div>
     </div>
   </section>
@@ -194,13 +199,102 @@ tr.liveok td{background:#0d2114}
       <p class="note" style="margin:0 0 10px">افتح ملف ECU الأول.</p>
       <button class="btn pri" id="btnTuneGoHome">افتح ملف</button>
     </div>
-    <div class="card" id="tunePickCard" style="display:none">
-      <h2>اختار الخريطة</h2>
+
+    <div class="card" id="tuneStart" style="display:none">
+      <div class="row">
+        <button class="btn pri" id="btnPickMap">اختار خريطة</button>
+        <span class="dim" id="tunePickInfo"></span>
+      </div>
+    </div>
+
+    <div class="card" id="mapEditCard" style="display:none">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 id="mapTitle" style="margin:0">جدول</h2>
+        <span class="row" style="gap:6px">
+          <button class="btn" id="btnMapDetails">تفاصيل ▾</button>
+          <button class="btn" id="btnMapClose">✕</button>
+        </span>
+      </div>
+      <div class="note" id="mapMeta" style="display:none;margin:8px 0 0"></div>
+      <div class="tool" style="margin-top:10px">
+        <span class="dim">الرسم:</span>
+        <select class="num" id="chartMode" style="width:130px">
+          <option value="off">مقفول</option>
+          <option value="2d">منحنى 2D</option>
+          <option value="3d">سطح 3D</option>
+        </select>
+        <span class="dim" id="chartRowLbl" style="display:none">صف:</span>
+        <select class="num" id="chartRow" style="display:none;width:110px"></select>
+        <button class="btn" id="btnAdvMap">متقدم ▾</button>
+      </div>
+      <canvas class="chart" id="mapChart" style="display:none"></canvas>
+      <div class="mapwrap" style="margin-top:10px"><table class="map" id="mapGrid"></table></div>
+      <div class="advgrp" id="mapAdvWrap" style="margin-top:10px">
+        <div class="tool">
+          <span class="dim">المحدد:</span>
+          <input class="num" id="selVal" type="number" value="0" step="0.1" style="width:96px">
+          <button class="btn" id="opSet" title="حطّ القيمة دي">=</button>
+          <button class="btn" id="opAdd" title="زوّد">+</button>
+          <button class="btn" id="opSub" title="قلّل">−</button>
+          <button class="btn" id="opPct" title="نسبة مئوية">%</button>
+          <button class="btn" id="opMul" title="اضرب">×</button>
+          <button class="btn" id="opSmooth" title="متوسط 3×3 جوه المحدد">نعومة</button>
+          <button class="btn" id="opInterp" title="تدرّج خطّي من الأربع أركان">تدرّج</button>
+          <button class="btn" id="opCap" title="أي قيمة أعلى من الرقم تتحط على الرقم">سقف</button>
+          <button class="btn" id="btnSelAll">الكل</button>
+          <button class="btn" id="btnSelNone">إلغاء التحديد</button>
+          <button class="btn" id="btnCsvExport">صدّر CSV</button>
+          <label class="file" style="background:#30363d;padding:6px 10px;font-size:13px">استورد CSV<input type="file" id="csvIn" accept=".csv,.txt"></label>
+          <button class="btn" id="btnOverlay">اللوج على الخريطة</button>
+        </div>
+        <div class="note" id="selInfo" style="margin:0 0 8px"></div>
+        <div id="axisBox" style="display:none;margin-top:10px">
+          <div class="note" id="axisNote" style="margin:0 0 6px"></div>
+          <div id="axisXWrap" style="display:none;margin-bottom:8px">
+            <div class="dim" style="font-size:12px;margin-bottom:4px">محور الأعمدة</div>
+            <div class="row" id="axisX"></div>
+          </div>
+          <div id="axisYWrap" style="display:none">
+            <div class="dim" style="font-size:12px;margin-bottom:4px">محور الصفوف</div>
+            <div class="row" id="axisY"></div>
+          </div>
+        </div>
+        <div class="note" id="csvMsg" style="margin:6px 0 0"></div>
+        <div class="note" id="overlayMsg" style="margin:6px 0 0"></div>
+      </div>
+      <p class="note" style="margin:10px 0 0">كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.</p>
+    </div>
+
+    <div class="card" id="tuneOpsCard" style="display:none">
+      <h2>التغييرات في الجلسة</h2>
+      <div id="tuneOps"></div>
+    </div>
+
+    <div class="tunebar" id="tuneBar" style="display:none">
+      <span id="tuneCells">مفيش تعديل</span>
+      <button class="btn pri" id="btnTuneSave" disabled>احفظ نسخة</button>
+      <button class="btn" id="btnTuneMore">تفاصيل ▾</button>
+      <div id="tuneBarMore" style="display:none;width:100%;margin-top:8px">
+        <div class="row">
+          <span id="tuneCk" class="dim"></span>
+          <button class="btn" id="btnTuneRevert" disabled>رجّع الأصل</button>
+          <span id="tuneOpsCount" class="dim"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sheet" id="tunePanel">
+    <div class="sheetbox">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>اختار خريطة</b>
+        <button class="btn" id="btnPanelClose">اقفل</button>
+      </div>
       <div class="row" style="margin-bottom:8px">
-        <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:200px">
+        <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:180px;flex:1">
         <span class="dim" id="tuneCount"></span>
       </div>
-      <div id="tuneListWrap" style="max-height:300px;overflow:auto;border:1px solid #223;border-radius:6px">
+      <div id="tuneListWrap" style="max-height:58vh;overflow:auto;border:1px solid #223;border-radius:6px">
         <table id="tuneList"></table>
       </div>
       <div class="row" id="tuneManual" style="margin-top:8px;display:none">
@@ -211,54 +305,7 @@ tr.liveok td{background:#0d2114}
         <button class="btn" id="btnTuneManual">افتح</button>
       </div>
     </div>
-<div class="card" id="mapEditCard" style="display:none">
-      <h2 id="mapTitle">جدول</h2>
-      <div class="tool">
-        <span class="dim">المحدد:</span>
-        <input class="num" id="selVal" type="number" value="0" step="0.1" style="width:96px">
-        <button class="btn" id="opSet" title="حطّ القيمة دي">=</button>
-        <button class="btn" id="opAdd" title="زوّد">+</button>
-        <button class="btn" id="opSub" title="قلّل">−</button>
-        <button class="btn" id="opPct" title="نسبة مئوية">%</button>
-        <button class="btn" id="btnMapClose">اقفل</button>
-      </div>
-      <div class="tool advgrp" id="mapAdvOps">
-        <button class="btn" id="opMul" title="اضرب">×</button>
-        <button class="btn" id="opSmooth" title="متوسط 3×3 جوه المحدد">نعومة</button>
-        <button class="btn" id="opInterp" title="تدرّج خطّي من الأربع أركان">تدرّج</button>
-        <button class="btn" id="opCap" title="أي قيمة أعلى من الرقم تتحط على الرقم">سقف</button>
-        <button class="btn" id="btnSelAll">الكل</button>
-        <button class="btn" id="btnSelNone">إلغاء التحديد</button>
-      </div>
-      <div class="note" id="selInfo" style="margin:0 0 8px"></div>
-      <div class="tool">
-        <button class="btn" id="btnAdvMap">متقدم ▾</button>
-        <span class="dim">الرسم:</span>
-        <select class="num" id="chartMode" style="width:130px">
-          <option value="off">مقفول</option>
-          <option value="2d">منحنى 2D</option>
-          <option value="3d">سطح 3D</option>
-        </select>
-        <span class="dim" id="chartRowLbl" style="display:none">صف:</span>
-        <select class="num" id="chartRow" style="display:none;width:110px"></select>
-      </div>
-      <canvas class="chart" id="mapChart" style="display:none"></canvas>
-      <div class="mapwrap" style="margin-top:10px"><table class="map" id="mapGrid"></table></div>
-      <p class="note" style="margin:10px 0 0">كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.</p>
-    </div>
-
-  
-    <div class="card" id="tuneOpsCard" style="display:none">
-      <h2>التغييرات في الجلسة</h2>
-      <div id="tuneOps"></div>
-    </div>
-    <div class="tunebar" id="tuneBar" style="display:none">
-      <span id="tuneCells" class="dim">مفيش تعديل</span>
-      <span id="tuneCk" class="dim"></span>
-      <button class="btn pri" id="btnTuneSave" disabled>احفظ نسخة</button>
-      <button class="btn" id="btnTuneRevert" disabled>رجّع الأصل</button>
-    </div>
-  </section>
+  </div>
 
   <!-- ============ MAPS ============ -->
   <section class="pane" id="p-adv">
@@ -332,8 +379,6 @@ tr.liveok td{background:#0d2114}
       </div>
       <div id="defNoDef" style="display:none;margin-top:10px">
         <p class="note" style="margin-top:0" id="defNoDefTxt"></p>
-        <button class="btn" id="btnFetchStock">نزّل ملف stock معروف للتجربة</button>
-        <span class="dim" id="fetchInfo"></span>
       </div>
     </div>
     <div class="card advonly">
@@ -499,7 +544,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.3.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.4.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1136,7 +1181,6 @@ $('#allowUnknown').onchange=function(){
 };
 $('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
 $('#btnRevertHome').onclick=function(){ $('#btnRevert').click(); };
-$('#btnFetchStockHome').onclick=function(){ $('#btnFetchStock').click(); };
 $('#btnGoAdv').onclick=function(){
   document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
   document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
@@ -1352,27 +1396,6 @@ function renderDefList(){
 }
 
 $('#defSearch').oninput=function(){ if(state.defImg) renderDefList(); };
-
-$('#btnFetchStock').onclick=async function(){
-  var url='https://raw.githubusercontent.com/Skylakc/BoschME7.5-Tools/HEAD/ME7Sum/bins/8D0907551M-0002.bin';
-  $('#fetchInfo').textContent='بينزّل…'; $('#fetchInfoHome').textContent='بينزّل…';
-  try{
-    var r=await fetch(url);
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    var buf=new Uint8Array(await r.arrayBuffer());
-    state.bytes=buf; state.orig=Uint8Array.from(buf); state.name='8D0907551M-0002.bin'; state.dirty=false;
-    $('#fetchInfo').textContent=''; $('#fetchInfoHome').textContent='';
-    renderFile();
-    document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
-    document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
-    document.querySelector('nav button[data-p="adv"]').classList.add('on');
-    $('#p-adv').classList.add('on');
-  }catch(e){
-    var m='<span class="bad">فشل التنزيل: '+esc(e.message)+'</span> — نزّله بإيدك وحمّله من الشاشة الأولى.';
-    $('#fetchInfo').innerHTML=m; $('#fetchInfoHome').innerHTML=m;
-  }
-};
-
 
 /* ---------- undo / redo / diff / project / library / report ---------- */
 function writeVal(off,order,v,label){
@@ -1642,8 +1665,6 @@ var I18N=[
  ['#btnRedo',['إعادة','Redo']],
  ['#btnReport',['تقرير للعميل','Client report']],
  ['#btnGoAdv',['افتح الجداول (متقدم)','Open tables (advanced)']],
- ['#btnFetchStockHome',['افتح ملف فيه قيم مسماة','Open a file with named values']],
- ['#btnFetchStock',['نزّل ملف stock معروف للتجربة','Download a known stock file']],
  ['#btnSave',['احفظ ملف معدّل','Save modified file']],
  ['#btnRevert',['رجّع للأصل','Revert to original']],
  ['#btnProjSave',['احفظ المشروع (ملف)','Save project (file)']],
@@ -1754,7 +1775,7 @@ function advLabels(){
     b.textContent=(LANG==='en'?'Advanced ':'متقدم ')+(on?'▲':'▾');
   });
   var mb=$('#btnAdvMap');
-  if(mb) mb.textContent=(LANG==='en'?'Advanced ':'متقدم ')+(($('#mapAdvOps').classList.contains('on'))?'▲':'▾');
+  if(mb) mb.textContent=(LANG==='en'?'Advanced ':'متقدم ')+(($('#mapAdvWrap').classList.contains('on'))?'▲':'▾');
 }
 function advBind(btnId,paneId){
   var b=$('#'+btnId); if(!b) return;
@@ -1766,19 +1787,224 @@ function advBind(btnId,paneId){
   };
 }
 advBind('btnAdvHome','p-home'); advBind('btnAdvAdv','p-adv'); advBind('btnAdvObd','p-obd');
-$('#btnAdvMap').onclick=function(){ $('#mapAdvOps').classList.toggle('on'); advLabels(); };
+$('#btnAdvMap').onclick=function(){ $('#mapAdvWrap').classList.toggle('on'); advLabels(); };
 advLabels();
 
+/* ---------- axis (breakpoint) editing ---------- */
+function axisInfo(){
+  var m=curMap; if(!m||!m.dm) return null;
+  var dm=m.dm, out={x:null,y:null};
+  if(dm.xa&&String(dm.xb)==='8'){
+    var o1=parseInt(dm.xa,16);
+    if(!isNaN(o1)&&o1+m.cols<=state.bytes.length) out.x={addr:o1,n:m.cols,f:(isNaN(dm.xf)||!dm.xf)?1:dm.xf};
+  }
+  if(dm.ya&&String(dm.yb)==='8'){
+    var o2=parseInt(dm.ya,16);
+    if(!isNaN(o2)&&o2+m.rows<=state.bytes.length) out.y={addr:o2,n:m.rows,f:(isNaN(dm.yf)||!dm.yf)?1:dm.yf};
+  }
+  return out;
+}
+function renderAxis(){
+  var box=$('#axisBox'); if(!box) return;
+  if(!curMap||!curMap.dm){ box.style.display='none'; return; }
+  var ai=axisInfo();
+  box.style.display='';
+  var hasX=!!(ai&&ai.x), hasY=!!(ai&&ai.y);
+  $('#axisXWrap').style.display=hasX?'':'none';
+  $('#axisYWrap').style.display=hasY?'':'none';
+  if(!hasX&&!hasY){ $('#axisNote').textContent='محاور الخريطة دي مش معروفة في التعريف — مفيش تعديل محاور.'; return; }
+  $('#axisNote').textContent='المحور لازم يفضل متزايد — التعديل بيتسجل في التراجع.';
+  function fill(ax,info,wrapId){
+    if(!info) return;
+    var wrap=$('#'+wrapId), h='';
+    for(var i=0;i<info.n;i++){
+      var dv=Math.round(state.bytes[info.addr+i]*info.f);
+      h+='<input class="num axisin" data-ax="'+ax+'" data-i="'+i+'" value="'+dv+'" style="width:74px">';
+    }
+    wrap.innerHTML=h;
+    wrap.querySelectorAll('input.axisin').forEach(function(inp){
+      inp.onchange=function(){ applyAxis(ax); };
+    });
+  }
+  fill('x',ai&&ai.x,'axisX');
+  fill('y',ai&&ai.y,'axisY');
+}
+function applyAxis(ax){
+  var ai=axisInfo(), info=ai&&ai[ax]; if(!info) return;
+  var wrapId=(ax==='x')?'axisX':'axisY';
+  var inputs=[].slice.call($('#'+wrapId).querySelectorAll('input.axisin'));
+  var disp=inputs.map(function(i){ return parseFloat(i.value); });
+  var bad=disp.some(function(v){ return isNaN(v); });
+  for(var k=1;k<disp.length;k++) if(!(disp[k]>disp[k-1])) bad=true;
+  if(bad){
+    renderAxis();
+    $('#axisNote').innerHTML='<span class="bad">المحور لازم يكون أرقام ومتزايد — التعديل مااتطبقش.</span>';
+    return;
+  }
+  var ch=[], changed=0;
+  for(var i=0;i<disp.length;i++){
+    var raw=Math.max(0,Math.min(255,Math.round(disp[i]/info.f)));
+    var off=info.addr+i;
+    if(state.bytes[off]!==raw){
+      ch.push({off:off,old:state.bytes[off],new:raw});
+      state.bytes[off]=raw; changed++;
+    }
+  }
+  if(!changed){ renderAxis(); return; }
+  pushOp((curMap.dm?curMap.dm.id:'جدول')+' — محور '+(ax==='x'?'الأعمدة':'الصفوف'), ch);
+  renderMap(); updateDirty(); refreshChecksumOnly(); renderDiff(); syncUndo();
+  $('#axisNote').innerHTML='<span class="ok">المحور اتظبط — الـchecksum اتعاد حسابه.</span>';
+}
+
+/* ---------- map CSV export / import ---------- */
+function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function mapCsvText(){
+  var m=curMap, vals=mapOpsVals(), dm=m.dm;
+  var xh=(dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null;
+  var yh=(dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null;
+  var L=[];
+  L.push(['#ENG:Datrix','id='+(dm?dm.id:'table'),'addr=0x'+hex(m.addr,5).toUpperCase(),
+          'rows='+m.rows,'cols='+m.cols,'unit='+((dm&&dm.units)||'raw')].join(' '));
+  var head=['axis'];
+  for(var c=0;c<m.cols;c++) head.push(xh&&xh[c]!==null?xh[c]:String(c));
+  L.push(head.map(csvCell).join(','));
+  for(var r=0;r<m.rows;r++){
+    var row=[yh&&yh[r]!==null?yh[r]:String(r)];
+    for(var c2=0;c2<m.cols;c2++) row.push(vals[r][c2]===null?'':String(dispOf(vals[r][c2])));
+    L.push(row.map(csvCell).join(','));
+  }
+  return L.join('\r\n')+'\r\n';
+}
+$('#btnCsvExport').onclick=function(){
+  if(!curMap) return;
+  var base=(curMap.dm?curMap.dm.id:'map')+'-0x'+hex(curMap.addr,5).toUpperCase();
+  download(base+'.csv',new Blob([mapCsvText()],{type:'text/csv;charset=utf-8'}));
+  $('#csvMsg').textContent='اتصدّرت: '+base+'.csv';
+};
+$('#csvIn').onchange=function(e){
+  var f=e.target.files[0];
+  if(!f||!curMap){ e.target.value=''; return; }
+  var rd=new FileReader();
+  rd.onload=function(){
+    var txt=String(rd.result||'').replace(/^\uFEFF/,'');
+    var lines=txt.split(/\r\n|\n/).filter(function(l){ return l.trim()&&l.charAt(0)!=='#'; });
+    if(lines.length<2){ $('#csvMsg').innerHTML='<span class="bad">الملف فاضي أو مش CSV مفهوم.</span>'; return; }
+    var rows=lines.slice(1).map(function(l){ return l.split(','); });
+    var cols=rows[0].length-1;
+    if(rows.length!==curMap.rows||cols!==curMap.cols){
+      $('#csvMsg').innerHTML='<span class="bad">الأبعاد مش مطابقة: الملف '+rows.length+'×'+cols+
+        ' والخريطة '+curMap.rows+'×'+curMap.cols+' — مفيش أي تعديل اتطبق.</span>';
+      return;
+    }
+    var ch=[], changed=0, skipped=0;
+    for(var r=0;r<rows.length;r++){
+      for(var c=0;c<cols;c++){
+        var cellv=rows[r][c+1];
+        if(cellv===undefined||String(cellv).trim()===''){ continue; }
+        var dv=parseFloat(String(cellv).trim());
+        if(isNaN(dv)){ skipped++; continue; }
+        var nv=Math.max(0,Math.min(maxOf(curMap.order),rawOf(dv)));
+        if(setRawAt(r,c,nv,ch)) changed++;
+      }
+    }
+    if(!changed){
+      $('#csvMsg').innerHTML=skipped?('<span class="bad">فيه '+skipped+' خلية مش رقم — مفيش تعديل.</span>')
+                                    :'القيم زي ما هي — مفيش تعديل.';
+      return;
+    }
+    pushOp((curMap.dm?curMap.dm.id:'جدول')+' — استيراد CSV على '+changed+' خلية', ch);
+    renderMap(); updateDirty(); refreshChecksumOnly(); renderDiff(); syncUndo();
+    $('#csvMsg').innerHTML='<span class="ok">اتطبق على '+changed+' خلية</span>'+
+      (skipped?(' <span class="warn">('+skipped+' خلية مش رقم اتخطّت)</span>'):'');
+  };
+  rd.readAsText(f);
+  e.target.value='';
+};
+
+/* ---------- log overlay on the open map ---------- */
+var overlayOn=false;
+function axisKind(addrHex){
+  var im=state.defImg; if(!im||!addrHex) return null;
+  var a=parseInt(addrHex,16);
+  for(var i=0;i<im.maps.length;i++){
+    var m=defObj(im.maps[i]);
+    if(m.addr!==a) continue;
+    var d=((m.desc||'')+' '+(m.id||'')).toLowerCase();
+    if(/rpm|drehzahl/.test(d)) return {kind:'rpm',pid:'0C'};
+    if(/maf|luftmasse/.test(d)) return {kind:'load',pid:'10'};
+    if(/load|last|map\b|druck/.test(d)) return {kind:'load',pid:'0B'};
+  }
+  return null;
+}
+function nearestIdx(arr,v){
+  var bi=-1, bd=Infinity;
+  for(var i=0;i<arr.length;i++){ var d=Math.abs(arr[i]-v); if(d<bd){ bd=d; bi=i; } }
+  return bi;
+}
+function logOverlay(){
+  if(!overlayOn||!curMap) return null;
+  if(!curMap.dm) return {ok:false,msg:'الجدول ده مش متعرّف من التعريف — محاوره مش معروفة، مش هركّب اللوج بدل ما أخمّن.'};
+  var dm=curMap.dm;
+  var xk=dm.xa?axisKind(dm.xa):null, yk=dm.ya?axisKind(dm.ya):null;
+  if(!xk||!yk) return {ok:false,msg:'محاور الخريطة دي مش معروفة في التعريف — مش هركّب اللوج بدل ما أخمّن.'};
+  if(!logRows.length) return {ok:false,msg:'مفيش تسجيل داتا لسه — سجّل من تاب OBD الأول.'};
+  var xh=axisVals(dm.xa,curMap.cols,dm.xb,dm.xf), yh=axisVals(dm.ya,curMap.rows,dm.yb,dm.yf);
+  if(!xh||!yh) return {ok:false,msg:'قيم المحاور مش مقروءة من الملف.'};
+  var xs=xh.map(Number), ys=yh.map(Number), counts={}, used=0;
+  logRows.forEach(function(row){
+    var xv=row.v[xk.pid], yv=row.v[yk.pid];
+    if(xv===null||xv===undefined||yv===null||yv===undefined) return;
+    var ci=nearestIdx(xs,xv), ri=nearestIdx(ys,yv);
+    if(ci<0||ri<0) return;
+    var k=ri+':'+ci;
+    counts[k]=(counts[k]||0)+1; used++;
+  });
+  if(!used) return {ok:false,msg:'آخر تسجيل مفيهوش نقط فيها القناتين مع بعض ('+xk.pid+' و'+yk.pid+').'};
+  return {ok:true,counts:counts,used:used};
+}
+$('#btnOverlay').onclick=function(){
+  overlayOn=!overlayOn;
+  $('#btnOverlay').classList.toggle('pri',overlayOn);
+  renderMap();
+};
+function paintOverlay(){
+  var msg=$('#overlayMsg'); if(!msg) return;
+  if(!overlayOn||!curMap){ msg.textContent=''; return; }
+  var ov=logOverlay();
+  if(!ov||!ov.ok){ msg.innerHTML='<span class="warn">'+(ov?esc(ov.msg):'')+'</span>'; return; }
+  var cells=Object.keys(ov.counts).length;
+  msg.innerHTML='<span class="ok">اللوج مركّب:</span> '+ov.used+' نقطة على '+cells+' خلية من آخر تسجيل.';
+  var g=$('#mapGrid');
+  g.querySelectorAll('td[contenteditable]').forEach(function(td){
+    var k=td.dataset.r+':'+td.dataset.c;
+    if(ov.counts[k]){ td.classList.add('hit'); td.title=ov.counts[k]+' نقطة'; }
+  });
+}
+
 /* ---------- Tuning tab ---------- */
+var barOpen=false;
 function tuneState(){
   var has=!!state.bytes, known=!!state.defImg;
   $('#tuneEmpty').style.display=has?'none':'';
-  $('#tunePickCard').style.display=has?'':'none';
+  $('#tuneStart').style.display=has?'':'none';
   $('#tuneBar').style.display=has?'flex':'none';
   $('#tuneListWrap').style.display=known?'':'none';
   $('#tuneSearch').style.display=known?'':'none';
   $('#tuneManual').style.display=known?'none':'flex';
+  $('#tunePickInfo').textContent=known?(state.defImg.maps.length+' خريطة بالاسم'):'الملف مش متعرّف — افتح جدول بعنوان';
+  if(!curMap) $('#mapEditCard').style.display='none';
   if(has){ renderTuneList(); renderTuneOps(); renderTuneBar(); }
+}
+function tuneBarPad(){
+  var b=$('#tuneBar'), p=$('#p-tune'); if(!b||!p) return;
+  p.style.paddingBottom=(b.offsetParent?(b.offsetHeight+16):0)+'px';
+}
+function tuneBarMore(open){
+  barOpen=!!open;
+  $('#tuneBarMore').style.display=barOpen?'':'none';
+  $('#btnTuneMore').textContent=(barOpen?'تفاصيل ▲':'تفاصيل ▾');
+  $('#tuneOpsCard').style.display=(barOpen&&state.undo.length)?'':'none';
+  tuneBarPad();
 }
 function renderTuneList(){
   var el=$('#tuneList'); if(!el) return;
@@ -1833,10 +2059,12 @@ function changedCells(){
 function renderTuneBar(){
   var el=$('#tuneCells'); if(!el||!state.bytes||!state.orig) return;
   var c=changedCells();
-  el.textContent=c.bytes?(c.cells+' خلية متغيّرة · '+c.bytes+' بايت'):'مفيش تعديل';
+  el.textContent=c.bytes?(c.cells+' خلية متغيّرة'):'مفيش تعديل';
   $('#btnTuneSave').disabled=$('#btnSave').disabled;
   $('#btnTuneRevert').disabled=$('#btnRevert').disabled;
-  $('#tuneOpsCard').style.display=state.undo.length?'':'none';
+  if($('#tuneOpsCount')) $('#tuneOpsCount').textContent=state.undo.length?(state.undo.length+' عملية في الجلسة'):'';
+  $('#tuneOpsCard').style.display=(barOpen&&state.undo.length)?'':'none';
+  tuneBarPad();
 }
 function renderTuneOps(){
   var el=$('#tuneOps'); if(!el) return;
@@ -1862,6 +2090,19 @@ function revertOp(idx){
   afterHist();
 }
 $('#tuneSearch').oninput=function(){ renderTuneList(); };
+$('#btnPickMap').onclick=function(){
+  renderTuneList();
+  $('#tunePanel').classList.add('on');
+  var q=$('#tuneSearch'); if(q&&q.focus){ q.value=''; q.focus(); }
+};
+$('#btnPanelClose').onclick=function(){ $('#tunePanel').classList.remove('on'); };
+$('#tunePanel').onclick=function(e){ if(e.target===this) this.classList.remove('on'); };
+$('#btnMapDetails').onclick=function(){
+  var m=$('#mapMeta'), open=m.style.display==='none';
+  m.style.display=open?'':'none';
+  $('#btnMapDetails').textContent=open?'تفاصيل ▲':'تفاصيل ▾';
+};
+$('#btnTuneMore').onclick=function(){ tuneBarMore(!barOpen); };
 $('#btnTuneGoHome').onclick=function(){ gotoPane('home'); };
 $('#btnTuneSave').onclick=function(){ $('#btnSave').click(); };
 $('#btnTuneRevert').onclick=function(){ $('#btnRevert').click(); };
@@ -1897,14 +2138,20 @@ function openMap(addr,rows,cols,order,dm){
   if(addr<0||addr>=state.bytes.length){ alert('العنوان بره الملف'); return; }
   curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null};
   sel.r0=null; sel.c0=null; sel.r1=null; sel.c1=null; chartRow=0;
+  var metaLtr='0x'+hex(addr,5).toUpperCase()+' · '+rows+'×'+cols+' · ';
   if(dm){
-    $('#mapTitle').innerHTML='<span class="mono">'+esc(dm.id)+'</span> — '+esc(dm.desc)+
-      ' <span class="dim">· 0x'+hex(addr,5)+' · '+rows+'×'+cols+' · '+esc(dm.units||'بدون وحدة')+
-      (dm.inv?' · <span class="warn">تعريف معكوس (inverse) — القيمة المعروضة خام</span>':'')+'</span>';
+    $('#mapTitle').textContent=dm.id;
+    $('#mapMeta').innerHTML='<div>'+esc(dm.desc)+'</div>'+
+      '<div class="mono" dir="ltr" style="text-align:right;margin-top:4px">'+metaLtr+esc(dm.units||'raw')+'</div>'+
+      (dm.inv?'<div class="warn" style="margin-top:4px">تعريف معكوس — القيمة المعروضة خام</div>':'');
   }else{
-    $('#mapTitle').textContent='جدول عند 0x'+hex(addr,5)+' — '+rows+' × '+cols+
-      ' — '+(order==='8'?'8-bit':(order==='le'?'16-bit LE':'16-bit BE'));
+    $('#mapTitle').textContent='جدول';
+    $('#mapMeta').innerHTML='<div class="mono" dir="ltr" style="text-align:right">'+metaLtr+
+      (order==='8'?'8-bit':(order==='le'?'16-bit LE':'16-bit BE'))+'</div>';
   }
+  $('#mapMeta').style.display='none';
+  $('#btnMapDetails').textContent='تفاصيل ▾';
+  if($('#tunePanel')) $('#tunePanel').classList.remove('on');
   $('#mapEditCard').style.display='';
   renderMap();
   if(typeof gotoPane==='function') gotoPane('tune');
@@ -1960,7 +2207,7 @@ function renderMap(){
       if(document.activeElement&&document.activeElement!==td&&document.activeElement.blur) document.activeElement.blur();
     };
   });
-  chartFillRows(); selUpdate(); drawChart();
+  chartFillRows(); selUpdate(); renderAxis(); paintOverlay(); drawChart();
 }
 
 function commitCell(td){
