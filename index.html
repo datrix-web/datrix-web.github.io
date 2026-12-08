@@ -3,93 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Datrix — أعمال تجريبية</title>
-<meta name="description" content="نماذج متاجر وأنظمة عربية جاهزة، كل واحدة منتج متكامل يعمل على الموبايل.">
+<title>Datrix — 11 نموذج عربي جاهز</title>
+<meta name="description" content="11 نموذج متجر ونظام عربي، كل واحد منتج كامل يعمل على الموبايل، وفيه فكرة مش موجودة في المنافسين.">
+<meta name="theme-color" content="#f5f7fb">
 <link rel="stylesheet" href="assets/fonts/cairo.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fb;color:#0f172a;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.8}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
-header{padding:22px 0 6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:22px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{font-weight:900;font-size:20px}
 .logo span{color:#2563eb}
-h1{font-size:clamp(23px,6vw,36px);line-height:1.35;margin:14px 0 8px;font-weight:900;letter-spacing:-.5px}
-p.lead{color:#475569;margin:0 0 22px;max-width:56ch}
+.count{font-size:12.5px;color:#64748b;background:#fff;border:1px solid #e3e8f0;border-radius:99px;padding:4px 12px}
+h1{font-size:clamp(23px,6vw,34px);line-height:1.4;margin:12px 0 8px;font-weight:900;letter-spacing:-.5px}
+p.lead{color:#475569;margin:0 0 22px;max-width:60ch;font-size:14.5px}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 40px}
 @media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
-.card{display:block;background:#fff;border:1px solid #e3e8f0;border-radius:16px;padding:18px}
-.card h2{margin:0;font-size:18px}
-.card p{margin:6px 0 0;color:#475569;font-size:14px}
-.card .go{display:inline-block;margin-top:12px;font-weight:800;color:#2563eb;font-size:14px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e8f0;border-radius:16px;overflow:hidden;transition:transform .15s ease, box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.07)}
+.shot{background:#eef2f7;border-bottom:1px solid #e9eef5}
+.shot img{display:block;width:100%;aspect-ratio:390/560;object-fit:cover;object-position:top center}
+.body{padding:14px 16px 16px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;color:#2563eb;background:#eff4ff;border-radius:99px;padding:2px 10px}
+.card h2{margin:6px 0 0;font-size:17.5px;line-height:1.4}
+.card p{margin:6px 0 0;color:#475569;font-size:13.5px}
+.card .go{display:inline-block;margin-top:10px;font-weight:800;color:#2563eb;font-size:13.5px}
 footer{border-top:1px solid #e3e8f0;padding:18px 0 34px;color:#8a94a6;font-size:12.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo">Datrix<span>.</span></div></header>
+<header>
+  <div class="logo">Datrix<span>.</span></div>
+  <div class="count">11 نموذج · عربي · موبايل أولًا</div>
+</header>
 <main>
-<h1>نماذج جاهزة: متاجر وأنظمة عربية تعمل على الموبايل</h1>
-<p class="lead">كل نموذج منتج كامل من أول صفحة لحد تأكيد الطلب، عربي بالكامل، ومتظبط على شاشة الموبايل الأول.</p>
+<h1>11 نموذج عربي جاهز: 5 متاجر و6 أنظمة</h1>
+<p class="lead">كل نموذج منتج كامل من أول صفحة لحد آخر خطوة، عربي بالكامل ومتظبط على شاشة الموبايل، وكل واحد فيه فكرة مش موجودة في المنافسين. الصور دي شاشات حقيقية من النماذج عند 390 بكسل.</p>
 <div class="grid">
   <a class="card" href="clothing/">
-    <h2>ذوق — متجر ملابس</h2>
-    <p>تيشيرتات وقمصان وبناطيل وفساتين بقطن مصري، مقاسات ولون لكل قطعة، وسلة وسياسة استرجاع 14 يوم.</p>
-    <span class="go">افتح المتجر ←</span>
+    <div class="shot"><img src="shots/clothing.jpg" alt="ذوق — متجر ملابس" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">متجر</span>
+      <h2>ذوق — متجر ملابس</h2>
+      <p>12 قطعة بصور حقيقية، مقاس ولون لكل قطعة، وسلة بتوصل لتأكيد الطلب.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="mobiles/">
-    <h2>موبايل زون — موبايلات وإكسسوارات</h2>
-    <p>عشرة أجهزة، تقسيط حتى 18 شهر مع حساب الفايدة، استبدال جهازك القديم، ومخزون لكل فرع.</p>
-    <span class="go">افتح المتجر ←</span>
+    <div class="shot"><img src="shots/mobiles.jpg" alt="موبايل زون — موبايلات" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">متجر</span>
+      <h2>موبايل زون — موبايلات</h2>
+      <p>10 أجهزة، تقسيط حتى 18 شهر بحساب الفايدة، واستبدال جهازك القديم.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="cosmetics/">
-    <h2>لمسة — عناية ومكياج</h2>
-    <p>روتين بيتظبط على نوع بشرتك في خطوتين، سيرومات ومرطبات وواقي شمس، وباقات بخصم.</p>
-    <span class="go">افتح المتجر ←</span>
+    <div class="shot"><img src="shots/cosmetics.jpg" alt="لمسة — عناية ومكياج" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">متجر</span>
+      <h2>لمسة — عناية ومكياج</h2>
+      <p>روتين بيتظبط على نوع بشرتك، وباقات بخصم، وواقي شمس.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="furniture/">
-    <h2>داري — أثاث منزلي</h2>
-    <p>كنبات وسفرة وغرف نوم بمقاسات وأقمشة مختلفة، توصيل وتركيب مجاني وضمان لحد 5 سنين على الهياكل.</p>
-    <span class="go">افتح المتجر ←</span>
+    <div class="shot"><img src="shots/furniture.jpg" alt="داري — أثاث منزلي" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">متجر</span>
+      <h2>داري — أثاث منزلي</h2>
+      <p>8 قطع بمقاسات وأقمشة، توصيل وتركيب وضمان لحد 5 سنين.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="realestate/">
-    <h2>سكني — عقارات</h2>
-    <p>شقق وفيلات ومكاتب ومحلات بمساحات حقيقية، خطة سداد واضحة، وطلب معاينة مجانية في دقيقة.</p>
-    <span class="go">افتح الموقع ←</span>
+    <div class="shot"><img src="shots/realestate.jpg" alt="سكني — عقارات" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">عقارات</span>
+      <h2>سكني — عقارات</h2>
+      <p>8 وحدات بمساحات حقيقية، خطة سداد واضحة، وطلب معاينة.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="workshop/">
-    <h2>الورشة — مخزن قطع غيار</h2>
-    <p>أرصدة 14 صنف، صرف وتوريد في ثانية، تنبيه الأصناف اللي تحت حد الأمان، وتقرير قيمة المخزون.</p>
-    <span class="go">افتح النظام ←</span>
+    <div class="shot"><img src="shots/workshop.jpg" alt="الورشة — مخزن قطع غيار" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">نظام</span>
+      <h2>الورشة — مخزن قطع غيار</h2>
+      <p>14 صنف، صرف وتوريد بيغيّر الرصيد، وتنبيه للأصناف تحت حد الأمان.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="school/">
-    <h2>مدرسة النيل — نظام إدارة</h2>
-    <p>حضور بضغطة لكل فصل، درجات ومتوسطات، مصروفات وباقي كل طالب، وكشف ولي أمر جاهز يتبعت على واتساب.</p>
-    <span class="go">افتح النظام ←</span>
+    <div class="shot"><img src="shots/school.jpg" alt="مدرسة النيل — إدارة" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">نظام</span>
+      <h2>مدرسة النيل — إدارة</h2>
+      <p>حضور ودرجات ومصروفات، وكشف ولي أمر جاهز يتبعت على واتساب.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="clinic/">
-    <h2>عيادة النيل — مواعيد وملفات مرضى</h2>
-    <p>طابور النهاردة وتغيير حالة أي موعد بضغطة، ملف مريض بزياراته وروشتته، وحجز لمريض جديد في دقيقة.</p>
-    <span class="go">افتح النظام ←</span>
+    <div class="shot"><img src="shots/clinic.jpg" alt="عيادة النيل — مواعيد" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">نظام</span>
+      <h2>عيادة النيل — مواعيد</h2>
+      <p>طابور النهاردة بحالات بضغطة، ملف مريض، ومتابعة اللي ما جاش.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="gym/">
-    <h2>جيم النيل — عضويات ودخول</h2>
-    <p>تسجيل دخول بضغطة من الاستقبال، تجميد بيوقف العدّاد ويمدّ الاشتراك، وتجديد بيحسب من آخر يوم مش من النهاردة.</p>
-    <span class="go">افتح النظام ←</span>
+    <div class="shot"><img src="shots/gym.jpg" alt="جيم النيل — عضويات" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">نظام</span>
+      <h2>جيم النيل — عضويات</h2>
+      <p>تسجيل دخول بضغطة، تجميد بيوقف العدّاد، وتجديد من آخر يوم.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="restaurant/">
-    <h2>مطعم النيل — منيو وحجز وتوصيل</h2>
-    <p>منيو بصور حقيقية، سلة وتوصيل مجاني فوق 300 ج.م، حجز ترابيزة برقم، وحاسبة عزيمة بتركّب وجبة كاملة جوه ميزانيتك.</p>
-    <span class="go">افتح الموقع ←</span>
+    <div class="shot"><img src="shots/restaurant.jpg" alt="مطعم النيل — منيو وتوصيل" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">موقع</span>
+      <h2>مطعم النيل — منيو وتوصيل</h2>
+      <p>منيو بصور، سلة وتوصيل، حجز ترابيزة، وحاسبة عزيمة على ميزانيتك.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
   <a class="card" href="pharmacy/">
-    <h2>صيدلية النيل — مخزون وصلاحية</h2>
-    <p>مخزون بدفعات وصلاحيات، تقرير اللي قرب ينتهي وقيمته، وعدّاد روشتة بيرفض الدوا المنتهي ويحذّرك قبل الصرف.</p>
-    <span class="go">افتح النظام ←</span>
+    <div class="shot"><img src="shots/pharmacy.jpg" alt="صيدلية النيل — مخزون" loading="lazy"></div>
+    <div class="body">
+      <span class="tag">نظام</span>
+      <h2>صيدلية النيل — مخزون</h2>
+      <p>صلاحيات ودفعات، وعدّاد روشتة بيرفض الدوا المنتهي.</p>
+      <span class="go">افتح ←</span>
+    </div>
   </a>
 </div>
 </main>
-<footer>نماذج تجريبية من Datrix — الدفع مش حقيقي والبيانات للعرض فقط.</footer>
+<footer>نماذج تجريبية من Datrix — الدفع والبيانات للعرض فقط. صور المنتجات من Pexels بترخيص مجاني.</footer>
 </div>
 </body>
 </html>
