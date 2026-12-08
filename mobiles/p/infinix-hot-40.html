@@ -32,7 +32,7 @@ select,input{font-family:inherit;font-size:13.5px;background:#fff;border:1px sol
 input[type=search]{flex:1;min-width:170px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:16px 0 40px}
 .card{background:#ffffff;border:1px solid #e3e8f0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.card .art{position:relative}
+.card .art{position:relative;background:#eef2f8}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:#2563eb;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
 .tag.used{background:#b45309}
 .card .body{padding:10px 12px 14px}
@@ -42,6 +42,7 @@ input[type=search]{flex:1;min-width:170px}
 .rate{color:#8a94a6;font-size:12px}
 .pdp{display:grid;grid-template-columns:1fr;gap:20px;margin:20px 0 40px}
 @media(min-width:820px){.pdp{grid-template-columns:1fr 1fr;gap:36px}}
+.pdp .art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .pdp .art{background:#eef2f8;border-radius:20px;border:1px solid #e3e8f0;overflow:hidden}
 .pdp h1{margin:0 0 6px;font-size:clamp(21px,5vw,30px);line-height:1.3}
 .lbl{font-size:12.5px;font-weight:700;color:#8a94a6;margin:16px 0 8px;display:block}
@@ -96,7 +97,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 </div></header>
 <main class="wrap">
 <div class="pdp">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="112" y="34" width="96" height="252" rx="18" fill="#7c2d12" stroke="#0f172a33" stroke-width="2"/><rect x="122" y="48" width="76" height="212" rx="10" fill="#0b1220"/><rect x="140" y="40" width="40" height="6" rx="3" fill="#00000055"/><circle cx="160" cy="272" r="5" fill="#ffffff33"/><rect x="126" y="150" width="20" height="20" rx="6" fill="#7c2d12" stroke="#ffffff22"/><circle cx="134" cy="160" r="4" fill="#ffffff44"/><circle cx="212" cy="120" r="5" fill="#ffffff55"/></svg></div>
+  <div class="art"><img src="../img/infinix-hot-40.jpg" alt="إنفينكس هوت 40" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"></div>
   <div>
     <h1>إنفينكس هوت 40</h1>
     <div class="rate">★ 4.0 · اتباع 263 · Infinix</div>
@@ -138,21 +139,21 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 <h2 style="font-size:20px;margin:8px 0 4px">أجهزة تانية</h2>
 <div class="grid"><a class="card" href="p/iphone-13.html" data-cat="موبايلات" data-price="27900"
    data-name="آيفون 13" data-brand="Apple">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="112" y="34" width="96" height="252" rx="18" fill="#1e293b" stroke="#0f172a33" stroke-width="2"/><rect x="122" y="48" width="76" height="212" rx="10" fill="#0b1220"/><rect x="140" y="40" width="40" height="6" rx="3" fill="#00000055"/><circle cx="160" cy="272" r="5" fill="#ffffff33"/><rect x="126" y="150" width="20" height="20" rx="6" fill="#1e293b" stroke="#ffffff22"/><circle cx="134" cy="160" r="4" fill="#ffffff44"/><circle cx="212" cy="120" r="5" fill="#ffffff55"/></svg><span class="tag">جديد</span></div>
+  <div class="art"><img src="../img/iphone-13.jpg" alt="آيفون 13" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">جديد</span></div>
   <div class="body"><h3>آيفون 13</h3>
     <div class="rate">★ 4.8 · اتباع 214</div>
     <div class="price">27,900 ج.م <s>30500</s></div>
   </div></a>
 <a class="card" href="p/galaxy-a54.html" data-cat="موبايلات" data-price="14500"
    data-name="سامسونج جالاكسي A54" data-brand="Samsung">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="112" y="34" width="96" height="252" rx="18" fill="#334155" stroke="#0f172a33" stroke-width="2"/><rect x="122" y="48" width="76" height="212" rx="10" fill="#0b1220"/><rect x="140" y="40" width="40" height="6" rx="3" fill="#00000055"/><circle cx="160" cy="272" r="5" fill="#ffffff33"/><rect x="126" y="150" width="20" height="20" rx="6" fill="#334155" stroke="#ffffff22"/><circle cx="134" cy="160" r="4" fill="#ffffff44"/><circle cx="212" cy="120" r="5" fill="#ffffff55"/></svg><span class="tag">جديد</span></div>
+  <div class="art"><img src="../img/galaxy-a54.jpg" alt="سامسونج جالاكسي A54" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">جديد</span></div>
   <div class="body"><h3>سامسونج جالاكسي A54</h3>
     <div class="rate">★ 4.6 · اتباع 341</div>
     <div class="price">14,500 ج.م <s>15900</s></div>
   </div></a>
 <a class="card" href="p/redmi-note-13.html" data-cat="موبايلات" data-price="8900"
    data-name="شاومي ريدمي نوت 13" data-brand="Xiaomi">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="112" y="34" width="96" height="252" rx="18" fill="#3f3f46" stroke="#0f172a33" stroke-width="2"/><rect x="122" y="48" width="76" height="212" rx="10" fill="#0b1220"/><rect x="140" y="40" width="40" height="6" rx="3" fill="#00000055"/><circle cx="160" cy="272" r="5" fill="#ffffff33"/><rect x="126" y="150" width="20" height="20" rx="6" fill="#3f3f46" stroke="#ffffff22"/><circle cx="134" cy="160" r="4" fill="#ffffff44"/><circle cx="212" cy="120" r="5" fill="#ffffff55"/></svg><span class="tag">جديد</span></div>
+  <div class="art"><img src="../img/redmi-note-13.jpg" alt="شاومي ريدمي نوت 13" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">جديد</span></div>
   <div class="body"><h3>شاومي ريدمي نوت 13</h3>
     <div class="rate">★ 4.5 · اتباع 512</div>
     <div class="price">8,900 ج.م <s>9500</s></div>
@@ -186,7 +187,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 })();
 </script>
 <footer><div class="wrap">
-  <div>موبايل زون — موبايلات وإكسسوارات. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي.</div>
+  <div>موبايل زون — موبايلات وإكسسوارات. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي. صور المنتجات من Pexels.</div>
   <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
 </div></footer>
 </body></html>

@@ -32,7 +32,7 @@ select,input{font-family:inherit;font-size:13.5px;background:#fff;border:1px sol
 input[type=search]{flex:1;min-width:170px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:16px 0 40px}
 .card{background:#ffffff;border:1px solid #e3e8f0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.card .art{position:relative}
+.card .art{position:relative;background:#eef2f8}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:#2563eb;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
 .tag.used{background:#b45309}
 .card .body{padding:10px 12px 14px}
@@ -42,6 +42,7 @@ input[type=search]{flex:1;min-width:170px}
 .rate{color:#8a94a6;font-size:12px}
 .pdp{display:grid;grid-template-columns:1fr;gap:20px;margin:20px 0 40px}
 @media(min-width:820px){.pdp{grid-template-columns:1fr 1fr;gap:36px}}
+.pdp .art img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .pdp .art{background:#eef2f8;border-radius:20px;border:1px solid #e3e8f0;overflow:hidden}
 .pdp h1{margin:0 0 6px;font-size:clamp(21px,5vw,30px);line-height:1.3}
 .lbl{font-size:12.5px;font-weight:700;color:#8a94a6;margin:16px 0 8px;display:block}
@@ -96,7 +97,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 </div></header>
 <main class="wrap">
 <div class="pdp">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="106" y="76" width="108" height="168" rx="16" fill="#1e3a8a" stroke="#0f172a33" stroke-width="2"/><rect x="122" y="120" width="76" height="10" rx="5" fill="#ffffff44"/><rect x="122" y="146" width="52" height="10" rx="5" fill="#ffffff33"/><rect x="138" y="200" width="14" height="10" rx="3" fill="#ffffff66"/><rect x="168" y="200" width="14" height="10" rx="3" fill="#ffffff66"/></svg></div>
+  <div class="art"><img src="../img/powerbank-20k.jpg" alt="باور بانك 20000" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"></div>
   <div>
     <h1>باور بانك 20000</h1>
     <div class="rate">★ 4.6 · اتباع 265 · Anker</div>
@@ -138,21 +139,21 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 <h2 style="font-size:20px;margin:8px 0 4px">أجهزة تانية</h2>
 <div class="grid"><a class="card" href="p/charger-25w.html" data-cat="إكسسوارات" data-price="650"
    data-name="شاحن سريع 25 واط" data-brand="Anker">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="118" y="96" width="84" height="96" rx="16" fill="#1f2937" stroke="#0f172a33" stroke-width="2"/><rect x="146" y="66" width="10" height="32" rx="3" fill="#9aa4b2"/><rect x="164" y="66" width="10" height="32" rx="3" fill="#9aa4b2"/><path d="M160 192 q0 44 -30 60" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/></svg><span class="tag">جديد</span></div>
+  <div class="art"><img src="../img/charger-25w.jpg" alt="شاحن سريع 25 واط" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">جديد</span></div>
   <div class="body"><h3>شاحن سريع 25 واط</h3>
     <div class="rate">★ 4.7 · اتباع 820</div>
     <div class="price">650 ج.م <s>790</s></div>
   </div></a>
 <a class="card" href="p/buds-bt.html" data-cat="إكسسوارات" data-price="1290"
    data-name="سماعة بلوتوث" data-brand="Soundcore">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><circle cx="128" cy="140" r="34" fill="#111827" stroke="#0f172a33" stroke-width="2"/><circle cx="192" cy="140" r="34" fill="#111827" stroke="#0f172a33" stroke-width="2"/><circle cx="128" cy="140" r="13" fill="#ffffff22"/><circle cx="192" cy="140" r="13" fill="#ffffff22"/><path d="M150 196 h20 v54 h-20 z" fill="#111827" opacity=".5"/></svg><span class="tag">جديد</span></div>
+  <div class="art"><img src="../img/buds-bt.jpg" alt="سماعة بلوتوث" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">جديد</span></div>
   <div class="body"><h3>سماعة بلوتوث</h3>
     <div class="rate">★ 4.4 · اتباع 430</div>
     <div class="price">1,290 ج.م <s>1490</s></div>
   </div></a>
 <a class="card" href="p/case-silicone.html" data-cat="إكسسوارات" data-price="180"
    data-name="جراب سيليكون" data-brand="Zawq">
-  <div class="art"><svg viewBox="0 0 320 320" role="img" aria-label="رسم الجهاز"><rect width="320" height="320" rx="18" fill="#eef2f8"/><rect x="118" y="56" width="84" height="208" rx="26" fill="#0ea5e9" stroke="#0f172a33" stroke-width="2"/><rect x="132" y="86" width="56" height="56" rx="14" fill="#0b1220"/><circle cx="146" cy="102" r="8" fill="#ffffff33"/><circle cx="176" cy="102" r="8" fill="#ffffff33"/><circle cx="160" cy="128" r="8" fill="#ffffff22"/></svg><span class="tag">جديد</span></div>
+  <div class="art"><img src="../img/case-silicone.jpg" alt="جراب سيليكون" loading="lazy" width="640" height="800" style="display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover"><span class="tag">جديد</span></div>
   <div class="body"><h3>جراب سيليكون</h3>
     <div class="rate">★ 4.1 · اتباع 610</div>
     <div class="price">180 ج.م <s>250</s></div>
@@ -186,7 +187,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 })();
 </script>
 <footer><div class="wrap">
-  <div>موبايل زون — موبايلات وإكسسوارات. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي.</div>
+  <div>موبايل زون — موبايلات وإكسسوارات. عرض تجريبي من ENG:Datrix، والدفع مش حقيقي. صور المنتجات من Pexels.</div>
   <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
 </div></footer>
 </body></html>
