@@ -524,7 +524,20 @@ body.clientmode #clientBar{display:flex!important}
         <p class="note" style="margin:6px 0 0">التعريف اللي على الملف ده «كشف تلقائي»، يعني <b>مكان الخلية (العنوان) نفسه ممكن يكون غلط</b> — يعني ممكن تقرا أو تكتب بايت مش بتاع الخريطة أصلاً. أي ملف تنتجه من هنا <b>للمراجعة على البنش بس</b>، ومتحمّلوش على عربية قبل ما حد يراجعه.</p>
       </div>
     </div>
-    <div class="card advonly">
+    <div class="card advonly" id="cmpCard">
+      <h2>وضع المقارنة — أصلي مقابل معدّل</h2>
+      <div class="row">
+        <label class="file" style="background:#30363d">الملف الأصلي<input type="file" id="cmpA" accept=".bin,.ori,.hex,.BIN"></label>
+        <label class="file" style="background:#30363d">الملف المعدّل<input type="file" id="cmpB" accept=".bin,.ori,.hex,.BIN"></label>
+        <button class="btn pri" id="cmpRun" disabled>اتقارن</button>
+        <button class="btn" id="cmpExport" disabled>صدّر تقرير المقارنة</button>
+      </div>
+      <div class="note" id="cmpFileA">الأصلي: لسه مش متحمّل.</div>
+      <div class="note" id="cmpFileB">المعدّل: لسه مش متحمّل.</div>
+      <div id="cmpOut2" style="margin-top:10px"></div>
+      <p class="note" style="margin:8px 0 0">البرنامج ما بيقولش التغيير بيعمل إيه — عناوين وبايتات بس.</p>
+    </div>
+    <div class="card advonly" style="display:none">
       <h2>قارن ملفين</h2>
       <div class="row">
         <label class="file" style="background:#30363d">اختار الملف التاني<input type="file" id="cmpFile" accept=".bin,.ori,.hex,.BIN"></label>
@@ -769,7 +782,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.9.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.9.3</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2339,7 +2352,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.9.2';
+var APP_VERSION='3.9.3';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -6079,6 +6092,172 @@ function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {bl
 })();
 
 })();
+/* ================= وضع المقارنة: أصلي مقابل معدّل ================= */
+function C$(q){ return document.querySelector(q); }
+function cEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+function cHex(v,w){ var s=(v>>>0).toString(16).toUpperCase(); while(s.length<w) s='0'+s; return s; }
+function cState(){ return (window.__dtx&&window.__dtx.state)||{}; }
+function cBundled(){ return (window.__dtx&&window.__dtx.MS43BUNDLED)||null; }
+function cSha(b){ try{ return window.__dtx.sha256hex(b); }catch(e){ return ''; } }
+function cDefObj(m){ return {id:m[0],desc:m[1],addr:parseInt(m[2],16),rows:m[3],cols:m[4],bits:m[5]}; }
+function cDownload(name,text){
+  try{ var bl=new Blob([text],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download=name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  }catch(e){}
+}
+var CMPM={a:null,b:null,res:null};
+function cmpPick(which){
+  var el=C$(which==='a'?'#cmpA':'#cmpB'); if(!el) return;
+  el.onchange=function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fr=new FileReader();
+    fr.onload=function(){ CMPM[which]={name:f.name,bytes:new Uint8Array(fr.result)}; cmpPaint(); };
+    fr.readAsArrayBuffer(f);
+  };
+}
+function cmpSha(o){ try{ return o?cSha(o.bytes):''; }catch(e){ return ''; } }
+function cmpKnown(o){
+  try{ if(typeof STOCK==='undefined'||!o) return null; return STOCK.sha[cmpSha(o)]||null; }catch(e){ return null; }
+}
+function cmpPaint(){
+  var a=CMPM.a,b=CMPM.b;
+  var line=function(o,t){
+    if(!o) return t+': لسه مش متحمّل.';
+    var k=cmpKnown(o);
+    return t+': <b>'+cEsc(o.name)+'</b> · '+o.bytes.length+' بايت · sha256 <span class="mono">'+cmpSha(o).slice(0,20)+'…</span> · '+(k?('<b>أصل معروف'+(k.sw?(' SW '+cEsc(k.sw)):'')+'</b>'):'مش في بصمات الأصول المعروفة');
+  };
+  if(C$('#cmpFileA')) C$('#cmpFileA').innerHTML=line(a,'الأصلي');
+  if(C$('#cmpFileB')) C$('#cmpFileB').innerHTML=line(b,'المعدّل');
+  if(C$('#cmpRun')) C$('#cmpRun').disabled=!(a&&b);
+  if(!(a&&b)&&C$('#cmpExport')) C$('#cmpExport').disabled=true;
+}
+function cmpRunsOf(a,b){
+  var n=Math.min(a.length,b.length),runs=[],i=0;
+  while(i<n){ if(a[i]===b[i]){i++;continue;} var s=i; while(i<n&&a[i]!==b[i]) i++; runs.push({s:s,len:i-s}); }
+  return runs;
+}
+function cmpRegionsFor(bytes){
+  var im=cState().defImg,maps=null,unnamed=true,label='';
+  if(im&&im.maps&&im.maps.length){ maps=im.maps; unnamed=!!im.unnamed; label=im.label||''; }
+  else if(cBundled()&&typeof MS43!=='undefined'){
+    var id=null; try{ id=MS43.identify(bytes); }catch(e){}
+    if(id&&String(id.sw)===String(cBundled().sw)){ maps=cBundled().maps; label='تعريفات MS43 مدمجة (من الكود)'; }
+  }
+  if(!maps) return null;
+  var out=[];
+  for(var i=0;i<maps.length;i++){
+    var m=cDefObj(maps[i]); if(!m||!m.id||!isFinite(m.addr)) continue;
+    var bits=m.bits||8, sz=(m.rows||1)*(m.cols||1)*(bits/8);
+    out.push({addr:m.addr,size:sz,name:(unnamed?null:(m.desc||null))});
+  }
+  out.sort(function(x,y){return x.addr-y.addr;});
+  return {list:out,unnamed:unnamed,label:label};
+}
+function cmpAddrTxt(a){ return '0x'+('00000'+a.toString(16).toUpperCase()).slice(-5); }
+function cmpAttr(run,regs){
+  if(!regs) return {k:'nodef'};
+  var end=run.s+run.len,hit=[];
+  for(var i=0;i<regs.list.length;i++){ var r=regs.list[i]; if(r.addr<end && run.s<r.addr+r.size) hit.push(r); }
+  if(!hit.length) return {k:'none'};
+  if(hit.length===1 && hit[0].addr<=run.s && hit[0].addr+hit[0].size>=end) return {k:'one',r:hit[0]};
+  return {k:'multi',list:hit};
+}
+function cmpBytesTxt(a,b,r){
+  var out=[];
+  for(var i=0;i<Math.min(r.len,6);i++) out.push(cHex(a[r.s+i],2)+'→'+cHex(b[r.s+i],2));
+  if(r.len>6) out.push('…');
+  return out.join(' ');
+}
+function cmpRun(){
+  var a=CMPM.a,b=CMPM.b; if(!(a&&b)) return;
+  var out=C$('#cmpOut2'); if(!out) return;
+  if(a.bytes.length!==b.bytes.length){
+    CMPM.res=null; if(C$('#cmpExport')) C$('#cmpExport').disabled=true;
+    out.innerHTML='<div style="border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:10px 12px">'+
+      '<b>مش هقارن.</b> الملفين مش بنفس الحجم: الأصلي <b>'+a.bytes.length+'</b> بايت، المعدّل <b>'+b.bytes.length+'</b> بايت. '+
+      'المقارنة بتحتاج نفس الحجم بالظبط، ومش هفترض إزاحة ولا هوّن الفحص عشان تعدّي.</div>';
+    return;
+  }
+  var n=a.bytes.length, runs=cmpRunsOf(a.bytes,b.bytes);
+  var regs=cmpRegionsFor(a.bytes)||cmpRegionsFor(b.bytes);
+  var diff=0,touched={},rows=[];
+  for(var i=0;i<runs.length;i++){
+    var r=runs[i], at=cmpAttr(r,regs), cell='', ctxt='', key=null;
+    diff+=r.len;
+    if(at.k==='one'){
+      key=at.r.addr;
+      cell='منطقة '+cmpAddrTxt(at.r.addr)+' · '+at.r.size+' بايت'+(at.r.name?(' · '+cEsc(at.r.name)):' <span class="dim">(من غير اسم)</span>');
+      ctxt='منطقة '+cmpAddrTxt(at.r.addr)+' · '+at.r.size+' بايت'+(at.r.name?(' · '+at.r.name):' (من غير اسم)');
+    } else if(at.k==='multi'){
+      at.list.forEach(function(x){ touched[x.addr]=1; });
+      cell='<span class="warn">متقاطع بين '+at.list.length+' مناطق: '+at.list.map(function(x){return cmpAddrTxt(x.addr);}).join('، ')+' — مش منسوب</span>';
+      ctxt='متقاطع بين '+at.list.length+' مناطق: '+at.list.map(function(x){return cmpAddrTxt(x.addr);}).join('، ')+' — مش منسوب';
+    } else if(at.k==='none'){ cell='خارج أي منطقة في التعريف'; ctxt=cell; }
+    else { cell='مفيش تعريف محمّل — عناوين بس'; ctxt=cell; }
+    if(key!==null) touched[key]=1;
+    rows.push({s:r.s,len:r.len,cell:cell,ctxt:ctxt,bytes:cmpBytesTxt(a.bytes,b.bytes,r)});
+  }
+  var nreg=Object.keys(touched).length, pct=n?(diff*100/n):0;
+  CMPM.res={n:n,diff:diff,runs:rows,nreg:nreg,pct:pct,regs:regs?{label:regs.label,unnamed:regs.unnamed,count:regs.list.length}:null};
+  var ka=cmpKnown(a),kb=cmpKnown(b),verdict='';
+  if(ka&&kb) verdict='الاتنين مطابقين لأصول معروفة في البصمات'+(diff===0?' — مفيش فرق خالص.':' — وبرضه فيه فرق، يعني حد عدّل واحد منهم.');
+  else if(ka) verdict='الأصلي مطابق لأصل معروف'+(ka.sw?' SW '+cEsc(ka.sw):'')+' · المعدّل مش في البصمات — يعني ده ملف متعدّل، مش أصلي.';
+  else if(kb) verdict='المعدّل مطابق لأصل معروف'+(kb.sw?' SW '+cEsc(kb.sw):'')+' · الأصلي مش في البصمات.';
+  else verdict='مفيش واحد من الملفين في بصمات الأصول المعروفة — مش هقول إن ده أصلي.';
+  var h='<div style="border:1px solid #30363d;border-radius:8px;padding:10px 12px">';
+  h+='<div><b>'+diff+'</b> بايت مختلف من <b>'+n+'</b> ('+pct.toFixed(3)+'%) · <b>'+rows.length+'</b> مقطع · <b>'+nreg+'</b> منطقة متأثرة</div>';
+  h+='<div class="note" style="margin-top:4px">'+verdict+'</div>';
+  h+='<div class="note" style="margin-top:4px">التعريف المستخدم: '+(regs?cEsc(regs.label||'')+' · '+regs.list.length+' منطقة'+(regs.unnamed?' · بلا أسماء':' · فيه أسماء من التعريف المستورد'):'مفيش تعريف محمّل')+'</div>';
+  h+='</div>';
+  var cap=300, shown=rows.slice(0,cap);
+  h+='<div class="mapwrap" style="max-height:340px;margin-top:8px"><table><tr><th>#</th><th>من</th><th>الطول</th><th>البايتات قديم→جديد</th><th>المنطقة</th></tr>';
+  shown.forEach(function(r,i){
+    h+='<tr><td class="mono dim">'+(i+1)+'</td><td class="mono">'+cmpAddrTxt(r.s)+'</td><td class="mono">'+r.len+'</td><td class="mono">'+r.bytes+'</td><td>'+r.cell+'</td></tr>';
+  });
+  h+='</table></div>';
+  if(rows.length>cap) h+='<div class="note">فيه '+(rows.length-cap)+' مقطع كمان مش معروضين هنا — موجودين في التقرير المصدَّر.</div>';
+  out.innerHTML=h;
+  if(C$('#cmpExport')) C$('#cmpExport').disabled=false;
+}
+function cmpReportHtml(){
+  var a=CMPM.a,b=CMPM.b,res=CMPM.res; if(!res||!a||!b) return '';
+  var when=new Date().toLocaleString('ar-EG');
+  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ENG:Datrix — تقرير مقارنة</title>';
+  h+='<style>body{font:13px/1.6 system-ui,Segoe UI,Tahoma;margin:8px;color:#111}h1{font-size:17px;margin:0 0 4px}h2{font-size:14px;margin:14px 0 6px}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}th,td{border:1px solid #bbb;padding:3px 4px;text-align:right;vertical-align:top;word-break:break-word;overflow-wrap:anywhere}th{background:#eee}.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed;font-size:10.5px}.dim{color:#666}</style>';
+  h+='<div><b>ENG:Datrix</b> <span class="dim">· تقرير مقارنة ملفين</span></div>';
+  h+='<h1>مقارنة أصلي مقابل معدّل</h1><div class="dim">'+cEsc(when)+'</div>';
+  h+='<h2>الملفين</h2><table><tr><th>الملف</th><th>الحجم</th><th>sha256</th><th>في البصمات</th></tr>';
+  var row=function(o,t){ var k=cmpKnown(o);
+    h+='<tr><td>'+cEsc(t)+': '+cEsc(o.name)+'</td><td class="mono">'+o.bytes.length+'</td><td class="mono" style="word-break:break-all">'+cmpSha(o)+'</td><td>'+(k?('أصل معروف'+(k.sw?' · SW '+cEsc(k.sw):'')):'مش في بصمات الأصول المعروفة')+'</td></tr>'; };
+  row(a,'الأصلي'); row(b,'المعدّل');
+  h+='</table>';
+  h+='<h2>الملخص</h2><div>'+res.diff+' بايت مختلف من '+res.n+' ('+res.pct.toFixed(3)+'%) · '+res.runs.length+' مقطع · '+res.nreg+' منطقة متأثرة</div>';
+  h+='<div class="dim">التعريف: '+(res.regs?cEsc(res.regs.label||'')+' · '+res.regs.count+' منطقة'+(res.regs.unnamed?' · بلا أسماء':''):'مفيش تعريف محمّل')+'</div>';
+  h+='<h2>المقاطع</h2><table><tr><th>#</th><th>من</th><th>الطول</th><th>البايتات قديم→جديد</th><th>المنطقة</th></tr>';
+  res.runs.slice(0,2000).forEach(function(r,i){
+    h+='<tr><td class="mono">'+(i+1)+'</td><td class="mono">'+cmpAddrTxt(r.s)+'</td><td class="mono">'+r.len+'</td><td class="mono">'+r.bytes+'</td><td>'+cEsc(r.ctxt)+'</td></tr>';
+  });
+  h+='</table>';
+  if(res.runs.length>2000) h+='<div class="dim">+ '+(res.runs.length-2000)+' مقطع مش معروض.</div>';
+  h+='<p class="dim">التقرير بيقول العناوين والبايتات اللي اتغيرت بس. مفيش أي كلام عن تأثير التغيير على الموتور.</p>';
+  h+='</body></html>';
+  return h;
+}
+(function cmpWire(){
+  if(!C$('#cmpA')){ setTimeout(cmpWire,40); return; }
+  cmpPick('a'); cmpPick('b');
+  C$('#cmpRun').onclick=cmpRun;
+  C$('#cmpExport').onclick=function(){
+    var h=cmpReportHtml(); if(!h) return;
+    var base=String((CMPM.b&&CMPM.b.name)||'ecu').replace(/\.(bin|ori|hex)$/i,'');
+    cDownload('مقارنة-'+base+'.html', h);
+  };
+  var api={run:cmpRun,report:cmpReportHtml,state:CMPM};
+  window.CMPAPI=api;
+  (function hook(){ if(window.__dtx){ window.__dtx.cmp=api; } else { setTimeout(hook,40); } })();
+})();
+
 </script>
 <div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px">محرّك بصمات Siemens MS43 منقول من emdzej/ms43-wiki — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. إشعار الرخصة الكامل موجود في كود الصفحة. الملفات اللي اتحقق عليها المحرّك: ms4x-net/ms43 وأرشيف KAT.</div>
 </body>
