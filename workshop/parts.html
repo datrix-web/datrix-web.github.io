@@ -34,6 +34,16 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:10px 6px;border-bottom:1px solid #dfe6ec;text-align:start;white-space:nowrap}
 th{color:#8798a5;font-size:12px;font-weight:700}
 td.wrap-cell{white-space:normal}
+.plist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.pcard{display:block;background:#fff;border:1px solid #e6ecf2;border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
+.pcard .prow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.pcard b{font-size:15px;line-height:1.35}
+.pcard .pmeta{display:flex;gap:8px;color:#77828f;font-size:12px;margin-bottom:8px}
+.pcard .pmeta span{background:#f2f6fa;border-radius:8px;padding:2px 8px}
+.pcard .qty{font-size:18px;font-weight:800}
+.pcard .qty small{font-size:11px;font-weight:500;color:#77828f}
+.pcard .prc{font-size:14px;font-weight:700;color:#0b6b5b}
+.pcard .pmin{font-size:12px;color:#8b96a3}
 .pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
 .pill.ok{background:#e8f4ee;color:#1d7a4d}
 .pill.warn{background:#fdf1e3;color:#b45309}
@@ -77,10 +87,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
   <input type="search" id="q" placeholder="اكتب كود أو اسم القطعة">
   <span class="note" id="found"></span>
 </div>
-<div class="box" style="overflow-x:auto">
-<table><thead><tr><th>الصنف</th><th>الكود</th><th>التصنيف</th><th>الرصيد</th><th>حد الأمان</th><th>سعر البيع</th><th>الحالة</th></tr></thead>
-<tbody id="rows"></tbody></table>
-</div>
+<div id="rows" class="plist"></div>
 </main>
 <script>
 (function(){
@@ -96,13 +103,14 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
     ps.forEach(function(p){
       var ok=(cat==='الكل'||p.cat===cat)&&(!q||p.name.indexOf(q)>-1||p.code.toLowerCase().indexOf(q.toLowerCase())>-1);
       if(!ok) return; n++;
-      html+='<tr data-cat="'+p.cat+'" data-name="'+p.name+'" data-code="'+p.code+'">'
-        + '<td class="wrap-cell"><a href="p/'+p.code+'.html">'+p.name+'</a></td>'
-        + '<td>'+p.code+'</td><td class="wrap-cell">'+p.cat+'</td>'
-        + '<td><b>'+p.qty+'</b></td><td>'+p.minq+'</td><td>'+W.money(p.sell)+'</td>'
-        + '<td>'+pill(p)+'</td></tr>';
+      html+='<a class="pcard" href="p/'+p.code+'.html" data-cat="'+p.cat+'">'
+        + '<div class="prow"><b>'+p.name+'</b>'+pill(p)+'</div>'
+        + '<div class="pmeta"><span>'+p.code+'</span><span>'+p.cat+'</span></div>'
+        + '<div class="prow"><span class="qty">'+p.qty+' <small>قطعة</small></span>'
+        + '<span class="prc">'+W.money(p.sell)+'</span></div>'
+        + '<div class="pmin">حد الأمان '+p.minq+'</div></a>';
     });
-    document.getElementById('rows').innerHTML = html || '<tr><td colspan="7" class="empty">مفيش نتايج.</td></tr>';
+    document.getElementById('rows').innerHTML = html || '<p class="empty">مفيش نتايج.</p>';
     document.getElementById('found').textContent = n+' صنف';
   }
   document.getElementById('cat').addEventListener('click', function(e){
