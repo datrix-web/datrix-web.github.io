@@ -14,7 +14,7 @@
 <style>
 :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c232c;--line:#2a333f;--fg:#e6edf3;--dim:#8b98a5;--acc:#3fb950;--bad:#f85149;--warn:#d29922;--blue:#58a6ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
+html{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:hidden}
 header{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 h1{font-size:17px;margin:0;font-weight:700}
 h1 span{color:var(--dim);font-weight:400;font-size:13px}
@@ -162,6 +162,15 @@ tr.liveok td{background:#0d2114}
       <div class="row" style="margin-top:8px">
         <span class="dim" id="notesState">بتتحفظ على جهازك وبتتحفظ جوّه المشروع</span>
         <a href="#" id="btnNotesClear" class="dim" style="text-decoration:underline">امسح الملاحظات</a>
+      </div>
+    </div>
+
+    <div class="card" id="libCard">
+      <h2>مكتبة الملفات</h2>
+      <p class="note" style="margin-top:0">كل ملف بيفتح بيتسجل هنا باسمه وبصمته — دوس «افتح» ترجع له بضغطة. كل ده على جهازك بس.</p>
+      <div id="libList"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="btnLibAdd" disabled>ضيف الملف الحالي للمكتبة</button>
       </div>
     </div>
 
@@ -468,10 +477,8 @@ tr.liveok td{background:#0d2114}
       <div class="row">
         <button class="btn" id="btnProjSave" disabled>احفظ المشروع (ملف)</button>
         <label class="file" style="background:#30363d">افتح مشروع<input type="file" id="projOpen" accept=".json,.datrix"></label>
-        <button class="btn" id="btnLibAdd" disabled>ضيف الملف الحالي للمكتبة</button>
       </div>
-      <div id="libList" style="margin-top:10px"></div>
-      <p class="note" style="margin-bottom:0">المشروع ملف واحد فيه الأصل والمعدّل والملاحظات.</p>
+      <p class="note" style="margin-bottom:0">المشروع ملف واحد فيه الأصل والمعدّل والملاحظات. المكتبة نفسها في تاب البداية.</p>
     </div>
     <div class="card advonly" id="saveCard" style="display:none">
       <h2>نتيجة الحفظ</h2>
@@ -659,7 +666,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.6.6</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.7.3</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1177,6 +1184,7 @@ function renderFile(){
   $('#btnLibAdd').disabled=false;
   notesLoad();
   tuneState();
+  try{ if(window.__afterLoad) window.__afterLoad(); }catch(e){}
 }
 
 function updateSaveState(){
@@ -1445,9 +1453,8 @@ function renderDefs(){
   }
   var im=state.defImg;
   st.innerHTML='<b class="mono">'+im.part+' '+im.sw+'</b> — '+im.label+' · <b>'+im.maps.length+'</b> خريطة · '+
-    (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">متحققش (detected)</span>')+
-    ' <span class="dim">· '+esc(im.src)+'</span>'+
-    (im.verified?'':'<br><span class="warn">التعريف ده اتولّد بالكشف التلقائي ومحدش راجعه — راجع القيمة قبل أي فلاش.</span>');
+    (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">مش متحقق</span>')+
+    (im.verified?'':'<br><span class="warn">تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</span>');
   tw.style.display=''; lw.style.display=''; nd.style.display='none';
   var qp=$('#defQuick'), have={};
   im.maps.forEach(function(a){ have[a[0]]=1; });
@@ -1638,22 +1645,48 @@ function libGet(){ try{ return JSON.parse(window.localStorage.getItem('datrix.li
 function libSet(a){ window.localStorage.setItem('datrix.lib',JSON.stringify(a)); }
 function renderLib(){
   var lib=libGet(), el=$('#libList');
-  if(!lib.length){ el.innerHTML='<div class="note">المكتبة فاضية.</div>'; return; }
-  var h='<table><tr><th>الملف</th><th>الحجم</th><th>التاريخ</th><th></th></tr>';
+  if(!el) return;
+  if(!lib.length){ el.innerHTML='<div class="note">المكتبة فاضية — أول ملف تفتحه بيتسجل هنا لوحده.</div>'; return; }
+  var h='';
   lib.forEach(function(x,i){
-    h+='<tr><td class="mono">'+esc(x.name)+'</td><td class="dim">'+Math.round(x.size/1024)+' كيلو</td><td class="dim">'+
-       esc(new Date(x.ts).toLocaleDateString('ar-EG'))+'</td>'+
-       '<td><button class="btn" data-libload="'+i+'" style="padding:4px 10px">افتح</button> '+
-       '<button class="btn" data-libdel="'+i+'" style="padding:4px 10px">امسح</button></td></tr>';
+    h+='<div style="border-bottom:1px solid #1e2733;padding:8px 0">'+
+       '<div style="font-weight:600;overflow-wrap:anywhere">'+esc(x.name)+'</div>'+
+       '<div class="dim" style="font-size:12px">'+Math.round(x.size/1024)+' كيلو · '+esc(String(x.ecu||'').slice(0,40))+
+       (x.verified===false?' <span class="badge y">مش متحقق</span>':'')+' · '+esc(new Date(x.ts).toLocaleDateString('ar-EG'))+'</div>'+
+       '<div class="dim" style="font-size:11px;direction:ltr;text-align:right">'+esc(String(x.md5||'').slice(0,12))+'…</div>'+
+       (x.notes?('<div class="note" style="font-size:12px;margin-top:4px">ملاحظة: '+esc(x.notes)+'</div>'):'')+
+       '<div class="row" style="margin-top:6px;gap:6px">'+
+         '<button class="btn" data-libload="'+i+'" style="padding:4px 10px">افتح</button>'+
+         '<button class="btn" data-libnote="'+i+'" style="padding:4px 10px">ملاحظات</button>'+
+         '<button class="btn" data-libdel="'+i+'" style="padding:4px 10px">امسح</button>'+
+       '</div>'+
+       '<div id="libn'+i+'" style="display:none;margin-top:6px">'+
+         '<textarea id="libt'+i+'" rows="3" style="width:100%">'+esc(x.notes||'')+'</textarea>'+
+         '<button class="btn" data-libnsave="'+i+'" style="padding:4px 10px;margin-top:4px">احفظ الملاحظة</button>'+
+       '</div></div>';
   });
-  h+='</table>';
+  h+='<p class="note">المكتبة على المتصفح على جهازك، وبتاخد حوالي 1.3 ميجا للملف، فبتشيل حوالي 3 ملفات. لو امتلت، أقدم ملف بيفضل باسمه وبصمته من غير نسخة.</p>';
   el.innerHTML=h;
   el.querySelectorAll('[data-libload]').forEach(function(b){
     b.onclick=function(){
       var lib2=libGet(), x=lib2[parseInt(b.dataset.libload,10)]; if(!x) return;
+      if(!x.b64){ alert('النسخة الأصلية مش محفوظة للملف ده — افتحه من الجهاز تاني.'); return; }
       state.orig=unb64(x.b64); state.bytes=Uint8Array.from(state.orig);
       state.name=x.name; state.undo=[]; state.redo=[]; state.dirty=false;
       renderFile(); renderDiff(); syncUndo();
+      var hp=document.querySelector('nav button[data-p="home"]'); if(hp) hp.click();
+    };
+  });
+  el.querySelectorAll('[data-libnote]').forEach(function(b){
+    b.onclick=function(){ var d=document.getElementById('libn'+b.dataset.libnote); if(d) d.style.display=d.style.display==='none'?'block':'none'; };
+  });
+  el.querySelectorAll('[data-libnsave]').forEach(function(b){
+    b.onclick=function(){
+      var i=parseInt(b.dataset.libnsave,10), lib2=libGet(), ta=document.getElementById('libt'+i);
+      if(!lib2[i]) return;
+      lib2[i].notes=ta?ta.value:'';
+      try{ libSet(lib2); }catch(e){}
+      renderLib();
     };
   });
   el.querySelectorAll('[data-libdel]').forEach(function(b){
@@ -1774,7 +1807,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.6.6';
+var APP_VERSION='1.7.3';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3636,6 +3669,62 @@ renderGloss();
     return impl.apply(this,arguments);
   };
 })();
+/* ================= المكتبة/السجل ================= */
+function md5hex(bytes){
+  var S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+         4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var K=new Array(64);
+  for(var i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  var l=bytes.length, pad=((l+9+63)&~63), m=new Uint8Array(pad);
+  m.set(bytes); m[l]=0x80;
+  var bitLen=l*8, hi=Math.floor(bitLen/4294967296);
+  for(var q=0;q<4;q++){ m[pad-8+q]=(bitLen>>>(8*q))&0xFF; m[pad-4+q]=(hi>>>(8*q))&0xFF; }
+  var a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476, M=new Int32Array(16);
+  for(var off=0;off<pad;off+=64){
+    for(var j=0;j<16;j++) M[j]=m[off+j*4]|(m[off+j*4+1]<<8)|(m[off+j*4+2]<<16)|(m[off+j*4+3]<<24);
+    var A=a0,B=b0,C=c0,D=d0;
+    for(var k=0;k<64;k++){
+      var F,g;
+      if(k<16){ F=(B&C)|(~B&D); g=k; }
+      else if(k<32){ F=(D&B)|(~D&C); g=(5*k+1)%16; }
+      else if(k<48){ F=B^C^D; g=(3*k+5)%16; }
+      else { F=C^(B|~D); g=(7*k)%16; }
+      var tmp=D; D=C; C=B;
+      var sum=(A+F+K[k]+M[g])|0;
+      B=(B+((sum<<S[k])|(sum>>>(32-S[k]))))|0; A=tmp;
+    }
+    a0=(a0+A)|0; b0=(b0+B)|0; c0=(c0+C)|0; d0=(d0+D)|0;
+  }
+  function w(x){ var o=''; for(var i2=0;i2<4;i2++) o+=((x>>>(8*i2))&0xFF).toString(16).replace(/^([0-9a-f])$/,'0$1'); return o; }
+  return w(a0)+w(b0)+w(c0)+w(d0);
+}
+/* ---- تسجيل كل ملف بيتفتح + بصمة md5 ---- */
+function libAddCurrent(){
+  if(!state.orig||!state.orig.length) return;
+  var md5=md5hex(state.orig);
+  var all=libGet(), old=null;
+  all.forEach(function(x){ if(x.md5===md5) old=x; });
+  var lib=all.filter(function(x){ return x.md5!==md5; });
+  var rec={name:state.name,md5:md5,size:state.orig.length,ts:Date.now(),
+    ecu:(state.defImg?state.defImg.label:'مفيش تعريف'),
+    verified:!!(state.defImg&&state.defImg.verified),
+    notes:(old&&old.notes)||'', b64:(old&&old.b64)||null};
+  if(!rec.b64){ try{ rec.b64=b64(state.orig); }catch(e){} }
+  lib.unshift(rec);
+  var total=0, out=[];
+  for(var i=0;i<lib.length;i++){
+    var s=lib[i].b64?lib[i].b64.length:0;
+    if(total+s>4400000){ lib[i].b64=null; s=0; }
+    total+=s; out.push(lib[i]);
+    if(out.length>=30) break;
+  }
+  try{ libSet(out); }
+  catch(e){ out.forEach(function(x){ delete x.b64; }); try{ libSet(out); }catch(e2){} }
+  renderLib();
+}
+window.__afterLoad=function(){ try{ libAddCurrent(); }catch(e){} };
+renderLib();
+
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
