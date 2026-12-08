@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مطعم النيل — أكل بلدي على أصوله</title>
+<meta name="description" content="منيو مشاوي وساندوتشات، حجز ترابيزة وتوصيل.">
+<meta name="theme-color" content="#fbf6f1">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.DISHES = [{"code": "R-01", "name": "شاورما لحم بلدي", "cat": "ساندوتشات", "price": 95, "img": "shawarma", "desc": "لحم بلدي متتبّل على السيخ، عيش صاج، طحينة وخيار مخلل.", "hot": true}, {"code": "R-02", "name": "فرخة مشوية على الفحم", "cat": "مشاوي", "price": 210, "img": "grilled-chicken", "desc": "نص فرخة متبّلة بالتوابل المصرية، مع أرز بالشعرية وسلطة.", "hot": true}, {"code": "R-03", "name": "مشاوي مشكلة (فرد)", "cat": "مشاوي", "price": 320, "img": "mixed-grill", "desc": "كباب وكفتة وشيش طاووق، مع عيش بلدي وطحينة.", "hot": false}, {"code": "R-04", "name": "طبق لحمة مشوية", "cat": "مشاوي", "price": 280, "img": "roast-meat", "desc": "قطع لحم مشوية على الجريل مع بطاطس مقلية وصوص الفلفل.", "hot": false}, {"code": "R-05", "name": "بيتزا مارجريتا", "cat": "بيتزا", "price": 160, "img": "pizza", "desc": "عجينة مخمّرة 24 ساعة، صوص طماطم وموتزاريلا وريحان.", "hot": true}, {"code": "R-06", "name": "برجر لحم بلدي", "cat": "ساندوتشات", "price": 140, "img": "burger", "desc": "قرص لحم 150 جرام، شيدر، بصل مكرمل وصوص البيت.", "hot": true}, {"code": "R-07", "name": "فتوش", "cat": "مقبلات", "price": 65, "img": "fattoush", "desc": "خضار طازة وعيش محمّص ودبس رمان وسمّاق.", "hot": false}, {"code": "R-08", "name": "كنافة بالمكسرات", "cat": "حلو", "price": 85, "img": "kunafa", "desc": "كنافة ناعمة بالسمن البلدي وجبنة ومكسرات، تتقدم سخنة.", "hot": true}, {"code": "R-09", "name": "عصير برتقال فريش", "cat": "مشروبات", "price": 45, "img": "juice", "desc": "برتقال طبيعي معصور في المحل، من غير سكر مضاف.", "hot": false}];</script>
+<script>window.DELIVERY = 25; window.FREE_OVER = 300;</script>
+<script src="store.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fbf6f1;color:#20140d;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(251,246,241,.97);backdrop-filter:blur(10px);border-bottom:1px solid #ecdfd3}
+.topin{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px}
+.logo span{color:#b02a1c}
+.nav{display:flex;gap:13px;font-size:13.5px;color:#5c4a3d;margin-inline-start:auto;flex-wrap:wrap;align-items:center}
+.nav a.on{color:#b02a1c;font-weight:800}
+.cartlink{background:#b02a1c;color:#fff;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12.5px}
+h1{font-size:clamp(21px,5vw,30px);margin:20px 0 6px;font-weight:900;letter-spacing:-.3px}
+h2{font-size:16px;margin:0 0 10px}
+.sub{color:#5c4a3d;margin:0 0 18px;font-size:14px}
+.hero{background:linear-gradient(160deg,#2a1509,#5a2a12);color:#fff;border-radius:18px;padding:22px 18px;margin:16px 0}
+.hero h1{color:#fff;margin:0 0 6px}
+.hero p{margin:0 0 14px;color:#f0dccd;font-size:14px}
+.box{background:#ffffff;border:1px solid #ecdfd3;border-radius:14px;padding:16px;margin:14px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.dcard{background:#fff;border:1px solid #ecdfd3;border-radius:14px;overflow:hidden;display:block;color:inherit}
+.dcard img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.dcard .b{padding:9px 11px 11px}
+.dcard b{font-size:14px;display:block;line-height:1.35}
+.dcard .p{color:#b02a1c;font-weight:900;font-size:14px;margin-top:2px}
+.dcard .c{font-size:11.5px;color:#8d7b6d}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.pill.ok{background:#e6f4ec;color:#1d7a4d}
+.pill.warn{background:#fdf1e3;color:#b45309}
+.pill.hot{background:#fbeae6;color:#b02a1c}
+.pill.gold{background:#fbf2dc;color:#a97b18}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{border:1px solid #ecdfd3;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:13px;color:#5c4a3d;cursor:pointer}
+.chip.on{background:#b02a1c;color:#fff;border-color:#b02a1c}
+input,select,textarea{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid #ecdfd3;border-radius:9px;padding:8px 10px;color:#20140d;outline:none}
+input[type=search]{flex:1;min-width:150px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#b02a1c;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#20140d;border:1px solid #ecdfd3}
+.btn.sm{padding:7px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#8d7b6d;margin-bottom:4px}
+.field input,.field select{width:100%}
+.note{font-size:12.5px;color:#8d7b6d}
+.empty{text-align:center;color:#8d7b6d;padding:28px 0}
+footer{margin-top:26px;border-top:1px solid #ecdfd3;padding:18px 0 30px;color:#8d7b6d;font-size:12.5px}
+footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.msg{font-size:13px;font-weight:700;color:#1d7a4d;min-height:20px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ecdfd3}
+.line b{font-weight:800}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid #ecdfd3;background:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;color:#20140d}
+.done{background:#eaf6ef;border:1px solid #b9dcc7;border-radius:14px;padding:16px;margin:12px 0}
+.done .code{font-size:20px;font-weight:900;color:#1d7a4d}
+.deal{background:linear-gradient(160deg,#fdf3e6,#fbe7d6);border:1px solid #f0d6bd;border-radius:16px;padding:16px}
+.deal .total{font-size:24px;font-weight:900;color:#b02a1c}
+.meal{border:1px solid #ecdfd3;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.meal b{display:block;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="index.html">مطعم <span>النيل</span></a>
+  <nav class="nav">
+    <a href="menu.html">المنيو</a>
+    <a href="deal.html">حاسبة العزيمة</a>
+    <a href="book.html">احجز ترابيزة</a>
+    <a href="cart.html" class="cartlink">السلة (0)</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <h1>مطعم النيل — أكل بلدي على أصوله</h1>
+  <p>مشاوي على الفحم، ساندوتشات سخنة، وحلو بلدي. توصيل لحد باب البيت، أو ترابيزة محجوزة باسمك.</p>
+  <div class="bar">
+    <a class="btn" href="menu.html">اطلب من المنيو</a>
+    <a class="btn ghost" href="book.html">احجز ترابيزة</a>
+  </div>
+</div>
+<div class="box">
+  <h2>حاسبة العزيمة</h2>
+  <p class="note">قولنا عدد الأفراد والميزانية للفرد، وإحنا نركّب لك وجبة كاملة (مقبلات + طبق رئيسي + حلو + مشروب) في الميزانية.</p>
+  <div class="bar">
+    <input id="g" type="number" inputmode="numeric" value="4" style="max-width:100px" aria-label="عدد الأفراد">
+    <input id="b" type="number" inputmode="numeric" value="250" style="max-width:120px" aria-label="الميزانية للفرد">
+    <button class="btn sm" id="calc">احسب الوجبة</button>
+    <a class="btn sm ghost" href="deal.html">التفاصيل</a>
+  </div>
+  <div id="dealout"></div>
+</div>
+<div class="box">
+  <div class="row"><h2>الأكثر طلبًا</h2><a class="note" href="menu.html">كل المنيو ←</a></div>
+  <div class="grid"><a class="dcard" href="dish.html?code=R-01"><img src="img/shawarma.jpg" alt="شاورما لحم بلدي" loading="lazy"><div class="b"><b>شاورما لحم بلدي</b><div class="c">ساندوتشات <span class="pill hot">الأكثر طلبًا</span></div><div class="p">95 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-02"><img src="img/grilled-chicken.jpg" alt="فرخة مشوية على الفحم" loading="lazy"><div class="b"><b>فرخة مشوية على الفحم</b><div class="c">مشاوي <span class="pill hot">الأكثر طلبًا</span></div><div class="p">210 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-03"><img src="img/mixed-grill.jpg" alt="مشاوي مشكلة (فرد)" loading="lazy"><div class="b"><b>مشاوي مشكلة (فرد)</b><div class="c">مشاوي </div><div class="p">320 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-04"><img src="img/roast-meat.jpg" alt="طبق لحمة مشوية" loading="lazy"><div class="b"><b>طبق لحمة مشوية</b><div class="c">مشاوي </div><div class="p">280 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-05"><img src="img/pizza.jpg" alt="بيتزا مارجريتا" loading="lazy"><div class="b"><b>بيتزا مارجريتا</b><div class="c">بيتزا <span class="pill hot">الأكثر طلبًا</span></div><div class="p">160 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-06"><img src="img/burger.jpg" alt="برجر لحم بلدي" loading="lazy"><div class="b"><b>برجر لحم بلدي</b><div class="c">ساندوتشات <span class="pill hot">الأكثر طلبًا</span></div><div class="p">140 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-07"><img src="img/fattoush.jpg" alt="فتوش" loading="lazy"><div class="b"><b>فتوش</b><div class="c">مقبلات </div><div class="p">65 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-08"><img src="img/kunafa.jpg" alt="كنافة بالمكسرات" loading="lazy"><div class="b"><b>كنافة بالمكسرات</b><div class="c">حلو <span class="pill hot">الأكثر طلبًا</span></div><div class="p">85 ج.م</div></div></a><a class="dcard" href="dish.html?code=R-09"><img src="img/juice.jpg" alt="عصير برتقال فريش" loading="lazy"><div class="b"><b>عصير برتقال فريش</b><div class="c">مشروبات </div><div class="p">45 ج.م</div></div></a></div>
+</div>
+</main>
+<script>
+(function(){
+  function buildMeal(per){
+    var left=per, chosen=[];
+    [['مشاوي','ساندوتشات','بيتزا',0.6],['مقبلات',0,0.6],['حلو',0,0.6],['مشروبات',0,1]].forEach(function(spec){
+      var cats=spec.slice(0, spec.length-1), share=spec[spec.length-1];
+      var cap=Math.min(left, per*share);
+      var cands=W.dishes().filter(function(d){ return cats.indexOf(d.cat)>-1 && d.price<=cap; })
+        .sort(function(a,b){ return b.price-a.price; });
+      if(cands.length){ chosen.push(cands[0]); left-=cands[0].price; }
+    });
+    return {chosen:chosen, sum:per-left};
+  }
+  document.getElementById('calc').addEventListener('click',function(){
+    var g=Math.max(1,parseInt(document.getElementById('g').value||'1',10));
+    var per=Math.max(50,parseInt(document.getElementById('b').value||'0',10));
+    var m=buildMeal(per), chosen=m.chosen, sum=m.sum;
+    if(!chosen.length){ document.getElementById('dealout').innerHTML='<p class="empty">الميزانية قليلة — جرّب رقم أعلى.</p>'; return; }
+    var each=sum, tot=sum*g;
+    document.getElementById('dealout').innerHTML='<div class="deal"><div class="note">وجبة الفرد</div>'
+      +chosen.map(function(d){ return '<div class="meal"><b>'+d.name+'</b><span class="note">'+d.cat+' · '+W.money(d.price)+'</span></div>'; }).join('')
+      +'<div class="line"><span>سعر الوجبة للفرد</span><b>'+W.money(each)+'</b></div>'
+      +'<div class="line"><span>الإجمالي لـ '+g+' أفراد</span><b>'+W.money(tot)+'</b></div>'
+      +'<p class="note">'+((each<=per)?'داخل الميزانية':'أعلى من الميزانية شوية')+' — الميزانية كانت '+W.money(per)+' للفرد.</p>'
+      +'<div class="bar"><a class="btn sm" href="menu.html">اطلب الوجبة دي</a></div></div>';
+  });
+})();
+</script>
+<footer><div class="wrap">
+  <div>مطعم النيل — عرض تجريبي من ENG:Datrix. الصور من Pexels بترخيص مجاني، والطلب مش حقيقي.</div>
+  <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
+</div></footer>
+</body></html>
