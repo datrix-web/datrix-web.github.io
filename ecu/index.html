@@ -728,7 +728,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.0.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.1.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1959,7 +1959,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.0.0';
+var APP_VERSION='3.1.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4694,13 +4694,26 @@ function anchorsOf(b){ var n=0,first=-1,i=0; while(true){ var o=_idxB(b,_ANCHB,i
 function _asc(b,off,len){ var s=''; for(var i=0;i<len&&off+i<b.length;i++){ var c=b[off+i]; s+=(c>=32&&c<127)?String.fromCharCode(c):'.'; } return s; }
 var _FAMS=[['MED17.5.20','MED17.5.20'],['MED17.5.5','MED17.5.5'],['MED17.5.1','MED17.5.1'],['MED17.5','MED17.5'],
            ['MED17.1','MED17.1'],['EDC17_CP20','EDC17CP20'],['EDC17_CP14','EDC17CP14'],
-           ['EDC17CP20','EDC17CP20'],['EDC17CP14','EDC17CP14'],['/D171','MED17.1'],['/D175','MED17.5']];
+           ['EDC17CP20','EDC17CP20'],['EDC17CP14','EDC17CP14'],['/D171','MED17.1'],['/D175','MED17.5'],
+           ['ME17.9.11','ME17.9.11'],['ME17.9.12','ME17.9.12'],['ME17.9.13','ME17.9.13'],
+           ['ME17921','MEDG17.9.21'],['ME1798','MEDG17.9.8']];
+/* العائلات المسموح فيها بالتصحيح — قائمة مقفولة بالأدلة، مش بالتعرف على توكن.
+   كل مدخل: العائلة، عدد الملفات اللي اتقاست، عدد البنيات، عدد البصمات الغلط، واللي اتفحص. */
+var VERIFIED_FAM={
+ 'ME1798':    {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'بصمات كل بلوك على ملفات أصلية من الباك — صفر بصمة غلط'},
+ 'ME17921':   {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'بصمات كل بلوك على ملفات أصلية من الباك — صفر بصمة غلط'},
+ 'ME17.9.11': {name:'ME17.9.11', files:117, structs:1050, wrong:0, what:'بصمات كل بلوك — صفر بصمة غلط، و56 ملف فيهم بلوك تالف اترفض'},
+ 'ME17.9.12': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
+ 'ME17.9.13': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
+ 'ME7.1':     {name:'Bosch ME7.1', files:2, structs:0, wrong:0, what:'تعريفين متحققين 100% — محرك ME7 منفصل'}
+};
+function famAllowed(key){ return (key&&VERIFIED_FAM[key])?VERIFIED_FAM[key]:null; }
 function famOf(b){
   for(var k=0;k<_FAMS.length;k++){
     var o=_idxB(b,_pat(_FAMS[k][0]),0);
-    if(o>=0){ var tok=_asc(b,Math.max(0,o-1),26).replace(/[.]+$/,''); return {fam:_FAMS[k][1],tok:tok}; }
+    if(o>=0){ var tok=_asc(b,Math.max(0,o-1),26).replace(/[.]+$/,''); return {fam:_FAMS[k][1],key:_FAMS[k][0],tok:tok}; }
   }
-  return {fam:'',tok:''};
+  return {fam:'',key:'',tok:''};
 }
 function ecuIdentity(){
   var id={kind:'none'};
@@ -4842,10 +4855,17 @@ function renderMedc(){
       (bad?(bad+' مش مطابق'):'كله سليم')+(unk?(' · '+unk+' خوارزمية مش معروفة'):'')+
       (sc.damaged.length?(' · '+sc.damaged.length+' بلوك تالف'):'');
   }
-  var fixDis=(bad&&!sc.noTermMode)?'':' disabled';
+  var famKey=(idn.fam&&idn.fam.key)?idn.fam.key:'';
+  var famEv=famAllowed(famKey);
+  var fixDis=(bad&&!sc.noTermMode&&famEv)?'':' disabled';
+  var fixLbl=famEv?'صحّح البصمات':'التصحيح مش متاح للعائلة دي';
+  var gateTxt=famEv?('التصحيح مسموح — '+esc(famEv.name)+' متحققة على '+famEv.files+' ملف / '+famEv.structs+' بنية، صفر بصمة غلط'):
+    ('التصحيح مش متاح للعائلة دي بعد'+(famKey?(' ('+esc(idn.fam.fam)+')'):' (العائلة مش متحددة من الملف)')+
+     ' · اللي اتحقق منه عندنا: MEDG17.9.8/17.9.21 · ME17.9.11/12/13 · ME7.1 — والباقي قراءة وتحقق بس');
   var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+idLine+
-    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sumTxt+'</div></div>'+
-    '<button class="btn" id="btnMedcFix" type="button"'+fixDis+'>صحّح البصمات</button></div>';
+    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sumTxt+'</div>'+
+    '<div class="'+(famEv?'dim':'warn')+'" id="medcGate" style="font-size:12px;margin-top:2px">'+gateTxt+'</div></div>'+
+    '<button class="btn" id="btnMedcFix" type="button"'+fixDis+'>'+fixLbl+'</button></div>';
   h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
      '<tr><th>البلوك</th><th class="medcType">النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
   sc.rows.forEach(function(r){
