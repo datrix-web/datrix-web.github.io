@@ -791,7 +791,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.10.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.10.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2367,7 +2367,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.10.1';
+var APP_VERSION='3.10.2';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -5614,15 +5614,28 @@ function stockCoverage(){
 }
 
 function stockCoverLine(){
-  var c=stockCoverage(); if(!c) return '';
-  var en=(typeof LANG!=='undefined'&&LANG==='en');
-  return ' · <span class="dim">'+(en?('known originals: <b>'+c.files+'</b> files · families we can name: <b>'+c.families+'</b> · no family: <b>'+c.noFamily+'</b>'):
-    ('أصول معروفة: <b>'+c.files+'</b> ملف · عائلات نعرف نسميها: <b>'+c.families+'</b> · بدون عائلة: <b>'+c.noFamily+'</b>'))+'</span>';
+  if(typeof LIBIDX==='undefined') return '';
+  if(LIBIDX.state!=='ready'){
+    if(LIBIDX.state==='idle'||LIBIDX.state==='loading'){ libEnsure().then(function(){ try{ renderDefCountLine(); }catch(e){} }).catch(function(){}); }
+    return ' · <span class="dim">مكتبة بصمات: لسه مش متحمّلة</span>';
+  }
+  var n=0,c1=0,c2=0,c3=0;
+  LIBIDX.map.forEach(function(v){ n++; if(v.cls===1)c1++; else if(v.cls===2)c2++; else c3++; });
+  return ' · <span class="dim">مكتبة بصمات: <b>'+n+'</b> بصمة · مُعلَّم كملف أصلي: <b>'+c1+'</b> · مبني في المشروع: <b>'+c2+'</b> · مجهول المصدر: <b>'+c3+'</b></span>';
 }
 
 function stockStatus(){
-  if(typeof STOCK==='undefined'||!state.bytes||!state.bytes.length) return null;
+  if(!state.bytes||!state.bytes.length) return null;
   var h; try{ h=sha256hex(state.bytes); }catch(e){ return null; }
+  if(typeof LIBIDX!=='undefined'){
+    if(LIBIDX.state==='ready'){ var v=libVerdict(h); return {s:(v.s==='yes'?'orig':'unknown'),sha:h,txt:v.txt}; }
+    if(LIBIDX.state==='idle'||LIBIDX.state==='loading'){
+      libEnsure().then(function(){ try{ updateH1Sub(); }catch(e){} }).catch(function(){ try{ updateH1Sub(); }catch(e){} });
+      return {s:'pending',sha:h,txt:'لسه محكمتش عليه — بجيب مكتبة البصمات'};
+    }
+    return {s:'unknown',sha:h,txt:'مكتبة البصمات مش متحمّلة — مش هقول إن الملف معروف'};
+  }
+  if(typeof STOCK==='undefined') return null;
   var e2=STOCK.sha[h];
   var sc=null; try{ sc=medcScan(); }catch(x){}
   if(e2){
