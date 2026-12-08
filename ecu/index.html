@@ -461,6 +461,9 @@ body.clientmode #clientBar{display:flex!important}
       <div class="row" id="tuneGroups" style="margin-bottom:8px"></div>
       <div class="row" style="margin-bottom:8px">
         <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:180px;flex:1">
+        <button class="btn" id="btnXdf" type="button">افتح تعريف XDF</button>
+        <input id="xdfInput" type="file" accept=".xdf,text/xml,application/xml" style="display:none">
+        <span class="dim" id="xdfStatus" style="font-size:12px"></span>
         <div id="tuneQuick" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
         <span class="dim" id="tuneCount"></span>
       </div>
@@ -728,7 +731,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.1.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.2.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1507,6 +1510,111 @@ function defObj(a){
           lvl:(a[19]===undefined?undefined:a[19]),spec:a[20],why:a[21]};
 }
 
+
+/* ---------- استيراد تعريف XDF ---------- */
+function xdfNum(v){
+  if(v==null) return NaN; var s=String(v).trim(); if(!s) return NaN;
+  var neg=false; if(s.charAt(0)==='-'){ neg=true; s=s.slice(1); }
+  var n=/^0x/i.test(s)?parseInt(s.slice(2),16):parseInt(s,10);
+  if(isNaN(n)) return NaN; return neg?-n:n;
+}
+function xdfEval(eq,x){
+  var s=String(eq||'X'), i=0;
+  function ws(){ while(i<s.length&&/\s/.test(s.charAt(i))) i++; }
+  function prim(){
+    ws();
+    if(s.charAt(i)==='('){ i++; var v=expr(); ws(); if(s.charAt(i)===')') i++; return v; }
+    var st=i; while(i<s.length&&/[0-9.]/.test(s.charAt(i))) i++;
+    if(st===i){ if(/[Xx]/.test(s.charAt(i))){ i++; return x; } throw new Error('bad'); }
+    var n=parseFloat(s.slice(st,i)); if(isNaN(n)) throw new Error('num'); return n;
+  }
+  function un(){ ws(); if(s.charAt(i)==='-'){ i++; return -un(); } if(s.charAt(i)==='+'){ i++; return un(); } return prim(); }
+  function term(){ var v=un(); for(;;){ ws(); var c=s.charAt(i); if(c==='*'){ i++; v*=un(); } else if(c==='/'){ i++; v/=un(); } else return v; } }
+  function expr(){ var v=term(); for(;;){ ws(); var c=s.charAt(i); if(c==='+'){ i++; v+=term(); } else if(c==='-'){ i++; v-=term(); } else return v; } }
+  var r=expr(); ws(); if(i<s.length) throw new Error('trail'); if(!isFinite(r)) throw new Error('inf'); return r;
+}
+function xdfLinear(eq){
+  var b,a1,a2;
+  try{ b=xdfEval(eq,0); a1=xdfEval(eq,1); a2=xdfEval(eq,2); }catch(e){ return null; }
+  var f=a1-b;
+  if(Math.abs(2*f+b-a2) > 1e-6*Math.max(1,Math.abs(a2))) return null;
+  return {f:f,o:b};
+}
+function xdfImport(text,name){
+  var doc;
+  try{ doc=new DOMParser().parseFromString(text,'application/xml'); }catch(e){ return {err:'الملف مش XML صالح'}; }
+  if(doc.getElementsByTagName('parsererror').length) return {err:'الملف مش XML صالح'};
+  var root=doc.documentElement;
+  if(!root||root.nodeName!=='XDFFORMAT') return {err:'ده مش ملف XDF'};
+  var base=0, bo=root.getElementsByTagName('baseoffset')[0];
+  if(bo){ var bv=xdfNum(bo.textContent); if(!isNaN(bv)) base=bv; }
+  var cats={};
+  [].forEach.call(root.getElementsByTagName('CATEGORY'),function(c){ cats[c.getAttribute('index')]=c.getAttribute('name'); });
+  var maps=[], notes=[], bad=0, tables=0;
+  function axisInfo(ax){
+    if(!ax) return null;
+    var e=ax.querySelector('EMBEDDEDDATA');
+    if(!e||e.getAttribute('mmedaddress')==null) return null;
+    var a=xdfNum(e.getAttribute('mmedaddress'))-base;
+    if(isNaN(a)||a<0) return null;
+    var bits=xdfNum(e.getAttribute('mmedelementsizebits'))||8;
+    var m=ax.querySelector('MATH'), l=xdfLinear(m?m.getAttribute('equation'):'X');
+    if(!l) return null;
+    return {a:'0x'+a.toString(16).toUpperCase(),b:String(bits),f:String(l.f)};
+  }
+  [].forEach.call(root.getElementsByTagName('XDFTABLE'),function(t){
+    tables++;
+    var title=(t.querySelector('title')||{}).textContent||'';
+    var z=t.querySelector('XDFAXIS[id="z"]'), ed=z?z.querySelector('EMBEDDEDDATA'):null;
+    if(!z||!ed||ed.getAttribute('mmedaddress')==null){ notes.push(title+': العنوان مش موجود في الـXDF'); bad++; return; }
+    var addr=xdfNum(ed.getAttribute('mmedaddress'))-base;
+    if(isNaN(addr)||addr<0){ notes.push(title+': العنوان مش مفهوم'); bad++; return; }
+    var bits=xdfNum(ed.getAttribute('mmedelementsizebits'))||8;
+    var rows=xdfNum(ed.getAttribute('mmedrowcount'))||1, cols=xdfNum(ed.getAttribute('mmedcolcount'))||1;
+    var m=z.querySelector('MATH'), eq=m?(m.getAttribute('equation')||'X'):'X';
+    var lin=xdfLinear(eq);
+    var pd=z.querySelector('decimalpl'), prec=pd?parseInt(pd.textContent,10):0; if(isNaN(prec)) prec=0;
+    var un=z.querySelector('units'), units=un?(un.textContent||''):'';
+    var cat=''; var cm=t.querySelector('CATEGORYMEM'); if(cm) cat=cats[cm.getAttribute('category')]||'';
+    var idm=title.match(/\(([A-Za-z0-9_]+)/); var id=idm?idm[1]:('XDF'+t.getAttribute('uniqueid'));
+    var xa='',xb='1',xf='1',ya='',yb='1',yf='1';
+    var ax=t.querySelector('XDFAXIS[id="x"]'), ay=t.querySelector('XDFAXIS[id="y"]');
+    var xi=axisInfo(ax), yi=axisInfo(ay);
+    if(xi){ xa=xi.a; xb=xi.b; xf=xi.f; } else if(ax&&cols>1){ notes.push(id+': محور X بأسماء من الـXDF مش من الملف'); }
+    if(yi){ ya=yi.a; yb=yi.b; yf=yi.f; } else if(ay&&rows>1){ notes.push(id+': محور Y بأسماء من الـXDF مش من الملف'); }
+    if(!lin){ notes.push(id+': معادلة مش خطية ('+eq+') — بتتعرض خام'); }
+    maps.push([id,title,'0x'+addr.toString(16).toUpperCase(),rows,cols,bits,bits===8?0:1,
+               (lin?lin.f:1),(lin?lin.o:0),units,prec,cat,0,xa,xb,xf,ya,yb,yf]);
+  });
+  var consts=root.getElementsByTagName('XDFCONSTANT').length;
+  return {maps:maps,notes:notes,bad:bad,tables:tables,consts:consts,base:base,title:name};
+}
+function xdfApply(text,name){
+  var r;
+  try{ r=xdfImport(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
+  if(r.err){ if($('#xdfStatus')) $('#xdfStatus').textContent=r.err; return r; }
+  if(!r.maps.length){ if($('#xdfStatus')) $('#xdfStatus').textContent='مفيش خرايط قابلة للقراءة في الملف ده'; return r; }
+  state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
+                src:'تعريف XDF مستورد: '+name,maps:r.maps};
+  state.defHow='تعريف XDF مستورد';
+  try{ renderTuneList(); }catch(e){}
+  try{ if(curMap){ curMap=null; } }catch(e){}
+  var msg=r.maps.length+' خريطة'+(r.consts?(' · '+r.consts+' ثابت'):'')+(r.bad?(' · '+r.bad+' مش قابلة للقراءة'):'')+(r.notes.length?(' · '+r.notes.length+' ملاحظة'):'');
+  if($('#xdfStatus')) $('#xdfStatus').textContent=msg;
+  return r;
+}
+function xdfWire(){
+  var b=$('#btnXdf'), f=$('#xdfInput');
+  if(!b||!f||b.__w) return; b.__w=1;
+  b.onclick=function(){ f.click(); };
+  f.onchange=function(){
+    var fl=f.files&&f.files[0]; if(!fl) return;
+    var fr=new FileReader();
+    fr.onload=function(){ xdfApply(String(fr.result),fl.name); };
+    fr.readAsText(fl,'latin1');
+  };
+}
+
 function defSwNear(bytes,at,sw){
   var n=Math.min(bytes.length,at+90), s='';
   for(var i=at;i<n;i++){ var b=bytes[i]; s+= (b>=32&&b<127)?String.fromCharCode(b):' '; }
@@ -1959,7 +2067,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.1.0';
+var APP_VERSION='3.2.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3491,7 +3599,8 @@ $('#btnExpOpen').onclick=function(){
 /* ================= للعرض بس ================= */
 function mapReadOnly(){ var inv=!!(curMap&&curMap.dm&&curMap.dm.inv)&&!state.invAllow[curMap.addr];
   var lv0=!!(curMap&&curMap.dm&&curMap.dm.lvl===0);
-  return lv0||inv||(!(state.defImg&&state.defImg.verified)&&!state.allowUnknown); }
+  var xd=!!(state.defImg&&state.defImg.xdf);
+  return lv0||inv||(xd?false:(!(state.defImg&&state.defImg.verified)&&!state.allowUnknown)); }
 function mapMsg(txt,cls){
   var el=$('#mapMsg'); if(!el) return;
   el.innerHTML='<span class="'+(cls||'warn')+'">'+esc(txt)+'</span>';
@@ -4761,7 +4870,7 @@ function updateH1Sub(){
 }
 (function(){
   var prev=window.__afterLoad;
-  window.__afterLoad=function(){ if(prev){ try{ prev(); }catch(e){} } try{ updateH1Sub(); renderMedc(); }catch(e){} };
+  window.__afterLoad=function(){ if(prev){ try{ prev(); }catch(e){} } try{ updateH1Sub(); renderMedc(); }catch(e){} try{ xdfWire(); }catch(e){} };
 })();
 
 /* ---- فهرس الأصول المعروفة ---- */
