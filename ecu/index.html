@@ -131,6 +131,7 @@ tr.liveok td{background:#0d2114}
   th,td{padding:6px 5px}
   label.file.big{display:block;text-align:center}
 }
+@media (max-width:430px){ #medcCard .medcRange,#medcCard .medcType,#medcCard .medcSw{display:none} #medcCard table{font-size:11px} #medcCard td,#medcCard th{padding:4px 2px} }
 </style>
 <style id="clientCss">
 body.clientmode nav button:not([data-p="home"]){display:none!important}
@@ -270,6 +271,8 @@ body.clientmode #clientBar{display:flex!important}
         <button class="btn" id="btnChecks">اعرض الفحص</button>
       </div>
     </div>
+
+    <div class="card" id="medcCard" style="display:none"></div>
 
     <div class="card" id="stage1Card" style="display:none">
       <div class="row" style="justify-content:space-between;align-items:center">
@@ -720,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.3.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.4.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1893,7 +1896,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.3.1';
+var APP_VERSION='2.4.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4308,7 +4311,277 @@ function wireCheckChg(){
 }
 try{ ensureChgUI(); }catch(e){}
 
-window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
+/* ================= MEDC17 checksum engine (2.4.0) =================
+   مبني على مواصفة Datrix MEDC17 build spec v0.1، القسم 1.
+   كشف بالبصمة (FADECAFE/CAFEAFFE) — مفيش أي جدول أو رقم سوفتوير مكتوب هنا. */
+var MEDC17=(function(){
+  var MAG1=[0xFE,0xCA,0xDE,0xFA], MAG2=[0xFE,0xAF,0xEA,0xCA];
+  var CRCT=(function(){var t=new Uint32Array(256);for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[i]=c>>>0;}return t;})();
+  function u32(b,o){ return ((b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0); }
+  function u16(b,o){ return (b[o]|(b[o+1]<<8))>>>0; }
+  function crc32(b,off,len,init){
+    var c=(init>>>0);
+    for(var i=0;i<len;i++) c=(CRCT[(c^b[off+i])&0xFF]^(c>>>8))>>>0;
+    return (c^0xFFFFFFFF)>>>0;
+  }
+  function sum32(b,off,len,seed){
+    var s=seed>>>0, n=len>>2;
+    for(var i=0;i<n;i++) s=(s+u32(b,off+i*4))>>>0;
+    return s>>>0;
+  }
+  function sum16(b,off,len,seed){
+    var s=seed>>>0, n=len>>1, last=(len%2)?null:(n?n-1:-1);
+    for(var i=0;i<n;i++){
+      var w=u16(b,off+i*2);
+      if(i===last) s=(s+((w<<16)>>>0))>>>0; else s=(s+w)>>>0;
+    }
+    if(len%2) s=(s+(b[off+len-1]<<16))>>>0;
+    return s>>>0;
+  }
+  function find(b){
+    var out=[];
+    for(var i=0;i+72<=b.length;i++){
+      if(b[i]!==MAG1[0]||b[i+1]!==MAG1[1]||b[i+2]!==MAG1[2]||b[i+3]!==MAG1[3]) continue;
+      if(b[i+4]!==MAG2[0]||b[i+5]!==MAG2[1]||b[i+6]!==MAG2[2]||b[i+7]!==MAG2[3]) continue;
+      var bs=i-64;
+      if(bs<0) continue;
+      var okHdr=(b[bs+1]===0&&b[bs+3]===0&&(b[bs+0x0F]===0x80||b[bs+0x0F]===0xA0));
+      if(!okHdr) continue;
+      var blk=parseBlock(b,bs);
+      if(blk) out.push(blk);
+    }
+    return out;
+  }
+  function parseBlock(b,bs){
+    var size=u32(b,bs+4), endAddr=u32(b,bs+0x0C), cls=b[bs+0x0F];
+    if(!size||bs+size>b.length) return null;
+    var sw='';
+    for(var i=0;i<10;i++){ var ch=b[bs+0x1A+i]; sw+= (ch>=32&&ch<127)?String.fromCharCode(ch):''; }
+    var n=u32(b,bs+0x2C), adjust=u32(b,bs+0x30), stOff=u32(b,bs+0x34);
+    var reserved=(adjust===0xFFFFFFFF||adjust===0xAFAFAFAF||n===0||n>8);
+    if(stOff>=b.length) reserved=true;
+    var startMem=(endAddr-size)>>>0;
+    var base=(startMem & 0x0FFFFFFF)>>>0;
+    function foff(addr){
+      var a=(addr & 0x0FFFFFFF)>>>0;
+      return bs + (a - base);
+    }
+    var sts=[];
+    if(!reserved){
+      for(var k=0;k<n;k++){
+        var o=stOff+k*32;
+        if(o+32>b.length) break;
+        var s0=foff(u32(b,o+4)), s1=foff(u32(b,o+8));
+        sts.push({i:k, off:o, blockId:b[o], startAddr:u32(b,o+4), endAddr:u32(b,o+8),
+                  seed:u32(b,o+12), expected:u32(b,o+16), algo:(u16(b,o+28)&0xFF),
+                  start:s0, end:s1});
+      }
+    }
+    return {bs:bs, size:size, cls:cls, sw:sw, n:n, adjustOff:bs+0x30, adjust:adjust,
+            structsOff:stOff, reserved:reserved, startMem:startMem, foff:foff, structs:sts};
+  }
+  function regionOk(b,st){ return st.start>=0&&st.end>st.start&&st.end<=b.length; }
+  function verifyOne(b,st){
+    if(!regionOk(b,st)) return {ok:false, calc:null, why:'المدى بره الملف'};
+    var len=st.end-st.start;
+    if(st.algo===0x00){ var c=crc32(b,st.start,len,st.seed); return {ok:(c===((~st.expected)>>>0)), calc:c}; }
+    if(st.algo===0x01){ var a=sum32(b,st.start,len,st.seed); return {ok:(a===st.expected), calc:a}; }
+    if(st.algo===0x10){ var s=sum16(b,st.start,len,st.seed); return {ok:(s===st.expected), calc:s}; }
+    return {ok:false, calc:null, why:'خوارزمية مش معروفة (0x'+st.algo.toString(16)+')'};
+  }
+  function algoName(a){ return a===0? 'CRC32' : a===1? 'ADD32' : a===0x10? 'ADD16' : '0x'+a.toString(16); }
+  function scan(bytes){
+    var blks=find(bytes), out=[];
+    blks.forEach(function(bk){
+      bk.structs.forEach(function(st){
+        var v=verifyOne(bytes,st);
+        out.push({blk:bk, st:st, ok:v.ok, calc:v.calc, why:v.why});
+      });
+    });
+    return {blocks:blks, rows:out};
+  }
+  /* ---- إصلاح ---- */
+  function writeU32(b,o,v){ b[o]=v&0xFF; b[o+1]=(v>>>8)&0xFF; b[o+2]=(v>>>16)&0xFF; b[o+3]=(v>>>24)&0xFF; }
+  function fixSum(bytes,st,adjustOff){
+    var len=st.end-st.start, res;
+    var calc=(st.algo===0x01)?sum32(bytes,st.start,len,st.seed):sum16(bytes,st.start,len,st.seed);
+    var delta=((st.expected-calc)>>>0);
+    var save=[bytes[adjustOff],bytes[adjustOff+1],bytes[adjustOff+2],bytes[adjustOff+3]];
+    var old=u32(bytes,adjustOff);
+    writeU32(bytes,adjustOff,(old+delta)>>>0);
+    res=verifyOne(bytes,st);
+    if(res.ok) return {ok:true, how:'adjust dword'};
+    // جرّب الكلمة الأخيرة (وزنها 2^16) لو دلتا من مضاعفات 0x10000
+    for(var i=0;i<4;i++) bytes[adjustOff+i]=save[i];
+    if(st.algo===0x10 && (delta%0x10000)===0){
+      var lo=st.end-2, w=u16(bytes,lo), k=(delta/0x10000)>>>0;
+      bytes[lo]=(w+k)&0xFF; bytes[lo+1]=((w+k)>>>8)&0xFF;
+      res=verifyOne(bytes,st);
+      if(res.ok) return {ok:true, how:'last word'};
+      bytes[lo]=w&0xFF; bytes[lo+1]=(w>>>8)&0xFF;
+    }
+    for(var j=0;j<4;j++) bytes[adjustOff+j]=save[j];
+    return {ok:false, why:'مش قادر أحسب التصحيح'};
+  }
+  function fixCrc(bytes,st,holeOff){
+    var len=st.end-st.start;
+    var target=((~st.expected)>>>0);
+    var save=[bytes[holeOff],bytes[holeOff+1],bytes[holeOff+2],bytes[holeOff+3]];
+    function withHole(v){
+      bytes[holeOff]=v&0xFF; bytes[holeOff+1]=(v>>>8)&0xFF; bytes[holeOff+2]=(v>>>16)&0xFF; bytes[holeOff+3]=(v>>>24)&0xFF;
+      return crc32(bytes,st.start,len,st.seed);
+    }
+    var base=withHole(0);
+    if(base===target){ return {ok:true, how:'hole already zero'}; }
+    var cols=[];
+    for(var i=0;i<32;i++) cols.push((withHole((1<<i)>>>0)^base)>>>0);
+    var rhs=(target^base)>>>0, rows=[];
+    for(var j=0;j<32;j++){
+      var c=0;
+      for(var i2=0;i2<32;i2++) if((cols[i2]>>>j)&1) c=(c|(1<<i2))>>>0;
+      rows.push({c:c, r:(rhs>>>j)&1});
+    }
+    var pivRow=[], used=[];
+    for(var col=0;col<32;col++){
+      var pr=-1;
+      for(var r=0;r<32;r++) if(!used[r]&&((rows[r].c>>>col)&1)){ pr=r; break; }
+      if(pr<0) continue;
+      used[pr]=1; pivRow.push({row:pr,col:col});
+      for(var r2=0;r2<32;r2++) if(r2!==pr&&((rows[r2].c>>>col)&1)){ rows[r2].c=(rows[r2].c^rows[pr].c)>>>0; rows[r2].r^=rows[pr].r; }
+    }
+    var x=0;
+    pivRow.forEach(function(p){ if(rows[p.row].r) x=(x|(1<<p.col))>>>0; });
+    if(withHole(x)===target) return {ok:true, how:'GF(2)'};
+    for(var k=0;k<4;k++) bytes[holeOff+k]=save[k];
+    return {ok:false, why:'حل GF(2) مش متسق'};
+  }
+  function fix(bytes){
+    var sc=scan(bytes), done=[], failed=[];
+    sc.rows.forEach(function(r){
+      if(r.ok) return;
+      var st=r.st, holeOff=null;
+      if(st.algo===0){
+        holeOff=r.blk.adjustOff;
+        if(holeOff<st.start||holeOff+4>st.end) holeOff=st.end-4;
+      }
+      var res=(st.algo===0)?fixCrc(bytes,st,holeOff):fixSum(bytes,st,r.blk.adjustOff);
+      if(res.ok) done.push({id:st.blockId, algo:algoName(st.algo), how:res.how});
+      else failed.push({id:st.blockId, algo:algoName(st.algo), why:res.why||'فشل'});
+    });
+    return {done:done, failed:failed, rows:scan(bytes).rows};
+  }
+  return {scan:scan, fix:fix, verifyOne:verifyOne, algoName:algoName, find:find};
+})();
+/* ---- الواجهة ---- */
+function medcRows(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],rows:[]}; } }
+function renderMedc(){
+  var card=$('#medcCard'); if(!card) return;
+  if(!state.bytes){ card.style.display='none'; return; }
+  var sc=medcRows();
+  if(!sc.blocks.length){ card.style.display='none'; return; }
+  card.style.display='';
+  var okAll=sc.rows.every(function(r){return r.ok;}), bad=sc.rows.filter(function(r){return !r.ok;}).length;
+  var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات MEDC17</b>'+
+    '<div class="dim" id="medcSum" style="font-size:12px;margin-top:2px">'+sc.blocks.length+' بلوك · '+sc.rows.length+' بنية · '+
+    (okAll?'كله سليم':(bad+' مش مطابق'))+'</div></div>'+
+    '<button class="btn" id="btnMedcFix" type="button"'+(okAll?' disabled':'')+'>صحّح البصمات</button></div>';
+  h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
+     '<tr><th>البلوك</th><th>النوع</th><th>الخوارزمية</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
+  sc.rows.forEach(function(r){
+    var st=r.st;
+    h+='<tr><td class="mono">0x'+hex(r.blk.bs,5).toUpperCase()+(r.blk.sw?'<span class="medcSw"> · '+esc(r.blk.sw)+'</span>':'')+'</td>'+
+       '<td class="medcType">'+(r.blk.cls===0x80?'تطبيق':'معايرة')+'</td>'+
+       '<td class="mono">'+MEDC17.algoName(st.algo)+'</td>'+
+       '<td class="mono dim medcRange">0x'+hex(st.start,5).toUpperCase()+'–0x'+hex(st.end,5).toUpperCase()+'</td>'+
+       '<td class="mono">0x'+hex(st.expected,8).toUpperCase()+'</td>'+
+       '<td class="mono">'+(r.calc===null?'—':'0x'+hex(r.calc,8).toUpperCase())+'</td>'+
+       '<td>'+(r.ok?'<span class="ok">سليم</span>':'<span class="bad">مش مطابق</span>')+'</td></tr>';
+  });
+  h+='</table></div>';
+  h+='<div class="note" id="medcMsg" style="margin-top:8px">التصحيح بيحسب الأرقام رياضيًا (مجاميع حسابية، وCRC32 بحل GF(2)) — من غير تخمين. '+
+     'اتساق البصمة ≠ إن الملف آمن على العربية.</div>';
+  card.innerHTML=h;
+  var fx=$('#btnMedcFix');
+  if(fx) fx.onclick=function(){
+    var res=MEDC17.fix(state.bytes);
+    var m=$('#medcMsg');
+    if(m) m.innerHTML=(res.failed.length?('<span class="bad">فشل تصحيح '+res.failed.length+' بنية</span> — ') :
+      '<span class="ok">اتصلحت '+res.done.length+' بنية</span> — ')+
+      'الطريقة: '+res.done.map(function(d){return d.algo+' ('+d.how+')';}).join(' · ')+
+      '<br>راجع البصمات تاني، والملف الناتج للمراجعة على البنش.';
+    renderMedc();
+    if(typeof renderDiff==='function') renderDiff();
+    if(typeof refreshChecksumOnly==='function') refreshChecksumOnly();
+  };
+}
+
+/* ---- ربط MEDC17: تحديث البطاقة + مسار الحفظ ---- */
+function medcSave(){
+  var work=Uint8Array.from(state.bytes);
+  var res=MEDC17.fix(work);
+  var lines=[], bad=0;
+  lines.push('بصمات MEDC17 — تصحيح: '+(res.done.length)+' · فشل: '+res.failed.length);
+  res.rows.forEach(function(r){
+    if(!r.ok) bad++;
+    lines.push((r.ok?'OK  ':'BAD ')+MEDC17.algoName(r.st.algo)+
+      '  مخزون=0x'+hex(r.st.expected,8).toUpperCase()+
+      '  محسوب='+(r.calc===null?'—':'0x'+hex(r.calc,8).toUpperCase())+
+      '  مدى 0x'+hex(r.st.start,5).toUpperCase()+'-0x'+hex(r.st.end,5).toUpperCase());
+  });
+  res.done.forEach(function(d){ lines.push('اتصلحت: '+d.algo+' ('+d.how+')'); });
+  res.failed.forEach(function(d){ lines.push('فشلت: '+d.algo+' — '+d.why); });
+  $('#saveLog').textContent=lines.join('\n');
+  $('#saveCard').style.display='';
+  if(bad>0){
+    $('#saveMsg').innerHTML='<span class="bad">فيه '+(bad)+' بنية بصمة مش متسقة — مش هينزل ملف.</span> الملف ده مش هيتقبل في الـECU.';
+    return;
+  }
+  var name=state.name.replace(/\.(bin|ori|hex)$/i,'');
+  var outName=name+'_bench-review.bin';
+  var blob=new Blob([work],{type:'application/octet-stream'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=outName; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  for(var i=0;i<work.length;i++) if(work[i]!==state.bytes[i]) state.bytes[i]=work[i];
+  try{ updateDirty(); }catch(e){}
+  $('#saveMsg').innerHTML='<span class="ok">نزل الملف: '+esc(outName)+'</span> — بصمات MEDC17 متسقة. '+
+    'ده ملف للمراجعة على البنش، واتساق البصمة مش دليل إن الملف آمن على العربية.';
+}
+(function(){
+  var _ud=updateDirty;
+  updateDirty=function(){ var r=_ud.apply(this,arguments); try{ renderMedc(); }catch(e){} return r; };
+  var _us=updateSaveState;
+  updateSaveState=function(){
+    var r=_us.apply(this,arguments);
+    try{
+      var me7ok=!!(state.plan&&state.plan.crcBlocks&&state.plan.crcBlocks.length&&state.plan.mainProgram);
+      if(state.bytes&&!me7ok){
+        var sc=MEDC17.scan(state.bytes);
+        if(sc.blocks.length&&sc.rows.length){
+          var knownAlgos=sc.rows.every(function(x){return x.st.algo===0||x.st.algo===1||x.st.algo===0x10;});
+          var allow=(!!state.defImg||!!state.allowUnknown)&&knownAlgos;
+          $('#btnSave').disabled=!allow; $('#btnSaveHome').disabled=!allow;
+          if($('#btnTuneSave')) $('#btnTuneSave').disabled=!allow;
+          if(!allow&&$('#saveMsg')) $('#saveMsg').innerHTML='<span class="warn">بصمات MEDC17 اتكشفت، بس الحفظ مقفول.</span> '+
+            (knownAlgos?'فعّل «اسمح بتعديل وحفظ ملف مش متعرف عليه» في تاب متقدم.':'فيه خوارزمية بصمة مش معروفة.');
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+  var _sv=$('#btnSave').onclick;
+  $('#btnSave').onclick=function(){
+    if(!state.bytes) return;
+    try{
+      var me7ok=!!(state.plan&&state.plan.crcBlocks&&state.plan.crcBlocks.length&&state.plan.mainProgram);
+      var sc=MEDC17.scan(state.bytes);
+      if(sc.blocks.length&&!me7ok) return medcSave();
+    }catch(e){}
+    return _sv.apply(this,arguments);
+  };
+})();
+
+window.__dtx={updateDirty:updateDirty, MEDC17:MEDC17, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
