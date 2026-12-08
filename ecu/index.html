@@ -533,6 +533,15 @@ body.clientmode #clientBar{display:flex!important}
       <p class="note" style="margin:6px 0 0">الجدول بيقول لكل ملف: العائلة والنسخة لو عرفناها، حالة البصمة، وهل هو مطابق لملف في مكتبة الأصول وأنهي فئة — واللي مش قادرين نحدده بيتكتب صريح.</p>
       <div id="batchOut" style="margin-top:10px"></div>
     </div>
+    <div class="card advonly" id="certCard">
+      <h2>شهادة الملف — صفحة واحدة</h2>
+      <div class="row">
+        <button class="btn pri" id="certBtn">اطبع الشهادة</button>
+        <button class="btn" id="certDlBtn">نزّل الشهادة</button>
+      </div>
+      <p class="note" style="margin:6px 0 0">صفحة واحدة للملف المفتوح: اسمه وحجمه وsha256، العائلة والنسخة، حكم مكتبة البصمات وفئته، كل فحص بصمة بالخانة المخزّنة والمحسوبة، مصدر تعريف الخرايط وعدده، التعديلات، وسطر صريح باللي الشهادة مش بتقوله.</p>
+      <div class="note" id="certOut" style="margin-top:6px"></div>
+    </div>
     <div class="card advonly" id="cmpCard">
       <h2>وضع المقارنة — أصلي مقابل معدّل</h2>
       <div class="row">
@@ -791,7 +800,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.10.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.11.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2367,7 +2376,8 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.10.2';
+var APP_VERSION='3.11.0';
+var DTX_LIB_COUNTS={"n":7201,"c1":3862,"c2":5,"c3":3334};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -5614,14 +5624,18 @@ function stockCoverage(){
 }
 
 function stockCoverLine(){
-  if(typeof LIBIDX==='undefined') return '';
-  if(LIBIDX.state!=='ready'){
-    if(LIBIDX.state==='idle'||LIBIDX.state==='loading'){ libEnsure().then(function(){ try{ renderDefCountLine(); }catch(e){} }).catch(function(){}); }
-    return ' · <span class="dim">مكتبة بصمات: لسه مش متحمّلة</span>';
+  var c=null, live=false;
+  if(typeof LIBIDX!=='undefined' && LIBIDX.state==='ready' && LIBIDX.map && LIBIDX.map.forEach){
+    var n=0,a=0,b=0,d=0;
+    LIBIDX.map.forEach(function(v){ n++; if(v.cls===1)a++; else if(v.cls===2)b++; else d++; });
+    c={n:n,c1:a,c2:b,c3:d}; live=true;
+  } else if(typeof DTX_LIB_COUNTS!=='undefined' && DTX_LIB_COUNTS && DTX_LIB_COUNTS.n){
+    c=DTX_LIB_COUNTS;
   }
-  var n=0,c1=0,c2=0,c3=0;
-  LIBIDX.map.forEach(function(v){ n++; if(v.cls===1)c1++; else if(v.cls===2)c2++; else c3++; });
-  return ' · <span class="dim">مكتبة بصمات: <b>'+n+'</b> بصمة · مُعلَّم كملف أصلي: <b>'+c1+'</b> · مبني في المشروع: <b>'+c2+'</b> · مجهول المصدر: <b>'+c3+'</b></span>';
+  if(!c) return '';
+  var t='مكتبة بصمات: <b>'+c.n+'</b> بصمة · مُعلَّم كملف أصلي: <b>'+c.c1+'</b> · مبني في المشروع: <b>'+c.c2+'</b> · مجهول المصدر: <b>'+c.c3+'</b>';
+  var note=live?'أرقام الفهرس اللي اتحمّل دلوقتي':'أرقام الفهرس المشحون مع الملف — بتتأكد لما الفهرس يتحمّل';
+  return ' · <span class="dim" title="'+note+'">'+t+'</span>';
 }
 
 function stockStatus(){
@@ -6197,6 +6211,107 @@ function bWire(){
   window.__dtx.batch={rows:function(){return BATCH;},csv:bCsvText,run:bWire};
 }
 bWire();
+/* ===== شهادة فحص ملف — صفحة واحدة ===== */
+function certData(){
+  if(!state.bytes||!state.bytes.length) return null;
+  var d=state.bytes, sha=bSha(d);
+  var id=bIdent(d), lv=libVerdict(sha), ck=bCheck(d);
+  var diff=0, shaOrig='';
+  if(state.orig){ shaOrig=bSha(state.orig); for(var i=0;i<d.length;i++) if(d[i]!==state.orig[i]) diff++; }
+  var rows=[];
+  try{
+    if(typeof window.MS43!=='undefined'){ var m=window.MS43.identify(d); if(m&&(m.supported||m.sw)){ var v=window.MS43.verify(d)||{}; (v.checks||[]).forEach(function(c){
+      var st=(c.computed==null)?'مش معروف':((c.stored===c.computed)?'مطابق':'مش مطابق');
+      rows.push({n:c.name, at:(c.at!=null?('0x'+c.at.toString(16).toUpperCase()):''), stored:(c.stored==null?'':('0x'+(c.stored>>>0).toString(16).toUpperCase())), calc:(c.computed==null?'':('0x'+(c.computed>>>0).toString(16).toUpperCase())), st:st, note:c.note||''});
+    }); } }
+  }catch(e){}
+  if(!rows.length){ try{ var e2=window.ECU.identify(d); if(e2&&e2.supported){ var p=window.ECU.discover(d), vv=window.ECU.verify(d,p)||{}; (vv.stages||[]).forEach(function(s){
+      rows.push({n:(s.name||s.kind||'مرحلة'), at:'', stored:'', calc:'', st:(s.ok===false?'مش مطابق':(s.ok===true?'مطابق':'مش معروف')), note:''});
+  }); } }catch(e){} }
+  if(!rows.length){ try{ var sc=window.MEDC17.scan(d); if(sc&&sc.rows){ sc.rows.forEach(function(r){
+      rows.push({n:(r.st&&r.st.name)?r.st.name:'بنية', at:'', stored:(r.v.stored==null?'':('0x'+(r.v.stored>>>0).toString(16).toUpperCase())), calc:(r.v.calc==null?'':('0x'+(r.v.calc>>>0).toString(16).toUpperCase())), st:(r.v.ok===false?'مش مطابق':(r.v.ok===true?'مطابق':'مش معروف')), note:r.v.why||''});
+  }); } }catch(e){} }
+  var defSrc='مفيش تعريف محمّل', defTxt='', mapN=0;
+  if(state.defImg){ defSrc=(state.defImg.label||state.defImg.key||'تعريف');
+    try{ var bb=defBadge(); defTxt=(bb&&bb.txt)||''; }catch(e){ defTxt=''; }
+    try{ mapN=(state.defImg.maps||[]).length; }catch(e){} }
+  var unk=[];
+  if(id.fam==='مش معروف') unk.push('العائلة والنسخة — مفيش بصمة عائلة على الملف');
+  if(ck.ok===null) unk.push('البصمة — مفيش طريقة تحقق معروفة لهذا الملف');
+  if(lv.s!=='yes') unk.push('مطابقة المكتبة — '+(lv.txt||'مش متحقق'));
+  if(!state.defImg) unk.push('تعريف الخرايط — مفيش تعريف، فالخرايط مش معروفة');
+  else if(defTxt&&defTxt.indexOf('متحقق 100%')<0) unk.push('دقة تعريف الخرايط — '+defTxt);
+  return {name:state.name||'ecu.bin', size:d.length, sha:sha, shaOrig:shaOrig, diff:diff, edits:(state.undo||[]).length,
+          fam:id.fam, sw:id.sw, how:id.how, lib:lv.txt, libS:lv.s, ck:ck.txt, ckOk:ck.ok, rows:rows,
+          defSrc:defSrc, defBadge:defTxt, mapN:mapN, unk:unk};
+}
+function certHtml(){
+  var c=certData(); if(!c) return '';
+  var e=function(v){ return esc(String(v==null?'':v)); };
+  var when=new Date().toLocaleString('ar-EG');
+  var ver=(typeof APP_VERSION!=='undefined')?APP_VERSION:'';
+  var H=[];
+  H.push('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة فحص — '+e(c.name)+'</title>');
+  H.push('<style>@page{size:A4;margin:12mm}body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:11.5px;color:#111;margin:0;padding:10px;line-height:1.6}');
+  H.push('h1{font-size:17px;margin:0 0 2px}h2{font-size:12.5px;margin:12px 0 4px;border-bottom:1px solid #bbb;padding-bottom:2px}.sub{color:#555;font-size:10.5px;margin-bottom:8px}');
+  H.push('table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #ccc;padding:3px 5px;vertical-align:top;word-break:break-word;font-size:10.5px}th{background:#f0f0f0;text-align:right}');
+  H.push('.mono{font-family:ui-monospace,Consolas,monospace;font-size:9.5px}.ok{color:#0a6b2a;font-weight:700}.bad{color:#a01414;font-weight:700}.warn{color:#8a5a00;font-weight:700}');
+  H.push('.claim{margin-top:10px;border:1px solid #999;background:#fafafa;padding:6px 8px;font-size:10px}.foot{margin-top:8px;color:#666;font-size:9.5px}</style></head><body>');
+  H.push('<h1>شهادة فحص ملف — bench review</h1><div class="sub">ENG:Datrix · إصدار '+e(ver)+' · اتولدت على الجهاز: '+e(when)+' · مفيش أي حاجة اترسلت للنت</div>');
+  H.push('<h2>الملف</h2><table><tr><th style="width:26%">الاسم</th><td>'+e(c.name)+'</td></tr>');
+  H.push('<tr><th>الحجم</th><td class="mono">'+c.size+' بايت</td></tr>');
+  H.push('<tr><th>sha256 (النسخة الحالية)</th><td class="mono" dir="ltr" style="text-align:left">'+e(c.sha)+'</td></tr>');
+  if(c.shaOrig&&c.shaOrig!==c.sha) H.push('<tr><th>sha256 (اللي اتفتح)</th><td class="mono" dir="ltr" style="text-align:left">'+e(c.shaOrig)+'</td></tr>');
+  H.push('<tr><th>العائلة والنسخة</th><td>'+e(c.fam)+(c.sw?(' · '+e(c.sw)):'')+(c.how?(' <span style="color:#555">('+e(c.how)+')</span>'):'')+'</td></tr>');
+  H.push('<tr><th>حكم مكتبة البصمات</th><td>'+e(c.lib||'مش متحقق')+'</td></tr></table>');
+  H.push('<h2>فحوص البصمة</h2>');
+  if(!c.rows.length){ H.push('<div class="warn">مفيش فحص بصمة اتحسب لهذا الملف.</div>'); }
+  else{
+    H.push('<table><tr><th style="width:30%">الفحص</th><th style="width:14%">الخانة</th><th style="width:19%">المخزّن</th><th style="width:19%">المحسوب</th><th style="width:18%">الحكم</th></tr>');
+    c.rows.forEach(function(r){
+      var cls=(r.st==='مطابق')?'ok':(r.st==='مش مطابق'?'bad':'warn');
+      H.push('<tr><td>'+e(r.n)+(r.note?('<div style="color:#666;font-size:9px">'+e(r.note)+'</div>'):'')+'</td><td class="mono">'+e(r.at)+'</td><td class="mono">'+e(r.stored)+'</td><td class="mono">'+e(r.calc)+'</td><td class="'+cls+'">'+e(r.st)+'</td></tr>');
+    });
+    H.push('</table>');
+  }
+  H.push('<h2>تعريف الخرايط</h2><table><tr><th style="width:26%">المصدر</th><td>'+e(c.defSrc)+(c.defBadge?(' · '+e(c.defBadge)):'')+'</td></tr>');
+  H.push('<tr><th>عدد الخرايط/المناطق</th><td class="mono">'+(c.mapN||0)+'</td></tr></table>');
+  H.push('<h2>التعديل</h2><table><tr><th style="width:26%">عمليات في السجل</th><td>'+c.edits+'</td></tr>');
+  H.push('<tr><th>بايتات مختلفة عن اللي اتفتح</th><td>'+c.diff+'</td></tr>');
+  H.push('<tr><th>الحالة</th><td>'+(c.diff?(c.diff+' بايت اتغيرت — النسخة دي معدّلة'):'زي ما اتفتح بالحرف')+'</td></tr></table>');
+  H.push('<h2>اللي الشهادة مش بتحدده</h2>');
+  if(!c.unk.length) H.push('<div>كل حاجة فوق اتحددت.</div>');
+  else{ H.push('<ul style="margin:4px 0 0;padding-inline-start:18px">'); c.unk.forEach(function(u){ H.push('<li>'+e(u)+'</li>'); }); H.push('</ul>'); }
+  H.push('<div class="claim"><b>الشهادة دي بتقول إيه وبتقول مش إيه:</b> بتقول إن البصمات اللي فوق اتحسبت على الملف ده بنفس الخوارزميات اللي في البرنامج، وبتقول تعريف الخرايط جه منين وفئته. <b>مش بتقول إن الملف آمن للفلاش</b>، ومش بتدعي أي قدرة أو عزم، ومفيهاش أي رأي في الانبعاثات. أي ملف بيتحفظ من البرنامج اسمه <span class="mono">&lt;الأصلي&gt;_bench-review.bin</span> ومحتاج مراجعة على بنش قبل أي استخدام على عربية.</div>');
+  H.push('<div class="foot">ENG:Datrix · '+e(ver)+' · الشهادة دي اتولدت على الجهاز من غير أي إرسال للنت. الحكم فوق اتحسب على نفس البصمة المكتوبة في الجدول.</div>');
+  H.push('</body></html>');
+  return H.join('');
+}
+function certOpen(){
+  var h=certHtml(); if(!h){ certNote('افتح ملف الأول.'); return ''; }
+  var w=null; try{ w=window.open('','_blank'); }catch(e){}
+  if(w&&w.document){ w.document.open(); w.document.write(h); w.document.close(); try{ w.focus(); setTimeout(function(){ try{ w.print(); }catch(e){} },350); }catch(e){} certNote('اتفتحت الشهادة في تاب جديد — اطبع أو احفظ PDF من هناك.'); }
+  else certNote('المتصفح منع فتح تاب جديد. استخدم «نزّل الشهادة» بدل الطباعة.');
+  return h;
+}
+function certDownload(){
+  var h=certHtml(); if(!h){ certNote('افتح ملف الأول.'); return; }
+  try{ var bl=new Blob([h],{type:'text/html;charset=utf-8'}); var a=document.createElement('a');
+    a.href=URL.createObjectURL(bl); a.download='datrix-cert-'+(state.name||'ecu').replace(/\.[^.]+$/,'')+'.html';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+    certNote('اتنزلت الشهادة كملف HTML — تفتحها في أي متصفح وتطبعها PDF.');
+  }catch(e){ certNote('المتصفح مش سامح بالتنزيل.'); }
+}
+function certNote(t){ var el=$('#certOut'); if(el) el.textContent=t; }
+function certWire(){
+  var b=$('#certBtn'); if(!b){ setTimeout(certWire,40); return; }
+  if(b.__w) return; b.__w=1;
+  b.onclick=certOpen;
+  var d=$('#certDlBtn'); if(d) d.onclick=certDownload;
+  (function hook(){ if(window.__dtx){ window.__dtx.cert={data:certData, html:certHtml, open:certOpen, download:certDownload}; } else { setTimeout(hook,40); } })();
+}
+certWire();
+
 })();
 /* ================= وضع المقارنة: أصلي مقابل معدّل ================= */
 function C$(q){ return document.querySelector(q); }
@@ -6396,7 +6511,10 @@ function libEnsure(){
         var stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
         bytes=new Uint8Array(await new Response(stream).arrayBuffer());
       }
-      return libUse(JSON.parse(new TextDecoder().decode(bytes)));
+      var _m=libUse(JSON.parse(new TextDecoder().decode(bytes)));
+      try{ if(typeof renderDefCountLine==='function') renderDefCountLine(); }catch(e){}
+      try{ if(typeof updateH1Sub==='function') updateH1Sub(); }catch(e){}
+      return _m;
     }catch(e){
       LIBIDX.state='error'; LIBIDX.err=String(e&&e.message||e); LIBIDX.pending=null; throw e;
     }
