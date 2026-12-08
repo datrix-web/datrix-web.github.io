@@ -466,6 +466,14 @@ tr.liveok td{background:#0d2114}
         <span class="dim" id="cmpInfo">الملف المفتوح دلوقتي هو الأساس</span>
       </div>
       <div id="cmpOut" style="margin-top:10px"></div>
+      <h2 style="margin-top:18px">قارن 3 ملفات</h2>
+      <div class="row">
+        <label class="file" style="background:#30363d">الأساس<input type="file" id="cmp3a" accept=".bin,.ori,.hex,.BIN"></label>
+        <label class="file" style="background:#30363d">التاني<input type="file" id="cmp3b" accept=".bin,.ori,.hex,.BIN"></label>
+        <label class="file" style="background:#30363d">التالت<input type="file" id="cmp3c" accept=".bin,.ori,.hex,.BIN"></label>
+      </div>
+      <div class="note" style="margin-top:6px">بيشتغل مع أي ملف، وبيرتّب الخرايط اللي فيها اختلاف. الخلايا المتغيّرة بتتلوّن.</div>
+      <div id="cmp3Out" style="margin-top:10px"></div>
     </div>
     <div class="card advonly" id="diffCard" style="display:none">
       <h2>إيه اللي اتغيّر بالظبط</h2>
@@ -666,7 +674,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.7.3</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.8.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1807,7 +1815,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.7.3';
+var APP_VERSION='1.8.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3724,6 +3732,100 @@ function libAddCurrent(){
 }
 window.__afterLoad=function(){ try{ libAddCurrent(); }catch(e){} };
 renderLib();
+
+/* ================= مقارنة 3 ملفات ================= */
+var CMP3={f:[null,null,null]};
+function cmp3Read(idx,input){
+  var f=input.files&&input.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    CMP3.f[idx]={name:f.name,bytes:new Uint8Array(r.result)};
+    cmp3Render();
+  };
+  r.readAsArrayBuffer(f);
+}
+function cmp3ByteDiff(a,b){
+  var n=Math.min(a.length,b.length), c=0;
+  for(var i=0;i<n;i++) if(a[i]!==b[i]) c++;
+  return c;
+}
+function cmp3Render(){
+  var out=$('#cmp3Out'); if(!out) return;
+  var base=CMP3.f[0], f2=CMP3.f[1], f3=CMP3.f[2];
+  if(!base){ out.innerHTML='<div class="note">اختار الملف الأول (الأساس) الأول.</div>'; return; }
+  var h='<div class="note" style="margin-bottom:8px">';
+  h+='الأساس: <b>'+esc(base.name)+'</b> ('+sizeTxt(base.bytes.length)+')';
+  if(f2) h+=' · التاني: '+esc(f2.name)+' — <b>'+cmp3ByteDiff(base.bytes,f2.bytes)+'</b> بايت مختلف';
+  if(f3) h+=' · التالت: '+esc(f3.name)+' — <b>'+cmp3ByteDiff(base.bytes,f3.bytes)+'</b> بايت مختلف';
+  h+='</div>';
+  var im=state.defImg;
+  if(!im){
+    out.innerHTML=h+'<div class="note">مفيش تعريف خرايط للملف المفتوح، فالمقارنة بالبايت بس. افتح ملف من عيلة متحققة الأول لو عايز المقارنة بالخرايط.</div>';
+    return;
+  }
+  var rows=[], seen={};
+  im.maps.forEach(function(raw){
+    var m=defObj(raw); if(!m.id) return;
+    var k=m.addr+'|'+(m.rows*m.cols)+'|'+(m.bits||8);
+    if(seen[k]) return; seen[k]=1;
+    var st=m.bits===8?1:2, c2=0, c3=0;
+    for(var i=0;i<m.rows*m.cols;i++){
+      var off=m.addr+i*st; if(off+st>base.bytes.length) break;
+      var same2=true, same3=true;
+      if(f2&&off+st<=f2.bytes.length){ for(var j=0;j<st;j++) if(base.bytes[off+j]!==f2.bytes[off+j]){ same2=false; break; } }
+      if(f3&&off+st<=f3.bytes.length){ for(var j3=0;j3<st;j3++) if(base.bytes[off+j3]!==f3.bytes[off+j3]){ same3=false; break; } }
+      if(!same2) c2++;
+      if(!same3) c3++;
+    }
+    if(c2||c3) rows.push({m:m,c2:c2,c3:c3});
+  });
+  rows.sort(function(a,b){ return (b.c2+b.c3)-(a.c2+a.c3); });
+  h+='<div class="note" style="margin-bottom:6px">الخرايط اللي فيها اختلاف: <b>'+rows.length+'</b>'+(rows.length?' — دوس «اعرض» تشوف الخلايا المتغيّرة ملوّنة.':'')+'</div>';
+  if(rows.length){
+    h+='<div class="mapwrap" style="max-height:340px"><table><tr><th>الخريطة</th><th>بتتحكم في إيه</th><th>التاني</th><th>التالت</th><th></th></tr>';
+    rows.forEach(function(r,i){
+      var e=expOf(r.m);
+      h+='<tr><td class="mono">'+esc(r.m.id)+'</td><td class="dim">'+esc(e.known?e.what:'مش معروف')+
+         '</td><td>'+r.c2+' من '+(r.m.rows*r.m.cols)+'</td><td>'+(f3?(r.c3+' من '+(r.m.rows*r.m.cols)):'-')+
+         '</td><td><button class="btn" data-c3="'+i+'" style="padding:4px 10px">اعرض</button></td></tr>';
+    });
+    h+='</table></div>';
+  }
+  h+='<div id="cmp3Grid" style="margin-top:10px"></div>';
+  out.innerHTML=h;
+  out.querySelectorAll('[data-c3]').forEach(function(b){
+    b.onclick=function(){ cmp3Grid(rows[parseInt(b.getAttribute('data-c3'),10)].m); };
+  });
+}
+function cmp3Grid(m){
+  var el=$('#cmp3Grid'); if(!el) return;
+  var base=CMP3.f[0], f2=CMP3.f[1], f3=CMP3.f[2];
+  var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), f=m.f||1, o=m.o||0;
+  var h='<div class="note" style="margin-bottom:6px"><b>'+esc(m.id)+'</b> — '+esc(expOf(m).known?expOf(m).what:'مش معروف')+
+    '<br>الألوان: <span style="background:#7a4a00;padding:0 6px">برتقالي</span> = مختلف في التاني · '+
+    '<span style="background:#14406b;padding:0 6px">أزرق</span> = مختلف في التالت · '+
+    '<span style="background:#6b1d1d;padding:0 6px">أحمر</span> = مختلف في الاتنين</div>';
+  h+='<div class="mapwrap" style="max-height:360px"><table>';
+  for(var r=0;r<m.rows;r++){
+    h+='<tr>';
+    for(var c=0;c<m.cols;c++){
+      var off=m.addr+(r*m.cols+c)*st;
+      var v=(off+st<=base.bytes.length)?valAt(base.bytes,off,order)*f+o:null;
+      var d2=false,d3=false;
+      if(f2&&off+st<=f2.bytes.length){ for(var j=0;j<st;j++) if(base.bytes[off+j]!==f2.bytes[off+j]){ d2=true; break; } }
+      if(f3&&off+st<=f3.bytes.length){ for(var j3=0;j3<st;j3++) if(base.bytes[off+j3]!==f3.bytes[off+j3]){ d3=true; break; } }
+      var bg=(d2&&d3)?'#6b1d1d':(d2?'#7a4a00':(d3?'#14406b':''));
+      h+='<td class="mono" style="'+(bg?'background:'+bg+';':'')+'padding:4px 6px;font-size:12px">'+(v===null?'-':v.toFixed(1))+'</td>';
+    }
+    h+='</tr>';
+  }
+  h+='</table></div>';
+  el.innerHTML=h;
+}
+['#cmp3a','#cmp3b','#cmp3c'].forEach(function(sel,idx){
+  var el=$(sel); if(!el) return;
+  el.onchange=function(){ cmp3Read(idx,this); };
+});
 
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
