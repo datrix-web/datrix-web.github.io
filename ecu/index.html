@@ -138,7 +138,7 @@ tr.liveok td{background:#0d2114}
   th,td{padding:6px 5px}
   label.file.big{display:block;text-align:center}
 }
-@media (max-width:430px){ #medcCard .medcRange,#medcCard .medcType,#medcCard .medcSw{display:none} #medcCard table{font-size:11px} #medcCard td,#medcCard th{padding:4px 2px} }
+@media (max-width:430px){ #medcCard .medcRange,#medcCard .medcType,#medcCard .medcSw,#ms43Card .medcRange,#ms43Card .medcType,#ms43Card .medcSw{display:none} #medcCard table,#ms43Card table{font-size:11px} #medcCard td,#medcCard th,#ms43Card td,#ms43Card th{padding:4px 2px} }
 </style>
 <style id="clientCss">
 body.clientmode nav button:not([data-p="home"]){display:none!important}
@@ -281,6 +281,8 @@ body.clientmode #clientBar{display:flex!important}
     </div>
 
     <div class="card" id="medcCard" style="display:none"></div>
+
+    <div class="card" id="ms43Card" style="display:none"></div>
 
     <div class="card" id="stage1Card" style="display:none">
       <div class="row" style="justify-content:space-between;align-items:center">
@@ -734,7 +736,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.7.5</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.7.6</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -746,6 +748,141 @@ body.clientmode #clientBar{display:flex!important}
 </main>
 
 <script>
+/* ------------------------------------------------------------------------
+ * MS43 checksum engine - port of ms43_checksum.py from emdzej/ms43-wiki.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2024 emdzej / ms4x community documentation contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ * --------------------------------------------------------------------- */
+(function (root) {
+  'use strict';
+  var FULL = 0x80000, CAL = 0x10000, CAL_BASE = 0x70000;
+  var CAL_ADD32_REGIONS = {
+    '430066': [[0x712CC, 0x7131C], [0x7EB94, 0x7EE16]],
+    '430069': [[0x712C6, 0x71316], [0x7EB94, 0x7EE16]]
+  };
+  var CAL_ADD32_INIT = 0xA5A5A5A5;
+  var TABLE = new Uint16Array(256);
+  for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = (c & 1) ? (c >> 1) ^ 0xA001 : c >> 1; TABLE[i] = c; }
+
+  function crc16(b, s, e, crc) { for (var p = s; p <= e; p++) crc = (crc >> 8) ^ TABLE[(crc ^ b[p]) & 0xFF]; return crc & 0xFFFF; }
+  function add32(b, s, e, acc) { for (var p = s; p < e - 1; p += 2) acc = (acc + (b[p] | b[p + 1] << 8)) >>> 0; return acc >>> 0; }
+  function u16(b, o) { return b[o] | b[o + 1] << 8; }
+  function u32(b, o) { return (u16(b, o) | u16(b, o + 2) << 16) >>> 0; }
+  function ecuToFile(lo, hi) { if (hi >= 0x9 && hi <= 0xE) hi -= 0x8; return ((hi << 16) | lo) >>> 0; }
+  function addrAt(b, o) { return ecuToFile(u16(b, o), u16(b, o + 2)); }
+  function tableRanges(b, o) { return [[addrAt(b, o), addrAt(b, o + 4)], [addrAt(b, o + 8), addrAt(b, o + 12)]]; }
+
+  function boot(b) {
+    var s = addrAt(b, 0x3C28), e = addrAt(b, 0x3C2C), seed = u16(b, 0x3FE6);
+    return { name: 'Boot', kind: 'crc16', at: 0x3C24, stored: u16(b, 0x3C24), computed: crc16(b, s, e, seed), seed: seed, ranges: [[s, e]] };
+  }
+  function inlineCrc(b, name, at, seedPtr, fallback) {
+    var lo = u16(b, seedPtr), hi = u16(b, seedPtr + 2), seedAddr;
+    if (lo === 0xFFFF && hi === 0xFFFF) { if (fallback == null) throw new Error(name + ': seed pointer empty'); seedAddr = fallback; }
+    else seedAddr = ecuToFile(lo, hi);
+    var seed = u16(b, seedAddr), count = u16(b, at + 2);
+    if (!(count > 0 && count < 16)) throw new Error(name + ': implausible region count ' + count);
+    var crc = seed, ranges = [];
+    for (var i = 0; i < count; i++) { var e = at + 4 + 8 * i, s = addrAt(b, e), t = addrAt(b, e + 4); ranges.push([s, t]); crc = crc16(b, s, t, crc); }
+    return { name: name, kind: 'crc16', at: at, stored: u16(b, at), computed: crc, seed: seed, ranges: ranges };
+  }
+  function addSum(b, name, at, init, ranges) {
+    var acc = init >>> 0;
+    for (var i = 0; i < ranges.length; i++) acc = add32(b, ranges[i][0], ranges[i][1], acc);
+    return { name: name, kind: 'add32', at: at, stored: u32(b, at), computed: acc >>> 0, init: init >>> 0, ranges: ranges };
+  }
+  function calSw(b) { var s = ''; for (var o = 0x70008; o < 0x7000E; o++) s += String.fromCharCode(b[o]); return s; }
+
+  function expand(bytes) {
+    if (bytes.length === FULL) return { buf: bytes, calOnly: false };
+    if (bytes.length === CAL) { var f = new Uint8Array(FULL); f.fill(0xFF); f.set(bytes, CAL_BASE); return { buf: f, calOnly: true }; }
+    return null;
+  }
+
+  // Identify an MS43 image: 512 KB full or 64 KB calibration, with the SW ident readable.
+  function identify(bytes) {
+    var ex = expand(bytes); if (!ex) return null;
+    var sw = calSw(ex.buf);
+    if (!/^4300\d\d$/.test(sw)) return null;
+    return { family: 'Siemens MS43', sw: sw, calOnly: ex.calOnly, size: bytes.length };
+  }
+
+  function verify(bytes) {
+    var ex = expand(bytes);
+    if (!ex) return { ok: false, error: 'size', checks: [] };
+    var b = ex.buf, checks = [], id = identify(bytes);
+    try {
+      if (!ex.calOnly) {
+        checks.push(boot(b));
+        checks.push(addSum(b, 'Boot block (add)', 0xBFF8, 0, [[0x8000, 0xBFF8]]));
+        checks.push(inlineCrc(b, 'Program', 0x6FDE0, 0x6ED42, null));
+        checks.push(inlineCrc(b, 'Calibration', 0x73FE0, 0x6ED9A, 0x7000C));
+        checks.push(addSum(b, 'Program (add)', 0x6FDAE, u32(b, 0x6FDB2), tableRanges(b, 0x6FDBE)));
+        checks.push(addSum(b, 'Calibration (add)', 0x72FFC, u32(b, 0x6FDB8), tableRanges(b, 0x6FDCE)));
+      } else {
+        var sw = calSw(b);
+        checks.push(inlineCrc(b, 'Calibration', 0x73FE0, 0x6ED9A, 0x7000C));
+        if (CAL_ADD32_REGIONS[sw]) {
+          var r = addSum(b, 'Calibration (add)', 0x72FFC, CAL_ADD32_INIT, CAL_ADD32_REGIONS[sw]);
+          r.note = 'regions from built-in ' + sw + ' table';
+          checks.push(r);
+        } else {
+          checks.push({ name: 'Calibration (add)', kind: 'add32', at: 0x72FFC, stored: u32(b, 0x72FFC), computed: null, ranges: [],
+            note: 'SW ' + sw + ' unknown; regions live in program @0x6FDCE' });
+        }
+      }
+    } catch (err) {
+      return { ok: false, error: String(err.message || err), checks: checks, id: id };
+    }
+    var bad = checks.filter(function (c) { return c.computed != null && c.stored !== c.computed; });
+    return { ok: bad.length === 0, checks: checks, bad: bad, id: id, calOnly: ex.calOnly };
+  }
+
+  // Rewrite the checksums in place (same order as the reference: add-32 first).
+  function fix(bytes) {
+    var ex = expand(bytes); if (!ex) return null;
+    var b = ex.buf, calOnly = ex.calOnly, sw = calSw(b);
+    function put16(o, v) { b[o] = v & 0xFF; b[o + 1] = (v >>> 8) & 0xFF; }
+    function put32(o, v) { put16(o, v & 0xFFFF); put16(o + 2, (v >>> 16) & 0xFFFF); }
+    if (!calOnly) {
+      put32(0xBFF8, addSum(b, 'x', 0xBFF8, 0, [[0x8000, 0xBFF8]]).computed);
+      put32(0x6FDAE, addSum(b, 'x', 0x6FDAE, u32(b, 0x6FDB2), tableRanges(b, 0x6FDBE)).computed);
+      put32(0x72FFC, addSum(b, 'x', 0x72FFC, u32(b, 0x6FDB8), tableRanges(b, 0x6FDCE)).computed);
+      put16(0x3C24, boot(b).computed);
+      put16(0x6FDE0, inlineCrc(b, 'Program', 0x6FDE0, 0x6ED42, null).computed);
+      put16(0x73FE0, inlineCrc(b, 'Calibration', 0x73FE0, 0x6ED9A, 0x7000C).computed);
+      return b;
+    }
+    if (CAL_ADD32_REGIONS[sw]) put32(0x72FFC, addSum(b, 'x', 0x72FFC, CAL_ADD32_INIT, CAL_ADD32_REGIONS[sw]).computed);
+    put16(0x73FE0, inlineCrc(b, 'Calibration', 0x73FE0, 0x6ED9A, 0x7000C).computed);
+    return b.subarray(CAL_BASE, CAL_BASE + CAL);
+  }
+
+  root.MS43 = { identify: identify, verify: verify, fix: fix, CREDIT: 'MS43 checksum engine ported from emdzej/ms43-wiki (MIT License, Copyright (c) 2024 emdzej / ms4x community documentation contributors)' };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.MS43;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
 /* ===== ENGINE (inlined at build time) ===== */
 'use strict';
 /* Datrix ECU engine: Bosch ME7.x (VAG) binary analysis, checksum verify/fix.
@@ -2087,7 +2224,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.7.5';
+var APP_VERSION='3.7.6';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4842,7 +4979,7 @@ function medcSave(){
 }
 (function(){
   var _ud=updateDirty;
-  updateDirty=function(){ var r=_ud.apply(this,arguments); try{ renderMedc(); updateH1Sub(); }catch(e){} return r; };
+  updateDirty=function(){ var r=_ud.apply(this,arguments); try{ renderMedc(); renderMs43(); updateH1Sub(); }catch(e){} return r; };
   var _us=updateSaveState;
   updateSaveState=function(){
     var r=_us.apply(this,arguments);
@@ -4925,7 +5062,8 @@ var VERIFIED_FAM={
  'EDC17CP04': {name:'EDC17CP04', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
  'EDC17CP06': {name:'EDC17CP06', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
  'EDC17C49':  {name:'EDC17C49', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
- 'EDC17CP52': {name:'EDC17CP52', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'}
+ 'EDC17CP52': {name:'EDC17CP52', files:105, structs:688, wrong:13, inv:13, src:'KAT-Dumps — 105 ملف: CP02 · CP04 · CP06 · CP14 · CP20 · C49 · CP52', what:'نفس المجموعة المقاسة (105 ملف / 688 بنية / 13 تحت التحقيق)'},
+ 'MS43':{name:'Siemens MS43', files:26, structs:144, wrong:0, inv:0, src:'emdzej/ms43-wiki — محرّك MIT · الملفات: ms4x-net/ms43 + أرشيف KAT', what:'26 ملف حقيقي: 23 صورة كاملة 512 كيلو (6 فحوص) و3 ملفات معايرة 64 كيلو (فحصين) = 144 فحص، صفر اختلاف'},
  /* ME7.5.10: 8 ملفات / 58 بنية / صفر اختلاف — مرشّح ومش في القائمة، لأن 8 ملفات مش أساس كفاية
     نقول عليه «متحقق» للمستخدم. لما العدد يكبر بنضمّه. */
 };
@@ -5246,6 +5384,8 @@ function ecuIdentity(){
         return id;
       }
     }
+    if(state.bytes){ var m43=null; try{ m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){}
+      if(m43) return {kind:'ms43', sw:m43.sw, calOnly:m43.calOnly, size:m43.size}; }
     if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
     if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
   }catch(e){}
@@ -5262,6 +5402,8 @@ function updateH1Sub(){
     txt=(en?'Bosch container':'حاوية Bosch')+' · SW '+(id.sw||'—')+
         (id.ds?' · DS '+id.ds:'')+' · '+famTxt+(anTxt?' · '+anTxt:'')+' · '+fmtMB(id.size)+' · '+
         (en?(id.blocks+' blocks / '+id.structs+' structs'):((id.blocks+(id.dataBlocks||0))+' بلوك / '+id.structs+' بنية'));
+  }else if(id.kind==='ms43'){
+    txt='Siemens MS43 · SW '+id.sw+' · '+(id.calOnly?'معايرة 64 كيلو':'صورة كاملة 512 كيلو');
   }else if(id.kind==='me7'){
     var fam=(state.defImg&&state.defImg.fam)?state.defImg.fam:(en?'Bosch ME7':'Bosch ME7');
     txt=fam+' · '+id.part+' '+id.sw;
@@ -5344,6 +5486,76 @@ function stockStatus(){
   return {s:'unknown',sha:h,txt:'مش معروف'};
 }
 
+
+/* ===== Siemens MS43 — بصمات (محرّك MIT منقول، متحقق على 26 ملف حقيقي) ===== */
+var ms43MsgOverride='';
+function ms43RangeTxt(c){
+  if(!c.ranges||!c.ranges.length) return '—';
+  return c.ranges.map(function(r){
+    var e=(c.kind==='add32')?r[1]-1:r[1];
+    return '0x'+hex(r[0],5).toUpperCase()+'–0x'+hex(e,5).toUpperCase();
+  }).join(' · ');
+}
+function renderMs43(){
+  var card=$('#ms43Card'); if(!card) return;
+  if(!state.bytes||typeof MS43==='undefined'){ card.style.display='none'; return; }
+  var id=null; try{ id=MS43.identify(state.bytes); }catch(e){ id=null; }
+  if(!id){ card.style.display='none'; return; }
+  var v={checks:[],bad:[]}; try{ v=MS43.verify(state.bytes); }catch(e){}
+  var chk=v.checks||[], bad=v.bad||[];
+  var unk=chk.filter(function(c){return c.computed==null;});
+  var ev=VERIFIED_FAM['MS43'];
+  card.style.display='';
+  var idLine='SW '+esc(id.sw)+' · '+fmtMB(id.size)+' · '+(id.calOnly?'ملف معايرة 64 كيلو (عناوينه فلاش، والملف = فلاش − 0x70000)':'صورة كاملة 512 كيلو');
+  /* ثلاث حالات: اللي اتحقق · اللي فشل · اللي مش بنعرفه */
+  var s1='اتحقق: <b>'+chk.length+'</b> فحص — '+chk.map(function(c){return esc(c.name);}).join(' · ');
+  var s2=bad.length?('<br><span class="bad">فشل: '+bad.map(function(c){return esc(c.name)+' @0x'+hex(c.at,5).toUpperCase()+' (المخزون 0x'+hex(c.stored,c.kind==='add32'?8:4).toUpperCase()+' والمحسوب 0x'+hex(c.computed,c.kind==='add32'?8:4).toUpperCase()+')';}).join(' · ')+'</span>'):'<br><span class="ok">مفيش فحص فاشل</span>';
+  var s3='<br><span class="warn">اللي مش بنعرفه:</span> مفيش تعريفات خرائط MS43 عندنا — القراءة والتعديل اليدوي بس، والتصحيح للبصمات لوحدها. '+
+    (id.calOnly?('وملف 64 كيلو بيغطي المعايرة بس؛ '+(unk.length?'وSW ده مش عندنا جدول نطاقاته فالمعايرة الإضافية مش معروفة — مش بنخمّن.':'نطاقات المعايرة الإضافية من جدول '+esc(id.sw)+'.')):'')+
+    (id.calOnly?'':' الصورة الكاملة بتتغطى بالست فحوص.')+
+    ' واتساق البصمة ≠ إن الملف آمن على العربية.';
+  var canFix=(bad.length>0&&unk.length===0&&ev);
+  var h='<div class="row" style="justify-content:space-between;align-items:center"><div><b>بصمات Siemens MS43</b>'+
+    '<div class="dim" style="font-size:12px;margin-top:2px">'+idLine+'</div>'+
+    '<div class="dim" id="ms43Sum" style="font-size:12px;margin-top:2px">'+s1+s2+'</div>'+
+    '<div class="dim" id="ms43Gate" style="font-size:12px;margin-top:2px">'+
+      (ev?('المحرّك متحقق على <b>'+ev.files+'</b> ملف حقيقي / <b>'+ev.structs+'</b> فحص · صفر اختلاف · المصدر: '+esc(ev.src)):'المحرّك مش في الـallowlist')+'</div>'+
+    '<div class="dim" id="ms43Cover" style="font-size:12px;margin-top:2px">'+s3+'</div></div>'+
+    '<button class="btn" id="btnMs43Fix" type="button"'+(canFix?'':' disabled')+'>'+(canFix?'صحّح البصمات':'التصحيح مش متاح')+'</button></div>';
+  h+='<div style="margin-top:8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'+
+     '<tr><th>الفحص</th><th class="medcType">النوع</th><th>العنوان</th><th class="medcRange">المدى</th><th>المخزون</th><th>المحسوب</th><th>الحالة</th></tr>';
+  chk.forEach(function(c){
+    var w=(c.kind==='add32')?8:4;
+    h+='<tr><td>'+esc(c.name)+(c.note?'<span class="medcSw dim"> · '+esc(c.note)+'</span>':'')+'</td>'+
+      '<td class="medcType dim">'+(c.kind==='add32'?'add-32':'CRC-16')+'</td>'+
+      '<td class="mono">0x'+hex(c.at,5).toUpperCase()+'</td>'+
+      '<td class="mono dim medcRange">'+ms43RangeTxt(c)+'</td>'+
+      '<td class="mono" data-f="stored">0x'+hex(c.stored,w).toUpperCase()+'</td>'+
+      '<td class="mono" data-f="calc">'+(c.computed==null?'—':'0x'+hex(c.computed,w).toUpperCase())+'</td>'+
+      '<td>'+(c.computed==null?'<span class="warn">مش معروف</span>':(c.stored===c.computed?'<span class="ok">سليم</span>':'<span class="bad">مش مطابق</span>'))+'</td></tr>';
+  });
+  h+='</table></div>';
+  h+='<div class="note" id="ms43Msg" style="margin-top:8px">'+(ms43MsgOverride||('التصحيح بيحسب البصمات رياضيًا من بايتات الملف — من غير تخمين، وبيمس البصمات بس. الملف الناتج للمراجعة على البنش.'))+'</div>';
+  card.innerHTML=h;
+  var fx=$('#btnMs43Fix');
+  if(fx) fx.onclick=function(){
+    var work=Uint8Array.from(state.bytes);
+    var out=null; try{ out=MS43.fix(work); }catch(e){ out=null; }
+    if(!out){ ms43MsgOverride='<span class="bad">التصحيح مكتملش — مفيش ملف هينزل.</span>'; renderMs43(); return; }
+    state.bytes=(out.length===state.bytes.length)?out:Uint8Array.from(out);
+    var after={checks:[],bad:[]}; try{ after=MS43.verify(state.bytes); }catch(e){}
+    var still=(after.bad||[]).length;
+    if(still){
+      ms43MsgOverride='<span class="bad">لسه فيه '+still+' فحص مش مطابق بعد التصحيح — مفيش تصحيح نصّي ومفيش ملف هينزل.</span>';
+    }else{
+      ms43MsgOverride='<span class="ok">اتصلحت البصمات — كل الفحوص بتتحقق دلوقتي ('+(after.checks||[]).length+' فحص). الملف الناتج للمراجعة على البنش.</span>';
+      try{ state.lastFixKey=diffKey(); }catch(e){}
+    }
+    renderMs43();
+    if(typeof updateDirty==='function') updateDirty();
+  };
+}
+
 function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
 
 /* ===== إعادة ربط ما بعد التحميل (كانت اتشالت في حادثة الحذف) ===== */
@@ -5351,12 +5563,13 @@ function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {bl
   var prev=window.__afterLoad;
   window.__afterLoad=function(){
     if(prev){ try{ prev(); }catch(e){} }
-    try{ updateH1Sub(); renderMedc(); }catch(e){}
+    try{ updateH1Sub(); renderMedc(); renderMs43(); }catch(e){}
     try{ xdfWire(); }catch(e){}
   };
 })();
 
 })();
 </script>
+<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px">محرّك بصمات Siemens MS43 منقول من emdzej/ms43-wiki — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. إشعار الرخصة الكامل موجود في كود الصفحة. الملفات اللي اتحقق عليها المحرّك: ms4x-net/ms43 وأرشيف KAT.</div>
 </body>
 </html>
