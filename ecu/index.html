@@ -73,6 +73,10 @@ table.map td.hit{box-shadow:inset 0 0 0 2px #d29922}
 table.map td.hit.sel{box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #d29922}
 .tunebar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;z-index:5}
 table#tuneList td,table#tuneList th{padding:6px 8px}
+#mapGrid td.chg{outline:2px solid #2ea043;outline-offset:-2px}
+#mapGrid td .oldv{color:#e6edf3;text-decoration:line-through;opacity:.85;font-weight:400}
+#chgBody td,#chgBody th{padding:6px 7px;font-size:12px}
+#chgBody tr.grp td{background:#161b22}
 #tuneList tr.picked td{background:#12314a}
 #tuneQuick button{font-size:12px;padding:5px 9px}
 tr.tunerow{cursor:pointer}
@@ -716,7 +720,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.2.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.3.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1889,7 +1893,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.2.1';
+var APP_VERSION='2.3.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2494,11 +2498,17 @@ function renderMap(){
       var t=(max>min)?(v2-min)/(max-min):0;
       var col='rgb('+Math.round(18+t*45)+','+Math.round(34+t*150)+','+Math.round(60+t*100)+')';
       var sv=shown(v2);
-      html+='<td contenteditable="'+(!m.ro)+'" data-r="'+r2+'" data-c="'+c3+'" style="background:'+col+'" data-v="'+v2+'" data-d="'+esc(sv)+'">'+esc(sv)+'</td>';
+      var off2=m.addr+(r2*m.cols+c3)*st;
+      var oldRaw=(state.orig&&off2+st<=state.orig.length)?valAt(state.orig,off2,m.order):v2;
+      var chg=(oldRaw!==v2), oldS=chg?shown(oldRaw):'';
+      var ce=(!m.ro)&&!(showBefore&&chg);
+      var inner=esc(sv);
+      if(chg&&showBefore) inner='<span class="oldv">'+esc(oldS)+'</span>';
+      html+='<td contenteditable="'+ce+'" class="'+(chg?'chg':'')+'" data-chg="'+(chg?1:0)+'" data-old="'+esc(oldS)+'" data-r="'+r2+'" data-c="'+c3+'" style="background:'+col+'" data-v="'+v2+'" data-d="'+esc(sv)+'">'+inner+'</td>';
     }
     html+='</tr>';
   }
-  var g=$('#mapGrid'); g.innerHTML=html;
+  var g=$('#mapGrid'); g.className='map'+(showBefore?' before':''); g.innerHTML=html;
   g.querySelectorAll('td[contenteditable]').forEach(function(td){
     td.onblur=function(){commitCell(td)};
     td.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();td.blur();}};
@@ -2522,6 +2532,7 @@ function renderMap(){
 
 function commitCell(td){
   if(curMap.ro){ td.textContent=td.dataset.d; return; }
+  if(showBefore&&td.dataset.chg==='1'){ td.textContent=td.dataset.d; return; }
   var dm=curMap.dm, sc=dm&&!dm.inv&&dm.f, raw, disp;
   var txt=td.textContent.trim();
   if(sc){
@@ -4139,6 +4150,152 @@ function clientMode(on){
   };
   setInterval(upd,700); upd();
 })();
+
+
+/* ================= 2.3.0: قبل/بعد + سجل التعديلات ================= */
+var showBefore=false, chgSheetReady=false;
+function ensureChgUI(){
+  if(chgSheetReady) return; chgSheetReady=true;
+  var g=document.getElementById('mapGrid');
+  if(g&&g.parentNode){
+    g.parentNode.insertAdjacentHTML('beforebegin',
+      '<div class="row" id="mapBeforeRow" style="gap:8px;margin:6px 0">'+
+      '<button class="btn" id="btnBefore" type="button">قبل/بعد: الجديد</button>'+
+      '<button class="btn" id="btnChgLogMap" type="button">سجل التعديلات</button></div>'+
+      '<div id="cellAct" style="display:none;margin:6px 0;padding:8px 10px;border:1px solid #2ea043;border-radius:8px"></div>');
+  }
+  var bar=document.getElementById('tuneBarMore');
+  if(bar){
+    var row=bar.querySelector('.row');
+    if(row&&!document.getElementById('btnChgLogBar')){
+      row.insertAdjacentHTML('beforeend','<button class="btn" id="btnChgLogBar" type="button">سجل التعديلات</button>');
+    }
+  }
+  if(!document.getElementById('chgSheet')){
+    document.body.insertAdjacentHTML('beforeend',
+      '<div class="sheet" id="chgSheet"><div class="sheetbox">'+
+      '<div class="row" style="justify-content:space-between;align-items:center">'+
+      '<b>سجل التعديلات</b><button class="btn" id="btnChgClose" type="button">اقفل</button></div>'+
+      '<div id="chgBody" style="margin-top:10px"></div></div></div>');
+  }
+  var b1=document.getElementById('btnBefore');
+  if(b1) b1.onclick=function(){ showBefore=!showBefore; b1.textContent='قبل/بعد: '+(showBefore?'القديم':'الجديد'); if(curMap) renderMap(); };
+  var b2=document.getElementById('btnChgLogMap'), b3=document.getElementById('btnChgLogBar');
+  if(b2) b2.onclick=openChgLog; if(b3) b3.onclick=openChgLog;
+  var bc=document.getElementById('btnChgClose');
+  if(bc) bc.onclick=function(){ document.getElementById('chgSheet').classList.remove('on'); };
+  var cs=document.getElementById('chgSheet');
+  if(cs) cs.onclick=function(e){ if(e.target===this) this.classList.remove('on'); };
+}
+function mapAtOff(off){
+  var im=state.defImg; if(!im) return null;
+  for(var k=0;k<im.maps.length;k++){
+    var m=defObj(im.maps[k]); if(!m.id) continue;
+    var st=m.bits===8?1:2;
+    if(off>=m.addr&&off<m.addr+m.rows*m.cols*st) return m;
+  }
+  return null;
+}
+function dispAt(m,bytes,off){
+  var raw=valAt(bytes,off,orderOf(m));
+  if(!m.f||m.inv) return String(raw);
+  return String(parseFloat((raw*m.f+(m.o||0)).toFixed(m.prec||0)));
+}
+function chgRows(){
+  var out=[], seen={};
+  for(var i=state.undo.length-1;i>=0;i--){
+    var op=state.undo[i];
+    for(var j=op.ch.length-1;j>=0;j--){
+      var c=op.ch[j], m=mapAtOff(c.off);
+      var st=m?(m.bits===8?1:2):1;
+      var cellOff=m?(m.addr+Math.floor((c.off-m.addr)/st)*st):c.off;
+      if(seen[cellOff]) continue; seen[cellOff]=1;
+      var oldD=m?dispAt(m,state.orig,cellOff):String(state.orig[cellOff]);
+      var newD=m?dispAt(m,state.bytes,cellOff):String(state.bytes[cellOff]);
+      if(oldD===newD) continue;
+      var pct='';
+      var oN=parseFloat(oldD), nN=parseFloat(newD);
+      if(isFinite(oN)&&isFinite(nN)&&oN!==0) pct=(((nN/oN)-1)*100).toFixed(1)+'%';
+      out.push({id:m?m.id:'—',addr:cellOff,oldD:oldD,newD:newD,pct:pct,st:st,op:op.label});
+    }
+  }
+  return out;
+}
+function renderChgLog(){
+  ensureChgUI();
+  var el=document.getElementById('chgBody'); if(!el) return;
+  var rows=chgRows();
+  if(!rows.length){ el.innerHTML='<div class="note">مفيش تعديلات لسه.</div>'; return; }
+  var h='<div class="note" style="margin-bottom:8px">'+rows.length+' خلية متغيّرة — الأحدث الأول.</div>';
+  h+='<table style="width:100%;border-collapse:collapse"><tr><th>الخريطة</th><th>العنوان</th><th>قديم</th><th>جديد</th><th>%</th><th></th></tr>';
+  rows.slice(0,400).forEach(function(r,idx){
+    h+='<tr data-i="'+idx+'"><td class="mono">'+esc(r.id)+'</td><td class="mono dim">0x'+hex(r.addr,5).toUpperCase()+
+       '</td><td class="mono">'+esc(r.oldD)+'</td><td class="mono">'+esc(r.newD)+'</td><td class="dim">'+esc(r.pct)+
+       '</td><td><button class="btn" data-rev="'+r.addr+'" data-st="'+r.st+'" type="button">رجّع</button></td></tr>';
+  });
+  h+='</table>';
+  el.innerHTML=h;
+  el.querySelectorAll('button[data-rev]').forEach(function(b){
+    b.onclick=function(){ revertCell(parseInt(b.dataset.rev,10),parseInt(b.dataset.st,10)); };
+  });
+}
+function openChgLog(){ renderChgLog(); var s=document.getElementById('chgSheet'); if(s) s.classList.add('on'); }
+function revertCell(off,st){
+  var ch=[];
+  for(var i=0;i<st;i++){
+    var o=off+i; if(o>=state.bytes.length) break;
+    var old=state.orig[o], cur=state.bytes[o];
+    if(old!==cur){ state.bytes[o]=old; ch.push({off:o,old:cur,new:old}); }
+  }
+  if(!ch.length) return;
+  pushOp('تراجع خلية',ch);
+  if(typeof refreshChecksumOnly==='function') refreshChecksumOnly();
+  if(typeof renderDiff==='function') renderDiff();
+  if(typeof updateDirty==='function') updateDirty();
+  if(curMap) renderMap();
+  renderChgLog();
+  var ca=document.getElementById('cellAct'); if(ca) ca.style.display='none';
+}
+function cellActShow(td){
+  var ca=document.getElementById('cellAct'); if(!ca||!curMap) return;
+  if(td.dataset.chg!=='1'){ ca.style.display='none'; return; }
+  var st=(curMap.order==='8')?1:2;
+  var off=curMap.addr+(parseInt(td.dataset.r,10)*curMap.cols+parseInt(td.dataset.c,10))*st;
+  ca.innerHTML='<div class="note">الخلية ('+td.dataset.r+'، '+td.dataset.c+') — قديم <b class="mono">'+esc(td.dataset.old)+
+    '</b> · جديد <b class="mono">'+esc(td.dataset.d)+'</b></div>'+
+    '<button class="btn" id="btnRevertCell" type="button">رجّع القيمة القديمة</button>';
+  ca.style.display='';
+  var b=document.getElementById('btnRevertCell');
+  if(b) b.onclick=function(){ revertCell(off,st); };
+}
+document.addEventListener('click',function(e){
+  var td=e.target&&e.target.closest?e.target.closest('#mapGrid td[data-r]'):null;
+  if(td) cellActShow(td);
+},true);
+(function(){
+  var origShow=window.showCheckSheet;
+  var scs=document.getElementById('btnChecks');
+  if(scs){ var prev=scs.onclick; scs.onclick=function(){ if(prev) prev(); wireCheckChg(); }; }
+})();
+function wireCheckChg(){
+  var body=document.getElementById('checkBody'); if(!body) return;
+  var nodes=body.querySelectorAll('*');
+  for(var i=0;i<nodes.length;i++){
+    var el=nodes[i];
+    if(el.children.length>2) continue;
+    if(el.textContent.indexOf('التعديلات في الجلسة')<0) continue;
+    if(el.dataset && el.dataset.chgWired) continue;
+    if(el.dataset) el.dataset.chgWired='1';
+    el.style.cursor='pointer';
+    el.title='افتح سجل التعديلات';
+    el.onclick=function(ev){ ev.stopPropagation(); var s=document.getElementById('checkSheet'); if(s) s.classList.remove('on'); openChgLog(); };
+    var b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent='سجل التعديلات';
+    b.onclick=function(ev){ ev.stopPropagation(); var s=document.getElementById('checkSheet'); if(s) s.classList.remove('on'); openChgLog(); };
+    el.appendChild(b);
+    break;
+  }
+}
+try{ ensureChgUI(); }catch(e){}
 
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
