@@ -723,7 +723,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.6.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.6.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1910,7 +1910,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.6.0';
+var APP_VERSION='2.6.1';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -4409,7 +4409,7 @@ var MEDC17=(function(){
   }
   function fill(x){ return x===0xFFFFFFFF||x===0xAFAFAFAF; }
   function scan(b){
-    var blocks=[],damaged=[],reserved=[],dataBlocks=[],classes={},hits=0,i=0;
+    var blocks=[],damaged=[],falseHits=[],reserved=[],dataBlocks=[],classes={},hits=0,i=0;
     while(i+8<=b.length){
       var hit=-1;
       for(;i+8<=b.length;i++){
@@ -4429,7 +4429,9 @@ var MEDC17=(function(){
       var addrOk=endErased||((endA>=0x80000000&&endA<=0x8FFFFFFF)||(endA>=0xA0000000&&endA<=0xAFFFFFFF));
       var clsOk=endErased||(cls===0x80||cls===0xA0), cntOk=(cnt>=1&&cnt<=8);
       if(!(tOk&&resOk&&clsOk&&sizeOk&&termOk&&addrOk&&cntOk)){
+        /* تالف = هيدر شبه بلوك حقيقي وفشل في فحص؛ أنكور في داتا = هيدر مش مؤهّل يبقى بلوك خالص */
         if(tOk&&resOk&&addrOk&&cntOk&&clsOk) damaged.push({bs:bs,size:size,why:(!sizeOk?'الحجم بره الملف':(!termOk?'مفيش DEADBEEF في آخر البلوك':'الترمينيتور مش مظبوط'))});
+        else falseHits.push({bs:bs,why:(!tOk?'النوع مش من جدول MEDC17':(!resOk?'بايتات محجوزة مش صفر':(!addrOk?'العنوان بره مدى الفلاش':(!cntOk?'عدد البنيات بره 1..8':'class غير معتاد'))))});
         continue;
       }
       var startMem=(endA+4-size)>>>0;
@@ -4437,7 +4439,7 @@ var MEDC17=(function(){
         /* الهيدر ممحي (0xAF): العنوان المخزون مش موجود — ناخده من أول سجل، بشرط إن مداه جوّه البلوك */
         var r0s0=u32(b,bs+0x34+4), r0s1=u32(b,bs+0x34+8);
         var d0=((r0s1-r0s0)>>>0);
-        if(!(r0s0>=0x80000000&&r0s0<=0x8FFFFFFF&&d0>0&&d0<size)) continue;
+        if(!(r0s0>=0x80000000&&r0s0<=0x8FFFFFFF&&d0>0&&d0<size)){ falseHits.push({bs:bs,why:'عنوان أول سجل مش جوه البلوك'}); continue; }
         startMem=r0s0;
       }
       var adj=u32(b,bs+0x30), blkCk=u32(b,bs+0x34+32*cnt);
@@ -4466,7 +4468,7 @@ var MEDC17=(function(){
     }
     var rows=[];
     blocks.forEach(function(bk){ bk.structs.forEach(function(st){ rows.push({blk:bk,st:st,v:verifyOne(b,st)}); }); });
-    return {blocks:blocks,damaged:damaged,reserved:reserved,data:dataBlocks,rows:rows,hits:hits,classes:classes};
+    return {blocks:blocks,damaged:damaged,falseHits:falseHits,reserved:reserved,data:dataBlocks,rows:rows,hits:hits,classes:classes};
   }
   function regionOk(b,st){ return st.start>=0&&st.end>=st.start&&st.end<b.length; }
   function verifyOne(b,st){
@@ -4715,6 +4717,10 @@ function renderMedc(){
   if(clsKeys.length){
     h+='<div class="warn" style="margin-top:6px;font-size:12px">class غير معتاد: '+clsKeys.map(function(k){
       return '0x'+(+k).toString(16).toUpperCase()+' ('+sc.classes[k]+')'; }).join(' · ')+' — في الملفات المعروفة كلها 0x80</div>';
+  }
+  if(sc.falseHits&&sc.falseHits.length){
+    h+='<div class="dim" style="margin-top:6px;font-size:12px">أنكور في داتا (مش بلوك، مش تالف): '+sc.falseHits.length+' — '+
+      sc.falseHits.map(function(d){return '0x'+hex(d.bs,5).toUpperCase();}).join(' · ')+'</div>';
   }
   if(sc.reserved.length){
     h+='<div class="dim" style="margin-top:6px;font-size:12px">'+sc.reserved.map(function(d){
