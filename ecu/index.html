@@ -720,7 +720,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.3.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.3.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1808,7 +1808,7 @@ $('#btnReport').onclick=function(){
      '.warn{border:1px solid #a33;background:#fff4f4;padding:10px;border-radius:6px}</style>';
   h+='<h1>ENG:Datrix — تقرير مراجعة ملف ECU</h1><p>التاريخ: '+esc(when)+'</p>';
   h+='<h2>العربية</h2><table>'+
-     '<tr><th>النوع</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>'+
+     '<tr><th class="medcType">النوع</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>'+
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
      '<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>'+
      (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(im.part)+' '+esc(im.sw)+') '+(im.verified?'متحقق':'كشف تلقائي')+'</td></tr>'):'')+
@@ -1893,7 +1893,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.3.0';
+var APP_VERSION='2.3.1';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2530,9 +2530,19 @@ function renderMap(){
   chartFillRows(); selUpdate(); renderAxis(); paintOverlay(); drawChart();
 }
 
+function redrawGridKeepScroll(){
+  var g=$('#mapGrid'); if(!g) return;
+  var p=g.parentElement, sx=p?p.scrollLeft:0, sy=p?p.scrollTop:0;
+  var wx=window.scrollX, wy=window.scrollY;
+  renderMap();
+  var g2=$('#mapGrid'), p2=g2?g2.parentElement:null;
+  if(p2){ p2.scrollLeft=sx; p2.scrollTop=sy; }
+  try{ window.scrollTo(wx,wy); }catch(e){}
+}
+
 function commitCell(td){
   if(curMap.ro){ td.textContent=td.dataset.d; return; }
-  if(showBefore&&td.dataset.chg==='1'){ td.textContent=td.dataset.d; return; }
+  if(showBefore&&td.dataset.chg==='1'){ td.textContent=td.dataset.d; redrawGridKeepScroll(); return; }
   var dm=curMap.dm, sc=dm&&!dm.inv&&dm.f, raw, disp;
   var txt=td.textContent.trim();
   if(sc){
@@ -2553,6 +2563,7 @@ function commitCell(td){
   writeVal(o,curMap.order,raw,(curMap.dm?curMap.dm.id:'جدول')+' خلية');
   td.dataset.v=String(raw); td.dataset.d=disp; td.textContent=disp;
   updateDirty(); refreshChecksumOnly(); drawChart();
+  redrawGridKeepScroll();
 }
 
 function refreshChecksumOnly(){
