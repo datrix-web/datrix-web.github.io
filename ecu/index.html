@@ -782,7 +782,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.9.5</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.9.7</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2352,7 +2352,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.9.5';
+var APP_VERSION='3.9.7';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -6201,10 +6201,19 @@ function cmpRun(){
   var nreg=Object.keys(touched).length, pct=n?(diff*100/n):0;
   CMPM.res={n:n,diff:diff,runs:rows,nreg:nreg,pct:pct,regs:regs?{label:regs.label,unnamed:regs.unnamed,count:regs.list.length}:null};
   var ka=cmpKnown(a),kb=cmpKnown(b),verdict='';
-  var ta=ka&&ka.lib?ka.lib.txt:'—', tb=kb&&kb.lib?kb.lib.txt:'—';
   var ya=!!(ka&&ka.lib&&ka.lib.s==='yes'), yb=!!(kb&&kb.lib&&kb.lib.s==='yes');
-  if(ya&&yb) verdict='الاتنين مطابقين لملفات في مكتبة الأصول'+(diff===0?' — مفيش فرق خالص.':' — وبرضه فيه فرق، يعني واحد منهم على الأقل مش زي اللي في المكتبة.');
-  else verdict='الأصلي: '+ta+' · المعدّل: '+tb;
+  var ent=function(o,k){ return cmpSha(o).slice(0,12)+'… · '+o.bytes.length+' بايت · '+((k&&k.lib&&k.lib.cl)||'—'); };
+  if(ya&&yb){
+    verdict=(diff===0)
+      ? 'الاتنين مطابقين لملفات في مكتبة الأصول، ونفس الملف بالظبط (فرق صفر).'
+      : 'الاتنين مطابقين لملفات في مكتبة الأصول — الفرق اللي فوق هو الفرق بين ملفين معروفين، مش تعديل على واحد منهم. المدخلين: الأصلي '+ent(a,ka)+' · المعدّل '+ent(b,kb);
+  } else if(ya){
+    verdict='الأصلي مطابق لملف في مكتبة الأصول ('+((ka.lib.cl)||'—')+') · المعدّل مش موجود في المكتبة — يعني المعدّل مش زي أي ملف عندنا.';
+  } else if(yb){
+    verdict='المعدّل مطابق لملف في مكتبة الأصول ('+((kb.lib.cl)||'—')+') · الأصلي مش موجود في المكتبة — يعني اللي فتحته كأصل مش زي أي ملف عندنا.';
+  } else {
+    verdict='مفيش واحد من الملفين في مكتبة الأصول — مش هقول إن أي منهم معروف.';
+  }
   var h='<div style="border:1px solid #30363d;border-radius:8px;padding:10px 12px">';
   h+='<div><b>'+diff+'</b> بايت مختلف من <b>'+n+'</b> ('+pct.toFixed(3)+'%) · <b>'+rows.length+'</b> مقطع · <b>'+nreg+'</b> منطقة متأثرة</div>';
   h+='<div class="note" style="margin-top:4px">'+verdict+'</div>';
