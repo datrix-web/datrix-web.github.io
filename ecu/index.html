@@ -126,6 +126,12 @@ tr.liveok td{background:#0d2114}
   label.file.big{display:block;text-align:center}
 }
 </style>
+<style id="clientCss">
+body.clientmode nav button:not([data-p="home"]){display:none!important}
+body.clientmode .card:not(.clientstep){display:none!important}
+body.clientmode #libCard{display:none!important}
+body.clientmode #clientBar{display:flex!important}
+</style>
 </head>
 <body>
 <header>
@@ -146,18 +152,24 @@ tr.liveok td{background:#0d2114}
 <main>
   <!-- ============ FILE ============ -->
   <section class="pane on" id="p-home">
+    <div id="clientBar" style="display:none;gap:8px;align-items:center;justify-content:space-between;margin:10px 0">
+      <b style="color:#0b6">وضع العميل</b>
+      <button class="btn" id="btnExitClient">رجّع الوضع الكامل</button>
+    </div>
+
     <div class="card">
       <h2>١ · افتح ملف الـECU</h2>
       <div class="row">
         <label class="file big">اختار الملف<input type="file" id="fileInput" accept=".bin,.ori,.hex,.BIN"></label>
         <span class="dim" id="homeFile">مفيش ملف مفتوح</span>
+        <button class="btn" id="btnClientMode">وضع العميل</button>
         <button class="btn" id="btnAdvHome">متقدم ▾</button>
       </div>
       <p class="note" style="margin-bottom:0">البرنامج مش بيلمس الأصل — بيطلّع نسخة جديدة.</p>
       <p class="note" id="defCountLine" style="margin:6px 0 0"></p>
     </div>
 
-    <div class="card" id="notesCard" style="display:none">
+    <div class="card clientstep" id="notesCard" style="display:none">
       <h2>ملاحظات على الملف</h2>
       <textarea id="notesBox" rows="5" placeholder="اكتب ملاحظاتك على الملف هنا…"></textarea>
       <div class="row" style="margin-top:8px">
@@ -166,6 +178,23 @@ tr.liveok td{background:#0d2114}
       </div>
     </div>
 
+    <div class="card clientstep" id="clientCard" style="display:none">
+      <h2>وضع العميل — 4 خطوات</h2>
+      <p class="note" style="margin-top:0">الخطوات بالترتيب. كل حاجة تانية متخبية، ومفيش تعديل يدوي في الوضع ده.</p>
+      <div class="row" style="margin-top:8px"><span class="dim">١ · افتح ملف الـECU من فوق</span></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="btnClientStage1">٢ · اعمل Stage 1 (مراجعة قبل التطبيق)</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="btnClientSave" disabled>٣ · احفظ النسخة المعدّلة</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="btnClientReport" disabled>٤ · اطبع تقرير العميل</button></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btnClientProjSave">احفظ المشروع (ملف)</button>
+        <label class="file" style="background:#30363d">افتح مشروع<input type="file" id="clientProjOpen" accept=".json,.datrix"></label>
+      </div>
+      <div id="clientWarn" style="display:none;margin-top:12px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:12px">
+        <b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b>
+        <p class="note" style="margin:6px 0 0">تعريف الخرايط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>
+      </div>
+      <div class="note" id="clientMsg" style="margin-top:10px"></div>
+    </div>
     <div class="card" id="libCard">
       <h2>مكتبة الملفات</h2>
       <p class="note" style="margin-top:0">كل ملف بيفتح بيتسجل هنا باسمه وبصمته — دوس «افتح» ترجع له بضغطة. كل ده على جهازك بس.</p>
@@ -175,12 +204,12 @@ tr.liveok td{background:#0d2114}
       </div>
     </div>
 
-    <div class="card" id="carCard" style="display:none">
+    <div class="card clientstep" id="carCard" style="display:none">
       <h2>٢ · العربية</h2>
       <div id="carInfo"></div>
     </div>
 
-    <div class="card" id="valCard" style="display:none">
+    <div class="card clientstep" id="valCard" style="display:none">
       <h2>٣ · القيم</h2>
       <div id="valWarn" class="note" style="display:none;margin-bottom:8px"></div>
       <div id="valList"></div>
@@ -681,7 +710,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.0.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.1.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1847,7 +1876,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.0.1';
+var APP_VERSION='2.1.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3969,6 +3998,32 @@ function renderTorque(){
 })();
 
 if(typeof renderDefCountLine==='function'){ try{ renderDefCountLine(); }catch(e){} }
+/* ================= وضع العميل ================= */
+function clientMode(on){
+  document.body.classList.toggle('clientmode',!!on);
+  var cc=$('#clientCard'); if(cc) cc.style.display=on?'':'none';
+  var hp=document.querySelector('nav button[data-p="home"]'); if(on&&hp) hp.click();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+(function(){
+  var b=$('#btnClientMode'); if(b) b.onclick=function(){ clientMode(true); };
+  var x=$('#btnExitClient'); if(x) x.onclick=function(){ clientMode(false); };
+  var s1=$('#btnClientStage1'); if(s1) s1.onclick=function(){ $('#btnStage1').click(); };
+  var sv=$('#btnClientSave'); if(sv) sv.onclick=function(){ $('#btnSaveHome').click(); };
+  var rp=$('#btnClientReport'); if(rp) rp.onclick=function(){ $('#btnReport').click(); };
+  var ps=$('#btnClientProjSave'); if(ps) ps.onclick=function(){ $('#btnProjSave').click(); };
+  var po=$('#clientProjOpen'); if(po) po.onchange=function(){ var el=$('#projOpen'); el.files=this.files; el.dispatchEvent(new Event('change')); };
+  var msg=$('#clientMsg');
+  var upd=function(){
+    var has=!!(window.__dtx&&window.__dtx.state&&window.__dtx.state.bytes);
+    if(sv) sv.disabled=!has; if(rp) rp.disabled=!has;
+    if(msg) msg.innerHTML=has?('الملف المفتوح: <b>'+esc(window.__dtx.state.name)+'</b> — التعديلات: <b>'+window.__dtx.state.undo.length+'</b>'):'لسه مفيش ملف مفتوح.';
+    var w=$('#clientWarn');
+    if(w){ var st=window.__dtx&&window.__dtx.state; w.style.display=(st&&st.bytes&&st.defImg&&!st.defImg.verified)?'block':'none'; }
+  };
+  setInterval(upd,700); upd();
+})();
+
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
