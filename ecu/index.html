@@ -51,7 +51,7 @@ table.map td.hdr{background:#1b232d;color:var(--dim);text-align:center;position:
 table.map td.idx{background:#1b232d;color:var(--dim);text-align:center;position:sticky;right:0}
 table.map td[contenteditable]:focus{outline:2px solid var(--blue);background:#12324f}
 table.map td.sel{box-shadow:inset 0 0 0 2px var(--blue)}
-#tuneSearch{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 10px;font:inherit}
+#tuneSearch,#expSearch{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 10px;font:inherit}
 select.num{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 8px;font:inherit}
 .tool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .tool .btn{padding:6px 10px;font-size:13px}
@@ -64,6 +64,11 @@ canvas.chart{width:100%;height:260px;display:block;border:1px solid var(--line);
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:60}
 .sheet.on{display:block}
 .sheetbox{max-width:640px;margin:6vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chip{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px}
+.chip.on{background:#12324f;border-color:var(--blue);color:#cfe8ff}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:#f0b429;white-space:nowrap}
+.expk{font-size:12px;color:#8b949e;margin-top:10px}
+#expList td{vertical-align:top}
 table.map td.hit{box-shadow:inset 0 0 0 2px #d29922}
 table.map td.hit.sel{box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #d29922}
 .tunebar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;z-index:5}
@@ -132,6 +137,7 @@ tr.liveok td{background:#0d2114}
 <nav>
   <button data-p="home" class="on">البداية</button>
   <button data-p="tune">Tuning</button>
+  <button data-p="explain">شرح</button>
   <button data-p="obd">OBD</button>
   <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
@@ -207,6 +213,25 @@ tr.liveok td{background:#0d2114}
       </div>
     </div>
 
+    <div class="card" id="stage1Card" style="display:none">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div>
+          <b>Stage 1 (موجّه)</b>
+          <div class="dim" style="font-size:12px;margin-top:2px">سقف الحمل +8% بحد أقصى 155% · مراجعة قبل التطبيق</div>
+        </div>
+        <button class="btn" id="btnStage1">راجع الخطة</button>
+      </div>
+      <div class="note" id="s1Msg" style="margin:8px 0 0"></div>
+    </div>
+
+    <div class="card" id="stage1Check" style="display:none">
+      <h2>قبل الحفظ — تشيك ليست</h2>
+      <label class="note" style="display:flex;gap:8px;margin:0 0 6px"><input type="checkbox" id="s1ck1"> عملت داتا لوج بعد التعديل</label>
+      <label class="note" style="display:flex;gap:8px;margin:0 0 6px"><input type="checkbox" id="s1ck2"> مفيش أعراض (طرقعة / تقطيع / لمبة)</label>
+      <label class="note" style="display:flex;gap:8px;margin:0"><input type="checkbox" id="s1ck3"> الحرارة في الطبيعي</label>
+      <p class="note" style="margin:10px 0 0"><b>متسق ≠ آمن، ولازم تجربة على العربية.</b></p>
+    </div>
+
     <div class="card" id="mapEditCard" style="display:none">
       <div class="row" style="justify-content:space-between;align-items:center">
         <h2 id="mapTitle" style="margin:0">جدول</h2>
@@ -215,6 +240,8 @@ tr.liveok td{background:#0d2114}
           <button class="btn" id="btnMapClose">✕</button>
         </span>
       </div>
+      <div class="note" id="mapWarn" style="display:none;margin:8px 0 0"></div>
+      <div class="note" id="mapMsg" style="display:none;margin:8px 0 0"></div>
       <div class="note" id="mapMeta" style="display:none;margin:8px 0 0"></div>
       <div class="tool" style="margin-top:10px">
         <span class="dim">الرسم:</span>
@@ -284,12 +311,54 @@ tr.liveok td{background:#0d2114}
     </div>
   </section>
 
+  <section class="pane" id="p-explain">
+    <div class="card" id="expEmpty">
+      <h2>شرح</h2>
+      <p class="note" style="margin:0">افتح ملف ECU الأول.</p>
+    </div>
+    <div class="card" id="expListCard" style="display:none">
+      <div class="row" style="margin-bottom:8px">
+        <input id="expSearch" placeholder="دوّر بالاسم أو الكلام…" style="min-width:180px;flex:1">
+        <span class="dim" id="expCount"></span>
+      </div>
+      <div style="max-height:58vh;overflow:auto;border:1px solid #223;border-radius:6px">
+        <table id="expList"></table>
+      </div>
+      <p class="note" style="margin:10px 0 0">متسق ≠ آمن.</p>
+    </div>
+    <div class="card" id="expCard" style="display:none">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 id="expTitle" style="margin:0">—</h2>
+        <span class="row" style="gap:6px">
+          <button class="btn" id="btnExpOpen">افتح في Tuning</button>
+          <button class="btn" id="btnExpClose">✕</button>
+        </span>
+      </div>
+      <div id="expBody" style="margin-top:10px"></div>
+      <p class="note" style="margin:12px 0 0"><b>متسق ≠ آمن.</b></p>
+    </div>
+  </section>
+
+  <div class="sheet" id="stage1Sheet">
+    <div class="sheetbox">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <b>مراجعة Stage 1</b>
+        <button class="btn" id="btnS1Close">إلغاء</button>
+      </div>
+      <div id="s1Body"></div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="btn pri" id="btnS1Apply">طبّق</button>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet" id="tunePanel">
     <div class="sheetbox">
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <b>اختار خريطة</b>
         <button class="btn" id="btnPanelClose">اقفل</button>
       </div>
+      <div class="row" id="tuneGroups" style="margin-bottom:8px"></div>
       <div class="row" style="margin-bottom:8px">
         <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:180px;flex:1">
         <span class="dim" id="tuneCount"></span>
@@ -544,7 +613,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.4.5</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.5.6</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -986,6 +1055,7 @@ function gotoPane(p){
   document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on', x.dataset.p===p)});
   document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
   var el=document.getElementById('p-'+p); if(el) el.classList.add('on');
+  if(p==='explain'&&typeof renderExplain==='function') renderExplain();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(function(b){
@@ -1178,6 +1248,8 @@ function renderHome(){
 $('#allowUnknown').onchange=function(){
   state.allowUnknown=this.checked;
   if(state.bytes) updateSaveState();
+  if(curMap){ curMap.ro=mapReadOnly(); renderMap(); renderMapWarn(); }
+  if(state.bytes&&state.defImg) renderTuneList();
 };
 $('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
 $('#btnRevertHome').onclick=function(){ $('#btnRevert').click(); };
@@ -1659,6 +1731,11 @@ var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="adv"]',['متقدم','Advanced']],
  ['nav button[data-p="help"]',['معلومات','Info']],
+ ['nav button[data-p="explain"]',['شرح','Explain']],
+ ['#btnExpOpen',['افتح في Tuning','Open in Tuning']],
+ ['#btnStage1',['راجع الخطة','Review plan']],
+ ['#btnS1Apply',['طبّق','Apply']],
+ ['#btnS1Close',['إلغاء','Cancel']],
  ['#btnSaveHome',['احفظ نسخة معدّلة','Save a modified copy']],
  ['#btnRevertHome',['رجّع الأصل','Revert to original']],
  ['#btnUndo',['تراجع','Undo']],
@@ -1830,6 +1907,7 @@ function renderAxis(){
   fill('y',ai&&ai.y,'axisY');
 }
 function applyAxis(ax){
+  if(curMap&&curMap.ro) return;
   var ai=axisInfo(), info=ai&&ai[ax]; if(!info) return;
   var wrapId=(ax==='x')?'axisX':'axisY';
   var inputs=[].slice.call($('#'+wrapId).querySelectorAll('input.axisin'));
@@ -1884,6 +1962,7 @@ $('#btnCsvExport').onclick=function(){
 $('#csvIn').onchange=function(e){
   var f=e.target.files[0];
   if(!f||!curMap){ e.target.value=''; return; }
+  if(curMap.ro){ $('#csvMsg').innerHTML='<span class="bad">الجدول ده للعرض بس — التعريف مش متحقق.</span>'; e.target.value=''; return; }
   var rd=new FileReader();
   rd.onload=function(){
     var txt=String(rd.result||'').replace(/^\uFEFF/,'');
@@ -1992,6 +2071,8 @@ function tuneState(){
   $('#tuneSearch').style.display=known?'':'none';
   $('#tuneManual').style.display=known?'none':'flex';
   $('#tunePickInfo').textContent=known?(state.defImg.maps.length+' خريطة بالاسم'):'الملف مش متعرّف — افتح جدول بعنوان';
+  $('#stage1Card').style.display=(has&&known&&state.defImg.verified)?'':'none';
+  if(!state.undo.length) $('#stage1Check').style.display='none';
   if(!curMap) $('#mapEditCard').style.display='none';
   if(has){ renderTuneList(); renderTuneOps(); renderTuneBar(); }
 }
@@ -2006,28 +2087,62 @@ function tuneBarMore(open){
   $('#tuneOpsCard').style.display=(barOpen&&state.undo.length)?'':'none';
   tuneBarPad();
 }
-function renderTuneList(){
-  var el=$('#tuneList'); if(!el) return;
-  var im=state.defImg;
-  if(!im){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرايط بالاسم'; return; }
-  var q=($('#tuneSearch').value||'').trim().toLowerCase(), rows=[], seen={};
+var tuneGroup='all';
+var TGROUPS=[['all','الكل'],['limits','حدود'],['fuel','وقود'],['timing','توقيت'],['cool','تبريد'],['other','أخرى']];
+function groupOf(m){
+  var s=((m.cat||'')+' '+(m.desc||'')).toLowerCase();
+  if(/engine speed|speed limiter/.test(s)) return 'limits';
+  if(/kühl|cool|thermo|lüfter|fan|exhaust gas temperature|ggtfm/.test(s)) return 'cool';
+  if(/timing|knock|zünd|ignition|variable cam|nws/.test(s)) return 'timing';
+  if(/fuel|lambda|maf|hfm|einspritz|injection|start and warm|consumption/.test(s)) return 'fuel';
+  return 'other';
+}
+function tuneListRows(){
+  var im=state.defImg, out=[], seen={};
+  if(!im) return out;
   for(var i=0;i<im.maps.length;i++){
-    var m=defObj(im.maps[i]), at='0x'+hex(m.addr,5).toUpperCase();
+    var m=defObj(im.maps[i]);
     if(!m.id) continue;
     var dup=m.id+'@'+m.addr;
     if(seen[dup]) continue;
-    seen[dup]=1;
-    if(q && (m.id+' '+m.desc+' '+at).toLowerCase().indexOf(q)<0) continue;
-    rows.push(m);
+    seen[dup]=1; out.push(m);
   }
+  return out;
+}
+function renderTuneGroups(){
+  var el=$('#tuneGroups'); if(!el) return;
+  var rows=tuneListRows(), cnt={all:rows.length,limits:0,fuel:0,timing:0,cool:0,other:0};
+  rows.forEach(function(m){ cnt[groupOf(m)]++; });
+  var h='';
+  TGROUPS.forEach(function(g){
+    h+='<button class="chip'+(tuneGroup===g[0]?' on':'')+'" data-g="'+g[0]+'">'+g[1]+' ('+cnt[g[0]]+')</button>';
+  });
+  el.innerHTML=h;
+  el.querySelectorAll('button[data-g]').forEach(function(b){
+    b.onclick=function(){ tuneGroup=b.dataset.g; renderTuneGroups(); renderTuneList(); };
+  });
+}
+function renderTuneList(){
+  var el=$('#tuneList'); if(!el) return;
+  renderTuneGroups();
+  if(!state.defImg){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرايط بالاسم'; return; }
+  var q=($('#tuneSearch').value||'').trim().toLowerCase(), rows=[];
+  tuneListRows().forEach(function(m){
+    if(tuneGroup!=='all'&&groupOf(m)!==tuneGroup) return;
+    var at='0x'+hex(m.addr,5).toUpperCase();
+    if(q&&(m.id+' '+m.desc+' '+at).toLowerCase().indexOf(q)<0) return;
+    rows.push(m);
+  });
   rows.sort(function(a,b){
     var sa=(a.rows*a.cols>1)?0:1, sb=(b.rows*b.cols>1)?0:1;
     if(sa!==sb) return sa-sb;
     return a.id<b.id?-1:(a.id>b.id?1:0);
   });
+  var ro=!(state.defImg&&state.defImg.verified)&&!state.allowUnknown;
   var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
   rows.slice(0,300).forEach(function(m,k){
-    h+='<tr class="tunerow" data-k="'+k+'"><td class="mono">'+esc(m.id)+'</td><td class="mono dim">0x'+
+    h+='<tr class="tunerow" data-k="'+k+'"><td class="mono">'+esc(m.id)+
+       (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
        hex(m.addr,5).toUpperCase()+'</td><td class="dim">'+m.rows+'×'+m.cols+'</td></tr>';
   });
   el.innerHTML=h;
@@ -2037,8 +2152,9 @@ function renderTuneList(){
       openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m);
     };
   });
-  $('#tuneCount').textContent=rows.length+' خريطة';
+  $('#tuneCount').textContent=rows.length+' قيمة';
 }
+
 function changedCells(){
   var rs=diffRanges(), seen={}, cells=0, bytes=0, im=state.defImg;
   rs.forEach(function(r){
@@ -2064,8 +2180,10 @@ function renderTuneBar(){
   $('#btnTuneRevert').disabled=$('#btnRevert').disabled;
   if($('#tuneOpsCount')) $('#tuneOpsCount').textContent=state.undo.length?(state.undo.length+' عملية في الجلسة'):'';
   $('#tuneOpsCard').style.display=(barOpen&&state.undo.length)?'':'none';
+  if(!state.undo.length&&$('#stage1Check')) $('#stage1Check').style.display='none';
   tuneBarPad();
 }
+
 function renderTuneOps(){
   var el=$('#tuneOps'); if(!el) return;
   if(!state.undo.length){ el.innerHTML='<div class="note">مفيش تغييرات في الجلسة.</div>'; return; }
@@ -2136,7 +2254,7 @@ function axisVals(a,n,bits,f){
 function openMap(addr,rows,cols,order,dm){
   if(!state.bytes) return;
   if(addr<0||addr>=state.bytes.length){ alert('العنوان بره الملف'); return; }
-  curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null};
+  curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null,ro:mapReadOnly()};
   sel.r0=null; sel.c0=null; sel.r1=null; sel.c1=null; chartRow=0;
   var metaLtr='0x'+hex(addr,5).toUpperCase()+' · '+rows+'×'+cols+' · ';
   if(dm){
@@ -2151,6 +2269,8 @@ function openMap(addr,rows,cols,order,dm){
   }
   $('#mapMeta').style.display='none';
   $('#btnMapDetails').textContent='تفاصيل ▾';
+  if($('#mapMsg')) $('#mapMsg').style.display='none';
+  renderMapWarn();
   if($('#tunePanel')) $('#tunePanel').classList.remove('on');
   $('#mapEditCard').style.display='';
   renderMap();
@@ -2171,7 +2291,7 @@ function renderMap(){
     vals.push(row);
   }
   var sc = dm && !dm.inv && dm.f;
-  function shown(raw){ if(!sc) return String(raw); return (raw*dm.f+(dm.o||0)).toFixed(dm.prec||0); }
+  function shown(raw){ if(!sc) return String(raw); return String(parseFloat((raw*dm.f+(dm.o||0)).toFixed(dm.prec||0))); }
   var xh=(dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null;
   var yh=(dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null;
   var html='<tr><td class="hdr">#</td>';
@@ -2184,7 +2304,7 @@ function renderMap(){
       var t=(max>min)?(v2-min)/(max-min):0;
       var col='rgb('+Math.round(18+t*45)+','+Math.round(34+t*150)+','+Math.round(60+t*100)+')';
       var sv=shown(v2);
-      html+='<td contenteditable="true" data-r="'+r2+'" data-c="'+c3+'" style="background:'+col+'" data-v="'+v2+'" data-d="'+esc(sv)+'">'+esc(sv)+'</td>';
+      html+='<td contenteditable="'+(!m.ro)+'" data-r="'+r2+'" data-c="'+c3+'" style="background:'+col+'" data-v="'+v2+'" data-d="'+esc(sv)+'">'+esc(sv)+'</td>';
     }
     html+='</tr>';
   }
@@ -2211,6 +2331,7 @@ function renderMap(){
 }
 
 function commitCell(td){
+  if(curMap.ro){ td.textContent=td.dataset.d; return; }
   var dm=curMap.dm, sc=dm&&!dm.inv&&dm.f, raw, disp;
   var txt=td.textContent.trim();
   if(sc){
@@ -2225,6 +2346,7 @@ function commitCell(td){
     if(isNaN(raw)||raw<0||raw>maxOf(curMap.order)){ td.textContent=td.dataset.d; return; }
     disp=String(raw);
   }
+  if(curMap.dm&&REV_IDS[curMap.dm.id]){ var gv=revGuard(curMap.dm,raw); if(!gv.ok){ mapMsg(gv.msg,'bad'); td.textContent=td.dataset.d; return; } }
   if(String(raw)===td.dataset.v){ td.textContent=td.dataset.d; return; }
   var o=curMap.addr+(parseInt(td.dataset.r,10)*curMap.cols+parseInt(td.dataset.c,10))*stepOf(curMap.order);
   writeVal(o,curMap.order,raw,(curMap.dm?curMap.dm.id:'جدول')+' خلية');
@@ -2303,7 +2425,7 @@ function setRawAt(r,c,nv,ch){
 }
 
 function applySelOp(kind){
-  if(!curMap) return;
+  if(!curMap||curMap.ro) return;
   var g=selRange(), m=curMap, mx=maxOf(m.order);
   var raw=mapOpsVals(), arg=parseFloat($('#selVal').value);
   if(kind!=='smooth'&&kind!=='interp'&&isNaN(arg)){ alert('اكتب رقم في خانة القيمة الأول.'); return; }
@@ -2338,12 +2460,18 @@ function applySelOp(kind){
       out[r][c]=top+(bot-top)*fy;
     }
   }
-  var ch=[], changed=0;
+  var ch=[], changed=0, pl=[];
   for(r=g.r0;r<=g.r1;r++) for(c=g.c0;c<=g.c1;c++){
     if(raw[r][c]===null) continue;
-    var nv=Math.max(0,Math.min(mx,rawOf(out[r][c])));
-    if(setRawAt(r,c,nv,ch)) changed++;
+    pl.push([r,c,Math.max(0,Math.min(mx,rawOf(out[r][c])))]);
   }
+  if(m.dm&&REV_IDS[m.dm.id]){
+    for(var pi=0;pi<pl.length;pi++){
+      var gv=revGuard(m.dm,pl[pi][2]);
+      if(!gv.ok){ mapMsg(gv.msg,'bad'); return; }
+    }
+  }
+  for(var pj=0;pj<pl.length;pj++){ if(setRawAt(pl[pj][0],pl[pj][1],pl[pj][2],ch)) changed++; }
   if(!changed){ flashSel('مفيش خلية اتغيرت.'); return; }
   var nm={set:'=',add:'+',sub:'−',mul:'×',pct:'%',smooth:'نعومة',interp:'تدرّج',cap:'سقف'};
   pushOp((m.dm?m.dm.id:'جدول')+' — '+(nm[kind]||kind)+' على '+changed+' خلية', ch);
@@ -2891,6 +3019,269 @@ $('#btnLogClear').onclick=function(){ logRows.length=0; drawLog(); $('#logInfo')
 logInitChans(); drawLog();
 
 /* test hook: an automated check feeds synthetic frames through the same decode/CSV path */
+/* ================= شرح (explain) ================= */
+var EXP_RULES=[
+ {re:/Engine speed maximum \(elevated\)/i, what:'حد لفات أعلى في حالة معيّنة (مش الحد الأساسي)', unit:'لفة/دقيقة (rpm)'},
+ {re:/Engine speed maximum/i, what:'أقصى لفات مسموح للموتور — عندها بيفصل البنزين', unit:'لفة/دقيقة (rpm)'},
+ {re:/Engine speed \(idle\)/i, what:'لفات الرالنتي المطلوبة', unit:'لفة/دقيقة (rpm)'},
+ {re:/Engine speed \(misc\)/i, what:'إعدادات لفات إضافية', unit:'لفة/دقيقة (rpm)'},
+ {re:/Speed limiter/i, what:'حد السرعة القصوى', unit:'كم/ساعة (km/h)'},
+ {re:/Mono lambda/i, what:'إشارة/قراية لامبدا', unit:'لامبدا'},
+ {re:/Lambda/i, what:'خليط البنزين والهوا (لامبدا)', unit:'لامبدا'},
+ {re:/Fueling/i, what:'خليط البنزين (إثراء / تصحيح / كمية حقن)', unit:'حسب الخريطة'},
+ {re:/MAF|HFM/i, what:'معايرة حساس الهوا', unit:'حسب الخريطة'},
+ {re:/Fuel consumption/i, what:'حساب استهلاك البنزين المعروض', unit:''},
+ {re:/Start and warm up/i, what:'تغذية وتوقيت وقت التدوير والتسخين', unit:''},
+ {re:/Timing/i, what:'توقيت الشرارة أو زمن الشحنة', unit:''},
+ {re:/Knock regulation/i, what:'تصحيح التوقيت لما الموتور يسقّف', unit:''},
+ {re:/Variable cam timing/i, what:'توقيت الكام المتغير', unit:''},
+ {re:/Boost rlmax/i, what:'سقف الحمل/الضغط المسموح', unit:'% حمل نسبي'},
+ {re:/Boost PID/i, what:'معايرة تحكم ضغط التيربو', unit:''},
+ {re:/Boost DIAG/i, what:'حدود تشخيص ضغط التيربو', unit:''},
+ {re:/Boost/i, what:'طلب العزم/ضغط التيربو', unit:''},
+ {re:/Throttle/i, what:'فتح البوابة/بدال البنزين', unit:''},
+ {re:/Torque/i, what:'إدارة العزم', unit:''},
+ {re:/Exhaust gas temperature/i, what:'حرارة العادم وحدود الحماية', unit:'°م'},
+ {re:/Emissions/i, what:'تحكم في الانبعاثات/الكاتاليزر', unit:''},
+ {re:/Misfire/i, what:'كشف الميسفاير', unit:''},
+ {re:/Brake booster/i, what:'فرامل/بوستر', unit:''},
+ {re:/DTC/i, what:'أعطال وتشخيص', unit:''}
+];
+var EXP_ID={
+ NMAX:{dir:'زيادة = حد لفات أعلى (بس بسقف آمن في البرنامج).'},
+ NMAXNL:{dir:'زيادة = حد اللفات في حالة عطل قراية اللف أعلى.'},
+ NMAXDVG:{dir:'زيادة = حد اللفات في الحالة دي أعلى.'},
+ VMAXNB:{dir:'زيادة = سرعة قصوى أعلى.'},
+ VMAXTM:{dir:'زيادة = سرعة قصوى أعلى.'},
+ VMAXTOL:{dir:'زيادة = سرعة قصوى أعلى.'},
+ NLL2M_0_A:{dir:'زيادة = رالنتي أعلى.'},
+ NFSM:{dir:'زيادة = رالنتي أعلى.'},
+ LDRXN:{dir:'زيادة = سقف الحمل/البوست أعلى.'},
+ LDRXNZK:{dir:'زيادة = سقف الحمل في التشغيل المستمر أعلى.'},
+ KFLF:{dir:'القيمة لامبدا: أعلى = خليط أفتح (بنزين أقل)، أقل = أغنى.'},
+ KFLBTS_0_A:{dir:'القيمة لامبدا: أعلى = أفتح، أقل = أغنى.'},
+ KFZW:{dir:'اتجاه التوقيت مش موثّق في التعريف (بيعتمد على إشارة الدرجة).'},
+ KFZW2:{dir:'اتجاه التوقيت مش موثّق في التعريف.'},
+ TABGSS:{dir:'زيادة = حرارة عادم مسموح بيها أعلى.'},
+ TABGBTS:{dir:'زيادة = حد حماية أعلى.'},
+ FKKVS:{dir:'تصحيح وقود عام — بيتظبط بالقياس مش بالتخمين.'},
+ KFKHFM:{dir:'معايرة حساس هوا — بالقياس.'}
+};
+function expRuleOf(dm){
+  var s=((dm.cat||'')+' | '+(dm.desc||''));
+  for(var i=0;i<EXP_RULES.length;i++) if(EXP_RULES[i].re.test(s)) return EXP_RULES[i];
+  return null;
+}
+function expOf(dm){
+  var r=expRuleOf(dm), o=EXP_ID[dm.id]||null;
+  return {what:r?r.what:'مش معروف في التعريف',
+          unit:(r&&r.unit)?r.unit:'مش مكتوبة في التعريف',
+          dir:(o&&o.dir)?o.dir:'مش موثّق في التعريف — متغيّرش من غير قياس',
+          known:!!r};
+}
+function expStats(dm){
+  var st=(dm.bits===8)?1:2, order=(dm.bits===8)?'8':(dm.le?'le':'be');
+  var n=dm.rows*dm.cols, mn=Infinity,mx=-Infinity,sum=0,cnt=0;
+  for(var i=0;i<n;i++){
+    var o=dm.addr+i*st; if(o+st>state.bytes.length) break;
+    var v=valAt(state.bytes,o,order);
+    if(v<mn)mn=v; if(v>mx)mx=v; sum+=v; cnt++;
+  }
+  var sc=(dm.inv||!dm.f)?null:dm.f, off=dm.o||0, pr=dm.prec||0;
+  function D(v){ return sc?(v*sc+off).toFixed(pr):String(v); }
+  function Davg(v){ return sc?(v*sc+off).toFixed(2):String(Math.round(v)); }
+  return {n:cnt,min:cnt?D(mn):'-',max:cnt?D(mx):'-',avg:cnt?Davg(sum/cnt):'-'};
+}
+function renderExplain(){
+  var has=!!(state.bytes&&state.defImg);
+  $('#expEmpty').style.display=has?'none':'';
+  $('#expListCard').style.display=has?'':'none';
+  if(!has){ $('#expCard').style.display='none'; return; }
+  var q=($('#expSearch').value||'').trim().toLowerCase(), h='', n=0, rows=[];
+  h='<tr><th>الاسم</th><th>بتتحكم في إيه</th></tr>';
+  tuneListRows().forEach(function(m){
+    var e=expOf(m);
+    if(q&&((m.id+' '+m.desc+' '+e.what).toLowerCase().indexOf(q)<0)) return;
+    rows.push(m); n++;
+    h+='<tr class="exprow" data-k="'+(n-1)+'"><td class="mono">'+esc(m.id)+
+       '</td><td class="'+(e.known?'':'dim')+'">'+esc(e.what)+'</td></tr>';
+  });
+  $('#expList').innerHTML=h;
+  $('#expCount').textContent=n+' قيمة';
+  $('#expList').querySelectorAll('tr.exprow').forEach(function(tr){
+    tr.onclick=function(){ showExplain(rows[parseInt(tr.dataset.k,10)]); };
+  });
+}
+function showExplain(dm){
+  var e=expOf(dm), st=expStats(dm), ax='';
+  $('#expTitle').textContent=dm.id||'(بدون اسم)';
+  if(dm.cols>1){ var xh=axisVals(dm.xa,dm.cols,dm.xb,dm.xf);
+    if(xh) ax+='<div class="mono" dir="ltr" style="text-align:right">X: '+esc(xh[0])+' → '+esc(xh[xh.length-1])+'</div>'; }
+  if(dm.rows>1){ var yh=axisVals(dm.ya,dm.rows,dm.yb,dm.yf);
+    if(yh) ax+='<div class="mono" dir="ltr" style="text-align:right">Y: '+esc(yh[0])+' → '+esc(yh[yh.length-1])+'</div>'; }
+  var h='';
+  h+='<div class="expk">بتتحكم في إيه</div><div>'+(e.known?esc(e.what):'<span class="warn">مش معروف في التعريف</span>')+'</div>';
+  h+='<div class="expk">الوصف في التعريف</div><div class="mono" dir="ltr" style="text-align:right">'+esc(dm.desc||'-')+'</div>';
+  h+='<div class="expk">الوحدة</div><div>'+esc(e.unit)+'</div>';
+  h+='<div class="expk">الحجم والعنوان</div><div class="mono" dir="ltr" style="text-align:right">0x'+hex(dm.addr,5).toUpperCase()+' · '+dm.rows+'×'+dm.cols+'</div>';
+  if(ax) h+='<div class="expk">المحاور</div>'+ax;
+  h+='<div class="expk">القيم في ملفك</div><div class="mono" dir="ltr" style="text-align:right">'+st.min+' – '+st.max+' (متوسط '+st.avg+' · '+st.n+' خلية)</div>';
+  h+='<div class="expk">المدى الطبيعي</div><div class="dim">مفيش مدى مرجعي مكتوب في التعريف — اللي فوق ده قيم ملفك نفسه.</div>';
+  h+='<div class="expk">لو زوّدت / قللت</div><div>'+esc(e.dir)+'</div>';
+  if(dm.inv) h+='<div class="warn" style="margin-top:8px">التعريف معكوس — القيمة المعروضة خام.</div>';
+  $('#expBody').innerHTML=h;
+  $('#expListCard').style.display='none';
+  $('#expCard').style.display='';
+  $('#expCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#expSearch').oninput=function(){ renderExplain(); };
+$('#btnExpClose').onclick=function(){ $('#expCard').style.display='none'; $('#expListCard').style.display=''; };
+$('#btnExpOpen').onclick=function(){
+  var id=$('#expTitle').textContent, im=state.defImg; if(!im) return;
+  for(var i=0;i<im.maps.length;i++){
+    var m=defObj(im.maps[i]);
+    if(m.id===id){ openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m); return; }
+  }
+};
+
+/* ================= للعرض بس ================= */
+function mapReadOnly(){ return !(state.defImg&&state.defImg.verified)&&!state.allowUnknown; }
+function mapMsg(txt,cls){
+  var el=$('#mapMsg'); if(!el) return;
+  el.innerHTML='<span class="'+(cls||'warn')+'">'+esc(txt)+'</span>';
+  el.style.display='';
+  clearTimeout(mapMsg._t);
+  mapMsg._t=setTimeout(function(){ el.style.display='none'; },9000);
+}
+function renderMapWarn(){
+  var el=$('#mapWarn'); if(!el) return;
+  var m=curMap, parts=[];
+  if(!m){ el.style.display='none'; return; }
+  if(m.ro) parts.push('للعرض بس — التعريف مش متحقق، التعديل مقفول على الجدول ده.');
+  if(m.dm&&REV_IDS[m.dm.id]) parts.push('حد اللف: السقف الآمن '+Math.round(revCapRpm(m.dm))+' لفة/دقيقة (الأصل '+
+    Math.round(revStockRpm(m.dm))+' + '+REV_MARGIN_RPM+'). تعديل حد اللف بيقصّر عمر الموتور، ومحتاج داتا لوج بعد التعديل.');
+  if(m.dm&&REV_IDS[m.dm.id]) el.setAttribute('dir','rtl');
+  el.innerHTML=parts.length?parts.map(function(x){return esc(x)}).join('<br>'):'';
+  el.style.display=parts.length?'':'none';
+}
+
+/* ================= سقف حد اللف ================= */
+var REV_IDS={NMAX:1,NMAXNL:1,NMAXDVG:1,NMAXOG:1};
+var REV_MARGIN_RPM=200;
+function revStockRpm(dm){
+  var st=(dm.bits===8)?1:2, order=(dm.bits===8)?'8':(dm.le?'le':'be');
+  var f=dm.f||1, o=dm.o||0, mx=-Infinity;
+  for(var i=0;i<dm.rows*dm.cols;i++){
+    var off=dm.addr+i*st;
+    if(off+st>(state.orig?state.orig.length:0)) break;
+    var v=valAt(state.orig,off,order)*f+o;
+    if(v>mx) mx=v;
+  }
+  return isFinite(mx)?mx:0;
+}
+function revCapRpm(dm){ return revStockRpm(dm)+REV_MARGIN_RPM; }
+function revGuard(dm,rawNew){
+  var cap=revCapRpm(dm), stock=revStockRpm(dm);
+  var rpm=rawNew*(dm.f||1)+(dm.o||0);
+  if(rpm<=cap+0.001) return {ok:true};
+  return {ok:false,msg:'مش هينفع: أقصى رقم مسموح '+Math.round(cap)+' لفة/دقيقة (آخر رقم آمن). الأصل في الملف '+
+    Math.round(stock)+'. السبب: فوق كده خطر طفو الصمامات وتحميل زيادة على الموتور.'};
+}
+
+/* ================= Stage 1 ================= */
+var STAGE1={pct:0.08,capPct:155,mapId:'LDRXN'};
+function s1Find(id){
+  var im=state.defImg; if(!im) return null;
+  for(var i=0;i<im.maps.length;i++){ var m=defObj(im.maps[i]); if(m.id===id) return m; }
+  return null;
+}
+function s1Plan(){
+  if(!state.bytes) return {ok:false,msg:'افتح ملف الأول.'};
+  if(!state.defImg) return {ok:false,msg:'الملف ده مش متعرّف — Stage 1 مقفول.'};
+  if(!state.defImg.verified) return {ok:false,msg:'الملف ده مش متحقق (تعريف بالكشف التلقائي) — Stage 1 مقفول.'};
+  if(state.undo.length) return {ok:false,msg:'فيه تعديلات في الجلسة — ارجع للأصل الأول (رجّع الأصل) وبعدين جرّب Stage 1.'};
+  if(!state.plan) return {ok:false,msg:'مفيش خطة checksum للملف ده — Stage 1 مقفول.'};
+  var v=null;
+  try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ return {ok:false,msg:'مش عارف أتحقق من الـchecksum: '+e.message}; }
+  if(!v||v.bad>0) return {ok:false,msg:'الملف ده متعدّل قبل كده (الـchecksums مش سليمة) — مش هطبّق عليه Stage 1.'};
+  var dm=s1Find(STAGE1.mapId);
+  if(!dm) return {ok:false,msg:'خريطة سقف الحمل ('+STAGE1.mapId+') مش موجودة في تعريف الملف ده.'};
+  var rev=s1Find('NMAX');
+  if(rev&&REV_IDS[rev.id]&&revStockRpm(rev)>revCapRpm(rev))
+    return {ok:false,msg:'حد اللف في الملف أعلى من السقف الآمن — مش هطبّق Stage 1.'};
+  var st=(dm.bits===8)?1:2, order=(dm.bits===8)?'8':(dm.le?'le':'be');
+  var f=dm.f||1, o=dm.o||0, kf=s1Find('KFLF'), axisMax=null;
+  if(kf&&kf.xa){ var xh=axisVals(kf.xa,kf.cols,kf.xb,kf.xf);
+    if(xh){ var mx=-Infinity; xh.forEach(function(x){ var n=Number(x); if(isFinite(n)&&n>mx) mx=n; }); if(isFinite(mx)) axisMax=mx; } }
+  var hardCap=STAGE1.capPct;
+  if(axisMax!==null&&axisMax<hardCap) hardCap=axisMax;
+  var rows=[], plan=[], mn0=Infinity,mx0=-Infinity,mn1=Infinity,mx1=-Infinity;
+  for(var i=0;i<dm.rows*dm.cols;i++){
+    var off=dm.addr+i*st; if(off+st>state.bytes.length) break;
+    var oldRaw=valAt(state.bytes,off,order), oldD=oldRaw*f+o;
+    var newD=Math.min(oldD*(1+STAGE1.pct),hardCap);
+    var newRaw=Math.max(0,Math.min(maxOf(order),Math.round((newD-o)/f)));
+    var nd=newRaw*f+o;
+    rows.push({i:i,old:oldD,n:nd});
+    if(oldD<mn0)mn0=oldD; if(oldD>mx0)mx0=oldD;
+    if(nd<mn1)mn1=nd; if(nd>mx1)mx1=nd;
+    plan.push({off:off,oldRaw:oldRaw,newRaw:newRaw});
+  }
+  var ch=[], tmp=new Uint8Array(state.bytes), nch=0;
+  plan.forEach(function(p2){
+    if(p2.newRaw===p2.oldRaw) return;
+    nch++;
+    for(var q=0;q<st;q++) ch.push({off:p2.off+q,old:state.bytes[p2.off+q],new:0});
+    setVal(tmp,p2.off,order,p2.newRaw);
+  });
+  ch.forEach(function(c2){ c2.new=tmp[c2.off]; });
+  if(!ch.length) return {ok:false,msg:'مفيش خلية هتتغير — يمكن الخريطة أصلاً على السقف.'};
+  return {ok:true,dm:dm,ch:ch,rows:rows,mn0:mn0,mx0:mx0,mn1:mn1,mx1:mx1,hardCap:hardCap,axisMax:axisMax,nchanged:nch};
+}
+function s1Show(){
+  var p=s1Plan(), body=$('#s1Body');
+  $('#stage1Sheet').classList.add('on');
+  if(!p.ok){
+    body.innerHTML='<div class="bad" style="font-size:14px">'+esc(p.msg)+'</div>';
+    $('#btnS1Apply').disabled=true; $('#btnS1Apply').style.opacity=.45;
+    return;
+  }
+  $('#btnS1Apply').disabled=false; $('#btnS1Apply').style.opacity=1;
+  var h='';
+  h+='<div class="note">الخريطة: <b>'+esc(p.dm.id)+'</b> — '+esc(p.dm.desc)+'</div>';
+  h+='<div class="note mono" dir="ltr" style="text-align:right">0x'+hex(p.dm.addr,5).toUpperCase()+' · '+p.dm.rows+'×'+p.dm.cols+'</div>';
+  h+='<div class="note">التغيير: +'+Math.round(STAGE1.pct*100)+'% لكل خلية، بسقف '+p.hardCap+'% حمل نسبي'+
+     (p.axisMax!==null?' (آخر نقطة حمل في خريطة اللامبدا '+p.axisMax+'%)':'')+'.</div>';
+  h+='<div class="note">القيم: <span dir="ltr">'+p.mn0.toFixed(1)+'–'+p.mx0.toFixed(1)+' → '+p.mn1.toFixed(1)+'–'+p.mx1.toFixed(1)+'</span></div>';
+  h+='<div class="note">الخلايا اللي هتتغير: '+p.nchanged+' من '+p.rows.length+'</div>';
+  h+='<div class="note">التوقيت والوقود: ما اتلمسوش.</div>';
+  h+='<div class="note">كل التغييرات بتتسجل عملية واحدة اسمها «Stage 1» وليها تراجع واحد.</div>';
+  h+='<table class="map" style="margin-top:8px;width:100%"><tr><th>#</th><th>قديم</th><th>جديد</th><th>%</th></tr>';
+  p.rows.forEach(function(r2){
+    var pc=r2.old?((r2.n/r2.old-1)*100):0;
+    h+='<tr><td>'+r2.i+'</td><td>'+r2.old.toFixed(1)+'</td><td>'+r2.n.toFixed(1)+'</td><td>'+pc.toFixed(1)+'</td></tr>';
+  });
+  h+='</table>';
+  h+='<p class="note" style="margin:10px 0 0"><b>متسق ≠ آمن، ولازم تجربة على العربية.</b></p>';
+  body.innerHTML=h;
+}
+function s1Apply(){
+  var p=s1Plan();
+  if(!p.ok){ $('#s1Body').innerHTML='<div class="bad" style="font-size:14px">'+esc(p.msg)+'</div>';
+    $('#btnS1Apply').disabled=true; $('#btnS1Apply').style.opacity=.45; return; }
+  p.ch.forEach(function(c2){ state.bytes[c2.off]=c2.new; });
+  pushOp('Stage 1',p.ch);
+  if(curMap) renderMap();
+  updateDirty(); refreshChecksumOnly(); renderDiff(); syncUndo();
+  $('#stage1Sheet').classList.remove('on');
+  $('#stage1Check').style.display='';
+  $('#s1Msg').innerHTML='<span class="ok">اتطبّق: '+p.nchanged+' خلية — عملية واحدة اسمها Stage 1، وليها تراجع واحد.</span>';
+  $('#stage1Check').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#btnStage1').onclick=function(){ $('#s1Msg').innerHTML=''; s1Show(); };
+$('#btnS1Close').onclick=function(){ $('#stage1Sheet').classList.remove('on'); };
+$('#btnS1Apply').onclick=function(){ s1Apply(); };
+
 window.__dtx={pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
