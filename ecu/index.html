@@ -73,6 +73,8 @@ table.map td.hit{box-shadow:inset 0 0 0 2px #d29922}
 table.map td.hit.sel{box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #d29922}
 .tunebar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;z-index:5}
 table#tuneList td,table#tuneList th{padding:6px 8px}
+#tuneList tr.picked td{background:#12314a}
+#tuneQuick button{font-size:12px;padding:5px 9px}
 tr.tunerow{cursor:pointer}
 tr.tunerow:hover td{background:#18212b}
 textarea#notesBox{width:100%;background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px;font:inherit;line-height:1.8;resize:vertical}
@@ -187,6 +189,7 @@ body.clientmode #clientBar{display:flex!important}
       <div class="row" style="margin-top:8px"><button class="btn" id="btnClientReport" disabled>٤ · اطبع تقرير العميل</button></div>
       <div class="row" style="margin-top:10px">
         <button class="btn" id="btnClientProjSave">احفظ المشروع (ملف)</button>
+        <button class="btn" id="btnClientExport" type="button">صدّر تقرير العميل (HTML)</button>
         <label class="file" style="background:#30363d">افتح مشروع<input type="file" id="clientProjOpen" accept=".json,.datrix"></label>
       </div>
       <div id="clientWarn" style="display:none;margin-top:12px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:12px">
@@ -446,6 +449,7 @@ body.clientmode #clientBar{display:flex!important}
       <div class="row" id="tuneGroups" style="margin-bottom:8px"></div>
       <div class="row" style="margin-bottom:8px">
         <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:180px;flex:1">
+        <div id="tuneQuick" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
         <span class="dim" id="tuneCount"></span>
       </div>
       <div id="tuneListWrap" style="max-height:58vh;overflow:auto;border:1px solid #223;border-radius:6px">
@@ -712,7 +716,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>2.1.9</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>2.2.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1885,7 +1889,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='2.1.9';
+var APP_VERSION='2.2.0';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2284,13 +2288,29 @@ function renderTuneGroups(){
     b.onclick=function(){ tuneGroup=b.dataset.g; renderTuneGroups(); renderTuneList(); };
   });
 }
+var tuneQuick='all';
+function renderTuneQuick(){
+  var el=$('#tuneQuick'); if(!el) return;
+  var items=[['all','الكل'],['edited','المعدّلة'],['inv','المعكوسة'],['ver','المتحققة']];
+  el.innerHTML=items.map(function(it){
+    var on=tuneQuick===it[0];
+    return '<button class="btn'+(on?' pri':'')+'" data-q="'+it[0]+'" type="button">'+it[1]+'</button>';
+  }).join('');
+  el.querySelectorAll('button[data-q]').forEach(function(b){
+    b.onclick=function(){ tuneQuick=b.dataset.q; renderTuneList(); };
+  });
+}
 function renderTuneList(){
   var el=$('#tuneList'); if(!el) return;
   renderTuneGroups();
   if(!state.defImg){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرايط بالاسم'; return; }
+  renderTuneQuick();
   var q=($('#tuneSearch').value||'').trim().toLowerCase(), rows=[];
   tuneListRows().forEach(function(m){
     if(tuneGroup!=='all'&&groupOf(m)!==tuneGroup) return;
+    if(tuneQuick==='edited'&&!mapTouched(m)) return;
+    if(tuneQuick==='inv'&&!m.inv) return;
+    if(tuneQuick==='ver'&&!(state.defImg&&state.defImg.verified)) return;
     var at='0x'+hex(m.addr,5).toUpperCase();
     if(q&&(m.id+' '+m.desc+' '+at).toLowerCase().indexOf(q)<0) return;
     rows.push(m);
@@ -2304,7 +2324,8 @@ function renderTuneList(){
   var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
   rows.slice(0,300).forEach(function(m,k){
     var e2=expOf(m);
-    h+='<tr class="tunerow" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono">'+esc(m.id)+
+    var picked=!!(curMap&&curMap.addr===m.addr);
+    h+='<tr class="tunerow'+(picked?' picked':'')+'" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono">'+esc(m.id)+
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
        esc(e2.known?e2.what:'مش معروف في التعريف')+'</div>'+
        (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
@@ -2315,6 +2336,10 @@ function renderTuneList(){
     tr.onclick=function(){
       var m=rows[parseInt(tr.dataset.k,10)];
       openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m);
+      el.querySelectorAll('tr.tunerow').forEach(function(x){ x.classList.remove('picked'); });
+      tr.classList.add('picked');
+      var info=$('#tunePickInfo');
+      if(info) info.textContent='المختارة: '+m.id+' — اختار اللي بعدها من نفس القايمة.';
     };
   });
   $('#tuneCount').textContent=rows.length+' قيمة';
@@ -2437,7 +2462,6 @@ function openMap(addr,rows,cols,order,dm){
   $('#btnMapDetails').textContent='تفاصيل ▾';
   if($('#mapMsg')) $('#mapMsg').style.display='none';
   renderMapWarn();
-  if($('#tunePanel')) $('#tunePanel').classList.remove('on');
   $('#mapEditCard').style.display='';
   renderMap();
   if(typeof gotoPane==='function') gotoPane('tune');
@@ -4078,10 +4102,16 @@ function clientMode(on){
   var rp=$('#btnClientReport'); if(rp) rp.onclick=function(){ $('#btnReport').click(); };
   var ps=$('#btnClientProjSave'); if(ps) ps.onclick=function(){ $('#btnProjSave').click(); };
   var po=$('#clientProjOpen'); if(po) po.onchange=function(){ var el=$('#projOpen'); el.files=this.files; el.dispatchEvent(new Event('change')); };
+  var ex=$('#btnClientExport'); if(ex) ex.onclick=function(){
+    if(!window.__dtx||!window.__dtx.state||!window.__dtx.state.bytes){ return; }
+    var base=(window.__dtx.state.name||'ecu').replace(/\.(bin|ori|hex)$/i,'');
+    download('تقرير-العميل-'+base+'.html', new Blob([clientReportHtml()],{type:'text/html;charset=utf-8'}));
+  };
   var msg=$('#clientMsg');
   var upd=function(){
     var has=!!(window.__dtx&&window.__dtx.state&&window.__dtx.state.bytes);
     if(sv) sv.disabled=!has; if(rp) rp.disabled=!has;
+    var exb=$('#btnClientExport'); if(exb) exb.disabled=!has;
     if(msg) msg.innerHTML=has?('الملف المفتوح: <b>'+esc(window.__dtx.state.name)+'</b> — التعديلات: <b>'+window.__dtx.state.undo.length+'</b>'):'لسه مفيش ملف مفتوح.';
     var w=$('#clientWarn');
     if(w){
