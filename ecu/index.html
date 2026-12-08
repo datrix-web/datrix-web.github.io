@@ -31,6 +31,8 @@ button.btn:hover{border-color:#3d4b5c}
 button.btn.pri{background:#1f6feb;border-color:#1f6feb}
 button.btn.ok{background:#238636;border-color:#238636}
 button.btn:disabled{opacity:.45;cursor:not-allowed}
+/* الزر المقفول لازم يبان مقفول حتى لو .pri/.ok — الخلفية الزرقاء كانت بتفضل لامعة */
+button.btn:disabled,button.btn.pri:disabled,button.btn.ok:disabled{background:var(--panel2);border-color:var(--line);color:var(--dim);opacity:.6}
 label.file{display:inline-block;background:#1f6feb;border-radius:8px;padding:9px 14px;cursor:pointer}
 label.file input{display:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -732,7 +734,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.7.3</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.7.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1277,7 +1279,7 @@ function renderFile(){
   $('#btnHexGo').disabled=false;
   updateDirty();
   hexRender(parseInt($('#hexAddr').value,16)||0x10000);
-  state.undo=[]; state.redo=[]; state.dtcs=[]; curMap=null; $('#mapEditCard').style.display='none';
+  state.undo=[]; state.redo=[]; state.dtcs=[]; state.lastFixKey=''; curMap=null; $('#mapEditCard').style.display='none';
   renderDefs();
   renderHome();
   updateSaveState();
@@ -2085,7 +2087,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.7.3';
+var APP_VERSION='3.7.5';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -2616,10 +2618,18 @@ function changedCells(){
   });
   return {cells:cells,bytes:bytes};
 }
+/* بصمة الحالة اللي التصحيح كتبها: بنستخدمها عشان نفرّق بين «البصمة اتصلحت»
+   و«بايتات مختلفة من غير خلية خريطة» — الرسالة لازم تكون صادقة في الحالتين. */
+function diffKey(){ try{ return JSON.stringify(diffRanges()); }catch(e){ return ''; } }
 function renderTuneBar(){
   var el=$('#tuneCells'); if(!el||!state.bytes||!state.orig) return;
   var c=changedCells();
-  el.textContent=c.bytes?(c.cells+' خلية متغيّرة'):'مفيش تعديل';
+  /* تصحيح بصمة بس (من غير أي تعديل خرايط) بيغيّر بايتات ومش بيغيّر ولا خلية.
+     قبل كده كان بيقول «0 خلية متغيّرة» — رقم صح بس بيوهم إن مفيش حاجة حصلت. */
+  if(!c.bytes){ el.textContent='مفيش تعديل'; }
+  else if(c.cells){ el.textContent=c.cells+' خلية متغيّرة'; }
+  else if(state.lastFixKey&&state.lastFixKey===diffKey()){ el.textContent='البصمة اتصلحت — '+c.bytes+' بايت'; }
+  else { el.textContent=c.bytes+' بايت مختلفين — مفيش خلية خريطة'; }
   $('#btnTuneSave').disabled=$('#btnSave').disabled;
   $('#btnTuneRevert').disabled=$('#btnRevert').disabled;
   if($('#tuneOpsCount')) $('#tuneOpsCount').textContent=state.undo.length?(state.undo.length+' عملية في الجلسة'):'';
@@ -5150,6 +5160,7 @@ function renderMedc(){
         '<br>الملف الناتج للمراجعة على البنش.';
     }
     medcMsgOverride=msg;
+    if(res.complete){ try{ state.lastFixKey=diffKey(); }catch(e){} }
     renderMedc();
     if(typeof updateDirty==='function') updateDirty();
   };
