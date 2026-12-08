@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طلمبة بنزين — مخزن الورشة</title>
+<meta name="description" content="طلمبة بنزين — رصيد وحركة.">
+<meta name="theme-color" content="#f4f6f9">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.SEED_PARTS = [{"code": "FLT-101", "name": "فلتر زيت تويوتا", "cat": "فلاتر", "qty": 24, "minq": 10, "buy": 180, "sell": 260, "sup": "الشرق لقطع الغيار"}, {"code": "FLT-102", "name": "فلتر هواء هيونداي", "cat": "فلاتر", "qty": 6, "minq": 8, "buy": 210, "sell": 300, "sup": "الشرق لقطع الغيار"}, {"code": "FLT-103", "name": "فلتر بنزين كيا", "cat": "فلاتر", "qty": 15, "minq": 6, "buy": 150, "sell": 220, "sup": "النور للتوريدات"}, {"code": "BRK-201", "name": "طقم فرامل أمامي فيرنا", "cat": "فرامل", "qty": 4, "minq": 5, "buy": 850, "sell": 1200, "sup": "النور للتوريدات"}, {"code": "BRK-202", "name": "دسك فرامل خلفي", "cat": "فرامل", "qty": 9, "minq": 4, "buy": 620, "sell": 900, "sup": "النور للتوريدات"}, {"code": "IGN-301", "name": "بوجيهات NGK طقم 4", "cat": "كهرباء", "qty": 31, "minq": 12, "buy": 240, "sell": 340, "sup": "أبو المعاطي"}, {"code": "IGN-302", "name": "كويل إشعال", "cat": "كهرباء", "qty": 3, "minq": 4, "buy": 480, "sell": 680, "sup": "أبو المعاطي"}, {"code": "IGN-303", "name": "بطارية 70 أمبير", "cat": "كهرباء", "qty": 7, "minq": 5, "buy": 1900, "sell": 2450, "sup": "كلورايد مصر"}, {"code": "ENG-401", "name": "سير كاتينة كامل", "cat": "محرك", "qty": 2, "minq": 3, "buy": 1450, "sell": 1900, "sup": "الشرق لقطع الغيار"}, {"code": "ENG-402", "name": "طلمبة بنزين", "cat": "محرك", "qty": 5, "minq": 3, "buy": 1100, "sell": 1500, "sup": "النور للتوريدات"}, {"code": "OIL-501", "name": "زيت موتور 5W-30 (5 لتر)", "cat": "زيوت", "qty": 40, "minq": 15, "buy": 1250, "sell": 1600, "sup": "موبيل البحيرة"}, {"code": "OIL-502", "name": "زيت فتيس أوتوماتيك", "cat": "زيوت", "qty": 11, "minq": 6, "buy": 980, "sell": 1300, "sup": "موبيل البحيرة"}, {"code": "ACC-601", "name": "مساحة زجاج أمامي", "cat": "كماليات", "qty": 18, "minq": 8, "buy": 90, "sell": 150, "sup": "أبو المعاطي"}, {"code": "ACC-602", "name": "كشاف أمامي يمين", "cat": "كماليات", "qty": 1, "minq": 3, "buy": 1650, "sell": 2200, "sup": "الشرق لقطع الغيار"}];</script>
+<script>window.SEED_MOVES = [];</script>
+<script src="../store.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f4f6f9;color:#101b24;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(244,246,249,.96);backdrop-filter:blur(10px);border-bottom:1px solid #dfe6ec}
+.topin{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px}
+.logo span{color:#1b5e8c}
+.nav{display:flex;gap:14px;font-size:13.5px;color:#4a5b68;margin-inline-start:auto;flex-wrap:wrap}
+.nav a.on{color:#1b5e8c;font-weight:800}
+h1{font-size:clamp(21px,5vw,30px);margin:20px 0 6px;font-weight:900;letter-spacing:-.3px}
+.sub{color:#4a5b68;margin:0 0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 8px}
+.kpi{background:#ffffff;border:1px solid #dfe6ec;border-radius:14px;padding:14px}
+.kpi .t{font-size:12.5px;color:#8798a5}
+.kpi .v{font-size:22px;font-weight:900;margin-top:2px}
+.box{background:#ffffff;border:1px solid #dfe6ec;border-radius:14px;padding:16px;margin:14px 0}
+.box h2{font-size:16px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:10px 6px;border-bottom:1px solid #dfe6ec;text-align:start;white-space:nowrap}
+th{color:#8798a5;font-size:12px;font-weight:700}
+td.wrap-cell{white-space:normal}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.pill.ok{background:#e8f4ee;color:#1d7a4d}
+.pill.warn{background:#fdf1e3;color:#b45309}
+.pill.bad{background:#fbeae6;color:#a5391b}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.chip{border:1px solid #dfe6ec;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:13px;color:#4a5b68;cursor:pointer}
+.chip.on{background:#1b5e8c;color:#fff;border-color:#1b5e8c}
+input,select{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid #dfe6ec;border-radius:9px;padding:8px 10px;color:#101b24;outline:none}
+input[type=search]{flex:1;min-width:160px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1b5e8c;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#101b24;border:1px solid #dfe6ec}
+.btn.sm{padding:7px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.grid2{grid-template-columns:1fr 1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:#8798a5;margin-bottom:4px}
+.field input,.field select{width:100%}
+.note{font-size:12.5px;color:#8798a5}
+.empty{text-align:center;color:#8798a5;padding:28px 0}
+footer{margin-top:26px;border-top:1px solid #dfe6ec;padding:18px 0 30px;color:#8798a5;font-size:12.5px}
+footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.msg{font-size:13px;font-weight:700;color:#1d7a4d;min-height:20px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="../index.html">مخزن<span> الورشة</span></a>
+  <nav class="nav">
+    <a href="../index.html">الرئيسية</a>
+    <a href="../parts.html" class="on">الأصناف</a>
+    <a href="../add.html">إضافة صنف</a>
+    <a href="../suppliers.html">الموردين</a>
+    <a href="../report.html">التقارير</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<h1>طلمبة بنزين</h1>
+<p class="sub">الكود ENG-402 · محرك · المورد: النور للتوريدات</p>
+<div class="kpis">
+  <div class="kpi"><div class="t">الرصيد الحالي</div><div class="v" id="qty">5</div></div>
+  <div class="kpi"><div class="t">حد الأمان</div><div class="v">3</div></div>
+  <div class="kpi"><div class="t">سعر الشراء</div><div class="v">1,100 ج.م</div></div>
+  <div class="kpi"><div class="t">سعر البيع</div><div class="v">1,500 ج.م</div></div>
+</div>
+<div class="grid2">
+  <div class="box">
+    <h2>حركة سريعة</h2>
+    <div class="field"><label>الكمية</label><input id="q" type="number" value="1" min="1" inputmode="numeric"></div>
+    <div class="field"><label>السيارة / البيان</label><input id="who" placeholder="مثال: فيرنا 2019 — لوحة 1234"></div>
+    <div class="bar">
+      <button class="btn" id="out">صرف من المخزن</button>
+      <button class="btn ghost" id="in">توريد للمخزن</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="note">الحالة دلوقتي: <span class="pill ok">متاح</span></div>
+  </div>
+  <div class="box">
+    <h2>آخر حركات الصنف</h2>
+    <table><thead><tr><th>النوع</th><th>الكمية</th><th>البيان</th></tr></thead><tbody id="moves"></tbody></table>
+  </div>
+</div>
+<p class="note" style="margin-top:12px"><a href="../parts.html">رجوع للأصناف</a></p>
+</main>
+<script>
+(function(){
+  var code='ENG-402';
+  function draw(){
+    var m=W.moves().filter(function(x){return x.code===code;}).slice(0,8);
+    document.getElementById('moves').innerHTML=m.length?m.map(function(x){
+      return '<tr><td>'+x.kind+'</td><td>'+x.qty+'</td><td class="wrap-cell">'+(x.who||'—')+'</td></tr>';
+    }).join(''):'<tr><td colspan="3" class="empty">مفيش حركة على الصنف ده.</td></tr>';
+    var ps=W.parts().filter(function(x){return x.code===code;})[0];
+    document.getElementById('qty').textContent=ps?ps.qty:0;
+  }
+  document.getElementById('out').onclick=function(){
+    var q=+document.getElementById('q').value||1, who=document.getElementById('who').value.trim();
+    W.move(code,'صرف',q,who); document.getElementById('msg').textContent='اتصرف '+q+' من المخزن';
+    draw();
+  };
+  document.getElementById('in').onclick=function(){
+    var q=+document.getElementById('q').value||1, who=document.getElementById('who').value.trim();
+    W.move(code,'توريد',q,who||'توريد من '+'النور للتوريدات'); document.getElementById('msg').textContent='اتورد '+q+' للمخزن';
+    draw();
+  };
+  draw();
+})();
+</script>
+<footer><div class="wrap">
+  <div>مخزن الورشة — نظام مخزون قطع غيار. عرض تجريبي من ENG:Datrix، والبيانات محفوظة في المتصفح.</div>
+  <div><a href="../index.html">رجوع للموقع الرئيسي</a></div>
+</div></footer>
+</body></html>
