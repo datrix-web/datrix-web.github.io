@@ -445,6 +445,10 @@ tr.liveok td{background:#0d2114}
       <div class="row" style="margin-top:10px">
         <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="allowUnknown"> اسمح بتعديل وحفظ ملف مش متعرّف عليه (مسؤوليتك)</label>
       </div>
+      <div id="unkWarn" style="display:none;margin-top:10px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:10px 12px">
+        <b style="color:#ff9b9b">تحذير — تعريف الخرايط مش متحقق</b>
+        <p class="note" style="margin:6px 0 0">التعريف اللي على الملف ده «كشف تلقائي»، يعني <b>مكان الخلية (العنوان) نفسه ممكن يكون غلط</b> — يعني ممكن تقرا أو تكتب بايت مش بتاع الخريطة أصلاً. أي ملف تنتجه من هنا <b>للمراجعة على البنش بس</b>، ومتحمّلوش على عربية قبل ما حد يراجعه.</p>
+      </div>
     </div>
     <div class="card advonly">
       <h2>قارن ملفين</h2>
@@ -655,7 +659,7 @@ tr.liveok td{background:#0d2114}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>1.6.5</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>1.6.6</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1289,6 +1293,7 @@ function renderHome(){
 
 $('#allowUnknown').onchange=function(){
   state.allowUnknown=this.checked;
+  var uw=$('#unkWarn'); if(uw) uw.style.display=this.checked?'block':'none';
   if(state.bytes) updateSaveState();
   if(curMap){ curMap.ro=mapReadOnly(); renderMap(); renderMapWarn(); }
   if(state.bytes&&state.defImg) renderTuneList();
@@ -1769,7 +1774,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.6.5';
+var APP_VERSION='1.6.6';
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3395,8 +3400,8 @@ function runChecks(){
   }
   out.push({t:'الملف',s:'ok',d:state.name+' · '+sizeTxt(state.bytes.length)});
   var im=state.defImg;
-  out.push({t:'تعريف الخرايط',s:im?(im.verified?'ok':'warn'):'bad',
-    d:im?(im.label+' — '+(im.verified?'متحقق 100%':'كشف تلقائي، مش متحقق')):'مفيش تعريف للملف ده'});
+  out.push({t:'تعريف الخرايط',s:im?(im.verified?'ok':'bad'):'bad',
+    d:im?(im.verified?(im.label+' — متحقق 100%'):(im.label+' — كشف تلقائي مش متحقق: مكان الخلية ممكن يكون غلط، والملف للمراجعة على البنش بس')):'مفيش تعريف للملف ده — للقراءة بس'});
   var v=null;
   try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ v=null; }
   if(!v) out.push({t:'بصمة التحقق (checksum)',s:'bad',d:'مش قادر أحسبها على الملف ده'});
@@ -3522,6 +3527,9 @@ function clientReportHtml(){
      '.red{border:1px solid #d9a3a3;background:#fff5f5;padding:12px;border-radius:8px}'+
      'ul{margin:6px 18px 0 0;padding:0}li{margin:4px 0}</style>';
   h+='<div class="brand"><b>ENG:Datrix</b><span>تقرير تعديل ملف — نسخة للعميل</span></div>';
+  h+='<div class="red" style="margin:12px 0 0"><b>متسق ≠ آمن.</b> البرنامج بيتأكد إن حساب بصمة الملف مظبوط، '+
+     'مش إن التعديل آمن على موتور معيّن. الملف الناتج <b>نسخة للمراجعة على البنش</b>، '+
+     'ومسؤولية تحميله على العربية على اللي بيفلش.</div>';
   h+='<p style="color:#555;margin:8px 0 0">التاريخ: '+esc(when)+'</p>';
   h+='<h2>ملف العربية</h2><table>';
   h+='<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>';
@@ -3568,9 +3576,6 @@ function clientReportHtml(){
      '<li>اعمل <b>داتا لوج</b> أول ما تجرّب العربية، وراجع الأرقام قبل أي مشوار طويل.</li>'+
      '<li>راقب أي <b>أعراض</b>: طرقعة، تقطيع، لمبة أعطال، سحب متغيّر.</li>'+
      '<li>راقب <b>حرارة الموتور</b> في أول مشوارين.</li></ul></div>';
-  h+='<h2>تنبيه</h2><div class="red"><b>متسق ≠ آمن.</b> البرنامج بيتأكد إن حساب بصمة الملف مظبوط، '+
-     'مش إن التعديل آمن على موتور معيّن. الملف الناتج <b>نسخة للمراجعة على البنش</b>، '+
-     'ومسؤولية تحميله على العربية على اللي بيفلش.</div>';
   h+='<p style="color:#888;font-size:12px;margin-top:22px">ENG:Datrix — النسخة '+esc(APP_VERSION)+' — تقرير مُولّد على الجهاز، من غير أي إرسال للنت.</p>';
   h+='</html>';
   return h;
