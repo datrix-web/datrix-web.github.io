@@ -829,7 +829,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.16.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.16.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2090,6 +2090,13 @@ var CALREF={'8D0907551M-0002':0x9CDD2D60};
 function verifyLines(){
   var im=state.defImg;
   if(!im||!state.bytes) return null;
+  /* البصمة الكاملة للملف طابقت مرجع معروف: مفيش مقارنة منطقة كود منفصلة،
+     فالسطر بيقول اللي حصل بالظبط بدل ما يقول «مش مطابقة» وهي مش مقارنة أصلاً. */
+  if(im.refHit){
+    var mh=(im.refMd5||'').slice(0,8);
+    return {code:'بصمة الملف كاملة مطابقة لمرجع معروف لرقم النسخة ده'+(mh?' ('+mh+'…)':''),
+            cal:'المعايرة: جوه نفس الملف المطابق — مفيش مقارنة منفصلة',codeDiff:false,calDiff:false};
+  }
   var byFp=(state.defHow==='بصمة منطقة الكود');
   var code, cal;
   if(byFp) code='منطقة الكود: مطابقة لصورة معروفة';
@@ -2727,7 +2734,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.16.1';
+var APP_VERSION='3.16.2';
 var DTX_LIB_COUNTS={"n":7256,"c1":3865,"c2":24,"c3":3367};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -6900,7 +6907,7 @@ function libVerdict(sha){
 }
 
 </script>
-<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px"><b>محرّك بصمات Siemens MS43</b> منقول من emdzej/ms43-wiki — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. نص الرخصة كامل تحت.<div style="margin-top:12px"><b>مصادر التعريفات المرخّصة في الملف ده</b> — القايمة دي بتتولّد من الباندل نفسه، فأي تعريف جديد بيظهر هنا لوحده.</div><div class="credrow"><b>ms4x-net/ms43</b> — رخصة GPL-3.0 · حقوق النشر: ms4x.net contributors · <span class="mono" style="font-size:10px">https://github.com/ms4x-net/ms43</span> · 14 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">                    GNU GENERAL PUBLIC LICENSE
+<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px"><b>محرّك بصمات Siemens MS43</b> منقول من <a href="https://github.com/emdzej/ms43-wiki" target="_blank" rel="noopener noreferrer" style="color:inherit">emdzej/ms43-wiki</a> — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. نص الرخصة كامل تحت.<div style="margin-top:12px"><b>مصادر التعريفات المرخّصة في الملف ده</b> — القايمة دي بتتولّد من الباندل نفسه، فأي تعريف جديد بيظهر هنا لوحده.</div><div class="credrow"><b><a href="https://github.com/ms4x-net/ms43" target="_blank" rel="noopener noreferrer" style="color:inherit">ms4x-net/ms43</a></b> — رخصة GPL-3.0 · حقوق النشر: ms4x.net contributors · <a class="mono" href="https://github.com/ms4x-net/ms43" target="_blank" rel="noopener noreferrer" style="font-size:10px">https://github.com/ms4x-net/ms43</a> · 14 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
  Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
@@ -7574,7 +7581,7 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
-</pre></details></div><div class="credrow"><b>emdzej/ms42-wiki</b> — رخصة MIT · حقوق النشر: emdzej · <span class="mono" style="font-size:10px">https://github.com/emdzej/ms42-wiki</span> · 2 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
+</pre></details></div><div class="credrow"><b><a href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer" style="color:inherit">emdzej/ms42-wiki</a></b> — رخصة MIT · حقوق النشر: emdzej · <a class="mono" href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer" style="font-size:10px">https://github.com/emdzej/ms42-wiki</a> · 2 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
 
 Copyright (c) 2026 emdzej
 
@@ -7595,7 +7602,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-</pre></details></div><div class="credrow"><b>ms4x-net/ms41</b> — رخصة GPL-3.0 · حقوق النشر: MS4X Dev Team · <span class="mono" style="font-size:10px">https://github.com/ms4x-net/ms41</span> · 2 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">                    GNU GENERAL PUBLIC LICENSE
+</pre></details></div><div class="credrow"><b><a href="https://github.com/ms4x-net/ms41" target="_blank" rel="noopener noreferrer" style="color:inherit">ms4x-net/ms41</a></b> — رخصة GPL-3.0 · حقوق النشر: MS4X Dev Team · <a class="mono" href="https://github.com/ms4x-net/ms41" target="_blank" rel="noopener noreferrer" style="font-size:10px">https://github.com/ms4x-net/ms41</a> · 2 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
  Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
