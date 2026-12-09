@@ -34,6 +34,12 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
 /* الزر المقفول لازم يبان مقفول حتى لو .pri/.ok — الخلفية الزرقاء كانت بتفضل لامعة */
 button.btn:disabled,button.btn.pri:disabled,button.btn.ok:disabled{background:var(--panel2);border-color:var(--line);color:var(--dim);opacity:.6}
 label.file{display:inline-block;background:#1f6feb;border-radius:8px;padding:9px 14px;cursor:pointer}
+/* حقول الإدخال: نفس شكل باقي الأداة (غامق، حدود واضحة، نفس الاستدارة) */
+input:not([type]),input[type=text],input[type=search],input[type=number]{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;min-height:38px}
+input:not([type]):hover,input[type=text]:hover,input[type=number]:hover{border-color:#3d4b5c}
+input:not([type]):focus,input[type=text]:focus,input[type=search]:focus,input[type=number]:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+input::placeholder{color:var(--dim);opacity:1}
+input.projname,input.num{min-height:0}
 label.file input{display:none}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}
@@ -211,6 +217,26 @@ body.clientmode #clientBar{display:flex!important}
         <span class="dim" id="notesState">بتتحفظ على جهازك وبتتحفظ جوّه المشروع</span>
         <a href="#" id="btnNotesClear" class="dim" style="text-decoration:underline">امسح الملاحظات</a>
       </div>
+    </div>
+
+    <div class="card clientstep" id="wkCard" style="display:none">
+      <h2>كارت الشغلة (الورشة)</h2>
+      <p class="note" style="margin-top:0">البيانات دي بتتكتب بإيدك وبتظهر في تقرير العميل. الأداة <b>ما بتتحقق منها</b>. السجل بيتحفظ على الجهاز ده بس (في متصفحك): <b>مفيش حاجة بتتبعت لأي مكان</b>، والملفات نفسها ما بتتخزنش، بتتسجل بصماتها (md5) بس. لو مسحت بيانات المتصفح السجل بيضيع، فصدّره CSV من وقت لوقت.</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <input id="wkShop" placeholder="اسم الورشة" style="min-width:150px">
+        <input id="wkCust" placeholder="اسم العميل" style="min-width:150px">
+        <input id="wkPlate" placeholder="رقم اللوحة" style="min-width:110px">
+        <input id="wkCar" placeholder="العربية (الموديل / السنة / الموتور)" style="min-width:210px">
+        <input id="wkKm" placeholder="العداد (كم)" inputmode="numeric" style="min-width:100px">
+        <input id="wkPrice" placeholder="السعر (جنيه)" inputmode="numeric" style="min-width:100px">
+      </div>
+      <input id="wkNote" placeholder="ملاحظة على الشغلة (اختياري)" style="width:100%;margin-top:8px">
+      <div class="row" style="margin-top:8px;gap:8px">
+        <span class="dim" id="wkCount"></span>
+        <button class="btn" id="btnWkCsv" type="button">صدّر السجل CSV</button>
+        <button class="btn" id="btnWkClear" type="button">امسح السجل</button>
+      </div>
+      <div style="overflow-x:auto"><table id="wkTable" style="margin-top:8px;width:100%"></table></div>
     </div>
 
     <div class="card clientstep" id="clientCard" style="display:none">
@@ -843,7 +869,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.13</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.14</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3207,7 +3233,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.13';
+var APP_VERSION='3.19.14';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3313,6 +3339,7 @@ function notesLoad(){
   var v='';
   try{ v=window.localStorage.getItem(k)||''; }catch(e){}
   $('#notesCard').style.display='';
+  try{ wkFileOpened(); }catch(e){}
   $('#notesBox').value=v;
   $('#notesState').textContent=v?'ملاحظات محفوظة على جهازك':'بتتحفظ على جهازك وبتتحفظ جوّه المشروع';
 }
@@ -5418,6 +5445,12 @@ function clientReportHtml(){
   h+='<p style="font-size:13px;color:#555;margin:8px 0 0">'+(vcls==='ok'?'الأداة بتضمن <b>حساب الملف</b>: البايتات اتكتبت صح والبصمة مطابقة. ':'الحكم فوق هو اللي يتبع، ومفيش ضمان حسابي للملف ده. ')+
      'الأداة <b>مش</b> بتضمن إن التعديل مناسب للموتور أو للبنزين أو للاستخدام، ومش مسؤولة عن فحص انبعاثات أو ضمان. '+
      'اللي بيفلش هو اللي مسؤول عن الملف الناتج.</p>';
+  var _wk=wkFields();
+  if(wkAny(_wk)){
+    h+='<h2>بيانات الشغلة</h2><table>';
+    [['الورشة',_wk.shop],['العميل',_wk.cust],['رقم اللوحة',_wk.plate],['العربية',_wk.car],['العداد (كم)',_wk.km],['السعر (جنيه)',_wk.price],['ملاحظة',_wk.note]].forEach(function(r){ if(r[1]) h+='<tr><th>'+r[0]+'</th><td>'+esc(r[1])+'</td></tr>'; });
+    h+='</table><p style="font-size:12px;color:#666;margin:6px 0 0">البيانات دي كتبها اللي شغّل الأداة، والأداة ما تحققتش منها.</p>';
+  }
   h+='<h2>هوية الملف</h2><table>';
   h+='<tr><th>الملف المفتوح</th><td class="mono">'+esc(state.name)+'</td></tr>';
   h+='<tr><th>الملف الناتج</th><td class="mono">'+esc(outName)+'</td></tr>';
@@ -6298,6 +6331,80 @@ function medcSave(){
       if(sc.blocks.length&&!me7ok) return medcSave();
     }catch(e){}
     return _sv.apply(this,arguments);
+  };
+})();
+/* ---- كارت الشغلة: سجل محلي، مفيش إرسال لأي مكان ---- */
+var WK_LOG='datrix.wk.log', WK_SHOP='datrix.wk.shop';
+function wkLogGet(){ try{ var a=JSON.parse(window.localStorage.getItem(WK_LOG)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function wkLogSet(a){ try{ window.localStorage.setItem(WK_LOG,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function wkFields(){
+  var g=function(id){ var el=document.getElementById(id); return el?String(el.value||'').trim():''; };
+  return {shop:g('wkShop'),cust:g('wkCust'),plate:g('wkPlate'),car:g('wkCar'),km:g('wkKm'),price:g('wkPrice'),note:g('wkNote')};
+}
+function wkAny(f){ return !!(f.cust||f.plate||f.car||f.km||f.price||f.note||f.shop); }
+function wkFileOpened(){
+  /* ملف جديد = شغلة جديدة: بيانات عميل قديم ما تفضلش على عربية تانية. اسم الورشة بس بيفضل. */
+  ['wkCust','wkPlate','wkCar','wkKm','wkPrice','wkNote'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  var sh=document.getElementById('wkShop'); if(sh&&!sh.value){ try{ sh.value=window.localStorage.getItem(WK_SHOP)||''; }catch(e){} }
+  document.getElementById('wkCard').style.display='';
+  wkRender();
+}
+function wkCsvCell(v){
+  v=String(v==null?'':v);
+  if(/^[=+\-@\t\r]/.test(v)) v="'"+v;   /* ما نخليش خلية CSV تتفسّر كمعادلة في إكسل */
+  return '"'+v.replace(/"/g,'""')+'"';
+}
+function wkCsv(){
+  var cols=[['date','التاريخ'],['shop','الورشة'],['cust','العميل'],['plate','اللوحة'],['car','العربية'],['km','العداد كم'],['price','السعر جنيه'],['note','ملاحظة'],
+            ['fileIn','الملف المفتوح'],['fileOut','الملف الناتج'],['size','الحجم بايت'],['md5In','md5 الأصلي'],['md5Out','md5 الناتج'],['edits','عدد خطوات التعديل'],['tool','الأداة']];
+  var rows=[cols.map(function(c){return wkCsvCell(c[1]);}).join(',')];
+  wkLogGet().forEach(function(e){ rows.push(cols.map(function(c){ return wkCsvCell(e[c[0]]); }).join(',')); });
+  return '\ufeff'+rows.join('\r\n')+'\r\n';
+}
+function wkRender(){
+  var t=document.getElementById('wkTable'); if(!t) return;
+  var a=wkLogGet(), h='';
+  var c=document.getElementById('wkCount'); if(c) c.textContent=a.length?('عدد الشغلات المسجلة: '+a.length):'مفيش شغلات مسجلة لسه. بتتسجل لما تحفظ ملف معدّل.';
+  if(a.length){
+    h='<tr><th>التاريخ</th><th>العميل</th><th>اللوحة</th><th>الملف</th><th>md5 الأصلي</th><th>md5 الناتج</th></tr>';
+    a.slice(-20).reverse().forEach(function(e){
+      h+='<tr><td>'+esc(String(e.date||'').replace('T',' ').slice(0,16))+'</td><td>'+esc(e.cust)+'</td><td>'+esc(e.plate)+'</td><td class="mono">'+esc(e.fileIn)+'</td><td class="mono">'+esc(String(e.md5In||'').slice(0,12))+'…</td><td class="mono">'+esc(String(e.md5Out||'').slice(0,12))+'…</td></tr>';
+    });
+  }
+  t.innerHTML=h;
+}
+function wkRecord(){
+  /* بتتنده بعد ما ملف اتحفظ فعلاً. الناتج بيتحسب بنفس مسار الحفظ، فالـmd5 بتاع الملف اللي نزل. */
+  var f=wkFields(); var o=reportOutputBytes();
+  var e={date:(function(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); })(),
+    shop:f.shop,cust:f.cust,plate:f.plate,car:f.car,km:f.km,price:f.price,note:f.note,
+    fileIn:state.name,fileOut:state.name.replace(/\.(bin|ori|hex)$/i,'')+'_bench-review.bin',size:o.bytes.length,
+    md5In:md5hex(state.orig||state.bytes),md5Out:md5hex(o.bytes),edits:state.undo.length,tool:'ENG:Datrix '+APP_VERSION};
+  var a=wkLogGet(); a.push(e);
+  if(!wkLogSet(a)){ var c=document.getElementById('wkCount'); if(c) c.textContent='⚠ ما قدرتش أحفظ السجل على الجهاز (المتصفح رفض)، صدّر اللي عندك.'; return; }
+  wkRender();
+}
+try{ window.__wk={csv:wkCsv,log:wkLogGet}; }catch(e){}
+(function(){
+  var sh=document.getElementById('wkShop');
+  if(sh) sh.onchange=function(){ try{ window.localStorage.setItem(WK_SHOP,this.value.trim()); }catch(e){} };
+  var b=document.getElementById('btnWkCsv');
+  if(b) b.onclick=function(){
+    if(!wkLogGet().length){ document.getElementById('wkCount').textContent='مفيش سجل تصدّره.'; return; }
+    download('datrix-job-log.csv', new Blob([wkCsv()],{type:'text/csv;charset=utf-8'}));
+  };
+  var cl=document.getElementById('btnWkClear');
+  if(cl) cl.onclick=function(){
+    if(!wkLogGet().length) return;
+    if(!window.confirm('هتمسح كل السجل من الجهاز ده؟ مش هينفع ترجعه.')) return;
+    wkLogSet([]); wkRender();
+  };
+  var base=document.getElementById('btnSave').onclick;
+  document.getElementById('btnSave').onclick=function(){
+    var lg=document.getElementById('saveLog'); var before=lg?lg.textContent:''; if(lg) lg.textContent='';
+    var r=base.apply(this,arguments);
+    try{ if(lg&&/نزل الملف/.test(lg.textContent)) wkRecord(); else if(lg&&!lg.textContent) lg.textContent=before; }catch(e){}
+    return r;
   };
 })();
 /* ---- هوية الـECU من الحاوية ---- */
