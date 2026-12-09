@@ -648,6 +648,7 @@ body.clientmode #clientBar{display:flex!important}
     <div class="card" id="defCard">
       <h2>الخرائط بالاسم</h2>
       <div id="defState" class="note">افتح ملف الأول.</div>
+      <div id="defStatus"></div>
       <div class="row" id="defTools" style="display:none;margin-top:10px">
         <input id="defSearch" placeholder="دوّر بالاسم أو الوصف: NMAX، idle، speed…" style="min-width:240px">
         <span class="dim" id="defCount"></span>
@@ -842,7 +843,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.9</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.10</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2366,7 +2367,7 @@ function allDefs(){
 function renderSup(){
   var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>مقاس</th><th>الحالة</th></tr>';
   allDefs().forEach(function(im){
-    h+='<tr><td class="mono">'+esc(im.part+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+im.maps.length+'</td>'+
+    h+='<tr><td class="mono">'+esc(im.part+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+((im.maps&&im.maps.length)||im.mapCount||0)+'</td>'+
        '<td class="dim">'+(im.size?(Math.round(Number(im.size)/1024)+' كيلو'):'—')+'</td><td>'+
        (im.verified?'<span class="badge g">متحقق 100%</span>'
          :(im.lic?'<span class="badge y">مرخّص — مش متحقق بالبصمة</span>'
@@ -2425,7 +2426,7 @@ function sizeMismatchHint(b){
   return out.length?('التعريفات القريبة: '+out.join(' · ')):'';
 }
 
-var MS4XDEF={state:'idle',list:null,err:'',url:'datrix-defs.json.gz',pending:null};
+var MS4XDEF={state:'idle',list:null,err:'',url:'defs/index.json.gz',base:'defs/',pending:null,packs:{},fail:null};
 try{ window.__dtxEnsure=function(){ return ms4xEnsure(); }; }catch(e){}
 function ms4xEnsure(){
   if(MS4XDEF.state==='ready') return Promise.resolve(MS4XDEF.list);
@@ -2433,27 +2434,77 @@ function ms4xEnsure(){
   MS4XDEF.state='loading';
   MS4XDEF.pending=(async function(){
     try{
-      var r=await fetch(MS4XDEF.url,{cache:'force-cache'});
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      var buf=new Uint8Array(await r.arrayBuffer());
-      var bytes=buf;
+      var r=await fetch(MS4XDEF.url,{cache:'default'});
+      if(!r.ok) throw new Error('HTTP '+r.status+' — '+MS4XDEF.url);
+      var bytes=new Uint8Array(await r.arrayBuffer());
       if(typeof DecompressionStream!=='undefined'){
-        var stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
         bytes=new Uint8Array(await new Response(stream).arrayBuffer());
       }
       var j=JSON.parse(new TextDecoder().decode(bytes));
       var list=(j&&j.defs)||[];
-      /* كل تعريف لازم يقول نسخته وحجمه — اللي مالوش الاتنين بيتشال ومش بيتستخدم */
+      /* الفهرس بيوصف كل تعريف (نسخة/مقاس/رخصة/عدد مابات) من غير ما يحمّل ماباته.
+         الباك نفسه بيتجاب لما الملف يطابق أو المستخدم يختاره. */
       var ok=[]; var dropped=0;
-      list.forEach(function(d){ if(d&&d.sw&&d.size&&d.maps&&d.maps.length) ok.push(d); else dropped++; });
-      MS4XDEF.list=ok; try{ window.__dtxBundle=ok; }catch(e){} MS4XDEF.dropped=dropped; MS4XDEF.state='ready'; MS4XDEF.pending=null;
+      list.forEach(function(d){
+        if(!(d&&d.sw&&d.size)){ dropped++; return; }
+        var t={}; for(var k in d) t[k]=d[k];
+        t.mapCount=Number(d.maps||d.mapCount||0)||0;
+        t.maps=[]; t.lazy=!!d.file;
+        ok.push(t);
+      });
+      MS4XDEF.list=ok; MS4XDEF.sources=(j&&j.sources)||[];
+      try{ window.__dtxBundle=ok; }catch(e){}
+      MS4XDEF.dropped=dropped; MS4XDEF.state='ready'; MS4XDEF.pending=null;
       try{ document.dispatchEvent(new CustomEvent('dtx-defs-ready',{detail:ok})); }catch(e){}
       return ok;
     }catch(e){
-      MS4XDEF.state='error'; MS4XDEF.err=String(e&&e.message||e); MS4XDEF.pending=null; throw e;
+      MS4XDEF.state='error'; MS4XDEF.err=String(e&&e.message||e); MS4XDEF.pending=null;
+      /* فهرس التعريفات نفسه ما وصلش: بنسمّيه وبنقول السبب ونعرض إعادة — مش بنسكت وبننزل على المدمج */
+      MS4XDEF.fail={key:'index',label:'فهرس التعريفات (defs/index.json.gz)',url:MS4XDEF.url,err:MS4XDEF.err};
+      try{ if(typeof renderPackFail==='function') renderPackFail(); }catch(x){}
+      try{ if(typeof renderDefs==='function') renderDefs(); }catch(x){}
+      throw e;
     }
   })();
   return MS4XDEF.pending;
+}
+/* باك واحد عند الطلب. لو ما وصلش، بنسجّل فشل باسمه — ومش بنعلّق تعريف فاضي مكانه. */
+function ms4xLoadPack(d){
+  if(!d) return Promise.reject(new Error('no def'));
+  if(!d.lazy) return Promise.resolve(d);
+  if(MS4XDEF.packs[d.key]) return Promise.resolve(MS4XDEF.packs[d.key]);
+  var url=MS4XDEF.base+d.file;
+  return fetch(url,{cache:'default'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status+' — '+url);
+    return r.arrayBuffer();
+  }).then(async function(ab){
+    var bytes=new Uint8Array(ab);
+    if(typeof DecompressionStream!=='undefined'){
+      var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    var j=JSON.parse(new TextDecoder().decode(bytes));
+    if(!j||!j.maps||!j.maps.length) throw new Error('الباكدج وصل من غير مابات — '+url);
+    for(var k in j){ if(k!=='maps') d[k]=j[k]; }
+    d.maps=j.maps; d.lazy=false; d.mapCount=j.maps.length;
+    MS4XDEF.packs[d.key]=d; MS4XDEF.fail=null;
+    try{ var _fb=document.getElementById('defStatus'); if(_fb) _fb.innerHTML=''; }catch(e){}
+    return d;
+  }).catch(function(e){
+    MS4XDEF.fail={key:d.key,label:String(d.label||d.key),url:url,err:String(e&&e.message||e)};
+    throw e;
+  });
+}
+function renderPackFail(){
+  var box=document.getElementById('defStatus'); if(!box) return;
+  var f=MS4XDEF.fail; if(!f) return;
+  var fb='';
+  try{ if(state.defImg && state.defImg.key!==f.key) fb='<br>اللي مفتوح دلوقتي: <b>'+esc(String(state.defImg.label||state.defImg.key||''))+'</b> — مش الباكدج اللي فشل.'; }catch(e){}
+  box.innerHTML='<div class="warn" style="margin-top:6px">الباكدج «'+esc(f.label)+'» ما وصلش — السبب: '+esc(f.err)+
+    fb+'<br><button class="btn" id="packRetry" style="margin-top:6px">إعادة المحاولة</button></div>';
+  var b=document.getElementById('packRetry');
+  if(b) b.onclick=function(){ MS4XDEF.fail=null; MS4XDEF.err=null; if(MS4XDEF.state==='error') MS4XDEF.state='idle'; try{ ms4xTryAttach(); }catch(e){} };
 }
 function fileHasAscii(bytes,str){
   try{ if(typeof state!=='undefined'&&state.bytes&&bytes===state.bytes&&str) return fileText().indexOf(str); }catch(e){}
@@ -2525,7 +2576,7 @@ function mgFillPacks(list){
   window.__mgPacks=ps;
   card.style.display='';
   sel.innerHTML=ps.map(function(p,i){
-    return '<option value="'+i+'">'+esc(p.part+' '+p.sw+' — '+p.maps.length+' خريطة — '+Math.round(Number(p.size)/1024)+' كيلو')+'</option>';
+    return '<option value="'+i+'">'+esc(p.part+' '+p.sw+' — '+((p.maps&&p.maps.length)||p.mapCount||0)+' خريطة — '+Math.round(Number(p.size)/1024)+' كيلو')+'</option>';
   }).join('');
   try{ mgUnitLine(); }catch(e){}
 }
@@ -2543,6 +2594,12 @@ function mgOpenPack(){
   var sel=$('#mgPackSel'), msg=$('#mgPackMsg');
   if(!state.bytes){ msg.innerHTML='<span class="warn">افتح ملف الأول.</span>'; return; }
   var ps=(window.__mgPacks&&window.__mgPacks.length)?window.__mgPacks:mgPacks(), p=ps[parseInt(sel.value,10)||0]; if(!p) return;
+  if(p.lazy){
+    msg.innerHTML='<span class="dim">بجيب الباك…</span>';
+    ms4xLoadPack(p).then(function(){ try{ mgOpenPack(); }catch(e){} })
+      .catch(function(){ msg.innerHTML='<span class="bad">الباكدج «'+esc(p.label||p.key)+'» ما وصلش — السبب: '+esc((MS4XDEF.fail||{}).err||'')+'. مش هفتح باك فاضي.</span>'; try{ renderPackFail(); }catch(e){} });
+    return;
+  }
   try{ mgUnitLine(); }catch(e){}
   var units=mgUnits(state.bytes);
   var famOk=units.some(function(u){return (p.unit||[]).indexOf(u)>=0;});
@@ -2590,7 +2647,12 @@ function ms4xTryAttach(){
   if(MS4XDEF.state==='ready'){
     try{ mgFillPacks(); }catch(e){}
     var hit=ms4xPick(MS4XDEF.list);
-    if(hit && (!state.defImg || !state.defImg.xdf || state.defImg.ms4x)){
+    if(hit && hit.lazy){
+      ms4xLoadPack(hit).then(function(){ try{ ms4xTryAttach(); }catch(e){} })
+        .catch(function(){ try{ renderDefs(); }catch(e){} try{ renderPackFail(); }catch(e){} });
+      return;
+    }
+    if(hit && (!state.defImg || state.defImg.bundled || !state.defImg.xdf || state.defImg.ms4x)){
       state.defImg=hit;
       state.defHow=(hit.ms4x
         ? 'رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)'
@@ -2605,7 +2667,8 @@ function ms4xTryAttach(){
     }
     return;
   }
-  if(MS4XDEF.state==='idle'){
+  if(MS4XDEF.state==='idle'||MS4XDEF.state==='error'){
+    if(MS4XDEF.state==='error'){ MS4XDEF.state='idle'; }
     ms4xEnsure().then(function(){ try{ ms4xTryAttach(); }catch(e){} })
       .catch(function(){ try{ renderDefs(); }catch(e){} });
   }
@@ -3098,7 +3161,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.9';
+var APP_VERSION='3.19.10';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -7373,7 +7436,7 @@ function libEnsure(){
   LIBIDX.state='loading';
   LIBIDX.pending=(async function(){
     try{
-      var r=await fetch(LIBIDX.url,{cache:'force-cache'});
+      var r=await fetch(LIBIDX.url,{cache:'default'});
       if(!r.ok) throw new Error('HTTP '+r.status);
       var buf=new Uint8Array(await r.arrayBuffer());
       var bytes=buf;

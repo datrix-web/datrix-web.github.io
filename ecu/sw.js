@@ -3,13 +3,13 @@
    أصول ثابتة (أيقونات، manifest): cache-first
    اسم الكاش فيه رقم الإصدار، والكاشات القديمة بتتمسح في activate
    VERSION هنا لازم يساوي APP_VERSION في index.html — الاتنين بيتكتبوا من build2.py */
-const VERSION = '3.19.9';
+const VERSION = '3.19.10';
 const CACHE = 'eng-datrix-' + VERSION;
 const BASE = new URL('./', self.location).href;
 const SHELL = new URL('index.html', BASE).href;
 const ROOT = BASE;
 const ASSETS = [ROOT, SHELL, new URL('manifest.webmanifest', BASE).href,
-                new URL('datrix-defs.json.gz', BASE).href,
+                new URL('defs/index.json.gz', BASE).href,
                 new URL('icon-32.png', BASE).href, new URL('icon-192.png', BASE).href,
                 new URL('icon-512.png', BASE).href];
 
