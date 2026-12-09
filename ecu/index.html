@@ -800,7 +800,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.11.7</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.12.0</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1482,6 +1482,7 @@ function renderFile(){
   updateDirty();
   hexRender(parseInt($('#hexAddr').value,16)||0x10000);
   state.undo=[]; state.redo=[]; state.dtcs=[]; state.lastFixKey=''; curMap=null; $('#mapEditCard').style.display='none';
+  state.defImg=null; state.defHow='';   /* ملف جديد = تعريف جديد */
   renderDefs();
   renderHome();
   updateSaveState();
@@ -1892,6 +1893,8 @@ function xdfApply(text,name){
                 src:'تعريف XDF مستورد: '+name,maps:r.maps};
   state.defHow='تعريف XDF مستورد';
   try{ renderTuneList(); }catch(e){}
+  try{ renderDefs(); }catch(e){}
+  try{ tuneState(); }catch(e){}
   try{ if(curMap){ curMap=null; } }catch(e){}
   var _nAx=0,_nNl=0; (r.notes||[]).forEach(function(x){ if(/بأسماء من الـXDF/.test(x)) _nAx++; else if(/معادلة مش خطية/.test(x)) _nNl++; });
   var msg=r.maps.length+' خريطة'+(r.consts?(' · '+r.consts+' ثابت'):'')+(r.bad?(' · '+r.bad+' مش قابلة للقراءة — '+r.notes.slice(0,3).join(' | ')):'')+
@@ -1959,6 +1962,8 @@ function verifyHtml(){
     '<div style="'+(v.calDiff?'color:#c62828;font-weight:700':'opacity:.75')+'">'+esc(v.cal)+'</div></div>';
 }
 function matchDefs(){
+  /* تعريف مستورد (XDF) أو مدمج بيفضل مربوط — المطابقة بالبصمة للحالة اللي مفيش فيها تعريف */
+  if(state.defImg && (state.defImg.xdf || state.defImg.bundled)) return;
   state.defImg=null; state.defHow='';
   if(!state.bytes) return;
   var fp=crc32Hex(state.bytes,0x20000,0x80000);
@@ -1992,6 +1997,7 @@ function renderSup(){
   $('#supTable').innerHTML=h;
 }
 
+function defAttached(){ return state.defImg||null; }   /* مصدر واحد: الكارت بيقرا من هنا */
 function renderDefs(){
   matchDefs();
   var st=$('#defState'), tw=$('#defTools'), lw=$('#defListWrap'), nd=$('#defNoDef');
@@ -1999,7 +2005,7 @@ function renderDefs(){
     st.textContent='افتح ملف الأول.'; tw.style.display='none'; lw.style.display='none'; nd.style.display='none';
     return;
   }
-  if(!state.defImg){
+  if(!defAttached()){
     st.innerHTML='<span class="warn">مفيش تعريف مفتوح للصورة دي</span> <span class="dim">('+(state.bytes.length/1024)+'KB)</span>';
     tw.style.display='none'; lw.style.display='none'; nd.style.display='';
     $('#defNoDefTxt').innerHTML='مفيش تعريف مفتوح موثوق للصورة دي، ومش هخمّن عناوين. '+
@@ -2007,11 +2013,15 @@ function renderDefs(){
       '.<br>افتح ملف من دول، أو استخدم العنوان اليدوي أو البحث عن قيمة تحت.';
     return;
   }
-  var im=state.defImg;
-  st.innerHTML='<b class="mono">'+im.part+' '+im.sw+'</b> — '+im.label+' · <b>'+im.maps.length+'</b> خريطة · '+
+  var im=defAttached();
+  var head=(im.bundled
+      ? '<b>تعريف MS43 المدمج</b> — من كود الوحدة (MIT)، <b>'+im.maps.length+'</b> منطقة بلا أسماء ولا مقاييس · التعديل محتاج تأكيد صريح'
+      : '<b class="mono">'+esc(im.part+' '+(im.sw||''))+'</b> — '+esc(im.label)+' · <b>'+im.maps.length+'</b> خريطة');
+  st.innerHTML=head+' · '+
     (function(){var bd=defBadge();return '<span class="badge '+bd.cls+'">'+esc(bd.txt)+'</span>';})()+
-    (im.verified?'':'<br><span class="warn">تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</span>')+
+    (im.verified?'':'<br><span class="warn">'+(im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
     (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرايط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
+    (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرايط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
     verifyHtml();
   tw.style.display=''; lw.style.display=''; nd.style.display='none';
   var qp=$('#defQuick'), have={};
@@ -2389,8 +2399,8 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.11.7';
-var DTX_LIB_COUNTS={"n":7201,"c1":3862,"c2":5,"c3":3334};
+var APP_VERSION='3.12.0';
+var DTX_LIB_COUNTS={"n":7253,"c1":3865,"c2":24,"c3":3364};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -5647,7 +5657,7 @@ function stockCoverLine(){
     c=DTX_LIB_COUNTS;
   }
   if(!c) return '';
-  var t='مكتبة بصمات: <b>'+c.n+'</b> بصمة · مُعلَّم كملف أصلي: <b>'+c.c1+'</b> · مبني في المشروع: <b>'+c.c2+'</b> · مجهول المصدر: <b>'+c.c3+'</b>';
+  var t='مكتبة بصمات: <b>'+c.n+'</b> بصمة · مُعلَّم كملف أصلي: <b>'+c.c1+'</b> · غير أصلي بحسب مصدره: <b>'+c.c2+'</b> · مجهول المصدر: <b>'+c.c3+'</b>';
   var note=live?'أرقام الفهرس اللي اتحمّل دلوقتي':'أرقام الفهرس المشحون مع الملف — بتتأكد لما الفهرس يتحمّل';
   if(!live) t+=' · <span style="opacity:.8">الفهرس الحيّ لسه مش متحمّل</span>';
   return ' · <span class="dim" title="'+note+'">'+t+'</span>';
@@ -6145,7 +6155,7 @@ function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {bl
   var prev=window.__afterLoad;
   window.__afterLoad=function(){
     if(prev){ try{ prev(); }catch(e){} }
-    try{ updateH1Sub(); ms43AutoDefs(); renderMedc(); renderMs43(); renderJob(); }catch(e){}
+    try{ updateH1Sub(); ms43AutoDefs(); renderDefs(); tuneState(); renderMedc(); renderMs43(); renderJob(); }catch(e){}
     try{ xdfWire(); }catch(e){}
   };
 })();
@@ -6511,7 +6521,7 @@ var LIBIDX={state:'idle',map:null,err:'',n:0,url:'lib-index.json.gz',pending:nul
 function libState(){ return LIBIDX.state; }
 function libUse(j){
   var m=new Map();
-  (j.e||[]).forEach(function(e){ m.set(e[0],{size:e[1],cls:e[2]}); });
+  (j.e||[]).forEach(function(e){ m.set(e[0],{size:e[1],cls:e[2],ref:e[3]==='ref'}); });
   LIBIDX.map=m; LIBIDX.n=m.size; LIBIDX.state='ready'; LIBIDX.pending=null; return m;
 }
 function libEnsure(){
@@ -6544,8 +6554,9 @@ function libVerdict(sha){
   if(LIBIDX.state==='error') return {s:'err',txt:'لستة المكتبة مش متحمّلة — مش هقول إن الملف في المكتبة'};
   var e=LIBIDX.map.get(sha);
   if(!e) return {s:'no',txt:'مش موجود في مكتبة الأصول ('+LIBIDX.n+' بصمة)'};
-  var cl={1:'مُعلَّم كملف أصلي في مصدره',2:'غير أصلي بحسب مصدره — معايرة مبنية في المشروع',3:'من مجموعة مجهولة المصدر'}[e.cls]||'من مجموعة مجهولة المصدر';
-  return {s:'yes',txt:'مطابق لملف في مكتبة الأصول · '+cl,cls:e.cls,cl:cl};
+  var cl={1:'مُعلَّم كملف أصلي في مصدره',2:'غير أصلي بحسب مصدره (نُقل أو أُنشئ في المشروع)',3:'من مجموعة مجهولة المصدر'}[e.cls]||'من مجموعة مجهولة المصدر';
+  var ref=e.ref?' · ملف مرجعي — للتمييز بس، مش للتصدير ولا للمقارنة':'';
+  return {s:'yes',txt:'مطابق لملف في مكتبة الأصول · '+cl+ref,cls:e.cls,cl:cl,ref:!!e.ref};
 }
 
 </script>
