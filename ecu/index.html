@@ -572,6 +572,7 @@ body.clientmode #clientBar{display:flex!important}
         <input class="num" id="tuneCols" value="16" style="width:64px">
         <button class="btn" id="btnTuneManual">افتح</button>
       </div>
+      <div id="tuneMsg" class="note" style="display:none;margin-top:6px"></div>
       <div class="card" id="mfCard" style="margin-top:10px;display:none">
         <h2>إطار يدوي — انت اللي بتحدد الحدود، والأداة بتتأكد من المحاور</h2>
         <p class="note" style="margin-top:0" id="mfWhy">مفيش تعريف للصورة دي، فالأداة مش هتخمّن حدود جدول. حدّد انت البلوك، وهي بتقرا المحورين اللي قبله وتتحقق إنهم متزايدين، وتوريك القيم والعدد اللي قرأته. لو التحقق نجح بس، يفتح التعديل.</p>
@@ -2105,19 +2106,26 @@ function updateSaveState(){
   /* رسالة الحفظ بتتقري من حالة التعريف المعلّق دلوقتي، مش من فحص اتعمل قبل ما التعريف يتعلّق.
      و«للقراءة بس» بتتقال بس لما مفيش تعريف خالص — مش لما التعريف شغّال ومفيش محرّك بصمة. */
   var _ro=$('#saveReadOnly');
+  var _mfOpen=!!(curMap&&curMap.dm&&curMap.dm.mf);
+  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16);
+  var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
+  /* سبب واحد بس لرسالة الحفظ: نفس المتغيرات اللي بتحدد canSave، فالشاشة بتقول اللي البناء بيعمله. */
+  var _why='';
   if(canSave){ if(_ro&&_ro.parentNode) _ro.parentNode.removeChild(_ro); }
   else if(!state.allowUnknown){
-    var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
-    if(known&&manual){
-      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فمفيش حفظ: الملف مش هيمشي على العربية. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b> — وده مش حفظ.</span>';
-    }else if(_ms42&&!_ms42.ok){
-      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الملف MS42، بس '+esc((_ms42.bad||[]).join(' · '))+' مش مطابقة على البايتات اللي في الملف — يعني الملف اتعدّل من غير تصحيح بصمة. الحفظ مقفول عليه.</span>';
+    if(_ms42&&!_ms42.ok){
+      _why='الملف MS42، بس '+esc((_ms42.bad||[]).join(' · '))+' مش مطابقة على البايتات اللي في الملف — يعني الملف اتعدّل من غير تصحيح بصمة. الحفظ مقفول عليه.';
+    }else if(_mfOpen&&!_eng){
+      _why='إطار يدوي على ملف مفيش له محرّك بصمة متحقق عندنا، فمفيش حفظ: مش هنطلع ملف اسمه «محفوظ» واحنا مش قادرين نتأكد من بصمته. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b> — وده مش حفظ.';
+    }else if(known&&manual){
+      _why='الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فمفيش حفظ: الملف مش هيمشي على العربية. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b> — وده مش حفظ.';
     }else if(known){
-      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">التعريف معلّق ('+_maps+' خريطة مسمّاة) — بس مفيش محرّك بصمة للعائلة دي عندنا، فالحفظ مقفول. الملف للمراجعة على البنش بس.</span>';
+      _why='التعريف معلّق ('+_maps+' خريطة مسمّاة) — بس مفيش محرّك بصمة للعائلة دي عندنا، فالحفظ مقفول. الملف للمراجعة على البنش بس.';
     }else{
-      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الملف ده مش متعرّف عليه بقيم مسمّاة — للقراءة بس.</span> لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم.';
+      _why='الملف ده مش متعرّف عليه بقيم مسمّاة، ومفيش محرّك بصمة متحقق عليه — للقراءة بس. لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b>.';
     }
   }
+  if(_why) $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">'+_why+'</span>';
 }
 
 try{ window.__dtxSave=updateSaveState; }catch(e){}
@@ -3820,6 +3828,7 @@ function mfOpenFrame(){
   var dm={id:'إطار يدوي', desc:'إطار حدده المستخدم — المحاور اتقرت واتأكدت إنها متزايدة. مفيش اسم ولا مقياس ولا وحدة.',
     units:'', f:1, prec:0, lvl:2, mf:true, mfAxes:{row:MF.row.slice(0),col:MF.col.slice(0)}};
   openMap(MF.addr,MF.rows,MF.cols,order,dm);
+  try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
   try{ gotoPane('tune'); }catch(e){}
 }
 function mfFill(addr,rows,cols,bits,why){
@@ -4314,7 +4323,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.37';
+var APP_VERSION='3.19.38';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -4963,11 +4972,13 @@ $('#btnTuneMore').onclick=function(){ tuneBarMore(!barOpen); };
 $('#btnTuneGoHome').onclick=function(){ gotoPane('home'); };
 $('#btnTuneSave').onclick=function(){ $('#btnSave').click(); };
 $('#btnTuneRevert').onclick=function(){ $('#btnRevert').click(); };
+/* مفيش قص صامت للأرقام: اللي المستخدم كتبه بيتفحص وبيترفض برسالة، مش بيتغيّر من وراه. */
 $('#btnTuneManual').onclick=function(){
   var a=parseInt(String($('#tuneAddr').value).replace(/^0x/i,''),16);
-  if(isNaN(a)) return;
-  var r=Math.max(1,Math.min(64,parseInt($('#tuneRows').value,10)||16));
-  var c=Math.max(1,Math.min(64,parseInt($('#tuneCols').value,10)||16));
+  if(isNaN(a)){ mapOpenRefuse('العنوان مش رقم صالح.'); return; }
+  var r=parseInt($('#tuneRows').value,10), c=parseInt($('#tuneCols').value,10);
+  if(!(r>=1&&r<=64)){ mapOpenRefuse('عدد الصفوف لازم يكون من 1 لـ64 (المكتوب: '+($('#tuneRows').value||'فاضي')+').'); return; }
+  if(!(c>=1&&c<=64)){ mapOpenRefuse('عدد الأعمدة لازم يكون من 1 لـ64 (المكتوب: '+($('#tuneCols').value||'فاضي')+').'); return; }
   openMap(a,r,c,'be');
 };
 
@@ -4990,9 +5001,33 @@ function axisVals(a,n,bits,f){
   return out;
 }
 
+/* فحص الحدود قبل أي شغل: العنوان وعدد الصفوف والأعمدة والبايتات المطلوبة مقابل طول الملف.
+   بيرجّع نص سبب الرفض، أو '' لو كله تمام. مفيش alert: أي نافذة مودال بتقفل الواجهة. */
+function mapOpenCheck(addr,rows,cols){
+  var n=state.bytes?state.bytes.length:0;
+  if(!n) return 'مفيش ملف مفتوح.';
+  if(isNaN(addr)||addr<0) return 'العنوان مش رقم صالح.';
+  if(addr>=n) return 'العنوان 0x'+hex(addr,5).toUpperCase()+' بره الملف — الملف '+n+' بايت، وآخر عنوان فيه 0x'+hex(Math.max(0,n-1),5).toUpperCase()+'.';
+  if(!(rows>=1)) return 'عدد الصفوف لازم يكون 1 على الأقل (المطلوب: '+rows+').';
+  if(!(cols>=1)) return 'عدد الأعمدة لازم يكون 1 على الأقل (المطلوب: '+cols+').';
+  var need=rows*cols;
+  if(need>40000) return 'الجدول كبير بشكل مش معقول ('+rows+'×'+cols+' = '+need+' خلية) — الحد 40000 خلية.';
+  if(addr+need>n) return 'البلوك '+rows+'×'+cols+' = '+need+' بايت، وبيطلع بره الملف من العنوان 0x'+hex(addr,5).toUpperCase()+' (فاضل '+Math.max(0,n-addr)+' بايت).';
+  return '';
+}
+function mapOpenRefuse(msg){
+  var el=$('#tuneMsg');
+  if(el){ el.style.display=''; el.className='note bad'; el.textContent='مرفوض: '+msg; }
+  return false;
+}
+function mapOpenClear(){
+  var el=$('#tuneMsg'); if(el){ el.style.display='none'; el.textContent=''; }
+}
 function openMap(addr,rows,cols,order,dm){
   if(!state.bytes) return;
-  if(addr<0||addr>=state.bytes.length){ alert('العنوان بره الملف'); return; }
+  var _bad=mapOpenCheck(addr,rows,cols);
+  if(_bad){ mapOpenRefuse(_bad); return; }
+  mapOpenClear();
   curMap={addr:addr,rows:rows,cols:cols,order:order||'be',dm:dm||null,ro:false};
   if(dm&&dm.lvl===0) curMap.ro=true;
   curMap.ro=mapReadOnly();
