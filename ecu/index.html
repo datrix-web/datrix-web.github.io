@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.3</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2073,7 +2073,20 @@ function crc32Hex(d,from,to){
   return ((c^0xFFFFFFFF)>>>0).toString(16).padStart(8,'0');
 }
 
+var _ftCache={ref:null,undo:-1,s:''};
+function fileText(){
+  var b=(typeof state!=='undefined'&&state.bytes)?state.bytes:null;
+  if(!b) return '';
+  var u=(typeof state!=='undefined'&&state.undo)?state.undo.length:-1;
+  if(_ftCache.ref===b&&_ftCache.undo===u) return _ftCache.s;
+  var s='';
+  try{ s=new TextDecoder('latin1').decode(b); }
+  catch(e){ var a=new Array(b.length); for(var i=0;i<b.length;i++){ var c=b[i]; a[i]=(c>=32&&c<127)?String.fromCharCode(c):'\n'; } s=a.join(''); }
+  _ftCache={ref:b,undo:u,s:s};
+  return s;
+}
 function findAscii(d,str){
+  try{ if(typeof state!=='undefined'&&state.bytes&&d===state.bytes&&str) return fileText().indexOf(str); }catch(e){}
   var n=str.length, f=str.charCodeAt(0);
   for(var i=0;i+n<=d.length;i++){
     if(d[i]!==f) continue;
@@ -2349,13 +2362,13 @@ function sizeMismatchHint(b){
      ومابناديش allDefs() هنا: allDefs بيطلب الباندل ويستدعي renderDefs، وrenderDefs بينادي الدالة دي
      تاني — لفة متكررة بتفضل تشتغل وتاكل المعالج. بنقرا التعريفات المتاحة من غير أي طلب. */
   var s='';
-  try{ s=new TextDecoder('latin1').decode(b); }
+  try{ s=(typeof state!=='undefined'&&state.bytes&&b===state.bytes)?fileText():new TextDecoder('latin1').decode(b); }
   catch(e){ var _t=[]; for(var i=0;i<b.length;i++){ var c=b[i]; _t.push((c>=32&&c<127)?String.fromCharCode(c):'\n'); } s=_t.join(''); }
   /* بنطلب الباندل بس لو الملف فيه توكن عيلة مش موجودة في التعريفات المدمجة —
      يعني الحالة اللي محتاجة تفسير رفض بالمقاس. مابنطلبوش لكل ملف. */
   var _fam=null,_toks=['MSS52','MS41','MS42','MS43','MG1CS003','MG1CS024','MG1CS049','MG1CS201','MEVD17','MED17'];
   for(i=0;i<_toks.length&&!_fam;i++){ if(s.indexOf(_toks[i])>=0) _fam=_toks[i]; }
-  if(!_fam) return '';
+  var _noFam=!_fam;
   var _pool=[];
   try{ _pool=_pool.concat(DEFS||[]); }catch(e){}
   try{ var _b=window.__dtxBundle; if(_b&&_b.length) _pool=_pool.concat(_b); else if(_b&&_b.defs) _pool=_pool.concat(_b.defs); }catch(e){}
@@ -2374,6 +2387,22 @@ function sizeMismatchHint(b){
     if(s.indexOf(m[0])<0) return;
     out.push('<b>'+esc(d.part+' '+String(d.sw||''))+'</b> معلن لمقاس '+Math.round(Number(d.size)/1024)+' كيلو وملفك '+Math.round(b.length/1024)+' كيلو — مرفوض بالمقاس. '+esc(String(d.label||''))+' · هات قراءة بالمقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي.');
   });
+  if(!out.length && _noFam){
+    var fams={}, order=[];
+    _pool.forEach(function(d){
+      if(!d||!d.size) return;
+      var m=String(d.part||'').match(/MSS52|MS41|MS42|MS43|MG1CS\d+|MEVD17/);
+      if(!m) return;
+      var k=m[0];
+      if(!fams[k]){ fams[k]={sz:{}}; order.push(k); }
+      fams[k].sz[Math.round(Number(d.size)/1024)]=1;
+    });
+    var parts=[];
+    order.forEach(function(k){ parts.push('<b>'+esc(k)+'</b> ('+Object.keys(fams[k].sz).sort(function(a,b){return a-b;}).join(' / ')+' كيلو)'); });
+    return 'ملفك '+Math.round(b.length/1024)+' كيلو، ومفيش جواه توكن عيلة مكتوب بحروف إنجليزي أربطه بتعريف — يعني مش هقدر أقول العيلة من الملف نفسه. '+
+      'العائلات اللي عندي تعريفات ليها ومقاساتها المعلنة: '+(parts.length?parts.join(' · '):'مفيش')+'. '+
+      'هات قراءة كاملة بنفس المقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي، أو ابعتلي رقم السوفتوير اللي على الوحدة.';
+  }
   return out.length?('التعريفات القريبة: '+out.join(' · ')):'';
 }
 
@@ -2408,6 +2437,7 @@ function ms4xEnsure(){
   return MS4XDEF.pending;
 }
 function fileHasAscii(bytes,str){
+  try{ if(typeof state!=='undefined'&&state.bytes&&bytes===state.bytes&&str) return fileText().indexOf(str); }catch(e){}
   var n=str.length; if(!n) return -1;
   var first=str.charCodeAt(0), L=bytes.length-n;
   for(var i=0;i<=L;i++){
@@ -2425,13 +2455,9 @@ function licSwInFile(sw){
   var b=state.bytes, n=b.length, t=licSwNorm(sw);
   if(!t) return false;
   if(fileHasAscii(b,String(sw))>=0) return true;      /* نفس النص حرفياً */
-  for(var i=0;i<n;i++){
-    if(b[i]<48||b[i]>57) continue;
-    if(i>0 && b[i-1]>=48 && b[i-1]<=57) continue;      /* بداية سلسلة أرقام بس */
-    var raw='';
-    for(var k=i;k<n && k<i+24;k++){ var c=b[k]; if(c<48||c>57) break; raw+=String.fromCharCode(c); }
-    if(raw && licSwNorm(raw)===t) return true;
-  }
+  var s=''; try{ s=fileText(); }catch(e){ return false; }
+  var m, re=/[0-9]{1,24}/g;
+  while((m=re.exec(s))){ if(licSwNorm(m[0])===t) return true; }
   return false;
 }
 function ms4xPick(d){
@@ -2459,7 +2485,8 @@ function ms4xPick(d){
 }
 /* عائلة الوحدة من جوه الملف: توكنات ASCII معروفة. MEVD17 مش MED17. */
 function mgUnits(b){
-  var s='',i,c; for(i=0;i<b.length;i++){c=b[i]; s+=(c>=32&&c<127)?String.fromCharCode(c):'\n';}
+  var s='',i,c; try{ s=fileText(); }catch(e){}
+  if(!s){ for(i=0;i<(b||[]).length;i++){c=b[i]; s+=(c>=32&&c<127)?String.fromCharCode(c):'\n';} }
   var toks=['MG1CS003','MG1CS024','MG1CS049','MG1CS201','MEVD17','MED17','MSD80','MSD81'], out=[];
   for(i=0;i<toks.length;i++) if(s.indexOf(toks[i])>=0) out.push(toks[i]);
   if(out.indexOf('MED17')>=0 && out.indexOf('MEVD17')>=0) out=out.filter(function(x){return x!=='MED17';});
@@ -3051,8 +3078,8 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.2';
-var DTX_LIB_COUNTS={"n":7466,"c1":3865,"c2":24,"c3":3577,"x":11};
+var APP_VERSION='3.19.3';
+var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
