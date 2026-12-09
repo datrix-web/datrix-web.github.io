@@ -815,7 +815,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.14.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.14.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1454,6 +1454,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
       if(a<b2) uniq[p]=c;
     });
     cands=uniq;
+    /* مرشح واحد لكل منطقة خلايا: نفس الخلايا بتطلع بأكتر من شكل (صفوف×أعمدة مختلفين)،
+       وده بينفخ القائمة من غير ما يضيف معلومة. بنجمّع المتداخلين وناخد الأقوى دليل. */
+    var byScore=cands.slice().sort(function(x,y){
+      var a=(x.smoothVsStep===null?1e9:x.smoothVsStep), b=(y.smoothVsStep===null?1e9:y.smoothVsStep);
+      return a!==b?a-b:x.addr-y.addr;
+    });
+    var kept=[];
+    byScore.forEach(function(c){
+      var c0=c.addr, c1=c.addr+c.rows*c.cols*2;
+      for(var i=0;i<kept.length;i++){
+        var k0=kept[i].addr, k1=kept[i].addr+kept[i].rows*kept[i].cols*2;
+        var ov=Math.min(c1,k1)-Math.max(c0,k0);
+        if(ov>0){
+          var small=Math.min(c1-c0,k1-k0);
+          if(ov/small>=0.5) return;    /* نفس المنطقة — الأقوى اتاخد خلاص */
+        }
+      }
+      kept.push(c);
+    });
+    cands=kept;
     /* الترتيب بالأدلة: الأخف نوعةً نسبةً لخطوة محوره الأول — مش بالأدريس،
        عشان أول حاجة المستخدم يشوفها تبقى أقوى مرشح مش أول بايت في الملف */
     cands.sort(function(x,y){
@@ -2179,6 +2199,7 @@ function shapeRun(){
   var r;
   try{ r=shapeScan(state.bytes); }catch(e){ $('#shapeInfo').textContent='الفاحص وقع: '+e.message; return; }
   SHAPEC=r.cands||[];
+  try{ window.__shapeCands=SHAPEC; }catch(e){}
   $('#shapeInfo').textContent=SHAPEC.length? (SHAPEC.length+' مرشح — كلهم مرشحين، ولا واحد منهم خريطة متحققة') : 'مفيش مرشح في الملف ده';
   var h='<tr><th>مرشح — العنوان والحجم والدليل اللي اتقاس</th></tr>';
   SHAPEC.slice(0,300).forEach(function(c,k){
@@ -2633,7 +2654,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.14.0';
+var APP_VERSION='3.14.1';
 var DTX_LIB_COUNTS={"n":7253,"c1":3865,"c2":24,"c3":3364};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
