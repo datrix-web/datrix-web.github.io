@@ -391,7 +391,7 @@ body.clientmode #clientBar{display:flex!important}
 
     <div class="card" id="mapEditCard" style="display:none">
       <div class="row" style="justify-content:space-between;align-items:center">
-        <h2 id="mapTitle" style="margin:0">جدول</h2>
+        <h2 style="margin:0"><span id="mapTitle">جدول</span> <span id="mapUnit" class="dim" style="font-size:12px;font-weight:400;margin-inline-start:8px"></span></h2>
         <span class="row" style="gap:6px">
           <button class="btn" id="btnMapDetails">تفاصيل ▾</button>
           <button class="btn" id="btnMapClose">✕</button>
@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.25</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.26</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1057,6 +1057,52 @@ body.clientmode #clientBar{display:flex!important}
 
   root.MS43 = { identify: identify, verify: verify, fix: fix, CREDIT: 'MS43 checksum engine ported from emdzej/ms43-wiki (MIT License, Copyright (c) 2024 emdzej / ms4x community documentation contributors)' };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MS43;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ================= Bosch BMS46 (BMW M43TU, 68k big-endian) =================
+   صورة كاملة 256 كيلو، file offset = ROM address. مجموع المعايرة CRC-16/ARC
+   على 0x8040–0xFFF9، والقيمة بتتخزن big-endian عند 0xFFFA.
+   الخوارزمية والترتيب متحققين على ملفين حقيقيين: المخزن 0x7D76 = المحسوب 0x7D76
+   (01119700F000P2AG) و0xE868 = 0xE868 (01119700F000Q28G). */
+(function (root) {
+  'use strict';
+  var SIZE = 0x40000, CAL_S = 0x8040, CAL_E = 0xFFF9, CK_AT = 0xFFFA, ID_AT = 0x8010;
+  var TABLE = new Uint16Array(256);
+  for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = (c & 1) ? (c >> 1) ^ 0xA001 : c >> 1; TABLE[i] = c; }
+  function crc16(b, s, e) { var crc = 0; for (var p = s; p <= e; p++) crc = (crc >> 8) ^ TABLE[(crc ^ b[p]) & 0xFF]; return crc & 0xFFFF; }
+  function u16be(b, o) { return (b[o] << 8) | b[o + 1]; }
+  function put16be(b, o, v) { b[o] = (v >> 8) & 0xFF; b[o + 1] = v & 0xFF; }
+
+  /* التعريف: 16 بايت عند 0x8010 على شكل 01119700F000 + كود الڤارينت (P2AG/Q28G...) */
+  function identify(bytes) {
+    if (!bytes || bytes.length !== SIZE) return null;
+    var s = '';
+    for (var o = ID_AT; o < ID_AT + 16; o++) {
+      var ch = bytes[o];
+      if (!((ch >= 0x30 && ch <= 0x39) || (ch >= 0x41 && ch <= 0x5A))) return null;
+      s += String.fromCharCode(ch);
+    }
+    var m = /^(01119700[A-F0-9]{4})([A-Z0-9]{4})$/.exec(s);
+    if (!m) return null;
+    return { family: 'Bosch BMS46', sw: m[1], variant: m[2], size: bytes.length };
+  }
+
+  function verify(bytes) {
+    var id = identify(bytes);
+    if (!id) return { ok: false, error: 'size', checks: [] };
+    var stored = u16be(bytes, CK_AT), computed = crc16(bytes, CAL_S, CAL_E);
+    return { ok: stored === computed, checks: [{ name: 'معايرة (CRC-16/ARC على 0x8040–0xFFF9)', kind: 'crc16be', at: CK_AT, stored: stored, computed: computed, ranges: [[CAL_S, CAL_E]] }] };
+  }
+
+  function fix(bytes) {
+    if (!identify(bytes)) return null;
+    var out = Uint8Array.from(bytes);
+    put16be(out, CK_AT, crc16(out, CAL_S, CAL_E));
+    return out;
+  }
+
+  root.BMS46 = { identify: identify, verify: verify, fix: fix, SIZE: SIZE, CK_AT: CK_AT,
+    CREDIT: 'BMS46 checksum + map definition from emdzej/bms46-wiki (MIT License, Copyright (c) 2026 emdzej)' };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1853,13 +1899,14 @@ function updateSaveState(){
   var id=ECU.identify(state.bytes);
   var known=!!state.defImg;
   var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
+  var _b46=null; try{ _b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0b){ _b46=null; }
   /* MS43 عائلة معروفة ومحرّكها متحقق: الحفظ مسموح من غير ما نطلب «اسمح بتعديل ملف مش متعرّف عليه» */
   /* باك يدوي (اختيار المستخدم): الحفظ بيتحسب من حالة الملف + السماح، مش من إن العائلة «مدعومة».
      قبل كده كان الشرط بيطلب id.supported، وده مستحيل يتحقق لملف MG1CS003، فالزرار كان مقفول دايماً. */
   var manual=!!(state.defImg&&state.defImg.manual);
   var noCkSave=!!(state.defImg&&(state.defImg.manual||state.defImg.noCksSave));
   var _e16=false; try{ _e16=EDC16.hasSig(state.bytes)&&!_lic; }catch(e9){}   /* EDC16: الحفظ يوصل لبوابة المحرك، وهي اللي بترفض لو البصمة مش متحقق منها */
-  var canSave=_m43?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? !!state.allowUnknown
+  var canSave=(_m43||_b46)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? !!state.allowUnknown
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   try{ var _cn=$('#ckNote'); if(_cn) _cn.innerHTML=_lic ? 'تصحيح البصمة شغال للعائلة دي بمحرّك مرخّص ('+esc(state.defImg.cks.impl)+') — و<b>متسق ≠ آمن</b>.'
     : manual
@@ -2018,6 +2065,42 @@ $('#btnSave').onclick=function(){
   /* تعريف بيقول إن العائلة دي مالهاش تطبيق شيكسام (Mazda MZR): محرك MS43 ما يقربش الملف ده
      مهما قال الكشف — ملف عائلة تانية مايتصلحش ببصمات عائلة غلط. */
   if(_m43&&state.defImg&&state.defImg.noCksSave) _m43=null;
+  var _b46s=null; try{ _b46s=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0b2){ _b46s=null; }
+  if(_b46s){
+    var bres=null; try{ bres=BMS46.fix(work); }catch(e2b){ bres=null; }
+    if(bres&&bres.length===work.length) work=Uint8Array.from(bres);
+    var bv=BMS46.verify(work), blines=[];
+    blines.push('BMS46 · SW '+_b46s.sw+' · '+_b46s.variant+' · صورة كاملة 256 كيلو');
+    (bv.checks||[]).forEach(function(c){
+      blines.push((c.computed==null?'UNK ':(c.stored===c.computed?'OK  ':'BAD '))+c.name+' @0x'+hex(c.at,5).toUpperCase()+
+        (c.computed==null?'  (مش معروف)':'  stored='+c.stored+' calc='+c.computed));
+    });
+    var bunk=(bv.checks||[]).filter(function(c){return c.computed==null;}).length;
+    if(!bv.ok||bunk){
+      blines.push('');
+      blines.push('مش هينزل ملف: '+(bunk?('فيه '+bunk+' فحص مش معروف — مش بنخمّن'):'البصمة مش مظبوطة'));
+      $('#saveLog').textContent=blines.join('\n');
+      $('#saveCard').style.display='';
+      $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — '+(bunk?'فحص مش معروف في العائلة دي':'البصمة مش متسقة')+'.</span> التفاصيل في «متقدم».';
+      return;
+    }
+    blines.push('');
+    blines.push(diffLine(work)); var _swb=swWarnLine(); if(_swb) blines.push(_swb);
+    var bname=state.name.replace(/\.(bin|ori|hex)$/i,'');
+    var bout=bname+'_bench-review.bin';
+    var bblob=new Blob([work],{type:'application/octet-stream'});
+    var ba=document.createElement('a');
+    ba.href=URL.createObjectURL(bblob); ba.download=bout;
+    document.body.appendChild(ba); ba.click(); ba.remove();
+    setTimeout(function(){URL.revokeObjectURL(ba.href)},4000);
+    blines.push('نزل الملف: '+bout);
+    blines.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
+    $('#saveLog').textContent=blines.join('\n');
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(bout)+'</span> — نسخة للمراجعة على البنش. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
+    updateDirty();
+    return;
+  }
   if(_m43){
     var mres=null; try{ mres=MS43.fix(work); }catch(e1){ mres=null; }
     if(mres&&mres.length===work.length) work=Uint8Array.from(mres);
@@ -2364,7 +2447,11 @@ function xdfImport(text,name){
     if(xi){ xa=xi.a; xb=xi.b; xf=xi.f; } else if(ax&&cols>1){ notes.push(id+': محور X بأسماء من الـXDF مش من الملف'); }
     if(yi){ ya=yi.a; yb=yi.b; yf=yi.f; } else if(ay&&rows>1){ notes.push(id+': محور Y بأسماء من الـXDF مش من الملف'); }
     if(!lin){ notes.push(id+': معادلة مش خطية ('+eq+') — بتتعرض خام'); }
-    maps.push([id,title,'0x'+addr.toString(16).toUpperCase(),rows,cols,bits,bits===8?0:1,
+    /* ترتيب البايت من mmedtypeflags: بت 0x01 = LSB first. ملفات XDF كتير بتحطها 0x01 (ليتل-إنديان)،
+       لكن XDF بيقول 0x00 معناها MSB first (زي Bosch BMS46 على 68k). قبل كده كنا بنفترض ليتل-إنديان
+       لكل حاجة أكبر من 8 بت — ده كان بيخلي أي تعريف MSB يتقرأ بالعكس. */
+    var _tf=xdfNum(ed.getAttribute('mmedtypeflags')), _le=isNaN(_tf)?1:((_tf&0x01)?1:0);
+    maps.push([id,title,'0x'+addr.toString(16).toUpperCase(),rows,cols,bits,bits===8?0:_le,
                (lin?lin.f:1),(lin?lin.o:0),units,prec,cat,0,xa,xb,xf,ya,yb,yf]);
   });
   /* الثوابت (XDFCONSTANT) بتستورد كخانة 1×1 — نفس مسار التعديل، ومش مجرد عدّاد. */
@@ -2386,7 +2473,8 @@ function xdfImport(text,name){
     var ccat=''; var ccm=t.querySelector('CATEGORYMEM'); if(ccm) ccat=cats[ccm.getAttribute('category')]||'';
     var cidm=ctitle.match(/\(([A-Za-z0-9_]+)/);
     var cid=cidm?cidm[1]:(ctitle?String(ctitle).replace(/\s+/g,' ').trim().slice(0,32):('XDFC'+t.getAttribute('uniqueid')));
-    maps.push([cid,ctitle,'0x'+caddr.toString(16).toUpperCase(),1,1,cbits,cbits===8?0:1,
+    var _ctf=xdfNum(ced.getAttribute('mmedtypeflags')), _cle=isNaN(_ctf)?1:((_ctf&0x01)?1:0);
+    maps.push([cid,ctitle,'0x'+caddr.toString(16).toUpperCase(),1,1,cbits,cbits===8?0:_cle,
                (clin?clin.f:1),(clin?clin.o:0),cunits,cprec,ccat,clin?0:1,'','1','1','','1','1']);
   });
   if(usedPlus) notes.push('عناوين الـXDF اتحسبت بإضافة BASEOFFSET 0x'+base.toString(16).toUpperCase()+' — الملف '+Math.round(LEN/1024)+' كيلو');
@@ -3629,7 +3717,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.25';
+var APP_VERSION='3.19.26';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -4307,6 +4395,12 @@ function openMap(addr,rows,cols,order,dm){
   var metaLtr='0x'+hex(addr,5).toUpperCase()+' · '+rows+'×'+cols+' · ';
   if(dm){
     $('#mapTitle').textContent=dm.id;
+    /* الوحدة والخانات العشرية في العرض الافتراضي — رقم من غير وحدة مش رقم في ورشة */
+    (function(){
+      var u=String(dm.units||'').trim(), pr=(typeof dm.prec==='number'?dm.prec:null);
+      var bits=[]; if(u) bits.push(u); if(pr!==null) bits.push(pr===0?'صحيح':(pr===1?'خانة عشرية':pr+' خانات عشرية'));
+      var el=$('#mapUnit'); if(el) el.textContent=bits.length?('· '+bits.join(' · ')):'';
+    })();
     $('#mapMeta').innerHTML='<div>'+esc(dm.desc)+'</div>'+
       '<div class="mono" dir="ltr" style="text-align:right;margin-top:4px">'+metaLtr+esc(dm.units||'raw')+'</div>'+
       (dm.inv?'<div class="warn" style="margin-top:4px">تعريف معكوس — للعرض بس لحد ما يبقى فيه تحويل متحقق</div>':'')+
@@ -4314,6 +4408,7 @@ function openMap(addr,rows,cols,order,dm){
         (dm.lvl===0?(' — مقفولة: '+esc(dm.why||'فحص فشل')):(dm.lvl===2?' — العنوان جوه الملف، المحاور متحققة، والقيم في المدى':' — فيه حاجة ما اتأكدتش'))+'</div>'):'');
   }else{
     $('#mapTitle').textContent='جدول';
+    (function(){ var el=$('#mapUnit'); if(el) el.textContent=''; })();
     $('#mapMeta').innerHTML='<div class="mono" dir="ltr" style="text-align:right">'+metaLtr+
       (order==='8'?'8-bit':(order==='le'?'16-bit LE':'16-bit BE'))+'</div>';
   }
@@ -5572,6 +5667,11 @@ var EDC16=(function(){
 function famEngineChecks(){
   /* فحوص حقيقية من محرك العائلة الصح: MS43 أو FA20. null = مفيش محرك */
   try{
+    var b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null;
+    if(b46){
+      var bv=BMS46.verify(state.bytes);
+      if(bv&&bv.checks&&bv.checks.length) return {src:'BMS46',n:bv.checks.length,bad:bv.checks.filter(function(c){return c.computed==null||c.stored!==c.computed;}).length};
+    }
     var m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null;
     if(m43&&!(state.defImg&&state.defImg.noCksSave)){
       var mv=MS43.verify(state.bytes);
@@ -5738,6 +5838,18 @@ function changedMaps(){
 function reportOutputBytes(){
   var out={bytes:Uint8Array.from(state.bytes),how:'none',stages:[],badChecks:0,manual:false,noCks:false};
   try{
+    var b46r=null; try{ b46r=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0br){ b46r=null; }
+    if(b46r){
+      var rb=null; try{ rb=BMS46.fix(out.bytes); }catch(e1br){ rb=null; }
+      if(rb&&rb.length===out.bytes.length) out.bytes=Uint8Array.from(rb);
+      out.how='BMS46';
+      var bvv=null; try{ bvv=BMS46.verify(out.bytes); }catch(e2br){ bvv=null; }
+      if(bvv&&bvv.checks) out.stages=bvv.checks.map(function(c){
+        return {name:c.name,off:c.at,stored:c.stored,calc:c.computed,ok:(c.computed!=null&&c.stored===c.computed)};
+      });
+      out.badChecks=out.stages.filter(function(x){return !x.ok;}).length;
+      return out;
+    }
     var m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null;
     if(m43&&state.defImg&&state.defImg.noCksSave) m43=null;
     if(m43){
@@ -5790,6 +5902,8 @@ function clientReportHtml(){
   /* كشف MS43 بيدي رقم السوفتوير من الملف نفسه — لو الكشف العام ما قراش حاجة، بنستخدمه */
   if(!sw||fam==='غير معروف'){
     try{
+      var _b46id=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null;
+      if(_b46id){ if(!sw) sw=String(_b46id.sw); if(fam==='غير معروف') fam='Bosch BMS46'; }
       var _m43id=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null;
       if(_m43id){
         if(!sw&&_m43id.sw) sw=String(_m43id.sw);
@@ -6816,6 +6930,7 @@ function recKey(){
   try{ k.family=jobFamily(); }catch(e){}
   try{ k.size=(state.orig?state.orig.length:(state.bytes?state.bytes.length:0)); }catch(e){}
   try{ if(typeof MS43!=='undefined'){ var id=MS43.identify(state.orig||state.bytes); if(id&&id.sw) k.sw=String(id.sw); } }catch(e){}
+  try{ if(!k.sw&&typeof BMS46!=='undefined'){ var idb=BMS46.identify(state.orig||state.bytes); if(idb&&idb.sw) k.sw=String(idb.sw); } }catch(e){}
   if(!k.sw){ try{ var idn=ecuIdentity(); if(idn&&idn.sw) k.sw=String(idn.sw); }catch(e){} }
   return k;
 }
@@ -7599,6 +7714,8 @@ function ecuIdentity(){
     }
     if(state.bytes){ var m43=null; try{ m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){}
       if(m43) return {kind:'ms43', sw:m43.sw, calOnly:m43.calOnly, size:m43.size}; }
+    if(state.bytes){ var b46=null; try{ b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0b){}
+      if(b46) return {kind:'bms46', sw:b46.sw, variant:b46.variant, size:b46.size}; }
     if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
     if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
   }catch(e){}
@@ -11631,6 +11748,27 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
+</pre></details></div><div class="credrow"><b><a href="https://github.com/emdzej/bms46-wiki" target="_blank" rel="noopener noreferrer">emdzej/bms46-wiki</a></b> — رخصة MIT · حقوق النشر: emdzej · <a class="mono credurl" href="https://github.com/emdzej/bms46-wiki" target="_blank" rel="noopener noreferrer">https://github.com/emdzej/bms46-wiki</a> · 1 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
+
+Copyright (c) 2026 emdzej
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 </pre></details></div></div><details id="ms4xLic" style="font-size:11px;padding:0 6px 18px"><summary style="cursor:pointer">نص ترخيص GPL-3.0 لتعريفات ms4x-net/ms43</summary><pre id="ms4xLicTxt" style="white-space:pre-wrap;font-size:10.5px;max-height:260px;overflow:auto;border:1px solid #30363d;border-radius:6px;padding:8px;margin-top:6px"></pre></details>
 </body>
 </html>
