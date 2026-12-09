@@ -73,6 +73,12 @@ form button:hover{opacity:.9}
 .mail a{color:#a83a12;font-weight:700;word-break:break-word}
 .note{font-size:13.5px;color:#7b7268;margin:6px 0 0}
 footer{border-top:1px solid #e7e0d5;padding:22px 0 44px;color:#7b7268;font-size:13.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+#fbtn:disabled{opacity:.6;cursor:default}
+.fstate{margin:14px 0 0;padding:14px 16px;border-radius:12px;font-size:15px;line-height:1.7}
+.fstate.ok{background:#eaf5ec;color:#1c4d2b;border:1px solid #bfe0c8}
+.fstate.err{background:#fdeeec;color:#7d2415;border:1px solid #f2c4bc}
+.fstate a{text-decoration:underline;font-weight:700}
 </style>
 </head>
 <body>
@@ -209,14 +215,24 @@ footer{border-top:1px solid #e7e0d5;padding:22px 0 44px;color:#7b7268;font-size:
   <h2>عايز حاجة زي دي؟</h2>
   <p class="sub">اكتبلي إيه اللي محتاجه والسوق بتاعك، وأنا أرد عليك على الإيميل.</p>
   <div class="contact">
-    <form id="f" action="mailto:viewrsai1@gmail.com" method="post" enctype="text/plain">
+    <form id="f" action="https://formsubmit.co/viewrsai1@gmail.com" method="POST">
+      <input type="hidden" name="_subject" value="مشروع جديد من موقع داتركس">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://datrix-web.github.io/?sent=1#contact">
+      <input type="hidden" name="_replyto" id="freply" value="">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
       <div class="field">
         <label for="fname">اسمك</label>
-        <input id="fname" name="fname" type="text" autocomplete="name" required>
+        <input id="fname" name="name" type="text" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="fmail">إيميلك</label>
+        <input id="fmail" name="email" type="email" autocomplete="email" required>
       </div>
       <div class="field">
         <label for="ftype">نوع الشغل</label>
-        <select id="ftype" name="ftype">
+        <select id="ftype" name="work_type">
           <option>موقع أو متجر إلكتروني</option>
           <option>كاشير أو مخزون</option>
           <option>عيادة أو صيدلية أو جيم</option>
@@ -226,11 +242,12 @@ footer{border-top:1px solid #e7e0d5;padding:22px 0 44px;color:#7b7268;font-size:
       </div>
       <div class="field">
         <label for="fmsg">إيه اللي محتاجه؟</label>
-        <textarea id="fmsg" name="fmsg" required></textarea>
+        <textarea id="fmsg" name="message" required></textarea>
       </div>
-      <button type="submit">ابعت</button>
-      <p class="note">الزرار بيفتح برنامج الإيميل عندك، والرسالة بتبقى مكتوبة جاهزة.</p>
+      <button type="submit" id="fbtn">ابعت</button>
+      <p class="note" id="fnote">الرسالة بتروح على الإيميل على طول، وهرد عليك على إيميلك.</p>
     </form>
+    <div class="fstate" id="fstate" role="status" aria-live="polite" hidden></div>
     <div>
       <p class="mail">أو على طول: <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a></p>
       <p class="note">داتركس · دمنهور، البحيرة</p>
@@ -250,15 +267,26 @@ footer{border-top:1px solid #e7e0d5;padding:22px 0 44px;color:#7b7268;font-size:
 
 <script>
 (function(){
-  var f=document.getElementById('f');
+  var f=document.getElementById('f'),btn=document.getElementById('fbtn'),st=document.getElementById('fstate'),rep=document.getElementById('freply'),note=document.getElementById('fnote');
+  var addr='viewrsai1@gmail.com';
+  function show(kind,html){ st.hidden=false; st.className='fstate '+kind; st.innerHTML=html; try{ st.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }
   f.addEventListener('submit',function(e){
-    e.preventDefault();
-    var n=f.elements.fname.value.trim(),t=f.elements.ftype.value,m=f.elements.fmsg.value.trim();
-    var subject='مشروع جديد من موقع داتركس';
-    var body='الاسم: '+n+'\nنوع الشغل: '+t+'\n\n'+m;
-    window.location.href='mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    if(!f.checkValidity()){ e.preventDefault(); f.reportValidity(); return; }
+    rep.value=f.elements.email.value.trim();
+    btn.disabled=true; btn.textContent='بيتبعت...';
+    try{ sessionStorage.setItem('dtx_sent',String(Date.now())); }catch(err){}
   });
-})();
-</script>
+  if((location.search||'').indexOf('sent=1')>-1){
+    f.reset(); f.style.display='none'; if(note) note.style.display='none';
+    show('ok','<strong>وصلت.</strong> هرد عليك على الإيميل اللي كتبته.');
+    try{ history.replaceState(null,'',location.pathname+'#contact'); }catch(err){}
+  } else {
+    var t=0;
+    try{ t=parseInt(sessionStorage.getItem('dtx_sent')||'0',10); sessionStorage.removeItem('dtx_sent'); }catch(err){}
+    if(t && Date.now()-t<180000){
+      show('err','لو مظهرش عندك تأكيد إن الرسالة وصلت، ابعتها على <a href="mailto:'+addr+'">'+addr+'</a>.');
+    }
+  }
+})();</script>
 </body>
 </html>
