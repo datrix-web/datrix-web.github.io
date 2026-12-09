@@ -114,7 +114,9 @@ tr.tunerow:hover td{background:#18212b}
 tr.projcur td{background:#10202c}
 .btn.mini{padding:4px 8px;font-size:12px}
 input.projname{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font:inherit;font-size:12px;width:100%}
-textarea#notesBox{width:100%;background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px;font:inherit;line-height:1.8;resize:vertical}
+textarea#notesBox,textarea#wkCopyTxt{width:100%;background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px;font:inherit;line-height:1.8;resize:vertical}
+textarea#wkCopyTxt:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+textarea#wkCopyTxt::placeholder{color:var(--dim);opacity:1}
 .heat{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:6px}
 input.num{background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 8px;width:110px;font:inherit;font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -245,6 +247,18 @@ body.clientmode #clientBar{display:flex!important}
         <textarea id="wkCopyTxt" rows="9" readonly style="width:100%;margin-top:6px"></textarea>
       </div>
       <div style="overflow-x:auto"><table id="wkTable" style="margin-top:8px;width:100%"></table></div>
+    </div>
+
+    <div class="card clientstep" id="arcCard" style="display:none">
+      <h2>أرشيف الملفات الأصلية</h2>
+      <p class="note" style="margin-top:0">بيحفظ <b>الملف الأصلي</b> اللي فتحته على الجهاز ده بس (في متصفحك)، عشان ترجّعه للعميل بعد شهور. <b>مفيش حاجة بتتبعت لأي مكان.</b> المتصفح هو اللي بيحدد المساحة، وممكن يمسح الأرشيف لو المساحة قلت — فمهم إنك تنزّل الأصول المهمة كمان.</p>
+      <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+        <button class="btn pri" id="btnArcSave" type="button">احفظ الأصل الحالي في الأرشيف</button>
+        <button class="btn" id="btnArcClear" type="button">امسح كل الأرشيف</button>
+      </div>
+      <div class="dim" id="arcSpace" style="margin-top:8px"></div>
+      <div class="dim" id="arcMsg" style="margin-top:4px"></div>
+      <div style="overflow-x:auto"><table id="arcTable" style="margin-top:8px;width:100%"></table></div>
     </div>
 
     <div class="card clientstep" id="clientCard" style="display:none">
@@ -877,7 +891,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.16</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.17</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3244,7 +3258,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.16';
+var APP_VERSION='3.19.17';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -6361,6 +6375,7 @@ function wkFileOpened(){
   ['wkCust','wkPlate','wkCar','wkKm','wkPrice','wkNote'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
   var sh=document.getElementById('wkShop'); if(sh&&!sh.value){ try{ sh.value=window.localStorage.getItem(WK_SHOP)||''; }catch(e){} }
   document.getElementById('wkCard').style.display='';
+  try{ var _ac=document.getElementById('arcCard'); if(_ac){ _ac.style.display=''; arcRender(); } }catch(e){}
   wkRender();
 }
 function wkCsvCell(v){
@@ -6471,6 +6486,129 @@ function wkSummary(){
     try{ if(lg&&/نزل الملف/.test(lg.textContent)) wkRecord(); else if(lg&&!lg.textContent) lg.textContent=before; }catch(e){}
     return r;
   };
+})();
+/* ---- أرشيف الملفات الأصلية: IndexedDB على الجهاز ده بس ---- */
+var ARC_DB='datrix-archive', ARC_VER=1, ARC_STORE='orig';
+function arcDb(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB) return rej(new Error('المتصفح مش بيدعم IndexedDB'));
+    var r; try{ r=indexedDB.open(ARC_DB,ARC_VER); }catch(e){ return rej(e); }
+    r.onupgradeneeded=function(){ var db=r.result; if(!db.objectStoreNames.contains(ARC_STORE)) db.createObjectStore(ARC_STORE,{keyPath:'md5'}); };
+    r.onsuccess=function(){ res(r.result); };
+    r.onerror=function(){ rej(r.error||new Error('open')); };
+    r.onblocked=function(){ rej(new Error('المتصفح قافل قاعدة الأرشيف في تاب تاني')); };
+  });
+}
+function arcAll(){
+  return arcDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(ARC_STORE,'readonly'), rq=tx.objectStore(ARC_STORE).getAll();
+    rq.onsuccess=function(){ try{db.close();}catch(e){} res(rq.result||[]); };
+    rq.onerror=function(){ try{db.close();}catch(e){} rej(rq.error||new Error('read')); };
+  }); });
+}
+function arcPut(rec){
+  return arcDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(ARC_STORE,'readwrite'), rq=tx.objectStore(ARC_STORE).put(rec);
+    rq.onsuccess=function(){ res(true); };
+    rq.onerror=function(){ rej(rq.error||new Error('write')); };
+    tx.onabort=function(){ rej(tx.error||new Error('write')); };
+  }); });
+}
+function arcDel(md5){
+  return arcDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(ARC_STORE,'readwrite'), rq=tx.objectStore(ARC_STORE).delete(md5);
+    rq.onsuccess=function(){ res(true); };
+    rq.onerror=function(){ rej(rq.error||new Error('delete')); };
+  }); });
+}
+function arcClearAll(){
+  return arcDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(ARC_STORE,'readwrite'), rq=tx.objectStore(ARC_STORE).clear();
+    rq.onsuccess=function(){ res(true); };
+    rq.onerror=function(){ rej(rq.error||new Error('clear')); };
+  }); });
+}
+function arcMsg(t,cls){ var el=document.getElementById('arcMsg'); if(el){ el.className=cls||'dim'; el.textContent=t||''; } }
+function arcSpaceTxt(list){
+  var el=document.getElementById('arcSpace'); if(!el) return;
+  var tot=list.reduce(function(a,r){ return a+(r.size||0); },0);
+  var t='الأرشيف فيه '+list.length+' ملف'+(list.length===1?'':'ات')+' — '+Math.round(tot/1024)+' كيلو ('+ (Math.round(tot/1048576*10)/10) +' ميجا)';
+  el.textContent=t;
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      navigator.storage.estimate().then(function(e){
+        var u=Math.round((e.usage||0)/1048576*10)/10, q=Math.round((e.quota||0)/1048576);
+        el.textContent=t+' · المتصفح مستخدم '+u+' ميجا من حوالي '+q+' ميجا';
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+function arcRender(){
+  var el=document.getElementById('arcTable'); if(!el) return;
+  arcAll().then(function(list){
+    list.sort(function(a,b){ return (b.saved||0)-(a.saved||0); });
+    var h='';
+    if(list.length){
+      h='<tr><th>التاريخ</th><th>الملف</th><th>الحجم</th><th class="mono">md5</th><th></th></tr>';
+      list.forEach(function(r){
+        h+='<tr><td style="white-space:nowrap">'+esc(fmtDateTime(r.saved))+'</td><td class="mono">'+esc(r.name)+'</td><td style="white-space:nowrap">'+Math.round((r.size||0)/1024)+' KB</td>'+
+           '<td class="mono">'+esc(String(r.md5||'').slice(0,12))+'…</td>'+
+           '<td><button class="btn" type="button" data-arc-exp="'+esc(r.md5)+'">نزّل</button> <button class="btn" type="button" data-arc-del="'+esc(r.md5)+'">امسح</button></td></tr>';
+      });
+    } else {
+      h='<tr><td class="dim">مفيش أصول محفوظة لسه. افتح ملف واضغط «احفظ الأصل الحالي في الأرشيف».</td></tr>';
+    }
+    el.innerHTML=h;
+    arcSpaceTxt(list);
+  }).catch(function(e){
+    el.innerHTML='<tr><td class="bad">مش قادر أقرا الأرشيف على المتصفح ده ('+esc(String(e&&e.message||e))+').</td></tr>';
+    arcSpaceTxt([]);
+  });
+}
+function arcSaveCurrent(){
+  if(!state.orig||!state.bytes){ arcMsg('مفيش ملف مفتوح.','warn'); return; }
+  var md5=md5hex(state.orig), size=state.orig.length;
+  var rec={md5:md5,name:state.name,size:size,saved:Date.now(),blob:new Blob([state.orig],{type:'application/octet-stream'})};
+  try{ if(state.defImg&&state.defImg.label) rec.label=String(state.defImg.label); }catch(e){}
+  var p=(navigator.storage&&navigator.storage.persist)?navigator.storage.persist().catch(function(){return false;}):Promise.resolve(false);
+  p.then(function(pers){
+    return arcPut(rec).then(function(){
+      arcMsg('اتحفظ في الأرشيف على الجهاز ده بس. '+(pers?'المتصفح وافق يخليه محفوظ دائم.':'المتصفح مش ضامن إنه ما يمسحوش لو المساحة قلت — نزّل الأصول المهمة كمان.'),'ok');
+    });
+  }).catch(function(e){
+    var mb=Math.round(size/1048576*10)/10;
+    var nm=String((e&&e.name)||''), tx=String((e&&e.message)||'');
+    if(/quota/i.test(nm+tx)) arcMsg('المتصفح رفض المساحة (الملف '+mb+' ميجا). امسح أصول قديمة من الأرشيف أو نزّل الملف على جهازك.','bad');
+    else arcMsg('مش قادر أحفظ في الأرشيف على المتصفح ده ('+(nm||tx||'سبب غير معروف')+'). نزّل الملف على جهازك بدل الأرشيف.','bad');
+  }).then(function(){ arcRender(); });
+}
+function arcExport(md5){
+  arcAll().then(function(list){
+    var r=list.filter(function(x){ return x.md5===md5; })[0];
+    if(!r){ arcMsg('الأصل ده مش في الأرشيف.','warn'); return; }
+    download(r.name||('original-'+String(md5).slice(0,8)+'.bin'), r.blob);
+    arcMsg('نزّلنا '+r.name+' زي ما اتحفظ بالظبط.','ok');
+  }).catch(function(e){ arcMsg('التصدير فشل: '+String(e&&e.message||e),'bad'); });
+}
+(function(){
+  var b=document.getElementById('btnArcSave'); if(b) b.onclick=function(){ arcSaveCurrent(); };
+  var c=document.getElementById('btnArcClear'); if(c) c.onclick=function(){
+    arcAll().then(function(list){
+      if(!list.length){ arcMsg('الأرشيف فاضي أصلاً.'); return; }
+      if(!window.confirm('هتمسح كل الأصول ('+list.length+') من الجهاز ده؟ مش هينفع ترجعهم.')) return;
+      return arcClearAll().then(function(){ arcMsg('اتمسح كل الأرشيف.','ok'); arcRender(); });
+    }).catch(function(e){ arcMsg('المسح فشل: '+String(e&&e.message||e),'bad'); });
+  };
+  var t=document.getElementById('arcTable'); if(t) t.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('button'):null; if(!b) return;
+    if(b.dataset.arcExp){ arcExport(b.dataset.arcExp); }
+    else if(b.dataset.arcDel){
+      var k=b.dataset.arcDel;
+      if(!window.confirm('تمسح الأصل ده من الأرشيف؟')) return;
+      arcDel(k).then(function(){ arcMsg('اتمسح.','ok'); arcRender(); }).catch(function(e){ arcMsg('المسح فشل: '+String(e&&e.message||e),'bad'); });
+    }
+  });
+  try{ window.__arc={all:arcAll,save:arcSaveCurrent,render:arcRender,exp:arcExport,del:arcDel,clear:arcClearAll}; }catch(e){}
 })();
 /* ---- هوية الـECU من الحاوية ---- */
 function fmtMB(n){ return (n<1048576)?(Math.round(n/1024)+' كيلو'):((n/1048576).toFixed(1)+' ميجا'); }
