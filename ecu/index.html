@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.27</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.28</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1829,7 +1829,9 @@ function renderFile(){
 
   var rows=[];
   rows.push(['الحجم',(d.length/1024)+' KB']);
-  rows.push(['النوع (EPK)',id.epk?('<span class="mono">'+id.epk+'</span>'):'<span class="bad">مش متعرّف</span>']);
+  /* صف مش معروف قيمته بتتكتب «—» مش «مش متعرّف»: الملف اللي الأداة عارفاه مينفعش يبان
+     كأنها مش عارفاه في صف تاني. */
+  rows.push(['النوع (EPK)',id.epk?('<span class="mono">'+id.epk+'</span>'):'<span class="dim">—</span>']);
   /* العائلة هنا من نفس المصدر اللي كارت البصمات بيستخدمه (ecuIdentity/famOf)،
      عشان مايحصلش إن الكارت ده يقول «مش معروفة» والكارت اللي تحته يقول «التصحيح مسموح». */
   var _nmF=null; try{ _nmF=identName(); }catch(e){}
@@ -1838,7 +1840,7 @@ function renderFile(){
   if(_nmF&&_nmF.ambiguous&&_nmF.cands&&_nmF.cands.length) _famName='أكتر من عائلة: '+_nmF.cands.join(' · ');
   else if(_nmF&&_nmF.fam) _famName=_nmF.fam;
   else if(id.family&&id.family!=='unknown') _famName=id.family;
-  rows.push(['العائلة',_famName?_famName:'<span class="dim">مش معروفة</span>']);
+  rows.push(['العائلة',_famName?_famName:'<span class="dim">—</span>']);
   rows.push(['مدعوم',id.supported?'<span class="badge g">أيوه</span>':'<span class="badge y">مش متأكد</span>']);
   if(_cont&&_cont.kind==='container'){
     /* رقم السوفتوير واسم الكونتينر حقلين منفصلين — واحد مايقفش مكان التاني. */
@@ -1919,8 +1921,19 @@ function updateSaveState(){
   $('#btnSave').disabled=!canSave;
   $('#btnSaveHome').disabled=!canSave;
   if($('#btnTuneSave')) $('#btnTuneSave').disabled=!canSave;
-  if(!canSave && (!known||manual) && !state.allowUnknown){
-    $('#saveMsg').innerHTML='<span class="warn">الملف ده مش متعرّف عليه بقيم مسماة — للقراءة بس.</span> لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم.';
+  /* رسالة الحفظ بتتقري من حالة التعريف المعلّق دلوقتي، مش من فحص اتعمل قبل ما التعريف يتعلّق.
+     و«للقراءة بس» بتتقال بس لما مفيش تعريف خالص — مش لما التعريف شغّال ومفيش محرّك بصمة. */
+  var _ro=$('#saveReadOnly');
+  if(canSave){ if(_ro&&_ro.parentNode) _ro.parentNode.removeChild(_ro); }
+  else if(!state.allowUnknown){
+    var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
+    if(known&&manual){
+      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فالحفظ بيتحفظ من غير تصحيح بصمة. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم لو ده اللي انت عايزه.</span>';
+    }else if(known){
+      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">التعريف معلّق ('+_maps+' خريطة مسمّاة) — بس مفيش محرّك بصمة للعائلة دي عندنا، فالحفظ مقفول. الملف للمراجعة على البنش بس.</span>';
+    }else{
+      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الملف ده مش متعرّف عليه بقيم مسمّاة — للقراءة بس.</span> لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم.';
+    }
   }
 }
 
@@ -3216,6 +3229,9 @@ function refreshIdentitySurfaces(){
       }
     }
   }catch(e){}
+  /* بعد ما التعريف يتعلّق، حالة الحفظ ورسالتها لازم تتحدّث — وإلا تفضل رسالة «للقراءة بس» على ملف تعريفه شغّال. */
+  try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){}
+
 }
 try{ document.addEventListener('dtx-def-attached',function(){
   try{ mgUnitLine(); }catch(e){}
@@ -3742,7 +3758,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.27';
+var APP_VERSION='3.19.28';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
