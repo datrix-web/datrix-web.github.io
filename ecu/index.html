@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.22</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.23</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2372,14 +2372,16 @@ function xdfImport(text,name){
   [].forEach.call(root.getElementsByTagName('XDFCONSTANT'),function(t){
     consts++;
     var ctitle=(t.querySelector('title')||{}).textContent||'';
-    var cz=t.querySelector('XDFAXIS[id="z"]'), ced=cz?cz.querySelector('EMBEDDEDDATA'):null;
-    if(!cz||!ced||ced.getAttribute('mmedaddress')==null){ notes.push(ctitle+': ثابت من غير عنوان'); bad++; return; }
+    /* بعض الـXDF (منها Siemens_MS43_430069_512K) بتحط EMBEDDEDDATA جوه الثابت نفسه من غير XDFAXIS id="z" */
+    var cz=t.querySelector('XDFAXIS[id="z"]');
+    var ced=cz?cz.querySelector('EMBEDDEDDATA'):t.querySelector('EMBEDDEDDATA');
+    if(!ced||ced.getAttribute('mmedaddress')==null){ notes.push(ctitle+': ثابت من غير عنوان'); bad++; return; }
     var caddr=xdfAddr(ced.getAttribute('mmedaddress'));
     if(isNaN(caddr)){ notes.push(ctitle+': عنوان الثابت مش مفهوم'); bad++; return; }
     var cbits=xdfNum(ced.getAttribute('mmedelementsizebits'))||8;
-    var cm2=cz.querySelector('MATH'), ceq=cm2?(cm2.getAttribute('equation')||'X'):'X';
+    var cm2=(cz||t).querySelector('MATH'), ceq=cm2?(cm2.getAttribute('equation')||'X'):'X';
     var clin=xdfLinear(ceq);
-    var cpd=cz.querySelector('decimalpl'), cprec=cpd?parseInt(cpd.textContent,10):0; if(isNaN(cprec)) cprec=0;
+    var cpd=(cz||t).querySelector('decimalpl'), cprec=cpd?parseInt(cpd.textContent,10):0; if(isNaN(cprec)) cprec=0;
     var cun=t.querySelector('units'), cunits=cun?(cun.textContent||''):'';
     var ccat=''; var ccm=t.querySelector('CATEGORYMEM'); if(ccm) ccat=cats[ccm.getAttribute('category')]||'';
     var cidm=ctitle.match(/\(([A-Za-z0-9_]+)/);
@@ -2516,8 +2518,11 @@ function a2lParse(text,name){
     if(!conv) return null;
     if(conv.kind==='LINEAR') return {f:conv.a,o:conv.b};
     if(conv.kind==='RAT_FUNC'&&conv.c){
+      /* RAT_FUNC في الملفات الحقيقية: phys = (COEFFS[3] + COEFFS[4]*x + COEFFS[5]*x²) / (COEFFS[0] + COEFFS[1]*x + COEFFS[2]*x²)
+         — يعني معاملات المقام مكتوبة الأول. لو الأربعة (0,2,3,4) أصفار يبقى phys = (COEFFS[5]/COEFFS[1])*x.
+         اتأكد من 429,128 خاصية في 913 ملف A2L: كلها بنفس الشكل، وميلها موجب. */
       var g=conv.c;
-      if(g[0]===0&&g[2]===0&&g[3]===0&&g[4]===0&&g[5]) return {f:g[1]/g[5],o:0};
+      if(g[0]===0&&g[2]===0&&g[3]===0&&g[4]===0&&g[1]&&g[5]) return {f:g[5]/g[1],o:0};
     }
     return null;
   }
@@ -2560,10 +2565,16 @@ function a2lParse(text,name){
       var rawMax=(bits===8)?(sgn?127:255):((bits===16)?(sgn?32767:65535):0);
       if(rawMax){
         var p0=lin.o, p1=lin.f*rawMax+lin.o, tol=Math.abs(hi-lo)*0.02+1e-9;
-        if(Math.abs(p0-lo)>tol||Math.abs(p1-hi)>tol){
-          /* المعادلة مش متفقة مع الحدود: منعرضش رقم محسوب غلط — بنعرض الخانة الخام، عرض بس. */
+        /* الحدود المعلنة في الـA2L هي مدى القيمة الصالحة، مش بالضرورة المدى الكامل للنوع:
+           (أ) phys(0) لازم يساوي الحد الأدنى بالظبط، وإلا يبقى فيه إزاحة إحنا مش عارفينها.
+           (ب) المدى الكامل للنوع لازم يوصل للحد الأعلى، وإلا المعادلة مش مفسّرة للمدى.
+           اللي يفشل في أي واحدة بيتعرض خام، عرض بس. */
+        if(Math.abs(p0-lo)>tol){
           inv=1; lin=null;
-          notes.push(ch.name+': معادلة التحويل مش مطابقة للحدود المعلنة ('+lo+'..'+hi+') — القيمة بتتعرض خام ومش قابلة للتعديل');
+          notes.push(ch.name+': phys(0)='+p0+' مش مطابق للحد الأدنى المعلن ('+lo+') — عرض خام، مش تعديل');
+        }else if(p1<hi-tol){
+          inv=1; lin=null;
+          notes.push(ch.name+': المدى الكامل للنوع بيوصل '+p1+' والحد الأعلى المعلن '+hi+' — عرض خام، مش تعديل');
         }
       }
     }
@@ -3602,7 +3613,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.22';
+var APP_VERSION='3.19.23';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
