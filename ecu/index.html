@@ -380,7 +380,7 @@ body.clientmode #clientBar{display:flex!important}
         <div class="note" id="csvMsg" style="margin:6px 0 0"></div>
         <div class="note" id="overlayMsg" style="margin:6px 0 0"></div>
       </div>
-      <p class="note" style="margin:10px 0 0">كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.</p>
+      <p class="note" id="ckNote" style="margin:10px 0 0">كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.</p>
     </div>
 
     <div class="card" id="tuneOpsCard" style="display:none">
@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.17.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.17.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1672,15 +1672,23 @@ function updateSaveState(){
   var known=!!state.defImg;
   var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
   /* MS43 عائلة معروفة ومحرّكها متحقق: الحفظ مسموح من غير ما نطلب «اسمح بتعديل ملف مش متعرّف عليه» */
-  var canSave=_m43?true:(!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown));
+  /* باك يدوي (اختيار المستخدم): الحفظ بيتحسب من حالة الملف + السماح، مش من إن العائلة «مدعومة».
+     قبل كده كان الشرط بيطلب id.supported، وده مستحيل يتحقق لملف MG1CS003، فالزرار كان مقفول دايماً. */
+  var manual=!!(state.defImg&&state.defImg.manual);
+  var canSave=_m43?true:(manual? !!state.allowUnknown
+    : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)));
+  try{ var _cn=$('#ckNote'); if(_cn) _cn.innerHTML=manual
+    ? 'الباك ده يدوي وعائلته مش مدعومة في تصحيح الشيكسام — التعديل بيتحفظ <b>من غير تصحيح بصمة</b>، والملف <b>مش هيمشي على العربية زي ما هو</b> لحد ما تظبط الشيكسام على الفلاشر. و<b>متسق ≠ آمن</b>.'
+    : 'كل تعديل بيمر على الـchecksum — و<b>متسق ≠ آمن</b>.'; }catch(e){}
   $('#btnSave').disabled=!canSave;
   $('#btnSaveHome').disabled=!canSave;
   if($('#btnTuneSave')) $('#btnTuneSave').disabled=!canSave;
-  if(!canSave && !known && !state.allowUnknown){
+  if(!canSave && (!known||manual) && !state.allowUnknown){
     $('#saveMsg').innerHTML='<span class="warn">الملف ده مش متعرّف عليه بقيم مسماة — للقراءة بس.</span> لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم.';
   }
 }
 
+try{ window.__dtxSave=updateSaveState; }catch(e){}
 function updateDirty(){
   var diff=0;
   if(state.bytes&&state.orig){
@@ -1856,10 +1864,14 @@ $('#btnSave').onclick=function(){
     updateDirty();
     return;
   }
-  try{ res=ECU.fix(work); }catch(err){ $('#saveLog').textContent='خطأ: '+err.message; $('#saveCard').style.display=''; return; }
+  /* باك يدوي على عائلة مش مدعومة: مفيش تصحيح شيكسام، فبنكتب تعديلاتك زي ما هي بالظبط
+     ومنشغّلش محرك التصحيح أصلاً — عشان ما يتكتبش بايت «مصحح» بخوارزمية مش مرخّصة. */
+  var _manualDef=!!(state.defImg&&state.defImg.manual);
+  if(_manualDef){ res={passes:0,verify:{bad:0,stages:[]}}; }
+  else try{ res=ECU.fix(work); }catch(err){ $('#saveLog').textContent='خطأ: '+err.message; $('#saveCard').style.display=''; return; }
 
   var lines=[];
-  lines.push('دورات التصحيح: '+res.passes);
+  lines.push(_manualDef?'دورات التصحيح: 0 — باك يدوي، مفيش تصحيح شيكسام':'دورات التصحيح: '+res.passes);
   var _vbc=(res.verify.badChecks!=null?res.verify.badChecks:res.verify.bad);
   var _vblocks=0; res.verify.stages.forEach(function(s){ var m=/(\d+) من (\d+) بلوك/.exec(s.detail||''); if(m) _vblocks+=parseInt(m[1],10); });
   lines.push('الفحوصات: '+res.verify.stages.length+' · فيه مشكلة: '+_vbc+' فحص'+(_vblocks?(' · بلوكات مش مطابقة: '+_vblocks):''));
@@ -1879,8 +1891,11 @@ $('#btnSave').onclick=function(){
   /* count how many bytes the checksum step changed */
   var changed=0;
   for(var i=0;i<work.length;i++) if(work[i]!==state.bytes[i]) changed++;
+  var _stg=(res.verify&&res.verify.stages)||[];
+  var _noCk=(_stg.length===0);
   lines.push('');
-  lines.push('بايتات الـchecksum اللي اتصلحت: '+changed);
+  if(_noCk) lines.push('البصمات: مفيش تطبيق شيكسام للعائلة دي — الملف نازل من غير تصحيح بصمة');
+  else lines.push('بايتات الـchecksum اللي اتصلحت: '+changed);
 
   var name=state.name.replace(/\.(bin|ori|hex)$/i,'');
   var outName=name+'_bench-review.bin';
@@ -1894,7 +1909,9 @@ $('#btnSave').onclick=function(){
   lines.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
   $('#saveLog').textContent=lines.join('\n');
   $('#saveCard').style.display='';
-  $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(outName)+'</span> — نسخة للمراجعة على البنش. الملف ده متسق (حساباته مظبوطة)، لكن مسؤولية إنه يتحط على عربية على اللي بيفلش. الأصل زي ما هو.';
+  $('#saveMsg').innerHTML=_noCk
+    ? ('<span class="ok">اتحفظ: '+esc(outName)+'</span> — التعديلات مكتوبة في الملف. <b>البصمات ما اتصححتش</b> للعائلة دي (مفيش تطبيق مرخّص)، والملف <b>مش هيمشي على العربية زي ما هو</b> — ظبّط الشيكسام على الفلاشر قبل أي كتابة. الأصل زي ما هو.')
+    : ('<span class="ok">اتحفظ: '+esc(outName)+'</span> — نسخة للمراجعة على البنش. الملف ده متسق (حساباته مظبوطة)، لكن مسؤولية إنه يتحط على عربية على اللي بيفلش. الأصل زي ما هو.');
   updateDirty();
 };
 
@@ -2325,6 +2342,8 @@ function mgOpenPack(){
   im.manual=true; im.verified=false;
   state.defImg=im;
   state.defHow='باك اختاره المستخدم برقم السوفتوير — مش مطابقة تلقائية';
+  /* حالة الحفظ لازم تتحسب من جديد بعد ما الباك يتعلّق — قبل كده كانت بتفضل محسوبة قبل الفتح */
+  try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
   msg.innerHTML='<span class="ok">اتفتح: '+esc(p.part+' '+p.sw)+' — '+p.maps.length+
     ' خريطة. الباك ده اختارته إنت من رقم السوفتوير بتاعك، مش مطابق تلقائي.</span>';
   try{ document.dispatchEvent(new Event('dtx-def-attached')); }catch(e){}
@@ -2831,7 +2850,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.17.1';
+var APP_VERSION='3.17.2';
 var DTX_LIB_COUNTS={"n":7466,"c1":3865,"c2":24,"c3":3577,"x":11};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3326,7 +3345,7 @@ function renderTuneList(){
   }
   var ro=!xdImp&&!(state.defImg&&(state.defImg.verified||state.defImg.manual))&&!state.allowUnknown;
   var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
-  rows.slice(0,300).forEach(function(m,k){
+  rows.slice(0,2000).forEach(function(m,k){
     var e2=expOf(m);
     var picked=!!(curMap&&curMap.addr===m.addr);
     var lvlTxt = (m.lvl===0)?' <span class="tag" style="border-color:#8a3b3b;color:#e08a8a">مستوى 0 — مقفولة</span>'
