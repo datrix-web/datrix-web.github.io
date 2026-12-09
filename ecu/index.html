@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.28</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.30</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1103,6 +1103,100 @@ body.clientmode #clientBar{display:flex!important}
 
   root.BMS46 = { identify: identify, verify: verify, fix: fix, SIZE: SIZE, CK_AT: CK_AT,
     CREDIT: 'BMS46 checksum + map definition from emdzej/bms46-wiki (MIT License, Copyright (c) 2026 emdzej)' };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ================= Siemens MS42 (BMW M52TU) =================
+   تلات بصمات CRC-16 على نفس الصورة: Boot و Program و Calibration. الخوارزمية من
+   emdzej/ms42-wiki (MIT) · docs/layout/checksums.md — والصفحة معلّمة [verified] على 16 صورة
+   0110C6. التحقق عندنا على ملف 0110C6 حقيقي (512 كيلو): Boot 0xDF13=0xDF13،
+   Program 0xF347=0xF347، Calibration 0x27BE=0x27BE.
+   CRC-16 بولي منعكس 0xA001، البداية (seed) من الصورة، مفيش XOR نهائي، النهايات داخلة،
+   والقيمة little-endian. المناطق والبذور بتتقري من الصورة نفسها (عدّاد + جدول 8 بايت عند
+   النتيجة+2، ومؤشرات في البرنامج) — مفيش منطقة ولا بذرة مكتوبة بالإيد.
+   بوابة الحفظ لكل ملف على حدة: الملف بيتفتح للحفظ بس لما التلات بصمات بتاعته تتحقق على
+   البايتات اللي فيه. ملف بصمة واحدة فيه مش مطابقة بيفضل مقفول وبيقول أنهي واحدة. */
+(function (root) {
+  'use strict';
+  var SIZE = 0x80000, CAL_ONLY = 0x8000;
+  var BOOT_RES = 0x3C24, BOOT_SEED = 0x3FE6;
+  var P_RES = 0x502CE, P_SEED = 0x502D2;
+  var C_RES = 0x502F2, C_SEED = 0x502F6;
+  var CALFILE_RES = 0x7EE0, CALFILE_SEED = 0x000C;
+  var TABLE = new Uint16Array(256);
+  for (var i = 0; i < 256; i++) { var c = i; for (var k = 0; k < 8; k++) c = (c & 1) ? (c >> 1) ^ 0xA001 : c >> 1; TABLE[i] = c; }
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function put16(b, o, v) { b[o] = v & 0xFF; b[o + 1] = (v >> 8) & 0xFF; }
+  function crcChain(b, ranges, seed) {
+    var crc = seed & 0xFFFF;
+    for (var r = 0; r < ranges.length; r++) {
+      for (var p = ranges[r][0]; p <= ranges[r][1]; p++) crc = (crc >> 8) ^ TABLE[(crc ^ b[p]) & 0xFF];
+    }
+    return crc & 0xFFFF;
+  }
+  function regions(b, res) {
+    if (res + 4 > b.length) return null;
+    var n = u16(b, res + 2);
+    if (!n || n > 32 || res + 4 + n * 8 > b.length) return null;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var e = res + 4 + i * 8;
+      var s = u16(b, e) | (u16(b, e + 2) << 16), t = u16(b, e + 4) | (u16(b, e + 6) << 16);
+      if (s > t || t >= b.length) return null;
+      out.push([s, t]);
+    }
+    return out;
+  }
+  function plan(bytes) {
+    if (!bytes) return null;
+    var n = bytes.length, list = [];
+    if (n === CAL_ONLY) {
+      var cr = regions(bytes, CALFILE_RES);
+      if (!cr) return null;
+      list.push({ name: 'Calibration', at: CALFILE_RES, seed: u16(bytes, CALFILE_SEED), ranges: cr });
+      return list;
+    }
+    if (n !== SIZE) return null;
+    var br = regions(bytes, BOOT_RES); if (!br) return null;
+    list.push({ name: 'Boot', at: BOOT_RES, seed: u16(bytes, BOOT_SEED), ranges: br });
+    var pr = u32(bytes, P_RES), ps = u32(bytes, P_SEED);
+    var c2 = u32(bytes, C_RES), cs = u32(bytes, C_SEED);
+    if (pr + 3 >= n || ps + 1 >= n || c2 + 3 >= n || cs + 1 >= n) return null;
+    var rr = regions(bytes, pr); if (!rr) return null;
+    list.push({ name: 'Program', at: pr, seed: u16(bytes, ps), ranges: rr });
+    var cr2 = regions(bytes, c2); if (!cr2) return null;
+    list.push({ name: 'Calibration', at: c2, seed: u16(bytes, cs), ranges: cr2 });
+    return list;
+  }
+  function verify(bytes) {
+    var p = plan(bytes);
+    if (!p) return { ok: false, error: 'no-plan', checks: [] };
+    var checks = p.map(function (c) {
+      var computed = crcChain(bytes, c.ranges, c.seed);
+      var stored = u16(bytes, c.at);
+      return { name: c.name, at: c.at, stored: stored, computed: computed, ok: stored === computed, ranges: c.ranges, seed: c.seed };
+    });
+    var all = true;
+    for (var i = 0; i < checks.length; i++) if (!checks[i].ok) all = false;
+    return { ok: all, checks: checks };
+  }
+  function identify(bytes) {
+    var p = plan(bytes);
+    if (!p) return null;
+    var v = verify(bytes), okN = 0, bad = [];
+    for (var i = 0; i < v.checks.length; i++) { if (v.checks[i].ok) okN++; else bad.push(v.checks[i].name); }
+    if (okN < Math.min(2, v.checks.length)) return null;
+    return { family: 'Siemens MS42', size: bytes.length, ok: v.ok, checks: v.checks, bad: bad };
+  }
+  function fix(bytes) {
+    var p = plan(bytes);
+    if (!p) return null;
+    var out = Uint8Array.from(bytes);
+    for (var i = 0; i < p.length; i++) put16(out, p[i].at, crcChain(out, p[i].ranges, p[i].seed));
+    return out;
+  }
+  root.MS42 = { identify: identify, verify: verify, fix: fix, plan: plan, SIZE: SIZE,
+    CREDIT: 'MS42 checksum layout from emdzej/ms42-wiki (MIT License, Copyright (c) 2026 emdzej)' };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1906,13 +2000,16 @@ function updateSaveState(){
   var known=!!state.defImg;
   var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
   var _b46=null; try{ _b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0b){ _b46=null; }
+  /* MS42: البوابة لكل ملف مش لكل عائلة — لازم التلات بصمات بتاعته هو تتحقق على البايتات اللي فيه. */
+  var _ms42=null; try{ _ms42=(typeof MS42!=='undefined')?MS42.identify(state.bytes):null; }catch(e0m42){ _ms42=null; }
+  var _ms42ok=!!(_ms42&&_ms42.ok);
   /* MS43 عائلة معروفة ومحرّكها متحقق: الحفظ مسموح من غير ما نطلب «اسمح بتعديل ملف مش متعرّف عليه» */
   /* باك يدوي (اختيار المستخدم): الحفظ بيتحسب من حالة الملف + السماح، مش من إن العائلة «مدعومة».
      قبل كده كان الشرط بيطلب id.supported، وده مستحيل يتحقق لملف MG1CS003، فالزرار كان مقفول دايماً. */
   var manual=!!(state.defImg&&state.defImg.manual);
   var noCkSave=!!(state.defImg&&(state.defImg.manual||state.defImg.noCksSave));
   var _e16=false; try{ _e16=EDC16.hasSig(state.bytes)&&!_lic; }catch(e9){}   /* EDC16: الحفظ يوصل لبوابة المحرك، وهي اللي بترفض لو البصمة مش متحقق منها */
-  var canSave=(_m43||_b46)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? !!state.allowUnknown
+  var canSave=(_m43||_b46||_ms42ok)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? !!state.allowUnknown
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   try{ var _cn=$('#ckNote'); if(_cn) _cn.innerHTML=_lic ? 'تصحيح البصمة شغال للعائلة دي بمحرّك مرخّص ('+esc(state.defImg.cks.impl)+') — و<b>متسق ≠ آمن</b>.'
     : manual
@@ -1929,6 +2026,8 @@ function updateSaveState(){
     var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
     if(known&&manual){
       $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فالحفظ بيتحفظ من غير تصحيح بصمة. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم لو ده اللي انت عايزه.</span>';
+    }else if(_ms42&&!_ms42.ok){
+      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الملف MS42، بس '+esc((_ms42.bad||[]).join(' · '))+' مش مطابقة على البايتات اللي في الملف — يعني الملف اتعدّل من غير تصحيح بصمة. الحفظ مقفول عليه.</span>';
     }else if(known){
       $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">التعريف معلّق ('+_maps+' خريطة مسمّاة) — بس مفيش محرّك بصمة للعائلة دي عندنا، فالحفظ مقفول. الملف للمراجعة على البنش بس.</span>';
     }else{
@@ -2115,6 +2214,41 @@ $('#btnSave').onclick=function(){
     $('#saveLog').textContent=blines.join('\n');
     $('#saveCard').style.display='';
     $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(bout)+'</span> — نسخة للمراجعة على البنش. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
+    updateDirty();
+    return;
+  }
+  var _m42s=null; try{ _m42s=(typeof MS42!=='undefined')?MS42.identify(state.bytes):null; }catch(e0m42s){ _m42s=null; }
+  if(_m42s&&_m42s.ok){
+    var r42=null; try{ r42=MS42.fix(work); }catch(e2m42){ r42=null; }
+    if(r42&&r42.length===work.length) work=Uint8Array.from(r42);
+    var v42=MS42.verify(work), l42=[];
+    l42.push('MS42 · '+(state.bytes.length===0x80000?'صورة كاملة 512 كيلو':'معايرة 32 كيلو')+' · '+v42.checks.length+' بصمة');
+    (v42.checks||[]).forEach(function(c){
+      l42.push((c.computed==null?'UNK ':(c.stored===c.computed?'OK  ':'BAD '))+c.name+' @0x'+hex(c.at,5).toUpperCase()+
+        (c.computed==null?'  (مش معروف)':'  stored='+c.stored+' calc='+c.computed));
+    });
+    if(!v42.ok){
+      l42.push('');
+      l42.push('مش هينزل ملف: البصمات مش مظبوطة بعد التصحيح.');
+      $('#saveLog').textContent=l42.join('\n');
+      $('#saveCard').style.display='';
+      $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — البصمات مش متسقة.</span> التفاصيل في «متقدم».';
+      return;
+    }
+    l42.push('');
+    l42.push(diffLine(work)); var _sw42=swWarnLine(); if(_sw42) l42.push(_sw42);
+    var n42=state.name.replace(/\.(bin|ori|hex)$/i,'');
+    var o42=n42+'_bench-review.bin';
+    var b42=new Blob([work],{type:'application/octet-stream'});
+    var a42=document.createElement('a');
+    a42.href=URL.createObjectURL(b42); a42.download=o42;
+    document.body.appendChild(a42); a42.click(); a42.remove();
+    setTimeout(function(){URL.revokeObjectURL(a42.href)},4000);
+    l42.push('نزل الملف: '+o42);
+    l42.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
+    $('#saveLog').textContent=l42.join('\n');
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(o42)+'</span> — التلات بصمات متسقة، وده مش دليل إن الملف آمن على العربية.';
     updateDirty();
     return;
   }
@@ -3758,7 +3892,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.28';
+var APP_VERSION='3.19.30';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -5708,6 +5842,11 @@ var EDC16=(function(){
 function famEngineChecks(){
   /* فحوص حقيقية من محرك العائلة الصح: MS43 أو FA20. null = مفيش محرك */
   try{
+    var m42=(typeof MS42!=='undefined')?MS42.identify(state.bytes):null;
+    if(m42){
+      var v42=MS42.verify(state.bytes);
+      if(v42&&v42.checks&&v42.checks.length) return {src:'MS42',n:v42.checks.length,bad:v42.checks.filter(function(c){return c.computed==null||c.stored!==c.computed;}).length};
+    }
     var b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null;
     if(b46){
       var bv=BMS46.verify(state.bytes);
@@ -7764,7 +7903,10 @@ function famIdentity(){
   var id={kind:'none'}; try{ id=ecuIdentity(); }catch(e){ id={kind:'none'}; }
   var d=state.defImg||null, part='', sw='', lic='', srcName='', how='';
   if(d){
-    part=String(d.part||'').trim();
+    /* الاسم = المصنّع اللي التعريف معلنه (maker) + عائلة التعريف (fam) — الاتنين من فهرس التعريفات.
+       مفيش بادئة مصنّع مكتوبة في الكود، ومفيش «Bosch» افتراضي: التعريف اللي مالوش maker بيطلع من غيره. */
+    var _mk=String(d.maker||'').trim(), _fm=String(d.fam||'').trim();
+    part=((_mk?(_mk+' '):'')+(_fm||String(d.part||'').trim())).trim();
     sw=String(d.sw||'').trim();
     lic=String(d.lic||'').trim();
     how=state.defHow||'';
@@ -7793,7 +7935,8 @@ function famIdentity(){
       var _e2=(state.bytes?ECU.identify(state.bytes):null);
       var _of=(_e2&&_e2.family&&_e2.family!=='unknown')?String(_e2.family):'';
       if(/^ME7/.test(_of)&&part.toUpperCase().indexOf(_of.toUpperCase())<0){
-        fam='Bosch '+_of; part=fam+' · '+part;
+        /* التعريف حاطط رقم ملف بدل اسم عائلة: العائلة من الملف نفسه، من غير أي بادئة مصنّع مخمّنة. */
+        fam=_of; part=fam+' · '+part;
       }
     }
   }catch(e5){}
@@ -9518,7 +9661,7 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
-</pre></details></div><div class="credrow"><b><a href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms42-wiki</a></b> — رخصة MIT · حقوق النشر: emdzej · <a class="mono credurl" href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">https://github.com/emdzej/ms42-wiki</a> · 2 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
+</pre></details></div><div class="credrow"><b><a href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms42-wiki</a></b> — رخصة MIT · حقوق النشر: emdzej · <a class="mono credurl" href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">https://github.com/emdzej/ms42-wiki</a> · 2 تعريف + خريطة بصمات MS42 (docs/layout/checksums.md)<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
 
 Copyright (c) 2026 emdzej
 
