@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.26</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.27</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1811,6 +1811,10 @@ $('#fileInput').onchange=function(e){
     var buf=new Uint8Array(r.result);
     state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=f.name; state.dirty=false;
     renderFile();
+    /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
+       وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
+    setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },350);
+    setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },1600);
   };
   r.readAsArrayBuffer(f);
 };
@@ -3194,9 +3198,29 @@ setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) win
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},4000);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},1500);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
+/* التعريف المرخّص بيتعلّق بعد فتح الملف (تحميل باك)، فكل واجهة بتعرض الهوية لازم تتحدث معاه —
+   وإلا كارت العربية يفضل يقول «لسه مش متعرّف» والهيدر يقول Siemens MS43. */
+function refreshIdentitySurfaces(){
+  try{ updateH1Sub(); }catch(e){}
+  try{ renderHome(); }catch(e){}
+  try{ if(typeof renderJob==='function') renderJob(); }catch(e){}
+  /* صف «العائلة» في الكارت الفني بيتحدث في مكانه — مش بإعادة رسم كاملة
+     (renderFile بيعمل مسح وتحقّق على الملف كله، ومينفعش يتكرر مع كل تعلّق تعريف). */
+  try{
+    var fi=famIdentity(), t=$('#idTable');
+    if(t&&fi&&fi.fam){
+      var trs=t.querySelectorAll('tr');
+      for(var i=0;i<trs.length;i++){
+        var th=trs[i].querySelector('th');
+        if(th&&th.textContent.indexOf('العائلة')>=0){ var td=trs[i].querySelector('td'); if(td) td.innerHTML=esc(fi.fam); break; }
+      }
+    }
+  }catch(e){}
+}
 try{ document.addEventListener('dtx-def-attached',function(){
   try{ mgUnitLine(); }catch(e){}
   try{ renderDefs(); }catch(e){} try{ tuneState(); }catch(e){} try{ renderTuneList(); }catch(e){}
+  try{ refreshIdentitySurfaces(); }catch(e){}
 }); }catch(e){}
 function ms4xTryAttach(){
   if(!state.bytes) return;
@@ -3210,6 +3234,7 @@ function ms4xTryAttach(){
     }
     if(hit && (!state.defImg || state.defImg.bundled || !state.defImg.xdf || state.defImg.ms4x)){
       state.defImg=hit;
+      try{ refreshIdentitySurfaces(); }catch(e){}
       state.defHow=(hit.ms4x
         ? 'رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)'
         : (hit.refHit
@@ -3717,7 +3742,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.26';
+var APP_VERSION='3.19.27';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -5898,21 +5923,11 @@ function clientReportHtml(){
   var md5in='',md5out=''; try{ md5in=md5hex(state.orig||state.bytes); }catch(e){}
   try{ md5out=md5hex(o.bytes); }catch(e){}
   var sw=''; try{ if(id&&id.sw) sw=String(id.sw); }catch(e){}
-  var fam='غير معروف'; try{ if(id&&id.family&&id.family!=='unknown') fam='Bosch '+id.family; }catch(e){}
-  /* كشف MS43 بيدي رقم السوفتوير من الملف نفسه — لو الكشف العام ما قراش حاجة، بنستخدمه */
-  if(!sw||fam==='غير معروف'){
-    try{
-      var _b46id=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null;
-      if(_b46id){ if(!sw) sw=String(_b46id.sw); if(fam==='غير معروف') fam='Bosch BMS46'; }
-      var _m43id=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null;
-      if(_m43id){
-        if(!sw&&_m43id.sw) sw=String(_m43id.sw);
-        if(fam==='غير معروف') fam='Bosch MS43'+(_m43id.calOnly?' (معايرة 64 كيلو)':' (صورة كاملة 512 كيلو)');
-      }
-    }catch(e){}
-  }
-  if(!sw&&im&&im.sw&&im.lic) sw=String(im.sw)+' (مطابق نصاً في الملف حسب التعريف)';
-  if(fam==='غير معروف'&&im&&im.part) fam=String(im.part);
+  /* العائلة ورقم السوفتوير من نفس مصدر الهوية الواحد (famIdentity) — مفيش نسخة تالتة هنا */
+  var fam='غير معروف', _fi=null;
+  try{ _fi=famIdentity(); }catch(e0){ _fi=null; }
+  if(_fi&&_fi.fam) fam=String(_fi.fam);
+  if(!sw&&_fi&&_fi.sw) sw=String(_fi.sw);
   var repId='DTX-'+String(md5out||md5in||'--------').slice(0,8).toUpperCase();
   var outName=state.name.replace(/\.(bin|ori|hex)$/i,'')+'_bench-review.bin';
   var verdict='', vcls='warn', vwhy='';
@@ -7586,7 +7601,7 @@ window.__dtx={ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:up
   projAll:projAll, projSave:projSave, projOpenById:projOpenById, projDelete:projDelete, projRename:projRename,
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
-              ecuIdentity:ecuIdentity, identName:identName, jobFamily:jobFamily, famOf:famOf,
+              ecuIdentity:ecuIdentity, identName:identName, famIdentity:famIdentity, jobFamily:jobFamily, jobReportData:jobReportData, famOf:famOf,
               defKeyNow:defKeyNow, defGet:defGet, defRestore:defRestore, defSaveNow:defSaveNow, defDropNow:defDropNow, a2lParse:a2lParse,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
@@ -7725,29 +7740,59 @@ function ecuIdentity(){
 /* مصدر واحد لاسم هوية الملف: كارت الرأس، كارت العربية، الكارت الفني، سجل الشغل والتقرير
    كلهم بياخدوا الاسم من هنا. الترتيب واحد: حاوية MEDC17 → Siemens MS43 → عائلة ME7/MEVD → مش معروف. */
 var _nmMemo={ref:null,val:null},_nmTimer=null;
+/* ===== مصدر واحد لهوية العائلة =====
+   الاسم بييجي من التعريف المرخّص المعلّق (part) أو من هوية الملف نفسها — مفيش قايمة أسماء
+   مكتوبة بالإيد ومفيش فرع لكل عائلة. كل الواجهات (كارت العربية، الهيدر، الكارت الفني،
+   سجل الشغل، التقرير) بتقرا من هنا، فأي عائلة جديدة بتظهر صح لوحدها. */
+function famIdentity(){
+  var id={kind:'none'}; try{ id=ecuIdentity(); }catch(e){ id={kind:'none'}; }
+  var d=state.defImg||null, part='', sw='', lic='', srcName='', how='';
+  if(d){
+    part=String(d.part||'').trim();
+    sw=String(d.sw||'').trim();
+    lic=String(d.lic||'').trim();
+    how=state.defHow||'';
+    try{ srcName=(typeof defSourceName==='function')?String(defSourceName(d)||''):''; }catch(e2){}
+  }
+  var amb=false, cands=[];
+  if(!part){
+    var f=(id&&id.fam)||null;
+    if(f&&f.ambiguous&&f.cands&&f.cands.length){
+      amb=true; cands=f.cands.slice();
+      part=((typeof LANG!=='undefined'&&LANG==='en')?'more than one family: ':'أكتر من عائلة: ')+cands.join(' · ');
+    }else if(f&&f.fam) part='Bosch '+f.fam;
+  }
+  if(!sw&&id&&id.sw) sw=String(id.sw);
+  if(!part){
+    var e=null; try{ if(state.bytes) e=ECU.identify(state.bytes); }catch(e3){}
+    if(e&&e.family&&e.family!=='unknown') part='Bosch '+e.family;
+  }
+  if(!part&&id&&id.kind==='container') part=((typeof LANG!=='undefined'&&LANG==='en')?'Bosch container — family not determined':'حاوية Bosch — العائلة مش متحددة من الملف');
+  /* بعض التعريفات المرخّصة مالهاش اسم عائلة في حقل part — بتحطّ رقم الملف بس (زي ME7 VAG).
+     ساعتها بناخد العائلة من هوية الملف نفسه، والرقم يفضل زي ما هو بعد العائلة.
+     الشرط ضيّق بالقصد: الرقم من غير مسافات + الملف نفسه بيقول ME7.x — مش بنخمّن غير كده. */
+  var fam=part;
+  try{
+    if(part&&!/\s/.test(part)){
+      var _e2=(state.bytes?ECU.identify(state.bytes):null);
+      var _of=(_e2&&_e2.family&&_e2.family!=='unknown')?String(_e2.family):'';
+      if(/^ME7/.test(_of)&&part.toUpperCase().indexOf(_of.toUpperCase())<0){
+        fam='Bosch '+_of; part=fam+' · '+part;
+      }
+    }
+  }catch(e5){}
+  var name=part?(part+(sw?(' · SW '+sw):'')):((typeof LANG!=='undefined'&&LANG==='en')?'file not identified':'الملف مش متعرّف عليه');
+  return {kind:(id&&id.kind)||'none',name:name,fam:fam,sw:sw,lic:lic,source:srcName,how:how,ambiguous:amb,cands:cands,raw:id};
+}
+
 function identName(idn){
   /* الكارت والكارت الفني والهيدر بيتنادوا في نفس الرسمة، وecuIdentity فيها مسح كامل للملف.
      فبنسيب النتيجة للرسمة الواحدة بس (بتتمسح في التيك اللي بعده) — مفيش أي خطر إن قيمة قديمة تعلق. */
   var memo=!idn;
   if(memo && _nmMemo.ref===state.bytes && _nmMemo.val) return _nmMemo.val;
-  var en=(typeof LANG!=='undefined'&&LANG==='en'), res;
-  if(!idn){ try{ idn=ecuIdentity(); }catch(e){ idn={kind:'none'}; } }
-  if(!idn) idn={kind:'none'};
-  if(idn.kind==='container'){
-    var f=idn.fam||{};
-    if(f.ambiguous&&f.cands&&f.cands.length)
-      res={kind:'container',name:'Bosch '+(en?'more than one family: ':'أكتر من عائلة: ')+f.cands.join(' · '),fam:'',ambiguous:true,cands:f.cands};
-    else if(f.fam) res={kind:'container',name:'Bosch '+f.fam,fam:f.fam,ambiguous:false,cands:[]};
-    else res={kind:'container',name:(en?'Bosch container — family not determined':'حاوية Bosch — العائلة مش متحددة من الملف'),fam:'',ambiguous:false,cands:[]};
-  }else if(idn.kind==='ms43'){
-    res={kind:'ms43',name:'Siemens MS43'+(idn.sw?(' · SW '+idn.sw):''),fam:'Siemens MS43',ambiguous:false,cands:[]};
-  }else{
-    var fam='';
-    try{ if(state.bytes){ var e=ECU.identify(state.bytes); if(e&&e.family&&e.family!=='unknown') fam=e.family; } }catch(e2){}
-    res=fam?{kind:'me7',name:'Bosch '+fam,fam:fam,ambiguous:false,cands:[]}
-           :{kind:'none',name:(en?'type not identified yet':'نوع لسه مش متعرّف'),fam:'',ambiguous:false,cands:[]};
-  }
-  res.raw=idn;
+  var fi=famIdentity();
+  var res={kind:fi.kind,name:fi.name,fam:fi.fam,ambiguous:fi.ambiguous,cands:fi.cands,sw:fi.sw,lic:fi.lic};
+  res.raw=fi.raw;
   if(memo){
     _nmMemo={ref:state.bytes,val:res};
     if(!_nmTimer) _nmTimer=setTimeout(function(){ _nmMemo={ref:null,val:null}; _nmTimer=null; },0);
@@ -7759,19 +7804,18 @@ function updateH1Sub(){
   var el=$('#h1sub'); if(!el) return;
   var en=(typeof LANG!=='undefined'&&LANG==='en');
   var id=ecuIdentity(), txt;
+  /* الاسم من famIdentity — نفس المصدر اللي كارت العربية والكارت الفني وسجل الشغل والتقرير بياخدوا منه.
+     اللي بيتزود هنا تفاصيل الحالة (حجم، معايرة، بلوكات) مش اسم تاني للعائلة. */
+  var _fi=null; try{ _fi=famIdentity(); }catch(e0){ _fi=null; }
+  var _name=(_fi&&_fi.name)?_fi.name:'';
   if(id.kind==='container'){
-    var famTxt=(id.fam&&id.fam.fam)?(id.fam.fam):(en?'family not determined':'العائلة مش متحددة من الملف');
     var anTxt=(id.anchors&&id.anchors.n)?((en?'anchors ':'أنكور ')+id.anchors.n+(id.anchors.first>=0?(' @0x'+hex(id.anchors.first,4).toUpperCase()):'')):'';
-    txt=(en?'Bosch container':'حاوية Bosch')+' · SW '+(id.sw||'—')+
-        (id.ds?' · DS '+id.ds:'')+' · '+famTxt+(anTxt?' · '+anTxt:'')+' · '+fmtMB(id.size)+' · '+
+    txt=_name+(id.ds?' · DS '+id.ds:'')+(anTxt?' · '+anTxt:'')+' · '+fmtMB(id.size)+' · '+
         (en?(id.blocks+' blocks / '+id.structs+' structs'):((id.blocks+(id.dataBlocks||0))+' بلوك / '+id.structs+' بنية'));
   }else if(id.kind==='ms43'){
-    txt='Siemens MS43 · SW '+id.sw+' · '+(id.calOnly?'معايرة 64 كيلو':'صورة كاملة 512 كيلو');
-  }else if(id.kind==='me7'){
-    var fam=(state.defImg&&state.defImg.fam)?state.defImg.fam:(en?'Bosch ME7':'Bosch ME7');
-    txt=fam+' · '+id.part+' '+id.sw;
-  }else if(id.kind==='unknown'){
-    txt=(en?'Unrecognised file':'ملف مش متعرّف عليه')+' · '+fmtMB(id.size);
+    txt=_name+' · '+(id.calOnly?'معايرة 64 كيلو':'صورة كاملة 512 كيلو');
+  }else if(id.kind==='me7'||id.kind==='unknown'||id.kind==='bms46'){
+    txt=_name+(id.size?(' · '+fmtMB(id.size)):'');
   }else{
     txt=(en?'ECU file editor + checksums':'محرر ملفات ECU + بصمات');
   }
@@ -7791,7 +7835,7 @@ function updateH1Sub(){
       var _kind=_im.manual?'باك يدوي':(_im.lic?('رخصة '+_im.lic):'تعريف مدمج');
       /* الهيدر قصير عن قصد: العائلة ورقم السوفتوير، ونوع التعريف، وحالة التحقق.
          المقاس وعدد الخرائط والمحرّك مكانهم كارت التعريف — الهيدر مش مكانهم. */
-      _idTxt=((_im.part?(_im.part+' '):'')+(_im.sw||'')).trim()+
+      _idTxt=((_fi&&_fi.name)?_fi.name:(((_im.part?(_im.part+' '):'')+(_im.sw||'')).trim()))+
         (_bd.txt?(' · '+_bd.txt):'')+
         ' · '+_kind;
     }
@@ -8020,12 +8064,8 @@ function jobGet(){ try{ return JSON.parse(window.localStorage.getItem(JOBKEY)||'
 function jobSet(o){ try{ window.localStorage.setItem(JOBKEY,JSON.stringify(o)); }catch(e){} }
 function jobOrigSha(){ try{ return fileShaBuf(state.orig||state.bytes||new Uint8Array(0)).slice(0,16); }catch(e){ return ''; } }
 function jobFamily(){
-  try{
-    if(typeof MS43!=='undefined'&&state.bytes){ var id=MS43.identify(state.bytes); if(id) return 'Siemens MS43 · SW '+id.sw; }
-    if(state.bytes){ var f=famOf(state.bytes); if(f&&f.fam) return f.fam; }
-    var idn=ecuIdentity();
-    if(idn&&idn.kind==='container') return 'Bosch '+(idn.fam&&idn.fam.fam?idn.fam.fam:'MEDC17')+' · SW '+(idn.sw||'—');
-  }catch(e){}
+  /* نفس مصدر الهوية — الاسم العائلي من غير رقم السوفتوير (الرقم له خانته في التقرير) */
+  try{ var fi=famIdentity(); if(fi&&fi.fam) return fi.fam; }catch(e){}
   return 'مش متحددة';
 }
 function jobVerifyOf(buf){
