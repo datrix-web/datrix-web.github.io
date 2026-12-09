@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.4</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.5</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3078,7 +3078,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.4';
+var APP_VERSION='3.19.5';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -5938,7 +5938,18 @@ function cleanAscii(s){
 var _ANCHB=[0xFE,0xCA,0xDE,0xFA,0xFE,0xAF,0xFE,0xCA];
 function _idxB(b,p,from){ var n=b.length-p.length; for(var i=from||0;i<=n;i++){ var ok=true; for(var j=0;j<p.length;j++){ if(b[i+j]!==p[j]){ok=false;break;} } if(ok) return i; } return -1; }
 function _pat(s){ var p=[]; for(var i=0;i<s.length;i++) p.push(s.charCodeAt(i)); return p; }
-function anchorsOf(b){ var n=0,first=-1,i=0; while(true){ var o=_idxB(b,_ANCHB,i); if(o<0) break; if(first<0) first=o; n++; i=o+1; } return {n:n,first:first}; }
+function anchorsOf(b){
+  /* مسحة واحدة بدل مسحة كاملة لكل anchor: نفس العدّ ونفس أول موضع، بالترتيب، من غير 42 مسحة للملف. */
+  var n=0, first=-1, L=b.length-8, A0=_ANCHB[0],A1=_ANCHB[1],A2=_ANCHB[2],A3=_ANCHB[3],
+      A4=_ANCHB[4],A5=_ANCHB[5],A6=_ANCHB[6],A7=_ANCHB[7];
+  for(var i=0;i<=L;i++){
+    if(b[i]===A0&&b[i+1]===A1&&b[i+2]===A2&&b[i+3]===A3&&b[i+4]===A4&&b[i+5]===A5&&b[i+6]===A6&&b[i+7]===A7){
+      if(first<0) first=i;
+      n++;
+    }
+  }
+  return {n:n,first:first};
+}
 function _asc(b,off,len){ var s=''; for(var i=0;i<len&&off+i<b.length;i++){ var c=b[off+i]; s+=(c>=32&&c<127)?String.fromCharCode(c):'.'; } return s; }
 var _FAMS=[['MED17.5.20','MED17.5.20'],['MED17.5.5','MED17.5.5'],['MED17.5.1','MED17.5.1'],['MED17.5','MED17.5'],
            ['MED17.1','MED17.1'],['EDC17_CP20','EDC17CP20'],['EDC17_CP14','EDC17CP14'],
@@ -6395,6 +6406,16 @@ var _SHA_K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x
 0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
 0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
 0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+var _shaCache={buf:null,undo:-1,hex:''};
+function fileShaBuf(buf){
+  /* هاش واحد لكل صورة، وبيتبطل مع أي تعديل (عدّاد state.undo في المفتاح) — مفيش قيمة قديمة بتتخدم. */
+  var u=(typeof state!=='undefined'&&state.undo)?state.undo.length:-1;
+  var cacheable=(typeof state!=='undefined')&&(buf===state.bytes||buf===state.orig);
+  if(cacheable&&_shaCache.buf===buf&&_shaCache.undo===u) return _shaCache.hex;
+  var h=sha256hex(buf);
+  if(cacheable) _shaCache={buf:buf,undo:u,hex:h};
+  return h;
+}
 function sha256hex(b){
   var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
   var l=b.length, pad=l+9, n=Math.ceil(pad/64)*64, m=new Uint8Array(n);
@@ -6455,7 +6476,7 @@ function stockCoverLine(){
 
 function stockStatus(){
   if(!state.bytes||!state.bytes.length) return null;
-  var h; try{ h=sha256hex(state.bytes); }catch(e){ return null; }
+  var h; try{ h=fileShaBuf(state.bytes); }catch(e){ return null; }
   if(typeof LIBIDX!=='undefined'){
     if(LIBIDX.state==='ready'){ var v=libVerdict(h); return {s:(v.s==='yes'?'orig':'unknown'),sha:h,txt:v.txt}; }
     if(LIBIDX.state==='idle'||LIBIDX.state==='loading'){
@@ -6588,7 +6609,7 @@ function ms43AutoDefs(){
 var JOBKEY='datrix.job';
 function jobGet(){ try{ return JSON.parse(window.localStorage.getItem(JOBKEY)||'null'); }catch(e){ return null; } }
 function jobSet(o){ try{ window.localStorage.setItem(JOBKEY,JSON.stringify(o)); }catch(e){} }
-function jobOrigSha(){ try{ return sha256hex(state.orig||state.bytes||new Uint8Array(0)).slice(0,16); }catch(e){ return ''; } }
+function jobOrigSha(){ try{ return fileShaBuf(state.orig||state.bytes||new Uint8Array(0)).slice(0,16); }catch(e){ return ''; } }
 function jobFamily(){
   try{
     if(typeof MS43!=='undefined'&&state.bytes){ var id=MS43.identify(state.bytes); if(id) return 'Siemens MS43 · SW '+id.sw; }
@@ -6875,7 +6896,7 @@ async function projOpenById(id){
   }
   var orig=projRebuildOrig(work, rec.log||[]);
   var same=false;
-  try{ same=(sha256hex(orig).slice(0,16)===rec.origSha); }catch(e){ same=false; }
+  try{ same=(fileShaBuf(orig).slice(0,16)===rec.origSha); }catch(e){ same=false; }
   state.bytes=Uint8Array.from(work); state.orig=orig; state.name=rec.origName||'project.bin';
   state.origTrusted=same; state.dirty=false;
   projCurSet(id);
