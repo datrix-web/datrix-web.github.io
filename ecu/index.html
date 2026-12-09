@@ -815,7 +815,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.14.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.14.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1377,76 +1377,82 @@ var ECU = (function () {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
 
-/* ENG:Datrix — مرشح الشكل (shape finder), v1.
+/* ENG:Datrix — مرشح الشكل (shape finder), v2.
    بيدوّر على بنية جدول محتملة جوه ملف مفيش له تعريف:
    محور صفوف (أرقام بخطوة شبه ثابتة) ومحور أعمدة بنفس الشكل قريب منه، وبعديهم خلايا البيانات.
+   بيجرّب 16-بت (big/little) و8-بت.
    مش بيدي اسم ولا مقياس ولا وحدة، ومش بيعتبر أي حاجة خريطة متحققة.
    كل مرشح بيطلع ومعه الأرقام اللي اتقاس بيها، عشان اللي بيقرا يشوف ليه اتقال «مرشح». */
 (function(root){
   function u16(b,o,le){ return le ? (b[o]|(b[o+1]<<8)) : ((b[o]<<8)|b[o+1]); }
 
-  function runAt(b,n,le,s,minLen,maxDim){
+  function runAt(b,n,le,s,minLen,maxDim,bits){
     if(s+1>=n) return null;
-    var step0=u16(b,(s+1)*2,le)-u16(b,s*2,le);
+    var rd=(bits===8)?function(i){return b[i];}:function(i){return u16(b,i*2,le);};
+    var step0=rd(s+1)-rd(s);
     if(step0===0) return null;
     var tol=Math.max(1,Math.floor(Math.abs(step0)*0.25));
-    var k=1, prev=u16(b,s*2,le);
+    var k=1, prev=rd(s);
     while(s+k<n && k<maxDim){
-      var v=u16(b,(s+k)*2,le), d=v-prev;
+      var v=rd(s+k), d=v-prev;
       if(d===0) break;
       if((d>0)!==(step0>0)) break;
       if(Math.abs(d-step0)>tol) break;
       prev=v; k++;
     }
     if(k<minLen) return null;
-    return {start:s,len:k,step:step0,min:u16(b,s*2,le),max:prev};
+    return {start:s,len:k,step:step0,min:rd(s),max:prev};
   }
 
   function shapeScan(bytes,opt){
     opt=opt||{};
-    var minAxis=opt.minAxis||6, maxDim=opt.maxDim||64, gap=(opt.gap===undefined?64:opt.gap);
-    var b=bytes, n=b.length>>1, cands=[];
-    for(var li=0;li<2;li++){
-      var le=!!li, s=0, runs=[];
-      while(s<n-minAxis){
-        var A=runAt(b,n,le,s,minAxis,maxDim);
-        if(!A){ s++; continue; }
-        runs.push(A); s+=A.len;
-      }
-      /* محور صفوف + محور أعمدة قريب منه (مش لازم ملزوقين — في ملفات بينهم بايتات) */
-      for(var i=0;i<runs.length;i++){
-        var R=runs[i];
-        for(var j=0;j<runs.length;j++){
-          var C=runs[j];
-          if(C.start<R.start+R.len || C.start>R.start+R.len+gap) continue;
-          var dStart=C.start+C.len, cells=R.len*C.len;
-          if((dStart+cells)*2>b.length) continue;
-          var mn=65535,mx=0,k2;
-          for(k2=0;k2<cells;k2++){ var v=u16(b,(dStart+k2)*2,le); if(v<mn)mn=v; if(v>mx)mx=v; }
-          if(mx===mn) continue;
-          var sum=0,cnt=0;
-          for(k2=0;k2<cells;k2++){
-            if(k2%C.len===0) continue;
-            var a1=u16(b,(dStart+k2-1)*2,le), a2=u16(b,(dStart+k2)*2,le);
-            sum+=Math.abs(a2-a1); cnt++;
+    var minAxis=opt.minAxis||6, maxDim=opt.maxDim||64, gap=(opt.gap===undefined?1024:opt.gap);
+    var b=bytes, cands=[];
+    for(var bi=0;bi<2;bi++){
+      var bits=(bi===0?16:8), cw=bits/8;
+      var orders=(bits===16?[false,true]:[false]);
+      for(var oi=0;oi<orders.length;oi++){
+        var le=orders[oi];
+        var n=(bits===8?b.length:b.length>>1), s=0, runs=[];
+        var rd=(bits===8)?function(i){return b[i];}:function(i){return u16(b,i*2,le);};
+        while(s<n-minAxis){
+          var A=runAt(b,n,le,s,minAxis,maxDim,bits);
+          if(!A){ s++; continue; }
+          runs.push(A); s+=A.len;
+        }
+        /* محور صفوف + محور أعمدة قريب منه (مش لازم ملزوقين) */
+        for(var i=0;i<runs.length;i++){
+          var R=runs[i];
+          for(var j=0;j<runs.length;j++){
+            var C=runs[j];
+            if(C.start<R.start+R.len || C.start>R.start+R.len+gap) continue;
+            var dStart=C.start+C.len, cells=R.len*C.len;
+            if((dStart+cells)*cw>b.length) continue;
+            var mn=(bits===8?255:65535), mx=0, k2;
+            for(k2=0;k2<cells;k2++){ var v=rd(dStart+k2); if(v<mn)mn=v; if(v>mx)mx=v; }
+            if(mx===mn) continue;
+            var sum=0,cnt=0;
+            for(k2=0;k2<cells;k2++){
+              if(k2%C.len===0) continue;
+              sum+=Math.abs(rd(dStart+k2)-rd(dStart+k2-1)); cnt++;
+            }
+            var smooth=cnt?sum/cnt:0;
+            cands.push({
+              addr:dStart*cw, rows:R.len, cols:C.len, bits:bits, le:le,
+              rowAxisAddr:R.start*cw, rowAxisStep:R.step, rowAxisMin:R.min, rowAxisMax:R.max,
+              colAxisAddr:C.start*cw, colAxisStep:C.step, colAxisMin:C.min, colAxisMax:C.max,
+              gapCells:C.start-(R.start+R.len),
+              dataMin:mn, dataMax:mx, smooth:smooth,
+              smoothVsStep:(C.step?+(smooth/Math.abs(C.step)).toFixed(3):null)
+            });
           }
-          var smooth=cnt?sum/cnt:0;
-          cands.push({
-            addr:dStart*2, rows:R.len, cols:C.len, bits:16, le:le,
-            rowAxisAddr:R.start*2, rowAxisStep:R.step, rowAxisMin:R.min, rowAxisMax:R.max,
-            colAxisAddr:C.start*2, colAxisStep:C.step, colAxisMin:C.min, colAxisMax:C.max,
-            gapWords:C.start-(R.start+R.len),
-            dataMin:mn, dataMax:mx, smooth:smooth,
-            smoothVsStep:(C.step?+(smooth/Math.abs(C.step)).toFixed(3):null)
-          });
         }
       }
     }
-    /* مرشح واحد لكل (عنوان + صفوف + أعمدة): نفس الخلايا ممكن تطلع من أكتر من زوج محاور،
-       وبناخد الزوج اللي دليله أقوى — مش بنكرر نفس المكان في القائمة */
+    /* مرشح واحد لكل (عنوان + صفوف + أعمدة + عرض الخلية) */
     var seen={}, uniq=[];
     cands.forEach(function(c){
-      var k=c.addr+':'+c.rows+':'+c.cols;
+      var k=c.addr+':'+c.rows+':'+c.cols+':'+c.bits;
       var p=seen[k];
       if(p===undefined){ seen[k]=uniq.length; uniq.push(c); return; }
       var cur=uniq[p];
@@ -1454,31 +1460,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
       if(a<b2) uniq[p]=c;
     });
     cands=uniq;
-    /* مرشح واحد لكل منطقة خلايا: نفس الخلايا بتطلع بأكتر من شكل (صفوف×أعمدة مختلفين)،
+    /* مرشح واحد لكل منطقة خلايا: نفس الخلايا بتطلع بأكتر من شكل،
        وده بينفخ القائمة من غير ما يضيف معلومة. بنجمّع المتداخلين وناخد الأقوى دليل. */
+    function span(c){ return [c.addr, c.addr+c.rows*c.cols*(c.bits/8)]; }
     var byScore=cands.slice().sort(function(x,y){
-      var a=(x.smoothVsStep===null?1e9:x.smoothVsStep), b=(y.smoothVsStep===null?1e9:y.smoothVsStep);
-      return a!==b?a-b:x.addr-y.addr;
+      var a=(x.smoothVsStep===null?1e9:x.smoothVsStep), b3=(y.smoothVsStep===null?1e9:y.smoothVsStep);
+      return a!==b3?a-b3:x.addr-y.addr;
     });
     var kept=[];
     byScore.forEach(function(c){
-      var c0=c.addr, c1=c.addr+c.rows*c.cols*2;
-      for(var i=0;i<kept.length;i++){
-        var k0=kept[i].addr, k1=kept[i].addr+kept[i].rows*kept[i].cols*2;
-        var ov=Math.min(c1,k1)-Math.max(c0,k0);
+      var s1=span(c);
+      for(var i2=0;i2<kept.length;i2++){
+        if(kept[i2].bits!==c.bits) continue;   /* عرض الخلية جزء من هوية المنطقة */
+        var s2=span(kept[i2]);
+        var ov=Math.min(s1[1],s2[1])-Math.max(s1[0],s2[0]);
         if(ov>0){
-          var small=Math.min(c1-c0,k1-k0);
-          if(ov/small>=0.5) return;    /* نفس المنطقة — الأقوى اتاخد خلاص */
+          var small=Math.min(s1[1]-s1[0],s2[1]-s2[0]);
+          if(ov/small>=0.5) return;   /* نفس المنطقة — الأقوى اتاخد خلاص */
         }
       }
       kept.push(c);
     });
     cands=kept;
-    /* الترتيب بالأدلة: الأخف نوعةً نسبةً لخطوة محوره الأول — مش بالأدريس،
-       عشان أول حاجة المستخدم يشوفها تبقى أقوى مرشح مش أول بايت في الملف */
+    /* الترتيب بالأدلة: الأخف نوعةً نسبةً لخطوة محوره — مش بالأدريس */
     cands.sort(function(x,y){
-      var a=(x.smoothVsStep===null?1e9:x.smoothVsStep), b=(y.smoothVsStep===null?1e9:y.smoothVsStep);
-      if(a!==b) return a-b;
+      var a=(x.smoothVsStep===null?1e9:x.smoothVsStep), b4=(y.smoothVsStep===null?1e9:y.smoothVsStep);
+      if(a!==b4) return a-b4;
       return x.addr-y.addr;
     });
     return {cands:cands, bytes:b.length, minAxis:minAxis, gap:gap};
@@ -2204,7 +2211,7 @@ function shapeRun(){
   var h='<tr><th>مرشح — العنوان والحجم والدليل اللي اتقاس</th></tr>';
   SHAPEC.slice(0,300).forEach(function(c,k){
     h+='<tr class="shaperow" data-k="'+k+'"><td><span class="mono">0x'+hex(c.addr,5).toUpperCase()+'</span> · '+
-       c.rows+'×'+c.cols+' · 16 بت '+(c.le?'LE':'BE')+
+       c.rows+'×'+c.cols+' · '+c.bits+' بت '+(c.bits===8?'':(c.le?'LE':'BE'))+
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
        'خطوة الصفوف '+c.rowAxisStep+' · خطوة الأعمدة '+c.colAxisStep+' · مدى الخلايا <span dir="ltr">'+c.dataMin+'–'+c.dataMax+'</span>'+
        ' · نعومة/خطوة '+c.smoothVsStep+'</div></td></tr>';
@@ -2224,14 +2231,14 @@ function shapePreview(k){
   for(var i=0;i<c.rows;i++){
     h+='<tr><th class="dim">'+i+'</th>';
     for(var j2=0;j2<c.cols;j2++){
-      var o=c.addr+(i*c.cols+j2)*2;
-      var v=c.le?(b[o]|(b[o+1]<<8)):((b[o]<<8)|b[o+1]);
+      var cw=c.bits/8, o=c.addr+(i*c.cols+j2)*cw;
+      var v=(cw===1)?b[o]:(c.le?(b[o]|(b[o+1]<<8)):((b[o]<<8)|b[o+1]));
       h+='<td>'+v+'</td>';
     }
     h+='</tr>';
   }
   $('#shapePrevHead').innerHTML='<b>معاينة خام — مش خريطة.</b> 0x'+hex(c.addr,5).toUpperCase()+' · '+c.rows+'×'+c.cols+
-    ' · 16 بت '+(c.le?'little-endian':'big-endian')+' · محور الصفوف عند 0x'+hex(c.rowAxisAddr,5).toUpperCase()+
+    ' · '+c.bits+' بت '+(c.bits===8?'(بايت)':(c.le?'little-endian':'big-endian'))+' · محور الصفوف عند 0x'+hex(c.rowAxisAddr,5).toUpperCase()+
     ' (خطوة '+c.rowAxisStep+') · محور الأعمدة عند 0x'+hex(c.colAxisAddr,5).toUpperCase()+' (خطوة '+c.colAxisStep+') · '+
     'مدى الخلايا <span dir="ltr">'+c.dataMin+'–'+c.dataMax+'</span> · نعومة/خطوة '+c.smoothVsStep+
     ' · مفيش اسم ولا مقياس ولا وحدة، ومفيش تصدير.';
@@ -2654,7 +2661,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.14.1';
+var APP_VERSION='3.14.2';
 var DTX_LIB_COUNTS={"n":7253,"c1":3865,"c2":24,"c3":3364};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
