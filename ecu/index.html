@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.30</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.33</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1935,7 +1935,17 @@ function renderFile(){
   else if(_nmF&&_nmF.fam) _famName=_nmF.fam;
   else if(id.family&&id.family!=='unknown') _famName=id.family;
   rows.push(['العائلة',_famName?_famName:'<span class="dim">—</span>']);
-  rows.push(['مدعوم',id.supported?'<span class="badge g">أيوه</span>':'<span class="badge y">مش متأكد</span>']);
+  /* «مدعوم» معناه إن فيه محرّك بصمة بيتحقق من الملف ده دلوقتي — مش إن العائلة «مش متأكد».
+     لو مفيش محرّك، الخانة بتفضل «—» مش كلام غامض. */
+  var _supTxt;
+  try{
+    var _fe=famEngineChecks();
+    if(_fe&&_fe.bad===0) _supTxt='<span class="badge g">أيوه</span>';
+    else if(_fe) _supTxt='<span class="badge r">فيه '+_fe.bad+' مشكلة</span>';
+    else if(id.supported) _supTxt='<span class="badge g">أيوه</span>';
+    else _supTxt='<span class="dim">—</span>';
+  }catch(eSup){ _supTxt=id.supported?'<span class="badge g">أيوه</span>':'<span class="dim">—</span>'; }
+  rows.push(['مدعوم',_supTxt]);
   if(_cont&&_cont.kind==='container'){
     /* رقم السوفتوير واسم الكونتينر حقلين منفصلين — واحد مايقفش مكان التاني. */
     rows.push(['رقم السوفتوير (من الملف)',_cont.sw?('<span class="mono">'+esc(_cont.sw)+'</span>'):'<span class="dim">مش مقروء من الملف</span>']);
@@ -1943,8 +1953,9 @@ function renderFile(){
     rows.push(['اسم الكونتينر (من الملف)',_cn?('<span class="mono">'+esc(_cn)+'</span>'):'<span class="dim">مش مقروء من الملف</span>']);
   }
   if(state.plan.romsys) rows.push(['ROMSYS','<span class="mono">flash_top=0x'+hex(state.plan.romsys.flashTop)+'</span>']);
-  rows.push(['كتل CRC32',state.plan.crcBlocks.length]);
-  rows.push(['كتل multipoint/background',state.plan.descriptors.length]);
+  /* صفوف الكتل بتظهر بس لو فيها رقم — «0» على ملف MS42 بتقرا كأن الأداة مش عارفة حاجة. */
+  if(state.plan.crcBlocks.length) rows.push(['كتل CRC32',state.plan.crcBlocks.length]);
+  if(state.plan.descriptors.length) rows.push(['كتل multipoint/background',state.plan.descriptors.length]);
   try{ partRows(id).forEach(function(r){ rows.push(r); }); }catch(e){}
   $('#idTable').innerHTML=rows.map(function(r){return '<tr><th style="width:190px">'+r[0]+'</th><td>'+r[1]+'</td></tr>'}).join('');
   $('#idCard').style.display='';
@@ -3010,7 +3021,7 @@ function defBadge(){
   var v=verifyLines();
   if(im.manual) return {txt:'باك اختارته إنت — مش مطابق تلقائي',cls:'y'};
   if(im.lic && !im.ms4x && im.refHit) return {txt:'متحقق بالبصمة',cls:'g'};
-  if(im.lic && !im.ms4x) return {txt:'مرخّص — مطابقة برقم النسخة والمقاس، مش متحقق بالبصمة',cls:'y'};
+  if(im.lic && !im.ms4x) return {txt:'مرخّص — التعريف اتطابق برقم النسخة والمقاس (مش بالبصمة)',cls:'y'};
   if(!im.verified) return {txt:(im.partOnly?'مش متحقق — رقم القطعة بس':'مش متحقق — كشف تلقائي'),cls:'y'};
   if(state.defHow!=='بصمة منطقة الكود') return {txt:'مطابق برقم القطعة والنسخة',cls:'y'};
   if(v&&v.calDiff) return {txt:'الكود مطابق · المعايرة مختلفة',cls:'y'};
@@ -3068,10 +3079,10 @@ function allDefs(){
 function renderSup(){
   var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>مقاس</th><th>الحالة</th></tr>';
   allDefs().forEach(function(im){
-    h+='<tr><td class="mono">'+esc(im.part+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+((im.maps&&im.maps.length)||im.mapCount||0)+'</td>'+
+    h+='<tr><td class="mono">'+esc(defName(im)+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+((im.maps&&im.maps.length)||im.mapCount||0)+'</td>'+
        '<td class="dim">'+(im.size?(Math.round(Number(im.size)/1024)+' كيلو'):'—')+'</td><td>'+
        (im.verified?'<span class="badge g">متحقق 100%</span>'
-         :(im.lic?'<span class="badge y">مرخّص — مش متحقق بالبصمة</span>'
+         :(im.lic?'<span class="badge y">مرخّص — اتطابق بالنسخة والمقاس (مش بالبصمة)</span>'
          :(im.manual?'<span class="badge y">باك يدوي — مش مطابق تلقائي</span>'
          :'<span class="badge y">كشف تلقائي</span>')))+'</td></tr>';
   });
@@ -3106,7 +3117,7 @@ function sizeMismatchHint(b){
     var m=String(d.part||'').match(/MSS52|MS41|MS42|MS43|MG1CS\d+|MEVD17/);
     if(!m) return;
     if(s.indexOf(m[0])<0) return;
-    out.push('<b>'+esc(d.part+' '+String(d.sw||''))+'</b> معلن لمقاس '+Math.round(Number(d.size)/1024)+' كيلو وملفك '+Math.round(b.length/1024)+' كيلو — مرفوض بالمقاس. '+esc(String(d.label||''))+' · هات قراءة بالمقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي.');
+    out.push('<b>'+esc(defName(d)+' '+String(d.sw||''))+'</b> معلن لمقاس '+Math.round(Number(d.size)/1024)+' كيلو وملفك '+Math.round(b.length/1024)+' كيلو — مرفوض بالمقاس. '+esc(String(d.label||''))+' · هات قراءة بالمقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي.');
   });
   if(!out.length && _noFam){
     var fams={}, order=[];
@@ -3283,7 +3294,7 @@ function mgFillPacks(list){
   window.__mgPacks=ps;
   card.style.display='';
   sel.innerHTML=ps.map(function(p,i){
-    return '<option value="'+i+'">'+esc(p.part+' '+p.sw+' — '+((p.maps&&p.maps.length)||p.mapCount||0)+' خريطة — '+Math.round(Number(p.size)/1024)+' كيلو')+'</option>';
+    return '<option value="'+i+'">'+esc(defName(p)+' '+p.sw+' — '+((p.maps&&p.maps.length)||p.mapCount||0)+' خريطة — '+Math.round(Number(p.size)/1024)+' كيلو')+'</option>';
   }).join('');
   try{ mgUnitLine(); }catch(e){}
 }
@@ -3334,7 +3345,7 @@ function mgOpenPack(){
   state.defHow='باك اختاره المستخدم برقم السوفتوير — مش مطابقة تلقائية';
   /* حالة الحفظ لازم تتحسب من جديد بعد ما الباك يتعلّق — قبل كده كانت بتفضل محسوبة قبل الفتح */
   try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
-  msg.innerHTML='<span class="ok">اتفتح: '+esc(p.part+' '+p.sw)+' — '+p.maps.length+
+  msg.innerHTML='<span class="ok">اتفتح: '+esc(defName(p)+' '+p.sw)+' — '+p.maps.length+
     ' خريطة. الباك ده اختارته إنت من رقم السوفتوير بتاعك، مش مطابق تلقائي.</span>';
   try{ document.dispatchEvent(new Event('dtx-def-attached')); }catch(e){}
 }
@@ -3464,7 +3475,7 @@ function defSourceName(im){
   if(im.lic) return 'تعريف مرخّص من '+String(im.src||'مصدر مرخّص').split(' · ')[0]+' ('+(im.lic||'')+')';
   if(im.xdf) return 'تعريف XDF مستورد: '+(im.label||im.key||'ملف');
   if(im.bundled) return 'تعريف MS43 المدمج (MIT)';
-  return ((im.part?im.part+' ':'')+(im.label||im.key||'تعريف')).trim();
+  return ((defName(im)?defName(im)+' ':'')+(im.label||im.key||'تعريف')).trim();
 }
 /* كارت العائلة: بيقول التصحيح مطبّق ولا مقفول، وبأنهي تطبيق مرخّص — عشان الفلاشر يفرّق بين ملف متصحّح وملف متلمسش. */
 function fa20CardLine(im){
@@ -3501,14 +3512,14 @@ function renderDefs(){
   var head=(im.ms4x
       ? '<b>'+defSourceName(im)+'</b> — MS43 '+esc(String(im.sw))+' · <b>'+im.maps.length+'</b> خريطة بالاسم'
       : im.lic
-      ? '<b>'+esc(defSourceName(im))+'</b> — '+esc(im.part+' '+String(im.sw))+' · مقاس '+Math.round(Number(im.size)/1024)+' كيلو · <b>'+im.maps.length+'</b> خريطة بالاسم'
+      ? '<b>'+esc(defSourceName(im))+'</b> — '+esc(defName(im)+' '+String(im.sw))+' · مقاس '+Math.round(Number(im.size)/1024)+' كيلو · <b>'+im.maps.length+'</b> خريطة بالاسم'
       : im.bundled
       ? '<b>تعريف MS43 المدمج</b> — من كود الوحدة (MIT)، <b>'+im.maps.length+'</b> منطقة بلا أسماء ولا مقاييس · التعديل محتاج تأكيد صريح'
-      : '<b class="mono">'+esc(im.part+' '+(im.sw||''))+'</b> — '+esc(im.label)+' · <b>'+im.maps.length+'</b> خريطة');
+      : '<b class="mono">'+esc(defName(im)+' '+(im.sw||''))+'</b> — '+esc(im.label)+' · <b>'+im.maps.length+'</b> خريطة');
   st.innerHTML=head+' · '+
     (function(){var bd=defBadge();return '<span class="badge '+bd.cls+'">'+esc(bd.txt)+'</span>';})()+
     (im.manual?'<br><span class="warn">الباك ده اختارته إنت من رقم السوفتوير بتاعك — مش مطابق تلقائي. التصحيح التلقائي للـchecksum مقفول للعائلة دي — مفيش تطبيق مرخّص.</span>':'')+
-    ((im.verified||im.manual)?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('تعريف مرخّص مش متحقق بالبصمة — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
+    ((im.verified||im.manual)?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('مرخّص — التعريف اتطابق برقم النسخة والمقاس (مش بالبصمة) — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
     (im.limNote?'<br><span class="warn">'+esc(im.limNote)+'</span>':'')+
     (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرائط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
     (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرائط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
@@ -3806,10 +3817,10 @@ $('#btnReport').onclick=function(){
      '.warn{border:1px solid #a33;background:#fff4f4;padding:10px;border-radius:6px}</style>';
   h+='<h1>ENG:Datrix — تقرير مراجعة ملف ECU</h1><p>التاريخ: '+esc(when)+'</p>';
   h+='<h2>العربية</h2><table>'+
-     '<tr><th class="medcType">النوع</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>'+
+     '<tr><th class="medcType">النوع</th><td>'+esc((id.family&&id.family!=='unknown')?id.family:'—')+'</td></tr>'+
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
      '<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>'+
-     (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(im.part)+' '+esc(im.sw)+') '+esc(defBadge().txt)+'</td></tr>'):'')+
+     (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(defName(im))+' '+esc(im.sw)+') '+esc(defBadge().txt)+'</td></tr>'):'')+
      (function(){ var v=verifyLines(); return v?('<tr><th>التحقق</th><td>'+esc(v.code)+'<br>'+esc(v.cal)+'</td></tr>'):''; })()+
      '</table>';
   h+='<h2>التعديلات</h2>';
@@ -3892,7 +3903,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.30';
+var APP_VERSION='3.19.33';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3980,10 +3991,10 @@ $('#cmpFile').onchange=function(e){
 $('#supSearch').oninput=function(){
   var q=this.value.trim().toUpperCase().replace(/\s+/g,''), el=$('#supResult');
   if(!q){ el.textContent=''; return; }
-  var hit=DEFS.filter(function(d){ return (d.part+' '+d.sw).toUpperCase().indexOf(q)>=0; });
+  var hit=DEFS.filter(function(d){ return (defName(d)+' '+d.sw).toUpperCase().indexOf(q)>=0; });
   if(!hit.length){ el.innerHTML='<span class="bad">مش مدعوم بالاسم</span> — يفتح ويتعدل بالجداول بس من غير أسماء.'; return; }
   el.innerHTML=hit.map(function(d){
-    return '<span class="ok">مدعوم</span> '+esc(d.part+' '+d.sw)+' — '+esc(d.label)+' · '+d.maps.length+' خريطة · '+
+    return '<span class="ok">مدعوم</span> '+esc(defName(d)+' '+d.sw)+' — '+esc(d.label)+' · '+d.maps.length+' خريطة · '+
            (d.verified?'<span class="badge g">متحقق</span>':'<span class="badge y">كشف تلقائي</span>');
   }).join('<br>');
 };
@@ -5659,7 +5670,7 @@ function s1Show(){
   }
   $('#btnS1Apply').disabled=false; $('#btnS1Apply').style.opacity=1;
   var h='';
-  h+='<div class="note">التعريف: <span dir="ltr">'+esc(state.defImg.part+' '+state.defImg.sw)+'</span> · مطابقة: '+esc(state.defHow||'—')+'</div>';
+  h+='<div class="note">التعريف: <span dir="ltr">'+esc(defName(state.defImg)+' '+state.defImg.sw)+'</span> · مطابقة: '+esc(state.defHow||'—')+'</div>';
   h+='<div class="note">الخريطة: <b>'+esc(p.dm.id)+'</b> — '+esc(p.dm.desc)+'</div>';
   h+='<div class="note mono" dir="ltr" style="text-align:right">0x'+hex(p.dm.addr,5).toUpperCase()+' · '+p.dm.rows+'×'+p.dm.cols+'</div>';
   h+='<div class="note">التغيير: +'+Math.round(STAGE1.pct*100)+'% لكل خلية، بسقف '+p.hardCap+'% حمل نسبي'+
@@ -7583,7 +7594,7 @@ function renderMedc(){
       card.style.display='';
       card.innerHTML='<div><b>تعريف الملف</b>'+
         '<div class="dim" style="font-size:12px;margin-top:2px">'+fmtMB(state.bytes.length)+
-          ' · الخرائط فاتحة من تعريف '+esc(((_dim.part?(_dim.part+' '):'')+(_dim.sw||'')).trim())+
+          ' · الخرائط فاتحة من تعريف '+esc(((_ddefName(im)?(_ddefName(im)+' '):'')+(_dim.sw||'')).trim())+
           (_dim.maps?(' — '+_dim.maps.length+' خريطة بالاسم'):'')+'، مش من كشف Bosch</div>'+
         '<div class="dim" style="font-size:12px;margin-top:2px">إيه اللي اتفحص: دورنا على حاوية Bosch MEDC17 '+
           '(أنكور 8 بايت + بلوكات CRC) وملقيناهاش — وده طبيعي، الملف ده مش صورة Bosch MEDC17 أصلاً، '+
@@ -7847,10 +7858,9 @@ function partInfo(b){
 /* صفوف «رقم القطعة» — الجدول طبقة زيادة بس، ومش بيغيّر تعريف الأداة للملف */
 function partRows(id){
   var pi=partInfo(state.bytes), rows=[];
-  if(!pi.all.length){
-    rows.push(['رقم القطعة (من الملف)','<span class="dim">مفيش رقم قطعة مقروء من الملف (بندوّر على أرقام Bosch زي 0261xxxxxx وأرقام VAG زي 03G906016KN)</span>']);
-    return rows;
-  }
+  /* مفيش رقم قطعة مقروء؟ الصف مبيظهرش خالص — سطر بيقول «مفيش رقم» على ملف الأداة عارفاه
+     بيقرا كأنها مش عارفة حاجة، والملف عادي جدًا (MS42 مش بيكتب أرقام 0261xxxxxx). */
+  if(!pi.all.length) return rows;
   var nums=pi.all.slice(0,4).map(function(x){ return '<span class="mono">'+esc(x.n)+'</span>'+(x.inTbl?'':' <span class="dim">(مش في الجدول)</span>'); }).join(' · ');
   rows.push(['رقم القطعة (من الملف)', nums+(pi.all.length>4?' <span class="dim">و'+(pi.all.length-4)+' غيرهم</span>':'')]);
   if(pi.hit){
@@ -7899,6 +7909,15 @@ var _nmMemo={ref:null,val:null},_nmTimer=null;
    الاسم بييجي من التعريف المرخّص المعلّق (part) أو من هوية الملف نفسها — مفيش قايمة أسماء
    مكتوبة بالإيد ومفيش فرع لكل عائلة. كل الواجهات (كارت العربية، الهيدر، الكارت الفني،
    سجل الشغل، التقرير) بتقرا من هنا، فأي عائلة جديدة بتظهر صح لوحدها. */
+/* اسم التعريف المرسوم على الشاشة: المصنّع (maker) + عائلة التعريف (fam) — الاتنين من فهرس
+   التعريفات. أي واجهة بترسم اسم عائلة بتعدي من هنا، مش من حقل part الخام. */
+function defName(d){
+  if(!d) return '';
+  var mk=String(d.maker||'').trim();
+  var fm=String(d.fam||'').trim()||String(d.part||'').trim();
+  return ((mk?(mk+' '):'')+fm).trim();
+}
+
 function famIdentity(){
   var id={kind:'none'}; try{ id=ecuIdentity(); }catch(e){ id={kind:'none'}; }
   var d=state.defImg||null, part='', sw='', lic='', srcName='', how='';
@@ -7918,14 +7937,14 @@ function famIdentity(){
     if(f&&f.ambiguous&&f.cands&&f.cands.length){
       amb=true; cands=f.cands.slice();
       part=((typeof LANG!=='undefined'&&LANG==='en')?'more than one family: ':'أكتر من عائلة: ')+cands.join(' · ');
-    }else if(f&&f.fam) part='Bosch '+f.fam;
+    }else if(f&&f.fam) part=String(f.fam);   /* العائلة من الملف نفسه — من غير بادئة مصنّع مخمّنة */
   }
   if(!sw&&id&&id.sw) sw=String(id.sw);
   if(!part){
     var e=null; try{ if(state.bytes) e=ECU.identify(state.bytes); }catch(e3){}
-    if(e&&e.family&&e.family!=='unknown') part='Bosch '+e.family;
+    if(e&&e.family&&e.family!=='unknown') part=String(e.family);
   }
-  if(!part&&id&&id.kind==='container') part=((typeof LANG!=='undefined'&&LANG==='en')?'Bosch container — family not determined':'حاوية Bosch — العائلة مش متحددة من الملف');
+  if(!part&&id&&id.kind==='container') part=((typeof LANG!=='undefined'&&LANG==='en')?'container — family not determined':'حاوية مقروءة — العائلة مش متحددة من الملف');
   /* بعض التعريفات المرخّصة مالهاش اسم عائلة في حقل part — بتحطّ رقم الملف بس (زي ME7 VAG).
      ساعتها بناخد العائلة من هوية الملف نفسه، والرقم يفضل زي ما هو بعد العائلة.
      الشرط ضيّق بالقصد: الرقم من غير مسافات + الملف نفسه بيقول ME7.x — مش بنخمّن غير كده. */
@@ -8585,8 +8604,8 @@ function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {bl
 function bSha(d){ try{ return sha256hex(d); }catch(e){ return ''; } }
 function bIdent(d){
   try{ if(typeof window.MS43!=='undefined'){ var id=window.MS43.identify(d); if(id&&(id.supported||id.sw)) return {fam:'Siemens MS43',sw:String(id.sw||''),how:'بصمة MS43'}; } }catch(e){}
-  try{ var e2=window.ECU.identify(d); if(e2&&e2.supported) return {fam:'Bosch '+e2.family,sw:String(e2.sw||''),how:'بصمة ME7'}; }catch(e){}
-  try{ var sc=window.MEDC17.scan(d); if(sc&&sc.blocks&&sc.blocks.length) return {fam:'Bosch MEDC17',sw:String(sc.blocks[0].sw||''),how:'حاوية MEDC17'}; }catch(e){}
+  try{ var e2=window.ECU.identify(d); if(e2&&e2.supported) return {fam:String(e2.family||''),sw:String(e2.sw||''),how:'بصمة ME7'}; }catch(e){}
+  try{ var sc=window.MEDC17.scan(d); if(sc&&sc.blocks&&sc.blocks.length) return {fam:'MEDC17',sw:String(sc.blocks[0].sw||''),how:'حاوية MEDC17'}; }catch(e){}
   return {fam:'مش معروف',sw:'',how:'مفيش بصمة عائلة'};
 }
 function bCheck(d){
