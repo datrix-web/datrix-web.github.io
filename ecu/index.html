@@ -165,6 +165,18 @@ tr.liveok td{background:#0d2114}
   table{font-size:12px}
   th,td{padding:6px 5px}
   label.file.big{display:block;text-align:center}
+  .btn{min-height:40px}
+  .btn.mini{padding:8px 10px;font-size:12.5px}
+  #arcTable,#arcTable tbody,#arcTable tr,#arcTable td,
+  #wkTable,#wkTable tbody,#wkTable tr,#wkTable td{display:block;width:auto}
+  #arcTable tr.archead,#wkTable tr.wkhead{display:none}
+  #arcTable tr,#wkTable tr{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px}
+  #arcTable td,#wkTable td{border:0;padding:3px 0;text-align:right}
+  #arcTable td[data-l]::before,#wkTable td[data-l]::before{content:attr(data-l);display:block;color:var(--dim);font-size:11px}
+  #arcTable td,#wkTable td{line-height:1.5}
+  #arcTable td.arcact{margin-top:6px;display:flex;gap:8px}
+  #arcTable td.arcact .btn{flex:1 1 auto}
+  input:not([type]),input[type=text],input[type=search],input[type=number],textarea,select{font-size:16px}
 }
 @media (max-width:430px){ #medcCard .medcRange,#medcCard .medcType,#medcCard .medcSw,#ms43Card .medcRange,#ms43Card .medcType,#ms43Card .medcSw{display:none} #medcCard table,#ms43Card table{font-size:11px} #medcCard td,#medcCard th,#ms43Card td,#ms43Card th{padding:4px 2px} }
 </style>
@@ -891,7 +903,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.17</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.18</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3258,7 +3270,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.17';
+var APP_VERSION='3.19.18';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -5458,9 +5470,11 @@ function clientReportHtml(){
      'td,th{overflow-wrap:anywhere;word-break:break-word}'+
      '.mono{overflow-wrap:anywhere}'+
      '@page{size:A4;margin:14mm}'+
-     '@media print{body{margin:0;max-width:none;padding:0;font-size:12px}h2{margin:16px 0 6px;page-break-after:avoid}'+
+     '@media print{body{margin:0;max-width:none;padding:0;font-size:11.5px}h2{margin:13px 0 5px;page-break-after:avoid}'+
      'thead{display:table-header-group}tbody tr{page-break-inside:avoid}'+
-     'table{font-size:11px}td,th{padding:5px 6px}.noprint{display:none}tr{page-break-inside:avoid}}'+
+     'table{font-size:10.5px}td,th{padding:4px 5px}.noprint{display:none}tr{page-break-inside:avoid}'+
+     'th{white-space:nowrap;overflow-wrap:normal;word-break:normal}td{overflow-wrap:normal;word-break:normal}'+
+     '.mono{overflow-wrap:normal;word-break:normal}table.keep{page-break-inside:avoid}}'+
      '@media (max-width:480px){body{margin:12px auto;padding:0 12px;font-size:14px;line-height:1.7}'+
      'h1{font-size:19px}h2{font-size:15px;margin:20px 0 6px}.brand b{font-size:19px}.brand span{font-size:12px}'+
      'table{font-size:12px}td,th{padding:6px 7px}.box,.verdict{padding:10px}}</style></head><body>';
@@ -5547,7 +5561,7 @@ function clientReportHtml(){
   }
   var k=runChecks().filter(function(x){ return !/بصمة التحقق/.test(x.t); });
   if(k.length){
-    h+='<h2>فحص سريع</h2><table>';
+    h+='<h2>فحص سريع</h2><table class="keep">';
     k.forEach(function(x){
       var lab=x.s==='ok'?'<span class="ok">تمام</span>':(x.s==='warn'?'<span class="warn">راجع</span>':'<span class="bad">مشكلة</span>');
       h+='<tr><td>'+esc(x.t)+'<div style="color:#666;font-size:12px">'+esc(x.d)+'</div></td><td style="width:70px">'+lab+'</td></tr>';
@@ -6404,9 +6418,9 @@ function wkRender(){
   if(c) c.textContent=!all.length?'مفيش شغلات مسجلة لسه. بتتسجل لما تحفظ ملف معدّل.'
     :(a.length===all.length?('عدد الشغلات المسجلة: '+all.length):('طلع '+a.length+' من '+all.length+' شغلة'));
   if(a.length){
-    h='<tr><th>التاريخ</th><th>العميل</th><th>اللوحة</th><th>الملف</th><th>md5 الأصلي</th><th>md5 الناتج</th></tr>';
+    h='<tr class="wkhead"><th>التاريخ</th><th>العميل</th><th>اللوحة</th><th>الملف</th><th>md5 الأصلي</th><th>md5 الناتج</th></tr>';
     a.slice(-20).reverse().forEach(function(e){
-      h+='<tr><td>'+esc(String(e.date||'').replace('T',' ').slice(0,16))+'</td><td>'+esc(e.cust)+'</td><td>'+esc(e.plate)+'</td><td class="mono">'+esc(e.fileIn)+'</td><td class="mono">'+esc(String(e.md5In||'').slice(0,12))+'…</td><td class="mono">'+esc(String(e.md5Out||'').slice(0,12))+'…</td></tr>';
+      h+='<tr><td data-l="التاريخ" style="white-space:nowrap">'+esc(String(e.date||'').replace('T',' ').slice(0,16))+'</td><td data-l="العميل">'+esc(e.cust)+'</td><td data-l="اللوحة">'+esc(e.plate)+'</td><td data-l="الملف" class="mono">'+esc(e.fileIn)+'</td><td data-l="md5 الأصلي" class="mono">'+esc(String(e.md5In||'').slice(0,12))+'…</td><td data-l="md5 الناتج" class="mono">'+esc(String(e.md5Out||'').slice(0,12))+'…</td></tr>';
     });
   }
   t.innerHTML=h;
@@ -6549,11 +6563,11 @@ function arcRender(){
     list.sort(function(a,b){ return (b.saved||0)-(a.saved||0); });
     var h='';
     if(list.length){
-      h='<tr><th>التاريخ</th><th>الملف</th><th>الحجم</th><th class="mono">md5</th><th></th></tr>';
+      h='<tr class="archead"><th>التاريخ</th><th>الملف</th><th>الحجم</th><th class="mono">md5</th><th></th></tr>';
       list.forEach(function(r){
-        h+='<tr><td style="white-space:nowrap">'+esc(fmtDateTime(r.saved))+'</td><td class="mono">'+esc(r.name)+'</td><td style="white-space:nowrap">'+Math.round((r.size||0)/1024)+' KB</td>'+
-           '<td class="mono">'+esc(String(r.md5||'').slice(0,12))+'…</td>'+
-           '<td><button class="btn" type="button" data-arc-exp="'+esc(r.md5)+'">نزّل</button> <button class="btn" type="button" data-arc-del="'+esc(r.md5)+'">امسح</button></td></tr>';
+        h+='<tr><td data-l="التاريخ" style="white-space:nowrap">'+esc(fmtDateTime(r.saved))+'</td><td data-l="الملف" class="mono">'+esc(r.name)+'</td><td data-l="الحجم" style="white-space:nowrap">'+Math.round((r.size||0)/1024)+' KB</td>'+
+           '<td data-l="md5" class="mono" title="'+esc(String(r.md5||''))+'">'+esc(String(r.md5||'').slice(0,12))+'…</td>'+
+           '<td class="arcact"><button class="btn" type="button" data-arc-exp="'+esc(r.md5)+'">نزّل</button> <button class="btn" type="button" data-arc-del="'+esc(r.md5)+'">امسح</button></td></tr>';
       });
     } else {
       h='<tr><td class="dim">مفيش أصول محفوظة لسه. افتح ملف واضغط «احفظ الأصل الحالي في الأرشيف».</td></tr>';
