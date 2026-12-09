@@ -254,6 +254,12 @@ body.clientmode #clientBar{display:flex!important}
         <button class="btn" id="btnWkCsv" type="button">صدّر السجل CSV</button>
         <button class="btn" id="btnWkClear" type="button">امسح السجل</button>
       </div>
+      <div class="row" style="margin-top:8px;gap:8px">
+        <input id="recName" placeholder="اسم الوصفة (مثال: M54 — سوفت ستوك)" style="flex:1 1 220px;min-width:0">
+        <button class="btn" id="btnRecExport" type="button">صدّر وصفة التعديلات</button>
+        <label class="file" style="background:#30363d">افتح وصفة<input type="file" id="recOpen" accept=".json,.dtxrecipe,.recipe,application/json"></label>
+      </div>
+      <div id="recBox" style="display:none;margin-top:8px"></div>
       <div id="wkCopyBox" style="display:none;margin-top:8px">
         <div class="dim" id="wkCopyMsg"></div>
         <textarea id="wkCopyTxt" rows="9" readonly style="width:100%;margin-top:6px"></textarea>
@@ -903,7 +909,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.18</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.19</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3270,7 +3276,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.18';
+var APP_VERSION='3.19.19';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -5503,6 +5509,9 @@ function clientReportHtml(){
     else { h+='<tr><th>الجدول (ZedSuite — VAG)</th><td>الرقم اتقرأ من الملف، ومش موجود في جدول ZedSuite.</td></tr>'; } } }catch(e){}
   h+= im?('<tr><th>تعريف الخرائط</th><td>'+esc(im.label)+' — '+esc(defBadge().txt)+'</td></tr>'):'<tr><th>تعريف الخرائط</th><td>مفيش تعريف — الملف مقروء كخام بس</td></tr>';
   h+='<tr><th>الأداة</th><td>ENG:Datrix '+esc(APP_VERSION)+'</td></tr>';
+  try{ if(window.__recUsed&&window.__recUsed.name){
+    h+='<tr><th>وصفة مستخدمة</th><td>'+esc(window.__recUsed.name)+'<div style="color:#777;font-size:11px">اتطبقت '+window.__recUsed.applied+' خلية · أصلها شغلة على ملف <span class="mono">'+esc(window.__recUsed.from_file||'—')+'</span> · md5 <span class="mono">'+esc(window.__recUsed.from_md5||'—')+'</span></div></td></tr>';
+  } }catch(e){}
   h+='</table>';
   h+='<h2>إيه اللي اتغيّر وبكام</h2>';
   if(!cm.length){
@@ -6431,11 +6440,119 @@ function wkRecord(){
   var e={date:(function(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); })(),
     shop:f.shop,cust:f.cust,plate:f.plate,car:f.car,km:f.km,price:f.price,note:f.note,
     fileIn:state.name,fileOut:state.name.replace(/\.(bin|ori|hex)$/i,'')+'_bench-review.bin',size:o.bytes.length,
-    md5In:md5hex(state.orig||state.bytes),md5Out:md5hex(o.bytes),edits:state.undo.length,tool:'ENG:Datrix '+APP_VERSION};
+    md5In:md5hex(state.orig||state.bytes),md5Out:md5hex(o.bytes),edits:state.undo.length,tool:'ENG:Datrix '+APP_VERSION,
+    recipe:(window.__recUsed?(window.__recUsed.name||''):''),recipeFrom:(window.__recUsed?(window.__recUsed.from_md5||''):''),recipeCells:(window.__recUsed?(window.__recUsed.applied||0):0)};
   var a=wkLogGet(); a.push(e);
   if(!wkLogSet(a)){ var c=document.getElementById('wkCount'); if(c) c.textContent='⚠ ما قدرتش أحفظ السجل على الجهاز (المتصفح رفض)، صدّر اللي عندك.'; return; }
   wkRender();
 }
+/* ---------- وصفة التعديلات: ملف مقروء بيتطبق على قراءة جديدة بنفس العائلة والمقاس والسوفتوير ---------- */
+var REC_LAST=null;
+function recBox(){ return document.getElementById('recBox'); }
+function recSay(html){ var b=recBox(); if(!b) return; b.style.display='block'; b.innerHTML=html; }
+function recKey(){
+  var k={family:'مش متحددة',size:0,sw:''};
+  try{ k.family=jobFamily(); }catch(e){}
+  try{ k.size=(state.orig?state.orig.length:(state.bytes?state.bytes.length:0)); }catch(e){}
+  try{ if(typeof MS43!=='undefined'){ var id=MS43.identify(state.orig||state.bytes); if(id&&id.sw) k.sw=String(id.sw); } }catch(e){}
+  if(!k.sw){ try{ var idn=ecuIdentity(); if(idn&&idn.sw) k.sw=String(idn.sw); }catch(e){} }
+  return k;
+}
+function recBuild(name){
+  var k=recKey(), edits=[];
+  (state.undo||[]).forEach(function(o){ (o.ch||[]).forEach(function(c){
+    edits.push({map:String(o.map||o.label||''),addr:(o.addr==null?null:o.addr),off:c.off,old:c.old,new:c.new}); }); });
+  var f=wkFields(), o=null; try{ o=reportOutputBytes(); }catch(e){}
+  var mi='',mo='';
+  try{ mi=md5hex(state.orig||state.bytes); }catch(e){}
+  try{ if(o) mo=md5hex(o.bytes); }catch(e){}
+  return {datrix_recipe:1,name:String(name||''),created:new Date().toISOString(),tool:'ENG:Datrix '+APP_VERSION,
+    family:k.family,size:k.size,sw:k.sw,
+    origin:{file:(state.name||''),md5_in:mi,md5_out:mo,
+      job:{shop:f.shop,cust:f.cust,plate:f.plate,car:f.car,km:f.km,price:f.price,note:f.note}},
+    edits:edits};
+}
+function recExport(){
+  if(!state.bytes){ recSay('<div class="bad">افتح ملف الأول.</div>'); return; }
+  var nm=(document.getElementById('recName')||{}).value||''; nm=nm.trim();
+  if(!nm){ recSay('<div class="bad">اكتب اسم للوصفة الأول — الاسم ده هو اللي بيتكتب في سجل الشغلات وفي تقرير العميل.</div>'); return; }
+  if(!(state.undo&&state.undo.length)){ recSay('<div class="bad">مفيش تعديلات في الجلسة دي — الوصفة بتتصدّر من شغلة فيها تعديلات فعلاً.</div>'); return; }
+  var rec=recBuild(nm);
+  var base=(state.name||'ecu').replace(/\.(bin|ori|hex)$/i,'');
+  download('وصفة-'+base+'.dtxrecipe.json', new Blob([JSON.stringify(rec,null,1)],{type:'application/json;charset=utf-8'}));
+  recSay('<div class="ok">الوصفة اتصدّرت: <b>'+esc(nm)+'</b> · '+rec.edits.length+' خلية · '+esc(rec.family)+' · '+Math.round(rec.size/1024)+' كيلو'+(rec.sw?(' · سوفتوير '+esc(rec.sw)):'')+'. الملف JSON مقروء وممكن يتحفظ أو يتبعت زي ما هو.</div>');
+}
+function recParse(txt){
+  var r=null;
+  try{ r=JSON.parse(String(txt||'')); }catch(e){ throw {refuse:'الملف مش JSON مقروء — الوصفة لازم تكون ملف JSON صادر من الأداة.'}; }
+  if(!r||r.datrix_recipe!==1) throw {refuse:'الملف ده مش وصفة ENG:Datrix (مفيش datrix_recipe:1).'};
+  if(!r.edits||!r.edits.length) throw {refuse:'الوصفة فيها صفر تعديلات.'};
+  for(var i=0;i<r.edits.length;i++){ var e=r.edits[i];
+    if(typeof e.off!=='number'||typeof e.old!=='number'||typeof e.new!=='number') throw {refuse:'الوصفة فيها خلية رقم '+(i+1)+' ناقصة أو مش صحيحة.'}; }
+  return r;
+}
+function recCheck(rec){
+  var k=recKey();
+  if(String(rec.family||'')!==String(k.family)) return 'الوصفة معمولة على «'+rec.family+'» والملف المفتوح «'+k.family+'». مش هطبّقها على عائلة تانية.';
+  if(Number(rec.size)!==Number(k.size)) return 'الوصفة معمولة على ملف '+Math.round(Number(rec.size||0)/1024)+' كيلو والملف المفتوح '+Math.round(k.size/1024)+' كيلو.';
+  if(rec.sw&&!k.sw) return 'مش قادر أقرا رقم السوفتوير من الملف المفتوح، فمش هأقدر أتأكد إن الوصفة تنفع عليه.';
+  if(rec.sw&&k.sw&&String(rec.sw)!==String(k.sw)) return 'الوصفة على سوفتوير '+rec.sw+' والملف المفتوح سوفتوير '+k.sw+'.';
+  return '';
+}
+function recPreview(rec){
+  var why=recCheck(rec);
+  if(why){ REC_LAST=null; var kk=recKey(); recSay('<div class="bad">مش هطبّق الوصفة: '+esc(why)+'</div><div class="dim" style="margin-top:6px">الملف المفتوح: '+esc(kk.family)+' · '+Math.round(kk.size/1024)+' كيلو</div>'); return; }
+  var b=state.bytes, match=[], bad=[];
+  rec.edits.forEach(function(e){ (b[e.off]===e.old)?match.push(e):bad.push({e:e,cur:b[e.off]}); });
+  REC_LAST={rec:rec,match:match};
+  var h='<div class="box" style="padding:10px">';
+  h+='<div><b>وصفة: '+esc(rec.name||'(بلا اسم)')+'</b> <span class="dim">· '+esc(rec.tool||'')+' · '+esc(String(rec.created||'').slice(0,16).replace('T',' '))+'</span></div>';
+  var og=rec.origin||{}, oj=og.job||{};
+  h+='<div class="dim" style="margin-top:4px">من شغلة على ملف <span class="mono">'+esc(og.file||'—')+'</span> · md5 الأصلي <span class="mono">'+esc(og.md5_in||'—')+'</span>';
+  var jl=[]; if(oj.shop) jl.push(oj.shop); if(oj.cust) jl.push(oj.cust); if(oj.plate) jl.push('لوحة '+oj.plate); if(oj.car) jl.push(oj.car);
+  if(jl.length) h+='<br>'+esc(jl.join(' · '));
+  h+='</div>';
+  h+='<div style="margin-top:8px">الخلايا: <b>'+rec.edits.length+'</b> · مطابقة: <b class="ok">'+match.length+'</b> · مش مطابقة: <b class="'+(bad.length?'bad':'ok')+'">'+bad.length+'</b></div>';
+  if(bad.length){
+    h+='<div class="dim" style="margin-top:6px">الخلايا اللي مش هتتكتب (القيمة في الملف مختلفة عن اللي اتسجلت):</div>';
+    h+='<div style="overflow-x:auto"><table style="margin-top:4px"><thead><tr><th>الخريطة</th><th>العنوان</th><th>المسجّل</th><th>اللي في الملف</th></tr></thead><tbody>';
+    bad.slice(0,60).forEach(function(x){ h+='<tr><td>'+esc(x.e.map||'—')+'</td><td class="mono">'+(x.e.addr==null?'—':'0x'+Number(x.e.addr).toString(16).toUpperCase())+'</td><td class="mono">'+x.e.old+'</td><td class="mono">'+(x.cur==null?'—':x.cur)+'</td></tr>'; });
+    h+='</tbody></table></div>';
+    if(bad.length>60) h+='<div class="dim">... و'+(bad.length-60)+' خلية كمان.</div>';
+  }
+  h+='<div class="row" style="margin-top:10px;gap:8px">';
+  h+='<button class="btn pri" id="btnRecApply" type="button"'+(match.length?'':' disabled')+'>طبّق '+match.length+' خلية</button>';
+  h+='<button class="btn" id="btnRecCancel" type="button">إلغاء</button></div>';
+  h+='<div class="dim" style="margin-top:6px">مفيش أي حاجة اتكتبت لحد دلوقتي. الملف مش هيتغيّر غير لما تدوس «طبّق».</div></div>';
+  recSay(h);
+  var ap=document.getElementById('btnRecApply'); if(ap) ap.onclick=recApply;
+  var cn=document.getElementById('btnRecCancel'); if(cn) cn.onclick=function(){ REC_LAST=null; var bx=recBox(); if(bx){ bx.style.display='none'; bx.innerHTML=''; } };
+}
+function recApply(){
+  if(!REC_LAST||!REC_LAST.match||!REC_LAST.match.length) return;
+  var rec=REC_LAST.rec, ch=[];
+  REC_LAST.match.forEach(function(e){ ch.push({off:e.off,old:state.bytes[e.off],new:e.new}); });
+  ch.forEach(function(c){ state.bytes[c.off]=c.new; });
+  pushOp('وصفة: '+(rec.name||''),ch);
+  afterHist();
+  window.__recUsed={name:(rec.name||''),from_md5:((rec.origin||{}).md5_in||''),from_file:((rec.origin||{}).file||''),applied:ch.length,skipped:(rec.edits.length-ch.length)};
+  recSay('<div class="ok">اتطبقت <b>'+ch.length+'</b> خلية من وصفة <b>'+esc(rec.name||'')+'</b>'+(rec.edits.length-ch.length?(' · <b class="warn">'+(rec.edits.length-ch.length)+'</b> خلية اتخطّت (قيمتها في الملف مختلفة)'):'')+'. التعديل ده خطوة واحدة في «تراجع». البصمة بتتحسب من المسار العادي — راجع الفحص قبل الحفظ.</div>');
+  REC_LAST=null;
+}
+try{ document.getElementById('btnRecExport').onclick=recExport; }catch(e){}
+try{ document.getElementById('recOpen').onchange=function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var rec=null;
+    try{ rec=recParse(rd.result); }catch(err){ recSay('<div class="bad">'+esc((err&&err.refuse)||'الملف مش مقروء.')+'</div>'); return; }
+    recPreview(rec);
+  };
+  rd.onerror=function(){ recSay('<div class="bad">مش قادر أقرا الملف.</div>'); };
+  rd.readAsText(f);
+  e.target.value='';
+}; }catch(e){}
+try{ window.__rec={build:recBuild,parse:recParse,check:recCheck,preview:recPreview,apply:recApply,key:recKey}; }catch(e){}
 try{ window.__wk={csv:wkCsv,log:wkLogGet,summary:wkSummary}; }catch(e){}
 function wkSummary(){
   var f=wkFields(), L=[];
