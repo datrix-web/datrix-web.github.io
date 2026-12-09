@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.23</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.24</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2562,27 +2562,30 @@ function a2lParse(text,name){
        يساوي الحد الأعلى. لو مش كده يبقى إحنا مش فاهمين المعادلة، والخريطة تتعلّم عرض بس بدل ما نعرض رقم غلط. */
     var lo=parseFloat(f[sh+5]), hi=parseFloat(f[sh+6]);
     if(lin&&isFinite(lo)&&isFinite(hi)&&hi>lo){
-      var rawMax=(bits===8)?(sgn?127:255):((bits===16)?(sgn?32767:65535):0);
-      if(rawMax){
-        var p0=lin.o, p1=lin.f*rawMax+lin.o, tol=Math.abs(hi-lo)*0.02+1e-9;
-        /* الحدود المعلنة في الـA2L هي مدى القيمة الصالحة، مش بالضرورة المدى الكامل للنوع:
-           (أ) phys(0) لازم يساوي الحد الأدنى بالظبط، وإلا يبقى فيه إزاحة إحنا مش عارفينها.
-           (ب) المدى الكامل للنوع لازم يوصل للحد الأعلى، وإلا المعادلة مش مفسّرة للمدى.
-           اللي يفشل في أي واحدة بيتعرض خام، عرض بس. */
-        if(Math.abs(p0-lo)>tol){
-          inv=1; lin=null;
-          notes.push(ch.name+': phys(0)='+p0+' مش مطابق للحد الأدنى المعلن ('+lo+') — عرض خام، مش تعديل');
-        }else if(p1<hi-tol){
-          inv=1; lin=null;
-          notes.push(ch.name+': المدى الكامل للنوع بيوصل '+p1+' والحد الأعلى المعلن '+hi+' — عرض خام، مش تعديل');
-        }
+      /* المعادلة بتتحدد بالكامل من الملف: بنحسب phys عند أقل قيمة ممكنة للنوع وعند أقصى قيمة،
+         ولازم الاتنين يطابقوا الحدين المعلنين. النوع بإشارة بيبدأ من -2^(n-1) مش من صفر —
+         عشان كده الحرارة اللي حدها -300 بتتحدد بالطريقة دي من غير أي تخمين إزاحة. */
+      var rawMin=sgn?-Math.pow(2,bits-1):0;
+      var rawMax=sgn?(Math.pow(2,bits-1)-1):(Math.pow(2,bits)-1);
+      var p0=lin.f*rawMin+lin.o, p1=lin.f*rawMax+lin.o, tol=Math.abs(hi-lo)*0.02+1e-9;
+      if(Math.abs(p0-lo)>tol||Math.abs(p1-hi)>tol){
+        inv=1; lin=null;
+        notes.push(ch.name+': المعادلة مش مطابقة للحدود المعلنة — بتدي '+p0+'..'+p1+' والمعلن '+lo+'..'+hi+' — عرض خام، مش تعديل');
       }
+    }
+    /* BYTE_ORDER: ملفات كتير بتعلن MSB_FIRST. القارئ بيقرا 16/32-بت بالاتجاه الصغير،
+       فمش بنفتح خرائط أكبر من 8-بت في ملف معلن MSB_FIRST للتعديل قبل ما يبقى عندنا دليل من صورة حقيقية. */
+    var bord=a2lKw(ch,'BYTE_ORDER',1);
+    if(bits>8&&bord&&String(bord[0]).toUpperCase()==='MSB_FIRST'&&!inv){
+      inv=1; lin=null;
+      notes.push(ch.name+': الملف معلن BYTE_ORDER MSB_FIRST — اتجاه البايت مش متحقق، عرض خام ومش قابل للتعديل');
     }
     var units=(conv&&conv.unit)?String(conv.unit):'';
     var prec=precOf(conv&&conv.fmt);
     var desc=''; for(var q=0;q<ch.items.length;q++){ if(ch.items[q]&&ch.items[q].q){ desc=ch.items[q].v; break; } }
     maps.push([ch.name,desc||ch.name,'0x'+off.toString(16).toUpperCase(),rows,cols,bits,1,
-               (lin?lin.f:1),(lin?lin.o:0),units,prec,'A2L',inv,'','1','1','','1','1',0,'A2L','',sgn]);
+               (lin?lin.f:1),(lin?lin.o:0),units,prec,'A2L',inv,'','1','1','','1','1',1,'A2L',
+               'تعريف A2L مستورد — المعادلة متحققة من الحدود المعلنة، والتعريف نفسه مش متحقق',sgn]);
   });
   Object.keys(baseUse).forEach(function(b){
     notes.push('عدد الخرائط المقروءة بعنوان أساس 0x'+(+b).toString(16).toUpperCase()+': '+baseUse[b]);
@@ -3613,7 +3616,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.23';
+var APP_VERSION='3.19.24';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -4109,7 +4112,9 @@ function tunePaint(){
         if(inf) inf.innerHTML='<span class="warn">'+esc(m.id)+': '+esc(m.why||'الخريطة دي مش متحققة')+'</span> — بتتعرض للعرض بس ومش بتتعدّل.';
         return;
       }
-      openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m);
+      /* الإشارة والاتجاه من التعريف نفسه — قبل كده كان بيفتح 'be' دايمًا، فأي خريطة SWORD
+         كانت بتتعرض كرقم بدون إشارة (50115 بدل -1542.1). */
+      openMap(m.addr,m.rows,m.cols,orderOf(m),m);
       el.querySelectorAll('tr.tunerow').forEach(function(x){ x.classList.remove('picked'); });
       tr.classList.add('picked');
       var info=$('#tunePickInfo');
@@ -4386,11 +4391,17 @@ function commitCell(td){
     var fv=parseFloat(txt.replace(/[^0-9.\-]/g,''));
     if(isNaN(fv)){ td.textContent=td.dataset.d; return; }
     raw=rawOfDisp(dm,fv);
-    if(curMap.order!=='bef'){ if(raw<0) raw=0; if(raw>maxOf(curMap.order)) raw=maxOf(curMap.order); }
+    /* القيمة الخام السالبة مسموحة لو النوع بإشارة — قبل كده كانت بتتقص لصفر، فكتابة -1500
+       في خريطة SWORD كانت بتتحول لـ0. */
+    if(curMap.order!=='bef'){
+      var mn=minOf(curMap.order), mx=maxOf(curMap.order);
+      if(raw<mn) raw=mn; if(raw>mx) raw=mx;
+    }
     disp=(raw*dm.f+(dm.o||0)).toFixed(dm.prec||0);
   }else{
-    raw=parseInt(txt.replace(/[^0-9]/g,''),10);
-    if(isNaN(raw)||raw<0||raw>maxOf(curMap.order)){ td.textContent=td.dataset.d; return; }
+    var neg=(curMap.order==='8s'||curMap.order==='les'||curMap.order==='bes');
+    raw=parseInt(txt.replace(neg?/[^0-9\-]/g:/[^0-9]/g,''),10);
+    if(isNaN(raw)||raw<minOf(curMap.order)||raw>maxOf(curMap.order)){ td.textContent=td.dataset.d; return; }
     disp=String(raw);
   }
   if(curMap.dm&&REV_IDS[curMap.dm.id]){ var gv=revGuard(curMap.dm,raw); if(!gv.ok){ mapMsg(gv.msg,'bad'); td.textContent=td.dataset.d; return; } }
