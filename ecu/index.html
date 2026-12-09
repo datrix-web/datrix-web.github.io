@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.18.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.18.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2188,17 +2188,67 @@ function matchDefs(){
 
 var defCur=[];
 renderSup();
+try{ window.__dtxSup=renderSup; }catch(e){}
 
+/* كل التعريفات: المدمجة + اللي جاية من الباندل (ms42/ms41/MG/MSS52) */
+function allDefs(){
+  var out=[];
+  if(!window.__dtxBundle&&window.__dtxEnsure){ try{ window.__dtxEnsure().then(function(){ try{ if(window.__dtxRender) window.__dtxRender.renderDefs(); }catch(e){} }).catch(function(){}); }catch(e){} }
+  try{ out=out.concat(DEFS||[]); }catch(e){}
+  try{ var _b=window.__dtxBundle;
+       if(_b&&_b.length) out=out.concat(_b);
+       else if(_b&&_b.defs) out=out.concat(_b.defs); }catch(e){}
+  try{ if(!out.length&&window.MS4XDEF&&MS4XDEF.list&&MS4XDEF.list.defs) out=out.concat(MS4XDEF.list.defs); }catch(e){}
+  return out;
+}
 function renderSup(){
-  var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>الحالة</th></tr>';
-  DEFS.forEach(function(im){
-    h+='<tr><td class="mono">'+esc(im.part+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+im.maps.length+'</td><td>'+
-       (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">كشف تلقائي</span>')+'</td></tr>';
+  var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>مقاس</th><th>الحالة</th></tr>';
+  allDefs().forEach(function(im){
+    h+='<tr><td class="mono">'+esc(im.part+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+im.maps.length+'</td>'+
+       '<td class="dim">'+(im.size?(Math.round(Number(im.size)/1024)+' كيلو'):'—')+'</td><td>'+
+       (im.verified?'<span class="badge g">متحقق 100%</span>'
+         :(im.lic?'<span class="badge y">مرخّص — مش متحقق بالبصمة</span>'
+         :(im.manual?'<span class="badge y">باك يدوي — مش مطابق تلقائي</span>'
+         :'<span class="badge y">كشف تلقائي</span>')))+'</td></tr>';
   });
   $('#supTable').innerHTML=h;
 }
+/* سبب الرفض: تعريف قريب لنفس العيلة بس بمقاس تاني — بنقول المقاس المعلن ونطاق التعريف */
+function sizeMismatchHint(b){
+  /* قراءة نص الملف مرة واحدة بـTextDecoder — اللوب بايت ببايت على 7.8 ميجا كان بيقفل الصفحة.
+     ومابناديش allDefs() هنا: allDefs بيطلب الباندل ويستدعي renderDefs، وrenderDefs بينادي الدالة دي
+     تاني — لفة متكررة بتفضل تشتغل وتاكل المعالج. بنقرا التعريفات المتاحة من غير أي طلب. */
+  var s='';
+  try{ s=new TextDecoder('latin1').decode(b); }
+  catch(e){ var _t=[]; for(var i=0;i<b.length;i++){ var c=b[i]; _t.push((c>=32&&c<127)?String.fromCharCode(c):'\n'); } s=_t.join(''); }
+  /* بنطلب الباندل بس لو الملف فيه توكن عيلة مش موجودة في التعريفات المدمجة —
+     يعني الحالة اللي محتاجة تفسير رفض بالمقاس. مابنطلبوش لكل ملف. */
+  var _fam=null,_toks=['MSS52','MS41','MS42','MS43','MG1CS003','MG1CS024','MG1CS049','MG1CS201','MEVD17','MED17'];
+  for(i=0;i<_toks.length&&!_fam;i++){ if(s.indexOf(_toks[i])>=0) _fam=_toks[i]; }
+  if(!_fam) return '';
+  var _pool=[];
+  try{ _pool=_pool.concat(DEFS||[]); }catch(e){}
+  try{ var _b=window.__dtxBundle; if(_b&&_b.length) _pool=_pool.concat(_b); else if(_b&&_b.defs) _pool=_pool.concat(_b.defs); }catch(e){}
+  var _have=false; _pool.forEach(function(d){ if(String(d.part||'').indexOf(_fam)>=0) _have=true; });
+  /* طلب الباندل مرة واحدة بس (علم) وبعدين إعادة رسم الكارت — من غير العلم ده كانت
+     renderDefs بتنادي الدالة دي تاني وكل واحدة بتطلب الباندل، فلفة مابتخلصش. */
+  if(!_have&&window.__dtxEnsure&&!window.__dtxHintEnsured){
+    window.__dtxHintEnsured=1;
+    try{ window.__dtxEnsure().then(function(){ try{ if(window.__dtxRender) window.__dtxRender.renderDefs(); }catch(e){} }).catch(function(){}); }catch(e){}
+  }
+  var out=[];
+  _pool.forEach(function(d){
+    if(!d||!d.size||Number(d.size)===b.length) return;
+    var m=String(d.part||'').match(/MSS52|MS41|MS42|MS43|MG1CS\d+|MEVD17/);
+    if(!m) return;
+    if(s.indexOf(m[0])<0) return;
+    out.push('<b>'+esc(d.part+' '+String(d.sw||''))+'</b> معلن لمقاس '+Math.round(Number(d.size)/1024)+' كيلو وملفك '+Math.round(b.length/1024)+' كيلو — مرفوض بالمقاس. '+esc(String(d.label||''))+' · هات قراءة بالمقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي.');
+  });
+  return out.length?('التعريفات القريبة: '+out.join(' · ')):'';
+}
 
 var MS4XDEF={state:'idle',list:null,err:'',url:'datrix-defs.json.gz',pending:null};
+try{ window.__dtxEnsure=function(){ return ms4xEnsure(); }; }catch(e){}
 function ms4xEnsure(){
   if(MS4XDEF.state==='ready') return Promise.resolve(MS4XDEF.list);
   if(MS4XDEF.pending) return MS4XDEF.pending;
@@ -2218,7 +2268,7 @@ function ms4xEnsure(){
       /* كل تعريف لازم يقول نسخته وحجمه — اللي مالوش الاتنين بيتشال ومش بيتستخدم */
       var ok=[]; var dropped=0;
       list.forEach(function(d){ if(d&&d.sw&&d.size&&d.maps&&d.maps.length) ok.push(d); else dropped++; });
-      MS4XDEF.list=ok; MS4XDEF.dropped=dropped; MS4XDEF.state='ready'; MS4XDEF.pending=null;
+      MS4XDEF.list=ok; try{ window.__dtxBundle=ok; }catch(e){} MS4XDEF.dropped=dropped; MS4XDEF.state='ready'; MS4XDEF.pending=null;
       try{ document.dispatchEvent(new CustomEvent('dtx-defs-ready',{detail:ok})); }catch(e){}
       return ok;
     }catch(e){
@@ -2350,9 +2400,9 @@ function mgOpenPack(){
 }
 try{ if($('#mgPackBtn')) $('#mgPackBtn').onclick=mgOpenPack; }catch(e){}
 try{ if($('#mgPackSel')) $('#mgPackSel').onchange=mgUnitLine; }catch(e){}
-try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e.detail);}catch(x){}}); }catch(e){}
-setTimeout(function(){try{mgFillPacks();}catch(e){}},1200);
-setTimeout(function(){try{mgFillPacks();}catch(e){}},4000);
+try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e.detail);}catch(x){} try{ if(window.__dtxSup) window.__dtxSup(); else renderSup(); }catch(x){}}); }catch(e){}
+setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},1200);
+setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},4000);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},1500);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
 try{ document.addEventListener('dtx-def-attached',function(){
@@ -2433,6 +2483,7 @@ function shapePreview(k){
 document.addEventListener('DOMContentLoaded',function(){
   var sb=$('#shapeRunBtn'); if(sb) sb.onclick=function(){ shapeRun(); };
 });
+try{ window.__dtxRender={renderDefs:renderDefs,tuneState:tuneState,renderTuneList:renderTuneList}; }catch(e){}
 function defSourceName(im){
   im=im||state.defImg; if(!im) return '';
   if(im.ms4x) return 'تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)';
@@ -2449,7 +2500,9 @@ function renderDefs(){
     return;
   }
   if(!defAttached()){
-    st.innerHTML='<span class="warn">مفيش تعريف مفتوح للصورة دي</span> <span class="dim">('+(state.bytes.length/1024)+'KB)</span>';
+    var _hint=''; try{ _hint=sizeMismatchHint(state.bytes); }catch(e){}
+    st.innerHTML='<span class="warn">مفيش تعريف مفتوح للصورة دي</span> <span class="dim">('+(state.bytes.length/1024)+'KB)</span>'+
+      (_hint?('<div class="note" style="margin-top:6px">'+_hint+'</div>'):'');
     tw.style.display='none'; lw.style.display='none'; nd.style.display='';
     if($('#shapeWrap')) $('#shapeWrap').style.display='';
     $('#defNoDefTxt').innerHTML='مفيش تعريف مفتوح موثوق للصورة دي، ومش هخمّن عناوين. '+
@@ -2471,7 +2524,7 @@ function renderDefs(){
     ((im.verified||im.manual)?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('تعريف مرخّص مش متحقق بالبصمة — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
     (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرائط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
     (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرائط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
-    ((im.bundled&&typeof MS4XDEF!=='undefined'&&MS4XDEF.state==='error')?'<br><span class="warn">مكتبة التعريفات المرخّصة مش متحمّلة — اللي بتشوفه من تعريف MIT المدمج.</span>':'')+
+    ((im.bundled&&(typeof MS4XDEF==='undefined'||MS4XDEF.state==='error'||MS4XDEF.state==='idle'))?'<br><span class="warn">مكتبة التعريفات المرخّصة مش متحمّلة — اللي بتشوفه من تعريف MIT المدمج.</span>':'')+
     verifyHtml();
   tw.style.display=''; lw.style.display=''; nd.style.display='none';
   if($('#shapeWrap')) $('#shapeWrap').style.display='none';
@@ -2850,7 +2903,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.18.1';
+var APP_VERSION='3.18.2';
 var DTX_LIB_COUNTS={"n":7466,"c1":3865,"c2":24,"c3":3577,"x":11};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -6987,7 +7040,7 @@ var LIBIDX={state:'idle',map:null,flag:null,err:'',n:0,nflag:0,url:'lib-index.js
 function libState(){ return LIBIDX.state; }
 function libUse(j){
   var m=new Map();
-  (j.e||[]).forEach(function(e){ m.set(e[0],{size:e[1],cls:e[2],ref:e[3]==='ref'}); });
+  (j.e||[]).forEach(function(e){ m.set(e[0],{size:e[1],cls:e[2],ref:e[3]==='ref',note:e[4]||''}); });
   var f=new Map();
   (j.x||[]).forEach(function(e){ f.set(e[0],{size:e[1],why:e[2]}); });
   LIBIDX.map=m; LIBIDX.flag=f; LIBIDX.n=m.size; LIBIDX.nflag=f.size;
@@ -7027,7 +7080,7 @@ function libVerdict(sha){
   var e=LIBIDX.map.get(sha);
   if(!e) return {s:'no',txt:'مش موجود في مكتبة الأصول ('+LIBIDX.n+' بصمة)'};
   var cl={1:'مُعلَّم كملف أصلي في مصدره',2:'غير أصلي بحسب مصدره (نُقل أو أُنشئ في المشروع)',3:'من مجموعة مجهولة المصدر'}[e.cls]||'من مجموعة مجهولة المصدر';
-  var ref=e.ref?' · ملف مرجعي — للتمييز بس، مش للتصدير ولا للمقارنة':'';
+  var ref=e.ref?(' · ملف مرجعي — للتمييز بس، مش للتصدير ولا للمقارنة'+(e.note?(' · '+e.note):'')):'';
   return {s:'yes',txt:'مطابق لملف في مكتبة الأصول · '+cl+ref,cls:e.cls,cl:cl,ref:!!e.ref};
 }
 
@@ -8403,7 +8456,7 @@ Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
 </pre></details></div><div class="credrow"><b><a href="https://github.com/kmalinich/MSS52-XDF" target="_blank" rel="noopener noreferrer">kmalinich/MSS52-XDF</a></b> — رخصة MIT · حقوق النشر: Ken Malinich · <a class="mono credurl" href="https://github.com/kmalinich/MSS52-XDF" target="_blank" rel="noopener noreferrer">https://github.com/kmalinich/MSS52-XDF</a> · 2 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
 
-Copyright (c) 2026 emdzej
+Copyright (c) 2019 Ken Malinich
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the &quot;Software&quot;), to deal
