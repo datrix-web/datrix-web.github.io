@@ -1904,6 +1904,7 @@ $('#fileInput').onchange=function(e){
   r.onload=function(){
     var buf=new Uint8Array(r.result);
     state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=f.name; state.dirty=false;
+    clearIdentitySurfaces();
     renderFile();
     /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
        وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
@@ -1913,6 +1914,25 @@ $('#fileInput').onchange=function(e){
   r.readAsArrayBuffer(f);
 };
 
+/* ملف جديد: الشاشة بتتفرّغ من هوية الملف القديم قبل أي حساب تقيل.
+   لو الحساب اتأخر (ملف حاوية 2 ميجا)، الكارت بيفضل يقول عائلة الملف اللي قبله — وده أسوأ غلط في ورشة.
+   بعد المسح الكارت بيوري اسم الملف الجديد ومقاسه وبس، والعائلة بتظهر لما تتحسب فعلاً. */
+function clearIdentitySurfaces(){
+  try{ _nmMemo={ref:null,val:null}; }catch(e){}
+  try{
+    var el=$('#carInfo');
+    if(el){
+      var h='';
+      if(state.bytes) h+='<div class="kv"><span>حجم الملف</span><b>'+sizeTxt(state.bytes.length)+'</b></div>';
+      el.innerHTML=h;
+    }
+    if($('#homeFile')&&state.name) $('#homeFile').textContent=state.name;
+    if($('#h1sub')) $('#h1sub').textContent=(state.name||'');
+    if($('#idTable')) $('#idTable').innerHTML='';
+    if($('#ckTable')) $('#ckTable').innerHTML='';
+    if($('#ckSummary')) $('#ckSummary').innerHTML='';
+  }catch(e){}
+}
 function renderFile(){
   var d=state.bytes;
   var id=ECU.identify(d);
@@ -1989,7 +2009,7 @@ function renderFile(){
   updateDirty();
   hexRender(parseInt($('#hexAddr').value,16)||0x10000);
   state.undo=[]; state.redo=[]; state.dtcs=[]; state.lastFixKey=''; curMap=null; $('#mapEditCard').style.display='none';
-  state.defImg=null; state.defHow='';   /* ملف جديد = تعريف جديد */
+  state.defImg=null; state.defStamp=null; state.defHow='';   /* ملف جديد = تعريف جديد */
   try{ defRestore(); }catch(e){}          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
   renderDefs();
   renderHome();
@@ -2113,7 +2133,7 @@ function renderDefCountLine(){
 function renderHome(){
   renderDefCountLine();
   if(!state.bytes) return;
-  var d=state.bytes, im=state.defImg, id=ECU.identify(d);
+  var d=state.bytes, im=defAttached(), id=ECU.identify(d);
   $('#homeFile').textContent=state.name;
   /* النوع هنا من نفس المصدر الواحد (identName/ecuIdentity) اللي كارت الرأس والكارت الفني
      والتقرير بياخدوا منه — عشان مايحصلش إن الكارت يقول «لسه مش متعرّف» والهيدر يقول Siemens MS43 · SW 430069. */
@@ -2662,7 +2682,7 @@ function xdfApply(text,name){
   if(!r.maps.length && r.oor){ var msg='مفيش خرائط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'; if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
   if(!r.maps.length){ var m2='مفيش خرائط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):''); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
   state.defNotes=(r.notes||[]).slice(0,5000);
-  state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
+  state.defStamp=state.bytes; state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
                 src:'تعريف XDF مستورد: '+name,maps:r.maps};
   state.defHow='تعريف XDF مستورد';
   try{ renderTuneList(); }catch(e){}
@@ -2878,7 +2898,7 @@ function a2lApply(text,name){
     r.err=m2; return r;
   }
   state.defNotes=(r.notes||[]).slice(0,5000);
-  state.defImg={key:'a2l:'+name,part:'A2L',sw:'',label:name,verified:false,a2l:true,
+  state.defStamp=state.bytes; state.defImg={key:'a2l:'+name,part:'A2L',sw:'',label:name,verified:false,a2l:true,
                 src:'تعريف A2L مستورد: '+name,maps:r.maps};
   state.defHow='تعريف A2L مستورد';
   try{ renderTuneList(); }catch(e){}
@@ -2960,7 +2980,7 @@ function defRestore(){
   return defGet(k).then(function(rec){
     if(!rec||!rec.maps||!rec.maps.length) return false;
     if(state.defImg) return false;                 /* تعريف مدمج/تلقائي موجود = مش هنغطّي عليه */
-    state.defImg={key:'stored:'+rec.name,part:(rec.kind==='a2l'?'A2L':'XDF'),sw:'',label:rec.name,
+    state.defStamp=state.bytes; state.defImg={key:'stored:'+rec.name,part:(rec.kind==='a2l'?'A2L':'XDF'),sw:'',label:rec.name,
                   verified:false,xdf:(rec.kind!=='a2l'),a2l:(rec.kind==='a2l'),
                   src:(rec.src||'')+' (محفوظ مع الملف)',maps:rec.maps};
     state.defHow='تعريف مستورد محفوظ — مش متحقق';
@@ -2977,7 +2997,7 @@ function defDropNow(){
   var im=state.defImg;
   var p=(k?defDel(k):Promise.resolve(true)).then(function(){
     if(state.defImg&&(state.defImg.xdf||state.defImg.a2l)){
-      state.defImg=null; state.defHow=''; state.defNotes=[];
+      state.defImg=null; state.defStamp=null; state.defHow=''; state.defNotes=[];
       try{ renderTuneList(); }catch(e){}
       try{ renderDefs(); }catch(e){}
       try{ tuneState(); }catch(e){}
@@ -3050,11 +3070,11 @@ function verifyHtml(){
 function matchDefs(){
   /* تعريف مستورد (XDF أو A2L) أو مدمج بيفضل مربوط — المطابقة بالبصمة للحالة اللي مفيش فيها تعريف */
   if(state.defImg && (state.defImg.xdf || state.defImg.a2l || state.defImg.bundled || state.defImg.manual)) return;
-  state.defImg=null; state.defHow='';
+  state.defImg=null; state.defStamp=null; state.defHow='';
   if(!state.bytes) return;
   var fp=crc32Hex(state.bytes,0x20000,0x80000);
   for(var i=0;i<DEFS.length;i++){
-    if(DEFS[i].fp===fp){ state.defImg=DEFS[i]; state.defHow='بصمة منطقة الكود'; return; }
+    if(DEFS[i].fp===fp){ state.defStamp=state.bytes; state.defImg=DEFS[i]; state.defHow='بصمة منطقة الكود'; return; }
   }
   ms4xTryAttach();   /* التعريفات المرخّصة: بتتحمّل عند الحاجة، ومطابقة رقم النسخة + الحجم بالحرف */
   var partOnly=null;
@@ -3063,14 +3083,14 @@ function matchDefs(){
     if(DEFS[j].ms4x) continue;
     var at=findAscii(state.bytes,DEFS[j].part);
     if(at<0) continue;
-    if(defSwNear(state.bytes,at,DEFS[j].sw)){ state.defImg=DEFS[j]; state.defHow='رقم القطعة والنسخة في الملف'; return; }
+    if(defSwNear(state.bytes,at,DEFS[j].sw)){ state.defStamp=state.bytes; state.defImg=DEFS[j]; state.defHow='رقم القطعة والنسخة في الملف'; return; }
     if(!partOnly) partOnly=DEFS[j];
   }
   if(partOnly){
     /* مطابقة برقم القطعة بس (نسخة السوفتوير مختلفة) = عناوين من نسخة تانية، ممنوع نعتبرها متحققة */
     var cl={}; for(var k in partOnly) cl[k]=partOnly[k];
     cl.verified=false; cl.partOnly=true;
-    state.defImg=cl; state.defHow='رقم القطعة بس — نسخة السوفتوير مختلفة، مش متحقق'; return;
+    state.defStamp=state.bytes; state.defImg=cl; state.defHow='رقم القطعة بس — نسخة السوفتوير مختلفة، مش متحقق'; return;
   }
 }
 
@@ -3354,7 +3374,7 @@ function mgOpenPack(){
   }
   var im={}; for(var k in p) im[k]=p[k];
   im.manual=true; im.verified=false;
-  state.defImg=im;
+  state.defStamp=state.bytes; state.defImg=im;
   state.defHow='باك اختاره المستخدم برقم السوفتوير — مش مطابقة تلقائية';
   /* حالة الحفظ لازم تتحسب من جديد بعد ما الباك يتعلّق — قبل كده كانت بتفضل محسوبة قبل الفتح */
   try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
@@ -3412,7 +3432,7 @@ function ms4xTryAttach(){
       return;
     }
     if(hit && (!state.defImg || state.defImg.bundled || !state.defImg.xdf || state.defImg.ms4x)){
-      state.defImg=hit;
+      state.defStamp=state.bytes; state.defImg=hit;
       try{ refreshIdentitySurfaces(); }catch(e){}
       state.defHow=(hit.ms4x
         ? 'رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)'
@@ -3433,7 +3453,9 @@ function ms4xTryAttach(){
       .catch(function(){ try{ renderDefs(); }catch(e){} });
   }
 }
-function defAttached(){ return state.defImg||null; }   /* مصدر واحد: الكارت بيقرا من هنا */
+/* تعريف مربوط بملف تاني = مش موجود. الحفظ بالمرجع مش بالترتيب الزمني:
+   لو الملف اتغيّر، التعريف القديم بيتشاف غلط حتى لو لسه في الذاكرة. */
+function defAttached(){ return (state.defImg&&state.defStamp===state.bytes)?state.defImg:null; }   /* مصدر واحد: الكارت بيقرا من هنا */
 /* مصدر واحد لاسم التعريف: الكارت وسطر الخريطة بياخدوا نفس الاسم من هنا */
 /* مرشح الشكل: بيدوّر على بنية جداول في ملف مفيش له تعريف.
    المرشح مش خريطة: مفيش اسم ولا مقياس، وبيتعرض في جدول خام لوحده —
@@ -3929,7 +3951,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.34';
+var APP_VERSION='3.19.35';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -7806,7 +7828,117 @@ function medcSave(){
 
 try{ renderJob(); }catch(e){}   /* مشروع محفوظ بيظهر حتى قبل فتح أي ملف */
 window.__dtxPart={rows:partRows, info:partInfo, db:PARTDB};
-window.__dtx={ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:updateDirty, MEDC17:MEDC17, sha256hex:sha256hex, renderJob:renderJob, jobGet:jobGet,
+/* ===== وصف العائلات: بيانات، مش كود =====
+   الحالة بتتحسب من نفس أرقام الأدلة اللي بتحكم الحفظ. عائلة عندها بدائيات ومفيش verifyOn = قراءة فقط. */
+var FAMDESC={
+ 'MS42':{
+  id:'MS42', display:'Siemens MS42', maker:'Siemens', engine:'MS42', models:[],
+  ident:{tokens:['MS42'], sizes:[0x80000]},
+  cks:{impl:'crc16chain', primitives:['crc16chain'],
+       shape:{list:'checks', off:'at', calc:'computed'},
+       blocks:[{kind:'pointerTable',name:'BOOT',res:0x3C24,seed:0x3FE6},
+               {kind:'pointerTable',name:'P',res:0x502CE,seed:0x502D2},
+               {kind:'pointerTable',name:'C',res:0x502F2,seed:0x502F6},
+               {kind:'pointerTable',name:'CALFILE',res:0x7EE0,seed:0x000C}],
+       verifyOn:'MS42_0110C6_E46_M52TUB28_EU3_LHD_512K'},
+  def:{src:'ours'},
+  cat:{minFiles:10},
+  ev:{files:1,structs:0,wrong:0,src:'قراءة ورشة حقيقية واحدة — MS42 0110C6 512K'}
+ },
+ 'EDC16':{
+  id:'EDC16', display:'Bosch EDC16', maker:'Bosch', engine:'EDC16', models:[],
+  ident:{tokens:['EDC16C39','EDC16C34','EDC16CP34','EDC16C31','EDC16C35','EDC16U31','EDC16'],
+         sizes:[0x80000,0x100000,0x200000]},
+  cks:{impl:'edc16sig', shape:{list:'stages', off:'off', calc:'calc'},
+       blocks:[{kind:'sigScan', magicOff:0x3C, align:0x100, target:'0xD01FE500'}],
+       verifyOn:null},
+  def:{src:'none'},
+  cat:{minFiles:10},
+  ev:{files:0,structs:0,wrong:0,src:'مفيش قراءة EDC16 حقيقية في إيدينا: 48 ملف محلي، صفر منهم EDC16'}
+ }
+};
+/* قراءة المحرك الحيّ بشكل موحّد: كل محرك بيرجّع شكل مختلف، والوصف بيقول الشكل.
+   الكارت مايعرفش محرك بعينه — بيعرف {name,off,stored,calc,ok} وبس. */
+function famLive(key,bytes){
+  var d=famDescOf(key); if(!d||!bytes) return null;
+  var eng=null; try{ eng=window[d.engine]; }catch(e){ eng=null; }
+  if(!eng||!eng.verify) return null;
+  var sh=(d.cks&&d.cks.shape)||{list:'stages'};
+  var r=null; try{ r=eng.verify(bytes); }catch(e){ return null; }
+  var arr=(r&&r[sh.list])||[];
+  var stages=arr.map(function(c){
+    var off=c[sh.off||'off'], stored=c.stored, calc=c[sh.calc||'calc'];
+    return {name:c.name, off:(off!=null?off:null), stored:(stored!=null?stored:null),
+            calc:(calc!=null?calc:null), ok:(c.ok===true||stored===calc)};
+  });
+  return {ok:!!r.ok, stages:stages, n:stages.length};
+}
+function famDescOf(k){ return (k&&FAMDESC[k])?FAMDESC[k]:null; }
+var FAM_CAT_DEFAULT_MIN=10;
+/* فحص شكل الوصف: وصف غلط يفشل بصوت عالي، مش يرسم [object Object] على الشاشة. */
+function famDescValidate(k,d){
+  var e=[], keys={id:1,display:1,maker:1,engine:1,models:1,ident:1,cks:1,def:1,ev:1,cat:1};
+  if(!d||typeof d!=='object') return [k+': مش كائن'];
+  Object.keys(d).forEach(function(x){ if(!keys[x]) e.push(k+': حقل مش معروف «'+x+'»'); });
+  ['id','display','maker','engine'].forEach(function(f){ if(typeof d[f]!=='string'||!d[f]) e.push(k+': '+f+' لازم يكون نص'); });
+  if(!Array.isArray(d.models)) e.push(k+': models لازم يكون مصفوفة');
+  if(!d.ident||!Array.isArray(d.ident.tokens)||!d.ident.tokens.length) e.push(k+': ident.tokens فاضي');
+  if(!d.ident||!Array.isArray(d.ident.sizes)||!d.ident.sizes.length) e.push(k+': ident.sizes فاضي');
+  if(!d.cks||typeof d.cks.impl!=='string'||!d.cks.impl) e.push(k+': cks.impl لازم يكون نص');
+  if(!d.cks||!Array.isArray(d.cks.blocks)||!d.cks.blocks.length) e.push(k+': cks.blocks فاضي');
+  if(!d.cks||!d.cks.shape||typeof d.cks.shape.list!=='string') e.push(k+': cks.shape.list لازم يكون نص');
+  if(!d.ev||typeof d.ev.files!=='number'||typeof d.ev.wrong!=='number') e.push(k+': ev.files و ev.wrong لازم أرقام');
+  var mn=(d.cat&&typeof d.cat.minFiles==='number')?d.cat.minFiles:FAM_CAT_DEFAULT_MIN;
+  if(!(mn>0)) e.push(k+': cat.minFiles لازم رقم أكبر من صفر');
+  return e;
+}
+function famDescValidateAll(){
+  var e=[]; Object.keys(FAMDESC).forEach(function(k){ e=e.concat(famDescValidate(k,FAMDESC[k])); }); return e;
+}
+/* حالة الكتالوج: ثقة عرض، مش إذن حفظ. الحد الأدنى من الوصف نفسه (cat.minFiles). */
+function famStatusOf(k){
+  var d=famDescOf(k);
+  if(!d) return {key:k||'',status:'unknown',why:'مفيش وصف للعائلة',minFiles:null};
+  var ev=d.ev||{files:0,wrong:0};
+  var mn=(d.cat&&typeof d.cat.minFiles==='number')?d.cat.minFiles:FAM_CAT_DEFAULT_MIN;
+  if(!ev.files) return {key:d.id,status:'needs_read',why:'مفيش قراءة حقيقية مقاسة',minFiles:mn};
+  if(ev.wrong>0) return {key:d.id,status:'readonly',why:ev.wrong+' بصمة مختلفة من '+ev.files+' ملف',minFiles:mn};
+  if(!d.cks||!d.cks.verifyOn) return {key:d.id,status:'readonly',why:'مفيش ملف تحقق مربوط بالوصف',minFiles:mn};
+  if(ev.files<mn) return {key:d.id,status:'few',why:'متحققة على '+ev.files+' ملف — أقل من الحد '+mn,minFiles:mn};
+  return {key:d.id,status:'supported',why:ev.files+' ملف · صفر بصمة مختلفة',minFiles:mn};
+}
+/* إذن الحفظ: بيتحسب من بصمة الملف اللي مفتوح، مش من ثقة الكتالوج. قاعدة واحدة، مفيش تخفيف ولا تشديد. */
+function famSaveOk(key,live){
+  if(!live||!live.stages||!live.stages.length) return false;
+  for(var i=0;i<live.stages.length;i++) if(!live.stages[i].ok) return false;
+  return true;
+}
+var FAMS_TXT={supported:'مدعومة',few:'متحققة على ملفات قليلة',readonly:'قراءة فقط',needs_read:'محتاجة قراءة',unknown:'مش مغطاة'};
+var FAMS_CLS={supported:'g',few:'y',readonly:'r',needs_read:'',unknown:''};
+function famCardHtml(k,live){
+  var d=famDescOf(k); if(!d) return '';
+  var st=famStatusOf(k);
+  var rows=(live&&live.stages)||[];
+  var sv=famSaveOk(k,live);
+  var h='<div class="row" style="justify-content:space-between"><b>'+esc(d.display)+'</b>'+
+        '<span class="badge '+FAMS_CLS[st.status]+'">'+FAMS_TXT[st.status]+'</span></div>'+
+        '<div class="dim" style="margin:6px 0">'+esc(st.why)+' · محرك '+esc(String(d.engine||(d.cks&&d.cks.impl)||'-'))+'</div>'+
+        '<div style="margin:4px 0">الحفظ لهذا الملف: <b>'+(live?(sv?'مسموح':'ممنوع — بصمة مش مطابقة'):'مش متحدد — مفيش ملف')+'</b></div>';
+  if(rows.length){
+    h+='<table><tr><th>الفحص</th><th>المكان</th><th>المخزّن</th><th>المحسوب</th><th>النتيجة</th></tr>';
+    rows.forEach(function(s){
+      h+='<tr><td>'+esc(s.name)+'</td><td class="mono">'+(s.off!=null?'0x'+hex(s.off,5):'-')+'</td>'+
+         '<td class="mono">'+(s.stored!=null?hex(s.stored):'-')+'</td>'+
+         '<td class="mono">'+(s.calc!=null?hex(s.calc):'-')+'</td>'+
+         '<td>'+(s.ok?'<span class="ok">OK</span>':'<span class="bad">مش مطابق</span>')+'</td></tr>';
+    });
+    h+='</table>';
+  }
+  return h;
+}
+/* وصف غلط = خطأ عالي في التحميل، مش شاشة بتعرض كائن */
+(function(){ var _e=famDescValidateAll(); if(_e.length){ window.__FAMDESC_ERR=_e; throw new Error('FAMDESC غير صالح: '+_e.join(' | ')); } })();
+window.__dtx={FAMDESC:FAMDESC, famLive:famLive, famDescOf:famDescOf, famStatusOf:famStatusOf, famCardHtml:famCardHtml, famSaveOk:famSaveOk, clearIdentitySurfaces:clearIdentitySurfaces, famDescValidate:famDescValidate, famDescValidateAll:famDescValidateAll, ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:updateDirty, MEDC17:MEDC17, sha256hex:sha256hex, renderJob:renderJob, jobGet:jobGet,
   projAll:projAll, projSave:projSave, projOpenById:projOpenById, projDelete:projDelete, projRename:projRename,
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
@@ -7948,6 +8080,7 @@ function ecuIdentity(){
 /* مصدر واحد لاسم هوية الملف: كارت الرأس، كارت العربية، الكارت الفني، سجل الشغل والتقرير
    كلهم بياخدوا الاسم من هنا. الترتيب واحد: حاوية MEDC17 → Siemens MS43 → عائلة ME7/MEVD → مش معروف. */
 var _nmMemo={ref:null,val:null},_nmTimer=null;
+/* البصمة اللي التعريف اتعلّق عليها — مش مجرد وجوده في الذاكرة. */
 /* ===== مصدر واحد لهوية العائلة =====
    الاسم بييجي من التعريف المرخّص المعلّق (part) أو من هوية الملف نفسها — مفيش قايمة أسماء
    مكتوبة بالإيد ومفيش فرع لكل عائلة. كل الواجهات (كارت العربية، الهيدر، الكارت الفني،
@@ -7963,7 +8096,7 @@ function defName(d){
 
 function famIdentity(){
   var id={kind:'none'}; try{ id=ecuIdentity(); }catch(e){ id={kind:'none'}; }
-  var d=state.defImg||null, part='', sw='', lic='', srcName='', how='';
+  var d=defAttached(), part='', sw='', lic='', srcName='', how='';
   if(d){
     /* الاسم = المصنّع اللي التعريف معلنه (maker) + عائلة التعريف (fam) — الاتنين من فهرس التعريفات.
        مفيش بادئة مصنّع مكتوبة في الكود، ومفيش «Bosch» افتراضي: التعريف اللي مالوش maker بيطلع من غيره. */
@@ -8274,7 +8407,7 @@ function ms43AutoDefs(){
   if(state.defImg) return;                 /* XDF مستورد بياخد الأولوية */
   var b=ms43BundledFor(); if(!b) return;
   var c=b.counts||{};
-  state.defImg={key:'ms43bundled:'+b.sw,part:'MS43',sw:String(b.sw),
+  state.defStamp=state.bytes; state.defImg={key:'ms43bundled:'+b.sw,part:'MS43',sw:String(b.sw),
     label:'تعريفات MS43 مدمجة (من الكود)',verified:false,bundled:true,unnamed:true,
     src:'emdzej/ms43-wiki · data/code_refs.json · '+String(b.commit).slice(0,7)+' · MIT · '+
         (c.map||0)+' خريطة و'+(c.curve||0)+' منحنى و'+(c.axis||0)+' محور — من غير أسماء ولا مقاييس',
