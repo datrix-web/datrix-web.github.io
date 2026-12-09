@@ -293,8 +293,8 @@ body.clientmode #clientBar{display:flex!important}
       </div>
       <div id="clientWarn" style="display:none;margin-top:12px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:12px">
         <div id="clientWarnT">
-          <b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b>
-          <p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>
+          <b style="color:#d9a3a3">حالة التعريف</b>
+          <p class="note" style="margin:6px 0 0">بتتحدّد من التعريف المعلّق على الملف بعد ما يفتح.</p>
         </div>
       </div>
       <div class="note" id="clientMsg" style="margin-top:10px"></div>
@@ -895,7 +895,7 @@ body.clientmode #clientBar{display:flex!important}
         <tr><td>حساب وتصحيح كل الـchecksums (CRC32 + كل الكتل)</td><td class="ok">شغال ومتحقق منه</td></tr>
         <tr><td>تعديل جدول بعنوانه + بحث عن قيمة</td><td class="ok">شغال</td></tr>
         <tr><td>خرائط بالاسم من تعريف مفتوح (NMAX، VMAX، NLLM…)</td><td class="ok">شغال على 8D0907551M-0002 (متحقق 100%)</td></tr>
-        <tr><td>خرائط بالاسم على ملفك 4Z7907551E</td><td class="warn">مفيش تعريف مفتوح للصورة دي — العنوان اليدوي شغال</td></tr>
+        <tr><td>خرائط بالاسم على 4Z7907551E (ME7.5)</td><td class="warn">التعريف مش في الفهرس — العنوان اليدوي شغال</td></tr>
         <tr><td>OBD: أعطال + داتا لايف + VIN</td><td class="warn">الكود جاهز، محتاج كابل عندك للتأكيد</td></tr>
         <tr><td>قراءة/كتابة الفلاش على العربية</td><td class="bad">مش هنا — محتاج فلاشر</td></tr>
         <tr><td>أمان التعديل على موتور معيّن</td><td class="bad">مش من مسؤولية البرنامج — بيتأكد من الاتساق بس</td></tr>
@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.33</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b id="verCard">3.19.34</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2147,13 +2147,26 @@ function renderHome(){
   $('#valList').innerHTML=html;
   var vw=$('#valWarn');
   if(im && !im.verified){
-    vw.innerHTML='<span class="warn">التعريف اللي على الملف ده مش متحقق منه (كشف تلقائي) — راجع القيمة قبل أي فلاش.</span>';
+    /* النص من نفس مصدر الشارة: تعريف مرخّص مايتكتبش عليه «كشف تلقائي». */
+    var _vb=defBadge();
+    vw.innerHTML='<span class="warn">'+esc(_vb.txt||'التعريف مش متحقق')+' — راجع القيمة قبل أي فلاش.</span>';
     vw.style.display='';
   } else { vw.style.display='none'; vw.innerHTML=''; }
   $('#valCard').style.display=any?'':'none';
-  $('#noDefCard').style.display=any?'none':'';
+  /* الكارت ده بيتحسب من حالة التعريف الحالية، مش من نتيجة القيم السريعة:
+     ملف عليه تعريف فيه 1002 قيمة مسماة مايتكتبش عليه «مفيش تعريف» لأن الأربعة السريعة مش موجودة بأسمائها فيه. */
+  var _nd=state.defImg||null;
+  var _named=_nd?((( _nd.maps&&_nd.maps.length)||_nd.mapCount||0)):0;
+  $('#noDefCard').style.display=(any||!state.bytes)?'none':'';
   if(!any){
-    $('#noDefMsg').innerHTML='الملف اتعرف عليه ('+esc(fam)+'، '+sizeTxt(d.length)+') بس القيم المسماة مش متاحة ليه — مفيش تعريف مفتوح للصورة دي، ومش هخمّن أرقام.';
+    if(_nd&&_named>0){
+      $('#noDefMsg').innerHTML='التعريف متعلّق: <b>'+esc(defName(_nd)+' '+String(_nd.sw||''))+'</b> — <b>'+_named+'</b> قيمة مسماة. '+
+        'القيم السريعة اللي فوق (حد الـRPM، حد السرعة، السلانسيه، حرارة المروحة) مش موجودة بأسمائها في التعريف ده، فمش هعرضها فاضية — افتح «الخرائط» من فوق.';
+    }else if(_nd){
+      $('#noDefMsg').innerHTML='التعريف متعلّق: <b>'+esc(defName(_nd)+' '+String(_nd.sw||''))+'</b> — التعريف ده مفيهوش قيم مسماة (مناطق بلا أسماء)، فمفيش قيم سريعة تتعرض.';
+    }else{
+      $('#noDefMsg').innerHTML='الملف اتعرف عليه ('+esc(fam)+'، '+sizeTxt(d.length)+') بس القيم المسماة مش متاحة ليه — مفيش تعريف مفتوح للصورة دي، ومش هخمّن أرقام.';
+    }
   }
   $('#valList').querySelectorAll('input[data-hot]').forEach(function(inp){
     inp.onchange=function(){ hotEdit(parseInt(inp.dataset.hot,10),inp); };
@@ -3376,6 +3389,11 @@ function refreshIdentitySurfaces(){
   }catch(e){}
   /* بعد ما التعريف يتعلّق، حالة الحفظ ورسالتها لازم تتحدّث — وإلا تفضل رسالة «للقراءة بس» على ملف تعريفه شغّال. */
   try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){}
+  /* كارت بصمة MS43 ومقارنة التلات ملفات بيقروا حالة التعريف عند الرسم — فبيتعاد رسمهم مع التعلّق. */
+  try{ if(typeof renderMs43==='function') renderMs43(); }catch(e){}
+  try{ if(typeof cmp3Render==='function') cmp3Render(); }catch(e){}
+  /* سطر المكتبة بيتسجل بعد ما التعريف يتعلّق — قبل كده كان بيتسجل باسم «مفيش تعريف» ويفضل كده. */
+  try{ if(typeof libAddCurrent==='function'&&window.__dtx&&window.__dtx.state&&window.__dtx.state.orig) libAddCurrent(); }catch(e){}
 
 }
 try{ document.addEventListener('dtx-def-attached',function(){
@@ -3743,11 +3761,19 @@ function renderLib(){
   if(!el) return;
   if(!lib.length){ el.innerHTML='<div class="note">المكتبة فاضية — أول ملف تفتحه بيتسجل هنا لوحده.</div>'; return; }
   var h='';
+  /* صف الملف المفتوح دلوقتي بيتقري من الحالة الحالية، مش من لقطة اتخزنت وقت الحفظ */
+  var _curMd5=''; try{ if(window.__dtx&&window.__dtx.state&&window.__dtx.state.orig) _curMd5=md5hex(window.__dtx.state.orig); }catch(e){}
+  var _curBadge=''; try{ var _b=defBadge(); if(_b&&_b.txt) _curBadge='<span class="badge '+_b.cls+'">'+esc(_b.txt)+'</span>'; }catch(e){}
   lib.forEach(function(x,i){
+    var _live=!!(_curMd5&&x.md5===_curMd5);
+    var _nm=_live
+      ? ((window.__dtx.state.defImg)?(defName(window.__dtx.state.defImg)+' '+String(window.__dtx.state.defImg.sw||'')).trim():'')
+      : String(x.ecu||'');
+    var _bd=_live?_curBadge:(x.verified===false?'<span class="badge y">مش متحقق</span>':'');
     h+='<div style="border-bottom:1px solid #1e2733;padding:8px 0">'+
        '<div style="font-weight:600;overflow-wrap:anywhere">'+esc(x.name)+'</div>'+
-       '<div class="dim" style="font-size:12px">'+Math.round(x.size/1024)+' كيلو · '+esc(String(x.ecu||'').slice(0,40))+
-       (x.verified===false?' <span class="badge y">مش متحقق</span>':'')+' · '+esc(fmtDate(x.ts))+'</div>'+
+       '<div class="dim" style="font-size:12px">'+Math.round(x.size/1024)+' كيلو · '+esc(String(_nm||'—').slice(0,40))+
+       (_bd?' '+_bd:'')+' · '+esc(fmtDate(x.ts))+'</div>'+
        '<div class="dim" style="font-size:11px;direction:ltr;text-align:right">'+esc(String(x.md5||'').slice(0,12))+'…</div>'+
        (x.notes?('<div class="note" style="font-size:12px;margin-top:4px">ملاحظة: '+esc(x.notes)+'</div>'):'')+
        '<div class="row" style="margin-top:6px;gap:6px">'+
@@ -3903,7 +3929,9 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.33';
+var APP_VERSION='3.19.34';
+/* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
+try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -6335,7 +6363,9 @@ function libAddCurrent(){
   all.forEach(function(x){ if(x.md5===md5) old=x; });
   var lib=all.filter(function(x){ return x.md5!==md5; });
   var rec={name:state.name,md5:md5,size:state.orig.length,ts:Date.now(),
-    ecu:(state.defImg?state.defImg.label:'مفيش تعريف'),
+    /* الاسم من بيانات التعريف نفسها، وفاضي لو مفيش تعريف — الشاشة بتحط «—» بنفسها.
+       قبل كده كانت بتتخزّن جملة «مفيش تعريف» وقت الحفظ، وده كان بيسجّل حالة قديمة (قبل ما التعريف يتعلّق). */
+    ecu:(state.defImg?(defName(state.defImg)+' '+String(state.defImg.sw||'')).trim():''),
     verified:!!(state.defImg&&state.defImg.verified),
     notes:(old&&old.notes)||'', b64:(old&&old.b64)||null};
   if(!rec.b64){ try{ rec.b64=b64(state.orig); }catch(e){} }
@@ -6595,12 +6625,25 @@ function clientMode(on){
       w.style.display=on?'block':'none';
       var wt=$('#clientWarnT');
       if(on&&wt){
-        var mode=st.defImg?'unv':'none';
+        /* الحالة من بيانات التعريف نفسها، مش من «verified» بس:
+           مفيش تعريف · باك يدوي · تعريف مرخّص (بالنسخة والمقاس) · تعريف مستورد (XDF/A2L) · كشف تلقائي/رقم قطعة بس.
+           قبل كده أي تعريف مش «verified» كان بيتكتب عليه «كشف تلقائي»، وده كان غلط على تعريف مرخّص. */
+        var _di=st.defImg||null, _dk=String((_di&&_di.key)||'');
+        /* «مستورد» يعني المستخدم استورد ملف XDF/A2L بنفسه (المفتاح بيبدأ بـxdf:/a2l:) —
+           مش أي تعريف عنده بيانات XDF مدمجة. رقم قطعة بس/كشف تلقائي ليهم كلامهم. */
+        var mode=(!_di?'none':(_di.manual?'manual':((_di.lic||_di.ms4x)?'lic':((_dk.indexOf('xdf:')===0||_dk.indexOf('a2l:')===0)?'imported':'unv'))));
         if(wt.dataset.mode!==mode){
           wt.dataset.mode=mode;
-          wt.innerHTML = st.defImg
-            ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
-            : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش تعريف مفتوح للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>';
+          var _bb=''; try{ _bb=(_di?defBadge().txt:''); }catch(e){ _bb=''; }
+          wt.innerHTML = (mode==='lic')
+            ? '<b style="color:#d9a3a3">'+esc(_bb||'تعريف مرخّص')+'</b><p class="note" style="margin:6px 0 0">القيم المسماة بتظهر بأسمائها من التعريف، ومكان الخلية من التعريف نفسه. راجع القيمة قبل أي فلاش، وأي ملف ناتج للمراجعة على البنش بس.</p>'
+            : (mode==='manual'
+              ? '<b style="color:#d9a3a3">'+esc(_bb||'باك اختارته إنت')+'</b><p class="note" style="margin:6px 0 0">الباك ده اختارته إنت من رقم السوفتوير بتاعك، مش مطابقة تلقائية. راجع القيمة قبل أي فلاش، وأي ملف ناتج للمراجعة على البنش بس.</p>'
+              : (mode==='imported'
+                ? '<b style="color:#d9a3a3">'+esc(_bb||'تعريف مستورد')+'</b><p class="note" style="margin:6px 0 0">التعريف ده مستورد من ملف XDF/A2L، ومش متحقق من بصمة الملف — العناوين جاية من الملف المستورد. راجع القيمة قبل أي فلاش، وأي ملف ناتج للمراجعة على البنش بس.</p>'
+                : (mode==='unv'
+                  ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
+                  : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش تعريف مفتوح للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>')));
         }
       }
     }
@@ -8162,7 +8205,11 @@ function renderMs43(){
   /* ثلاث حالات: اللي اتحقق · اللي فشل · اللي مش بنعرفه */
   var s1='اتحقق: <b>'+chk.length+'</b> فحص — '+chk.map(function(c){return esc(c.name);}).join(' · ');
   var s2=bad.length?('<br><span class="bad">فشل: '+bad.map(function(c){return esc(c.name)+' @0x'+hex(c.at,5).toUpperCase()+' (المخزون 0x'+hex(c.stored,c.kind==='add32'?8:4).toUpperCase()+' والمحسوب 0x'+hex(c.computed,c.kind==='add32'?8:4).toUpperCase()+')';}).join(' · ')+'</span>'):'<br><span class="ok">مفيش فحص فاشل</span>';
-  var s3='<br><span class="warn">اللي مش بنعرفه:</span> مفيش تعريفات خرائط MS43 عندنا — القراءة والتعديل اليدوي بس، والتصحيح للبصمات لوحدها. '+
+  /* السطر ده كان مكتوب بإيد «مفيش تعريفات خرائط MS43 عندنا» — بقى محسوب من التعريف المعلّق نفسه. */
+  var _bd3=''; try{ _bd3=(state.defImg?defBadge().txt:''); }catch(e){ _bd3=''; }
+  var s3='<br><span class="warn">اللي مش بنعرفه:</span> '+(_bd3
+    ? ('دقة تعريف الخرائط — '+esc(_bd3)+' · '+((state.defImg&&state.defImg.maps)?state.defImg.maps.length:0)+' خريطة مسمّاة. ')
+    : 'مفيش تعريفات خرائط MS43 عندنا — القراءة والتعديل اليدوي بس، والتصحيح للبصمات لوحدها. ')+
     (id.calOnly?('وملف 64 كيلو بيغطي المعايرة بس؛ '+(unk.length?'وSW ده مش عندنا جدول نطاقاته فالمعايرة الإضافية مش معروفة — مش بنخمّن.':'نطاقات المعايرة الإضافية من جدول '+esc(id.sw)+'.')):'')+
     (id.calOnly?'':' الصورة الكاملة بتتغطى بالست فحوص.')+
     ' واتساق البصمة ≠ إن الملف آمن على العربية.';
