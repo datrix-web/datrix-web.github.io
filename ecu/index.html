@@ -80,7 +80,7 @@ table.map td.hit{box-shadow:inset 0 0 0 2px #d29922}
 table.map td.hit.sel{box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #d29922}
 .tunebar{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;z-index:5}
 table#tuneList td,table#tuneList th{padding:6px 8px}
-/* أسماء الخرايط الطويلة: سطرين وبعدها قص من الآخر — مش سحب الجدول أفقيًا.
+/* أسماء الخرائط الطويلة: سطرين وبعدها قص من الآخر — مش سحب الجدول أفقيًا.
    الاسم الكامل في title (ضغطة طويلة) وفي سطر «المختارة» لما تختار الخريطة. */
 table#tuneList,table#defList{table-layout:fixed;width:100%}
 #tuneListWrap,#defListWrap{overflow-x:hidden}
@@ -88,8 +88,9 @@ table#tuneList th:nth-child(2),table#tuneList td:nth-child(2){width:76px;white-s
 table#tuneList th:nth-child(3),table#tuneList td:nth-child(3){width:50px;white-space:nowrap}
 table#defList th:nth-child(3),table#defList td:nth-child(3),
 table#defList th:nth-child(4),table#defList td:nth-child(4){width:50px;white-space:nowrap}
-.mname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;overflow-wrap:anywhere}
+.mname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:anywhere;text-overflow:ellipsis}
 table#tuneList td,table#defList td{overflow:hidden}
+.numltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .credrow{margin-top:9px;padding-top:9px;border-top:1px solid #1b2430}
 .credrow summary{cursor:pointer;color:#8b949e}
 .credtext{white-space:pre-wrap;direction:ltr;text-align:left;font-size:10px;line-height:1.5;max-height:200px;overflow:auto;background:#0d1117;border:1px solid #223;border-radius:6px;padding:8px;margin:6px 0 0}
@@ -224,7 +225,7 @@ body.clientmode #clientBar{display:flex!important}
       <div id="clientWarn" style="display:none;margin-top:12px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:12px">
         <div id="clientWarnT">
           <b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b>
-          <p class="note" style="margin:6px 0 0">تعريف الخرايط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>
+          <p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>
         </div>
       </div>
       <div class="note" id="clientMsg" style="margin-top:10px"></div>
@@ -400,7 +401,7 @@ body.clientmode #clientBar{display:flex!important}
 
   <section class="pane" id="p-explain">
     <div class="card" id="torqueCard">
-      <h2>تقدير العزم من الخرايط</h2>
+      <h2>تقدير العزم من الخرائط</h2>
       <div class="row"><button class="btn" id="btnTorque">احسب التقدير</button></div>
       <div id="torqueBody" style="margin-top:8px"></div>
     </div>
@@ -533,7 +534,7 @@ body.clientmode #clientBar{display:flex!important}
         <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="allowUnknown"> اسمح بتعديل وحفظ ملف مش متعرّف عليه (مسؤوليتك)</label>
       </div>
       <div id="unkWarn" style="display:none;margin-top:10px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:10px 12px">
-        <b style="color:#ff9b9b">تحذير — تعريف الخرايط مش متحقق</b>
+        <b style="color:#ff9b9b">تحذير — تعريف الخرائط مش متحقق</b>
         <p class="note" style="margin:6px 0 0">التعريف اللي على الملف ده «كشف تلقائي»، يعني <b>مكان الخلية (العنوان) نفسه ممكن يكون غلط</b> — يعني ممكن تقرا أو تكتب بايت مش بتاع الخريطة أصلاً. أي ملف تنتجه من هنا <b>للمراجعة على البنش بس</b>، ومتحمّلوش على عربية قبل ما حد يراجعه.</p>
       </div>
     </div>
@@ -552,7 +553,7 @@ body.clientmode #clientBar{display:flex!important}
         <button class="btn pri" id="certBtn">اطبع الشهادة</button>
         <button class="btn" id="certDlBtn">نزّل الشهادة</button>
       </div>
-      <p class="note" style="margin:6px 0 0">صفحة واحدة للملف المفتوح: اسمه وحجمه وsha256، العائلة والنسخة، حكم مكتبة البصمات وفئته، كل فحص بصمة بالخانة المخزّنة والمحسوبة، مصدر تعريف الخرايط وعدده، التعديلات، وسطر صريح باللي الشهادة مش بتقوله.</p>
+      <p class="note" style="margin:6px 0 0">صفحة واحدة للملف المفتوح: اسمه وحجمه وsha256، العائلة والنسخة، حكم مكتبة البصمات وفئته، كل فحص بصمة بالخانة المخزّنة والمحسوبة، مصدر تعريف الخرائط وعدده، التعديلات، وسطر صريح باللي الشهادة مش بتقوله.</p>
       <div class="note" id="certOut" style="margin-top:6px"></div>
     </div>
     <div class="card advonly" id="cmpCard">
@@ -581,7 +582,7 @@ body.clientmode #clientBar{display:flex!important}
         <label class="file" style="background:#30363d">التاني<input type="file" id="cmp3b" accept=".bin,.ori,.hex,.BIN"></label>
         <label class="file" style="background:#30363d">التالت<input type="file" id="cmp3c" accept=".bin,.ori,.hex,.BIN"></label>
       </div>
-      <div class="note" style="margin-top:6px">بيشتغل مع أي ملف، وبيرتّب الخرايط اللي فيها اختلاف. الخلايا المتغيّرة بتتلوّن.</div>
+      <div class="note" style="margin-top:6px">بيشتغل مع أي ملف، وبيرتّب الخرائط اللي فيها اختلاف. الخلايا المتغيّرة بتتلوّن.</div>
       <div id="cmp3Out" style="margin-top:10px"></div>
     </div>
     <div class="card advonly" id="diffCard" style="display:none">
@@ -632,7 +633,7 @@ body.clientmode #clientBar{display:flex!important}
       <pre class="log" id="saveLog"></pre>
     </div>
     <div class="card" id="defCard">
-      <h2>الخرايط بالاسم</h2>
+      <h2>الخرائط بالاسم</h2>
       <div id="defState" class="note">افتح ملف الأول.</div>
       <div class="row" id="defTools" style="display:none;margin-top:10px">
         <input id="defSearch" placeholder="دوّر بالاسم أو الوصف: NMAX، idle، speed…" style="min-width:240px">
@@ -790,7 +791,7 @@ body.clientmode #clientBar{display:flex!important}
       <h2>محتاج إيه بالظبط — كابل إيه ومين بيعمل إيه</h2>
       <table>
         <tr><th>الشغلانة</th><th>المطلوب</th><th>مين بيعملها</th></tr>
-        <tr><td>تعديل الخرايط وتصحيح الـchecksum</td><td>مفيش كابل — ملف .bin على الكمبيوتر</td><td class="ok">البرنامج ده</td></tr>
+        <tr><td>تعديل الخرائط وتصحيح الـchecksum</td><td>مفيش كابل — ملف .bin على الكمبيوتر</td><td class="ok">البرنامج ده</td></tr>
         <tr><td>تشخيص: أعطال، داتا لايف، VIN</td><td>كابل ELM327 (USB أو Bluetooth) + كروم/إيدج</td><td class="ok">البرنامج ده (تاب OBD)</td></tr>
         <tr><td>قراءة الفلاش من العربية</td><td>كابل KKL 409.1 (VAG-COM) — VAG ME7</td><td class="warn">NefMoto Flasher — مش البرنامج ده</td></tr>
         <tr><td>كتابة الفلاش للعربية</td><td>نفس كابل الـKKL (أو OpenPort مع PCMflash)</td><td class="warn">نفس الفلاشر — مش البرنامج ده</td></tr>
@@ -809,8 +810,8 @@ body.clientmode #clientBar{display:flex!important}
         <tr><td>فتح ملف ME7.1 / ME7.5 (512KB أو 1MB)</td><td class="ok">شغال ومتحقق منه على الملفين</td></tr>
         <tr><td>حساب وتصحيح كل الـchecksums (CRC32 + كل الكتل)</td><td class="ok">شغال ومتحقق منه</td></tr>
         <tr><td>تعديل جدول بعنوانه + بحث عن قيمة</td><td class="ok">شغال</td></tr>
-        <tr><td>خرايط بالاسم من تعريف مفتوح (NMAX، VMAX، NLLM…)</td><td class="ok">شغال على 8D0907551M-0002 (متحقق 100%)</td></tr>
-        <tr><td>خرايط بالاسم على ملفك 4Z7907551E</td><td class="warn">مفيش تعريف مفتوح للصورة دي — العنوان اليدوي شغال</td></tr>
+        <tr><td>خرائط بالاسم من تعريف مفتوح (NMAX، VMAX، NLLM…)</td><td class="ok">شغال على 8D0907551M-0002 (متحقق 100%)</td></tr>
+        <tr><td>خرائط بالاسم على ملفك 4Z7907551E</td><td class="warn">مفيش تعريف مفتوح للصورة دي — العنوان اليدوي شغال</td></tr>
         <tr><td>OBD: أعطال + داتا لايف + VIN</td><td class="warn">الكود جاهز، محتاج كابل عندك للتأكيد</td></tr>
         <tr><td>قراءة/كتابة الفلاش على العربية</td><td class="bad">مش هنا — محتاج فلاشر</td></tr>
         <tr><td>أمان التعديل على موتور معيّن</td><td class="bad">مش من مسؤولية البرنامج — بيتأكد من الاتساق بس</td></tr>
@@ -828,13 +829,13 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.16.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.16.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
     <div class="card">
       <h2>حدود الأداة</h2>
-      <p class="note">مفيش طفي لـDPF أو EGR أو AdBlue، ومفيش إلغاء IMMO. اللي موجود: تعديل الخرايط والقيم، وحساب الـchecksum، وتشخيص OBD. أي تعديل بيتم على مسؤوليتك — احتفظ دايماً بالملف الأصلي، والبرنامج مش بيمسحه أبداً.</p>
+      <p class="note">مفيش طفي لـDPF أو EGR أو AdBlue، ومفيش إلغاء IMMO. اللي موجود: تعديل الخرائط والقيم، وحساب الـchecksum، وتشخيص OBD. أي تعديل بيتم على مسؤوليتك — احتفظ دايماً بالملف الأصلي، والبرنامج مش بيمسحه أبداً.</p>
     </div>
   </section>
 </main>
@@ -2043,8 +2044,8 @@ function xdfApply(text,name){
   var r;
   try{ r=xdfImport(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
   if(r.err){ if($('#xdfStatus')) $('#xdfStatus').textContent=r.err; return r; }
-  if(!r.maps.length && r.oor){ var msg='مفيش خرايط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'; if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
-  if(!r.maps.length){ var m2='مفيش خرايط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):''); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
+  if(!r.maps.length && r.oor){ var msg='مفيش خرائط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'; if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
+  if(!r.maps.length){ var m2='مفيش خرائط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):''); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
   state.defNotes=(r.notes||[]).slice(0,5000);
   state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
                 src:'تعريف XDF مستورد: '+name,maps:r.maps};
@@ -2151,7 +2152,7 @@ var defCur=[];
 renderSup();
 
 function renderSup(){
-  var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرايط</th><th>الحالة</th></tr>';
+  var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>الحالة</th></tr>';
   DEFS.forEach(function(im){
     h+='<tr><td class="mono">'+esc(im.part+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+im.maps.length+'</td><td>'+
        (im.verified?'<span class="badge g">متحقق 100%</span>':'<span class="badge y">كشف تلقائي</span>')+'</td></tr>';
@@ -2261,7 +2262,7 @@ function defAttached(){ return state.defImg||null; }   /* مصدر واحد: ا�
 /* مصدر واحد لاسم التعريف: الكارت وسطر الخريطة بياخدوا نفس الاسم من هنا */
 /* مرشح الشكل: بيدوّر على بنية جداول في ملف مفيش له تعريف.
    المرشح مش خريطة: مفيش اسم ولا مقياس، وبيتعرض في جدول خام لوحده —
-   مبيدخلش state.defImg ولا قائمة الخرايط، فمفيش أي طريق يصدّره كخريطة. */
+   مبيدخلش state.defImg ولا قائمة الخرائط، فمفيش أي طريق يصدّره كخريطة. */
 var SHAPEC=null;
 function shapeRun(){
   if(!state.bytes) return;
@@ -2273,7 +2274,7 @@ function shapeRun(){
   var h='<tr><th>مرشح — العنوان والحجم والدليل اللي اتقاس</th></tr>';
   SHAPEC.slice(0,300).forEach(function(c,k){
     h+='<tr class="shaperow" data-k="'+k+'"><td><span class="mono">0x'+hex(c.addr,5).toUpperCase()+'</span> · '+
-       c.rows+'×'+c.cols+' · '+c.bits+' بت '+(c.bits===8?'':(c.le?'LE':'BE'))+
+       '<span class="numltr">'+c.rows+'×'+c.cols+'</span>'+' · '+c.bits+' بت '+(c.bits===8?'':(c.le?'LE':'BE'))+
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
        'خطوة الصفوف '+c.rowAxisStep+' · خطوة الأعمدة '+c.colAxisStep+' · مدى الخلايا <span dir="ltr">'+c.dataMin+'–'+c.dataMax+'</span>'+
        ' · نعومة/خطوة '+c.smoothVsStep+'</div></td></tr>';
@@ -2299,7 +2300,7 @@ function shapePreview(k){
     }
     h+='</tr>';
   }
-  $('#shapePrevHead').innerHTML='<b>معاينة خام — مش خريطة.</b> 0x'+hex(c.addr,5).toUpperCase()+' · '+c.rows+'×'+c.cols+
+  $('#shapePrevHead').innerHTML='<b>معاينة خام — مش خريطة.</b> 0x'+hex(c.addr,5).toUpperCase()+' · <span class="numltr">'+c.rows+'×'+c.cols+'</span>'+
     ' · '+c.bits+' بت '+(c.bits===8?'(بايت)':(c.le?'little-endian':'big-endian'))+' · محور الصفوف عند 0x'+hex(c.rowAxisAddr,5).toUpperCase()+
     ' (خطوة '+c.rowAxisStep+') · محور الأعمدة عند 0x'+hex(c.colAxisAddr,5).toUpperCase()+' (خطوة '+c.colAxisStep+') · '+
     'مدى الخلايا <span dir="ltr">'+c.dataMin+'–'+c.dataMax+'</span> · نعومة/خطوة '+c.smoothVsStep+
@@ -2345,8 +2346,8 @@ function renderDefs(){
   st.innerHTML=head+' · '+
     (function(){var bd=defBadge();return '<span class="badge '+bd.cls+'">'+esc(bd.txt)+'</span>';})()+
     (im.verified?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('تعريف مرخّص مش متحقق بالبصمة — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
-    (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرايط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
-    (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرايط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
+    (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرائط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
+    (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرائط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
     ((im.bundled&&typeof MS4XDEF!=='undefined'&&MS4XDEF.state==='error')?'<br><span class="warn">مكتبة التعريفات المرخّصة مش متحمّلة — اللي بتشوفه من تعريف MIT المدمج.</span>':'')+
     verifyHtml();
   tw.style.display=''; lw.style.display=''; nd.style.display='none';
@@ -2402,7 +2403,7 @@ function renderDefList(){
   for(var k=0;k<lim;k++){
     var m2=rows[k];
     html+='<tr class="defrow" data-k="'+k+'"><td class="mono"><span class="mname" title="'+esc(m2.id)+'">'+esc(m2.id)+'</span></td><td>'+esc(m2.desc)+
-          '</td><td class="dim">'+m2.rows+'×'+m2.cols+'</td><td class="dim">'+esc(m2.units||'-')+'</td></tr>';
+          '</td><td class="dim"><span class="numltr">'+m2.rows+'×'+m2.cols+'</span></td><td class="dim">'+esc(m2.units||'-')+'</td></tr>';
   }
   if(!rows.length) html+='<tr><td colspan="4" class="dim">مفيش نتيجة للبحث ده</td></tr>';
   var g=$('#defList'); g.innerHTML=html;
@@ -2726,7 +2727,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.16.0';
+var APP_VERSION='3.16.1';
 var DTX_LIB_COUNTS={"n":7256,"c1":3865,"c2":24,"c3":3367};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3191,7 +3192,7 @@ function renderTuneQuick(){
 function renderTuneList(){
   var el=$('#tuneList'); if(!el) return;
   renderTuneGroups();
-  if(!state.defImg){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرايط بالاسم'; return; }
+  if(!state.defImg){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرائط بالاسم'; return; }
   renderTuneQuick();
   var q=($('#tuneSearch').value||'').trim().toLowerCase(), rows=[];
   tuneListRows().forEach(function(m){
@@ -3208,7 +3209,7 @@ function renderTuneList(){
     if(sa!==sb) return sa-sb;
     return a.id<b.id?-1:(a.id>b.id?1:0);
   });
-  /* تعريف XDF مستورد: الخرايط بتفتح قابلة للتعديل (mapReadOnly بيستثنيها)،
+  /* تعريف XDF مستورد: الخرائط بتفتح قابلة للتعديل (mapReadOnly بيستثنيها)،
      فالسطر مايقولش «للعرض بس» — الكلام ده كان بيقول حاجة والزرار بيعمل عكسها. */
   var xdImp=!!(state.defImg&&state.defImg.xdf);
   /* السطر بيسمّي المصدر الحقيقي: مكتبة ms4x المرخّصة، ولا ملف الـXDF المستورد باسمه.
@@ -3231,7 +3232,7 @@ function renderTuneList(){
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
        esc(e2.known?e2.what:(srcTag||'مش معروف في التعريف'))+'</div>'+
        (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
-       hex(m.addr,5).toUpperCase()+'</td><td class="dim">'+m.rows+'×'+m.cols+'</td></tr>';
+       hex(m.addr,5).toUpperCase()+'</td><td class="dim"><span class="numltr">'+m.rows+'×'+m.cols+'</span></td></tr>';
   });
   el.innerHTML=h;
   el.querySelectorAll('tr.tunerow').forEach(function(tr){
@@ -3275,7 +3276,7 @@ function diffKey(){ try{ return JSON.stringify(diffRanges()); }catch(e){ return 
 function renderTuneBar(){
   var el=$('#tuneCells'); if(!el||!state.bytes||!state.orig) return;
   var c=changedCells();
-  /* تصحيح بصمة بس (من غير أي تعديل خرايط) بيغيّر بايتات ومش بيغيّر ولا خلية.
+  /* تصحيح بصمة بس (من غير أي تعديل خرائط) بيغيّر بايتات ومش بيغيّر ولا خلية.
      قبل كده كان بيقول «0 خلية متغيّرة» — رقم صح بس بيوهم إن مفيش حاجة حصلت. */
   if(!c.bytes){ el.textContent='مفيش تعديل'; }
   else if(c.cells){ el.textContent=c.cells+' خلية متغيّرة'; }
@@ -4529,7 +4530,7 @@ function runChecks(){
   }
   out.push({t:'الملف',s:'ok',d:state.name+' · '+sizeTxt(state.bytes.length)});
   var im=state.defImg;
-  out.push({t:'تعريف الخرايط',s:im?(defBadge().cls==='g'?'ok':(defBadge().cls==='y'?'warn':'bad')):'bad',
+  out.push({t:'تعريف الخرائط',s:im?(defBadge().cls==='g'?'ok':(defBadge().cls==='y'?'warn':'bad')):'bad',
     d:im?(im.label+' — '+defBadge().txt+(im.verified?'':': مكان الخلية ممكن يكون غلط، والملف للمراجعة على البنش بس')):'مفيش تعريف للملف ده — للقراءة بس'});
   var v=null;
   try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ v=null; }
@@ -4550,11 +4551,11 @@ function runChecks(){
   var ax=axisProblems();
   var axIds=ax.map(function(a){return a.id;});
   var axMine=ax.filter(function(a){return mapTouched(a.m);}).map(function(a){return a.id;});
-  if(axMine.length) out.push({t:'محاور الخرايط متزايدة',s:'bad',
+  if(axMine.length) out.push({t:'محاور الخرائط متزايدة',s:'bad',
     d:'الخريطة اللي اتعدلت محورها مش متزايد: '+axMine.slice(0,4).join('، ')});
-  else if(axIds.length) out.push({t:'محاور الخرايط متزايدة',s:'ok',
+  else if(axIds.length) out.push({t:'محاور الخرائط متزايدة',s:'ok',
     d:'في الملف الأصلي '+axIds.length+' محور مش متزايد بطبيعته (مش من تعديلنا) — ملمسناهوش'});
-  else out.push({t:'محاور الخرايط متزايدة',s:'ok',d:'كل المحاور منتظمة'});
+  else out.push({t:'محاور الخرائط متزايدة',s:'ok',d:'كل المحاور منتظمة'});
   var invE=invEdits();
   if(invE.length) out.push({t:'تعديلات على خرائط بتعريف معكوس',s:'warn',
     d:'عدّلت '+invE.length+' خريطة معكوسة: '+invE.slice(0,3).join('، ')+' — دي أرقام خام مش درجة/وحدة، ومحتاجة مراجعة على البنش.'});
@@ -4685,7 +4686,7 @@ function clientReportHtml(){
   h+='<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>';
   h+='<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>';
   h+='<tr><th>نوع الكومبيوتر</th><td>'+esc((id.family&&id.family!=='unknown')?('Bosch '+id.family):'غير معروف')+'</td></tr>';
-  h+= im?('<tr><th>تعريف الخرايط</th><td>'+esc(im.label)+' — '+esc(defBadge().txt)+'</td></tr>'):'';
+  h+= im?('<tr><th>تعريف الخرائط</th><td>'+esc(im.label)+' — '+esc(defBadge().txt)+'</td></tr>'):'';
   h+='</table>';
   h+='<h2>إيه اللي اتغيّر</h2>';
   if(!cm.length){ h+='<p class="box">الملف زي ما هو — مفيش تعديلات محفوظة.</p>'; }
@@ -4753,7 +4754,7 @@ $('#btnReportTech').onclick=function(){
 /* ================= مصطلحات ================= */
 var GLOSS=[
  ['checksum','بصمة التحقق — رقم بيتأكد إن الملف سليم ومحسوب صح'],
- ['Tuning','الضبط — تعديل خرايط الموتور'],
+ ['Tuning','الضبط — تعديل خرائط الموتور'],
  ['OBD','قراية بيانات العربية والأعطال من الكومبيوتر'],
  ['DTC','كود العطل اللي العربية بتخزّنه'],
  ['PID','معرّف القياس اللي بيتقرا من العربية'],
@@ -4765,7 +4766,7 @@ var GLOSS=[
  ['bin','ملف الكومبيوتر الخام'],
  ['Flash','تحميل الملف على العربية'],
  ['البنش','تجربة الملف على البنش بره العربية'],
- ['LDRXN وأمثالها','أسماء خرايط من تعريف Bosch — شرحها في تاب «شرح»']
+ ['LDRXN وأمثالها','أسماء خرائط من تعريف Bosch — شرحها في تاب «شرح»']
 ];
 function renderGloss(){
   var el=$('#glossBody'); if(!el) return;
@@ -4869,7 +4870,7 @@ function cmp3Render(){
   h+='</div>';
   var im=state.defImg;
   if(!im){
-    out.innerHTML=h+'<div class="note">مفيش تعريف خرايط للملف المفتوح، فالمقارنة بالبايت بس. افتح ملف من عيلة متحققة الأول لو عايز المقارنة بالخرايط.</div>';
+    out.innerHTML=h+'<div class="note">مفيش تعريف خرائط للملف المفتوح، فالمقارنة بالبايت بس. افتح ملف من عيلة متحققة الأول لو عايز المقارنة بالخرائط.</div>';
     return;
   }
   var rows=[], seen={};
@@ -4889,7 +4890,7 @@ function cmp3Render(){
     if(c2||c3) rows.push({m:m,c2:c2,c3:c3});
   });
   rows.sort(function(a,b){ return (b.c2+b.c3)-(a.c2+a.c3); });
-  h+='<div class="note" style="margin-bottom:6px">الخرايط اللي فيها اختلاف: <b>'+rows.length+'</b>'+(rows.length?' — دوس «اعرض» تشوف الخلايا المتغيّرة ملوّنة.':'')+'</div>';
+  h+='<div class="note" style="margin-bottom:6px">الخرائط اللي فيها اختلاف: <b>'+rows.length+'</b>'+(rows.length?' — دوس «اعرض» تشوف الخلايا المتغيّرة ملوّنة.':'')+'</div>';
   if(rows.length){
     h+='<div class="mapwrap" style="max-height:340px"><table><tr><th>الخريطة</th><th>بتتحكم في إيه</th><th>التاني</th><th>التالت</th><th></th></tr>';
     rows.forEach(function(r,i){
@@ -4936,7 +4937,7 @@ function cmp3Grid(m){
   el.onchange=function(){ cmp3Read(idx,this); };
 });
 
-/* ================= تقدير العزم من الخرايط ================= */
+/* ================= تقدير العزم من الخرائط ================= */
 function _interp1(xs, ys, x){
   if(!xs||!ys||!xs.length) return null;
   if(x<=xs[0]) return ys[0];
@@ -5016,12 +5017,12 @@ function renderTorque(){
   var im=state.defImg;
   if(!state.bytes){ el.innerHTML='<div class="note">افتح ملف الأول.</div>'; return; }
   if(!im||!im.verified){
-    el.innerHTML='<div class="note">العزم مش متاح — تعريف الخرايط على الملف ده مش متحقق، ومش هطلع رقم تقديري من خريطة مش متحقق منها.</div>';
+    el.innerHTML='<div class="note">العزم مش متاح — تعريف الخرائط على الملف ده مش متحقق، ومش هطلع رقم تقديري من خريطة مش متحقق منها.</div>';
     return;
   }
   var rows=torqueRows();
-  if(!rows){ el.innerHTML='<div class="note">العزم مش متاح — خرايط العزم (KFMIOP/MDNORM) أو أقصى حمل (LDRXN) مش موجودة في تعريف الملف ده.</div>'; return; }
-  var h='<div class="note" style="margin-bottom:6px">أرقام تقديرية من خرايط المصنع — <b>تقدير</b>، مش قياس. محسوبة على منحنى أقصى حمل مسموح (LDRXN) مع خريطة العزم (KFMIOP)، وبتتقارن قبل/بعد التعديل.</div>';
+  if(!rows){ el.innerHTML='<div class="note">العزم مش متاح — خرائط العزم (KFMIOP/MDNORM) أو أقصى حمل (LDRXN) مش موجودة في تعريف الملف ده.</div>'; return; }
+  var h='<div class="note" style="margin-bottom:6px">أرقام تقديرية من خرائط المصنع — <b>تقدير</b>، مش قياس. محسوبة على منحنى أقصى حمل مسموح (LDRXN) مع خريطة العزم (KFMIOP)، وبتتقارن قبل/بعد التعديل.</div>';
   h+='<div class="mapwrap" style="max-height:320px"><table><tr><th>اللفة</th><th>عزم قبل (تقدير)</th><th>عزم بعد (تقدير)</th><th>الفرق</th></tr>';
   rows.forEach(function(x){
     var d=(x.tb!==null&&x.ta!==null)?(x.ta-x.tb):null;
@@ -5030,7 +5031,7 @@ function renderTorque(){
        '</td><td class="mono">'+(d===null?'-':((d>0?'+':'')+d.toFixed(0)))+'</td></tr>';
   });
   h+='</table></div>';
-  h+='<div class="note" style="margin-top:8px">القدرة بالحصان: <b>مش متاح</b> — مفيش طريقة متحققة تحوّل الخرايط لقدرة على العجلات، ومش هحط رقم تقديري هنا.</div>';
+  h+='<div class="note" style="margin-top:8px">القدرة بالحصان: <b>مش متاح</b> — مفيش طريقة متحققة تحوّل الخرائط لقدرة على العجلات، ومش هحط رقم تقديري هنا.</div>';
   h+='<div class="note">المصنع: <b>250 حصان عند 5800 لفة / 350 نيوتن متر من 1800 لـ4500 لفة</b> — '+
      'من ورقة البيانات الفنية الرسمية لـAudi A6 2.7 T quattro (يوليو 2001): '+
      '<span style="direction:ltr;display:inline-block;font-size:11px;overflow-wrap:anywhere">https://press.audi.co.uk/assets/documents/original/17211-AudiUK00001915A627TquattroTechnical.pdf</span>'+
@@ -5087,7 +5088,7 @@ function clientMode(on){
         if(wt.dataset.mode!==mode){
           wt.dataset.mode=mode;
           wt.innerHTML = st.defImg
-            ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرايط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
+            ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
             : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش تعريف مفتوح للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>';
         }
       }
@@ -5597,7 +5598,7 @@ function me7FamEvidence(){
   return null;
 }
 /* دليل العائلة من الملف نفسه: لو المحرّك عرف العائلة والعائلة في الـallowlist، الدليل موجود
-   حتى لو مفيش تعريف خرايط متحمّل. */
+   حتى لو مفيش تعريف خرائط متحمّل. */
 function famClaimFromFile(){
   try{
     if(!state.bytes) return null;
@@ -5702,7 +5703,7 @@ function renderMedc(){
     /* مفيش حاوية MEDC17، بس ممكن التوكن يقول لنا العائلة — بنعرضها قراءة فقط */
     var tl=famTokenLine();
     /* بنعرض السطر لو هو المعلومة الوحيدة اللي عندنا عن الملف: عائلة معروفة، تعارض،
-       أو «مفيش علامة عائلة» لملف مفيهوش تعريف خرايط. ملف متعرّف عليه بتعريف مش محتاج السطر ده. */
+       أو «مفيش علامة عائلة» لملف مفيهوش تعريف خرائط. ملف متعرّف عليه بتعريف مش محتاج السطر ده. */
     if(tl && (!state.defImg || /عائلة معروفة|أكتر من عائلة/.test(tl))){
       card.style.display='';
       card.innerHTML='<div><b>تعريف الملف</b><div class="dim" style="font-size:12px;margin-top:2px">'+fmtMB(state.bytes.length)+' · مفيش حاوية MEDC17 في الملف</div>'+tl+'</div>';
@@ -6605,8 +6606,8 @@ function certData(){
   if(id.fam==='مش معروف') unk.push('العائلة والنسخة — مفيش بصمة عائلة على الملف');
   if(ck.ok===null) unk.push('البصمة — مفيش طريقة تحقق معروفة لهذا الملف');
   if(lv.s!=='yes') unk.push('مطابقة المكتبة — '+(lv.txt||'مش متحقق'));
-  if(!state.defImg) unk.push('تعريف الخرايط — مفيش تعريف، فالخرايط مش معروفة');
-  else if(defTxt&&defTxt.indexOf('متحقق 100%')<0) unk.push('دقة تعريف الخرايط — '+defTxt);
+  if(!state.defImg) unk.push('تعريف الخرائط — مفيش تعريف، فالخرائط مش معروفة');
+  else if(defTxt&&defTxt.indexOf('متحقق 100%')<0) unk.push('دقة تعريف الخرائط — '+defTxt);
   return {name:state.name||'ecu.bin', size:d.length, sha:sha, shaOrig:shaOrig, diff:diff, edits:(state.undo||[]).length,
           fam:id.fam, sw:id.sw, how:id.how, lib:lv.txt, libS:lv.s, ck:ck.txt, ckOk:ck.ok, rows:rows,
           defSrc:defSrc, defBadge:defTxt, mapN:mapN, unk:unk};
@@ -6640,15 +6641,15 @@ function certHtml(){
     });
     H.push('</table>');
   }
-  H.push('<h2>تعريف الخرايط</h2><table><tr><th style="width:26%">المصدر</th><td>'+e(c.defSrc)+(c.defBadge?(' · '+e(c.defBadge)):'')+'</td></tr>');
-  H.push('<tr><th>عدد الخرايط/المناطق</th><td class="mono">'+(c.mapN||0)+'</td></tr></table>');
+  H.push('<h2>تعريف الخرائط</h2><table><tr><th style="width:26%">المصدر</th><td>'+e(c.defSrc)+(c.defBadge?(' · '+e(c.defBadge)):'')+'</td></tr>');
+  H.push('<tr><th>عدد الخرائط/المناطق</th><td class="mono">'+(c.mapN||0)+'</td></tr></table>');
   H.push('<h2>التعديل</h2><table><tr><th style="width:26%">عمليات في السجل</th><td>'+c.edits+'</td></tr>');
   H.push('<tr><th>بايتات مختلفة عن اللي اتفتح</th><td>'+c.diff+'</td></tr>');
   H.push('<tr><th>الحالة</th><td>'+(c.diff?(c.diff+' بايت اتغيرت — النسخة دي معدّلة'):'زي ما اتفتح بالحرف')+'</td></tr></table>');
   H.push('<h2>اللي الشهادة مش بتحدده</h2>');
   if(!c.unk.length) H.push('<div>كل حاجة فوق اتحددت.</div>');
   else{ H.push('<ul style="margin:4px 0 0;padding-inline-start:18px">'); c.unk.forEach(function(u){ H.push('<li>'+e(u)+'</li>'); }); H.push('</ul>'); }
-  H.push('<div class="claim"><b>الشهادة دي بتقول إيه وبتقول مش إيه:</b> بتقول إن البصمات اللي فوق اتحسبت على الملف ده بنفس الخوارزميات اللي في البرنامج، وبتقول تعريف الخرايط جه منين وفئته. <b>مش بتقول إن الملف آمن للفلاش</b>، ومش بتدعي أي قدرة أو عزم، ومفيهاش أي رأي في الانبعاثات. أي ملف بيتحفظ من البرنامج اسمه <span class="mono">&lt;الأصلي&gt;_bench-review.bin</span> ومحتاج مراجعة على بنش قبل أي استخدام على عربية.</div>');
+  H.push('<div class="claim"><b>الشهادة دي بتقول إيه وبتقول مش إيه:</b> بتقول إن البصمات اللي فوق اتحسبت على الملف ده بنفس الخوارزميات اللي في البرنامج، وبتقول تعريف الخرائط جه منين وفئته. <b>مش بتقول إن الملف آمن للفلاش</b>، ومش بتدعي أي قدرة أو عزم، ومفيهاش أي رأي في الانبعاثات. أي ملف بيتحفظ من البرنامج اسمه <span class="mono">&lt;الأصلي&gt;_bench-review.bin</span> ومحتاج مراجعة على بنش قبل أي استخدام على عربية.</div>');
   H.push('<div class="foot">ENG:Datrix · '+e(ver)+' · الشهادة دي اتولدت على الجهاز من غير أي إرسال للنت. الحكم فوق اتحسب على نفس البصمة المكتوبة في الجدول.</div>');
   H.push('</body></html>');
   return H.join('');
