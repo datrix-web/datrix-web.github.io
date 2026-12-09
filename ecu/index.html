@@ -843,7 +843,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.11</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.12</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1717,7 +1717,8 @@ function renderFile(){
   $('#idCard').style.display='';
 
   var bad=(v.badChecks!=null?v.badChecks:v.bad), erz=v.stages.filter(erasedRow).length;
-  $('#ckSummary').innerHTML = bad===0
+  var _cc1=(bad===0)?cardCkHtml(v,false):null;
+  $('#ckSummary').innerHTML = _cc1 ? _cc1 : bad===0
     ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
     : (bad===erz
         ? '<span class="badge y">خانة البصمة ممسحة</span> <span class="dim">'+erz+' فحص مخزّن فيه 0xFFFFFFFF — الملف شكله قراءة ناقصة أو مش مكتمل، مش إن البايتات اتغيرت</span>'
@@ -1945,7 +1946,7 @@ $('#btnSave').onclick=function(){
     var mchanged=0;
     for(var mi=0;mi<work.length;mi++) if(work[mi]!==state.bytes[mi]) mchanged++;
     mlines.push('');
-    mlines.push('بايتات اتغيّرت في الملف الناتج: '+mchanged+' (تعديلاتك + بايتات البصمة)');
+    mlines.push(diffLine(work)); var _sw1=swWarnLine(); if(_sw1) mlines.push(_sw1);
     var mname=state.name.replace(/\.(bin|ori|hex)$/i,'');
     var mout=mname+'_bench-review.bin';
     var mblob=new Blob([work],{type:'application/octet-stream'});
@@ -1987,7 +1988,7 @@ $('#btnSave').onclick=function(){
     var fchanged=0;
     for(var fi=0;fi<work.length;fi++) if(work[fi]!==state.bytes[fi]) fchanged++;
     flines.push('');
-    flines.push('بايتات اتغيّرت في الملف الناتج: '+fchanged+' (تعديلاتك + بايتات البصمة)');
+    flines.push(diffLine(work)); var _sw2=swWarnLine(); if(_sw2) flines.push(_sw2);
     var fname=state.name.replace(/\.(bin|ori|hex)$/i,'');
     var fout=fname+'_bench-review.bin';
     var fblob=new Blob([work],{type:'application/octet-stream'});
@@ -2036,6 +2037,7 @@ $('#btnSave').onclick=function(){
   lines.push('');
   if(_noCk) lines.push('البصمات: مفيش تطبيق شيكسام للعائلة دي — الملف نازل من غير تصحيح بصمة');
   else lines.push('بايتات الـchecksum اللي اتصلحت: '+changed);
+  lines.push(diffLine(work)); var _sw3=swWarnLine(); if(_sw3) lines.push(_sw3);
 
   var name=state.name.replace(/\.(bin|ori|hex)$/i,'');
   var outName=name+'_bench-review.bin';
@@ -2479,8 +2481,10 @@ function ms4xLoadPack(d){
   if(!d) return Promise.reject(new Error('no def'));
   if(!d.lazy) return Promise.resolve(d);
   if(MS4XDEF.packs[d.key]) return Promise.resolve(MS4XDEF.packs[d.key]);
+  if(!MS4XDEF.inflight) MS4XDEF.inflight={};
+  if(MS4XDEF.inflight[d.key]) return MS4XDEF.inflight[d.key];   /* نفس الباكدج بيتطلب مرة واحدة حتى لو الربط اتنده أكتر من مرة */
   var url=MS4XDEF.base+d.file;
-  return fetch(url,{cache:'default'}).then(function(r){
+  var _pr=fetch(url,{cache:'default'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status+' — '+url);
     return r.arrayBuffer();
   }).then(async function(ab){
@@ -2500,6 +2504,10 @@ function ms4xLoadPack(d){
     MS4XDEF.fail={key:d.key,label:String(d.label||d.key),url:url,err:String(e&&e.message||e)};
     throw e;
   });
+  MS4XDEF.inflight[d.key]=_pr;
+  var _clr=function(){ try{ delete MS4XDEF.inflight[d.key]; }catch(e){} };
+  _pr.then(_clr,_clr);
+  return _pr;
 }
 function renderPackFail(){
   var box=document.getElementById('defStatus'); if(!box) return;
@@ -3166,7 +3174,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.11';
+var APP_VERSION='3.19.12';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3974,11 +3982,12 @@ function refreshChecksumOnly(){
 
   var v=ECU.verify(state.bytes,state.plan);
   var vb=(v.badChecks!=null?v.badChecks:v.bad);
-  $('#ckSummary').innerHTML = vb===0
+  var _cc2=(vb===0)?cardCkHtml(v,true):null;
+  $('#ckSummary').innerHTML = _cc2 ? _cc2 : vb===0
     ? '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+v.stages.length+' فحص</span>'
     : '<span class="badge r">'+vb+' فحص فيه مشكلة — ده متوقع بعد التعديل، وهيتصلح وقت الحفظ</span>';
   var tc=$('#tuneCk');
-  if(tc) tc.innerHTML = vb===0
+  if(tc) tc.innerHTML = (vb===0&&_cc2&&_cc2.indexOf('badge y')>=0) ? '<span class="warn">البصمة مش متحقق منها لعائلة الملف ده</span>' : vb===0
     ? '<span class="ok">بصمة التحقق سليمة</span>'
     : '<span class="warn">'+vb+' فحص محتاج تصحيح وقت الحفظ</span>';
 }
@@ -5020,6 +5029,57 @@ function invEdits(){
   });
   return out;
 }
+function noRealChecks(v){
+  try{ var st=(v&&v.stages)||[]; for(var i=0;i<st.length;i++) if(!/^multipoint \/ background blocks \(0\)$/.test(String(st[i].name||''))) return false; return true; }catch(e){ return false; }
+}
+var NOCK_BADGE='<span class="badge y">البصمة مش متحقق منها</span> <span class="dim">العائلة دي ملهاش فحص بصمة في الأداة (صفر فحص حقيقي): مفيش دليل إن الملف سليم</span>';
+function diffTotals(work){
+  var o=state.orig||state.bytes, tot=0, ck=0, ed=0;
+  for(var i=0;i<work.length;i++){
+    if(work[i]!==o[i]) tot++;
+    if(work[i]!==state.bytes[i]) ck++;
+    if(state.bytes[i]!==o[i]) ed++;
+  }
+  return {tot:tot,ck:ck,ed:ed};
+}
+function diffLine(work){
+  var t=diffTotals(work);
+  return 'الفرق بين الملف الناتج والملف اللي فتحته: '+t.tot+' بايت (تعديلاتك: '+t.ed+' بايت، وبايتات البصمة اللي الأداة عدّلتها: '+t.ck+' بايت؛ الرقمين ممكن يتداخلوا لو البصمة وقعت على بايت اتعدّل).';
+}
+function isSwBlock(dm){ try{ return /software\s*_?version|sw_?version|softwareversion/i.test(String(dm.id||'')+' '+String(dm.desc||'')); }catch(e){ return false; } }
+function swWarnLine(){
+  try{
+    var ids=[]; changedMaps().forEach(function(x){ if(isSwBlock(x.dm)&&ids.indexOf(x.dm.id)<0) ids.push(x.dm.id); });
+    if(!ids.length) return '';
+    return '⚠ تحذير: التعديلات شملت بلوك رقم نسخة السوفتوير ('+ids.join('، ')+'). ده مش خريطة معايرة: تغييره ممكن يخلي الملف يتعرّف على إنه نسخة تانية أو يتعارض مع الفلاشر. لو ماقصدتش، ارجع عنه.';
+  }catch(e){ return ''; }
+}
+function famEngineChecks(){
+  /* فحوص حقيقية من محرك العائلة الصح: MS43 أو FA20. null = مفيش محرك */
+  try{
+    var m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null;
+    if(m43&&!(state.defImg&&state.defImg.noCksSave)){
+      var mv=MS43.verify(state.bytes);
+      if(mv&&mv.checks&&mv.checks.length) return {src:'MS43',n:mv.checks.length,bad:mv.checks.filter(function(c){return c.computed==null||c.stored!==c.computed;}).length};
+    }
+    var ck=(state.defImg&&state.defImg.cks&&state.defImg.cks.impl==='FA20Sum16'&&typeof FA20!=='undefined')?state.defImg.cks:null;
+    if(ck){
+      var fv=FA20.verify(state.bytes,ck);
+      if(fv&&fv.stages&&fv.stages.length) return {src:'FA20',n:fv.stages.length,bad:fv.stages.filter(function(x){return !x.ok;}).length};
+    }
+  }catch(e){}
+  return null;
+}
+function cardCkHtml(v,afterEdit){
+  var fe=null;
+  if(noRealChecks(v)) fe=famEngineChecks();
+  if(fe){
+    if(fe.bad===0) return '<span class="badge g">بصمة التحقق سليمة</span> <span class="dim">'+fe.n+' فحص — محرك '+fe.src+'</span>';
+    return '<span class="badge r">'+fe.bad+' فحص فيه مشكلة (محرك '+fe.src+')'+(afterEdit?' — ده متوقع بعد التعديل، وهيتصلح وقت الحفظ':'')+'</span>';
+  }
+  if(noRealChecks(v)) return NOCK_BADGE;
+  return null;
+}
 function runChecks(){
   var out=[];
   if(!state.bytes){
@@ -5032,6 +5092,9 @@ function runChecks(){
   var v=null;
   try{ v=ECU.verify(state.bytes,state.plan); }catch(e){ v=null; }
   if(!v) out.push({t:'بصمة التحقق (checksum)',s:'bad',d:'مش قادر أحسبها على الملف ده'});
+  else if(v.bad===0&&noRealChecks(v)&&!famEngineChecks()){
+    out.push({t:'بصمة التحقق (checksum)',s:'warn',d:'العائلة دي ملهاش فحص بصمة في الأداة: صفر فحص حقيقي، فمفيش دليل إن الملف سليم'});
+  }
   else if(v.bad===0){
     var fe=null; try{ fe=me7FamEvidence()||famClaimFromFile(); }catch(e){}
     out.push({t:'بصمة التحقق (checksum)',s:'ok',d:'كل الـ'+v.stages.length+' فحص سليم'+
@@ -5301,7 +5364,8 @@ function clientReportHtml(){
       var pc=(a0!==0)?(dl/Math.abs(a0)*100):null;
       var dTxt=(dl>0?'+':'')+dl.toFixed(2);
       var pTxt=(pc===null)?'—':((pc>0?'+':'')+pc.toFixed(1)+'%');
-      h+='<tr><td class="mono">'+esc(prim.id)+(others.length?'<div style="color:#777;font-size:11px">+'+others.length+' اسم لنفس البايتات</div>':'')+
+      var _swb=false; g.dms.forEach(function(d){ if(isSwBlock(d)) _swb=true; });
+      h+='<tr><td class="mono">'+esc(prim.id)+(_swb?'<div class="bad" style="font-size:11px">⚠ بلوك رقم نسخة السوفتوير، مش خريطة معايرة</div>':'')+(others.length?'<div style="color:#777;font-size:11px">+'+others.length+' اسم لنفس البايتات</div>':'')+
          '</td><td>'+esc(e.known?e.what:'مش معروف في التعريف')+
          '</td><td>'+g.cells+' من '+g.total+'</td><td class="mono">'+a0.toFixed(2)+'<div style="color:#777;font-size:11px">'+g.mn0.toFixed(1)+' – '+g.mx0.toFixed(1)+'</div>'+
          '</td><td class="mono">'+a1.toFixed(2)+'<div style="color:#777;font-size:11px">'+g.mn1.toFixed(1)+' – '+g.mx1.toFixed(1)+'</div>'+
@@ -5311,6 +5375,7 @@ function clientReportHtml(){
     h+='<p style="font-size:12px;color:#666;margin:6px 0 0">المتوسط محسوب على الخلايا اللي اتغيرت بس، والسطر الصغير تحته أقل وأكبر قيمة في الخريطة (قبل / بعد). '+
        'عدد الخرائط اللي اتغيرت: <b>'+gorder.length+'</b> · عدد الخلايا: <b>'+totCells+'</b>.</p>';
     if(notes.length) h+='<p style="font-size:12px;color:#777;margin:6px 0 0">ملاحظة: '+esc(notes.join(' — '))+'</p>';
+    var _swr=swWarnLine(); if(_swr) h+='<div class="verdict bad" style="margin-top:8px">'+esc(_swr)+'</div>';
     h+='<p style="font-size:13px;color:#555">خطوات التعديل: '+state.undo.map(function(o2){return esc(o2.label)}).join(' ← ')+'</p>';
   }
   h+='<h2>بصمة التحقق (checksums)</h2>';
