@@ -909,7 +909,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.20</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.21</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1778,12 +1778,12 @@ function renderFile(){
   rows.push(['النوع (EPK)',id.epk?('<span class="mono">'+id.epk+'</span>'):'<span class="bad">مش متعرّف</span>']);
   /* العائلة هنا من نفس المصدر اللي كارت البصمات بيستخدمه (ecuIdentity/famOf)،
      عشان مايحصلش إن الكارت ده يقول «مش معروفة» والكارت اللي تحته يقول «التصحيح مسموح». */
-  var _cont=null; try{ _cont=ecuIdentity(); }catch(e){}
-  var _famName=(id.family&&id.family!=='unknown')?id.family:'';
-  if(!_famName&&_cont&&_cont.kind==='container'&&_cont.fam){
-    if(_cont.fam.ambiguous&&_cont.fam.cands) _famName='أكتر من عائلة: '+_cont.fam.cands.join(' · ');
-    else if(_cont.fam.fam) _famName=_cont.fam.fam;
-  }
+  var _nmF=null; try{ _nmF=identName(); }catch(e){}
+  var _cont=(_nmF&&_nmF.raw)?_nmF.raw:(function(){ try{ return ecuIdentity(); }catch(e){ return null; } })();
+  var _famName='';
+  if(_nmF&&_nmF.ambiguous&&_nmF.cands&&_nmF.cands.length) _famName='أكتر من عائلة: '+_nmF.cands.join(' · ');
+  else if(_nmF&&_nmF.fam) _famName=_nmF.fam;
+  else if(id.family&&id.family!=='unknown') _famName=id.family;
   rows.push(['العائلة',_famName?_famName:'<span class="dim">مش معروفة</span>']);
   rows.push(['مدعوم',id.supported?'<span class="badge g">أيوه</span>':'<span class="badge y">مش متأكد</span>']);
   if(_cont&&_cont.kind==='container'){
@@ -1935,7 +1935,10 @@ function renderHome(){
   if(!state.bytes) return;
   var d=state.bytes, im=state.defImg, id=ECU.identify(d);
   $('#homeFile').textContent=state.name;
-  var fam=(id.family&&id.family!=='unknown')?('Bosch '+id.family):'نوع لسه مش متعرّف';
+  /* النوع هنا من نفس المصدر الواحد (identName/ecuIdentity) اللي كارت الرأس والكارت الفني
+     والتقرير بياخدوا منه — عشان مايحصلش إن الكارت يقول «لسه مش متعرّف» والهيدر يقول Siemens MS43 · SW 430069. */
+  var _nm=null; try{ _nm=identName(); }catch(e){ _nm=null; }
+  var fam=_nm?_nm.name:'نوع لسه مش متعرّف';
   var h='';
   h+='<div class="kv"><span>النوع</span><b>'+esc(fam)+'</b></div>';
   h+='<div class="kv"><span>حجم الملف</span><b>'+sizeTxt(d.length)+'</b></div>';
@@ -3290,7 +3293,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.20';
+var APP_VERSION='3.19.21';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -7124,6 +7127,7 @@ window.__dtx={ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:up
   projAll:projAll, projSave:projSave, projOpenById:projOpenById, projDelete:projDelete, projRename:projRename,
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
+              ecuIdentity:ecuIdentity, identName:identName, jobFamily:jobFamily, famOf:famOf,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
 
@@ -7254,6 +7258,39 @@ function ecuIdentity(){
     if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
   }catch(e){}
   return id;
+}
+
+/* مصدر واحد لاسم هوية الملف: كارت الرأس، كارت العربية، الكارت الفني، سجل الشغل والتقرير
+   كلهم بياخدوا الاسم من هنا. الترتيب واحد: حاوية MEDC17 → Siemens MS43 → عائلة ME7/MEVD → مش معروف. */
+var _nmMemo={ref:null,val:null},_nmTimer=null;
+function identName(idn){
+  /* الكارت والكارت الفني والهيدر بيتنادوا في نفس الرسمة، وecuIdentity فيها مسح كامل للملف.
+     فبنسيب النتيجة للرسمة الواحدة بس (بتتمسح في التيك اللي بعده) — مفيش أي خطر إن قيمة قديمة تعلق. */
+  var memo=!idn;
+  if(memo && _nmMemo.ref===state.bytes && _nmMemo.val) return _nmMemo.val;
+  var en=(typeof LANG!=='undefined'&&LANG==='en'), res;
+  if(!idn){ try{ idn=ecuIdentity(); }catch(e){ idn={kind:'none'}; } }
+  if(!idn) idn={kind:'none'};
+  if(idn.kind==='container'){
+    var f=idn.fam||{};
+    if(f.ambiguous&&f.cands&&f.cands.length)
+      res={kind:'container',name:'Bosch '+(en?'more than one family: ':'أكتر من عائلة: ')+f.cands.join(' · '),fam:'',ambiguous:true,cands:f.cands};
+    else if(f.fam) res={kind:'container',name:'Bosch '+f.fam,fam:f.fam,ambiguous:false,cands:[]};
+    else res={kind:'container',name:(en?'Bosch container — family not determined':'حاوية Bosch — العائلة مش متحددة من الملف'),fam:'',ambiguous:false,cands:[]};
+  }else if(idn.kind==='ms43'){
+    res={kind:'ms43',name:'Siemens MS43'+(idn.sw?(' · SW '+idn.sw):''),fam:'Siemens MS43',ambiguous:false,cands:[]};
+  }else{
+    var fam='';
+    try{ if(state.bytes){ var e=ECU.identify(state.bytes); if(e&&e.family&&e.family!=='unknown') fam=e.family; } }catch(e2){}
+    res=fam?{kind:'me7',name:'Bosch '+fam,fam:fam,ambiguous:false,cands:[]}
+           :{kind:'none',name:(en?'type not identified yet':'نوع لسه مش متعرّف'),fam:'',ambiguous:false,cands:[]};
+  }
+  res.raw=idn;
+  if(memo){
+    _nmMemo={ref:state.bytes,val:res};
+    if(!_nmTimer) _nmTimer=setTimeout(function(){ _nmMemo={ref:null,val:null}; _nmTimer=null; },0);
+  }
+  return res;
 }
 
 function updateH1Sub(){
