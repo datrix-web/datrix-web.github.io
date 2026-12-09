@@ -642,6 +642,7 @@ body.clientmode #clientBar{display:flex!important}
         <select id="mgPackSel" style="min-width:240px;flex:1"></select>
         <button class="btn" id="mgPackBtn">افتح الباك</button>
       </div>
+      <div class="note" id="mgUnitLine" style="margin-top:6px"></div>
       <div class="note" id="mgPackMsg" style="margin-top:6px"></div>
     </div>
     <div class="card" id="defCard">
@@ -841,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.17.0</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.17.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2283,11 +2284,23 @@ function mgFillPacks(list){
   sel.innerHTML=ps.map(function(p,i){
     return '<option value="'+i+'">'+esc(p.part+' '+p.sw+' — '+p.maps.length+' خريطة — '+Math.round(Number(p.size)/1024)+' كيلو')+'</option>';
   }).join('');
+  try{ mgUnitLine(); }catch(e){}
+}
+function mgUnitLine(){
+  var el=$('#mgUnitLine'); if(!el) return;
+  var ps=(window.__mgPacks&&window.__mgPacks.length)?window.__mgPacks:mgPacks();
+  var sel=$('#mgPackSel'), p=ps.length?ps[parseInt(sel&&sel.value,10)||0]:null;
+  if(!state.bytes){ el.innerHTML='<span class="dim">افتح ملف، وساعتها هقرا توكن العيلة اللي جواه وأعرضه جنب عائلة الباك المختار.</span>'; return; }
+  var units=mgUnits(state.bytes);
+  el.innerHTML='عائلة الملف من جوه الملف: '+(units.length?('<b>'+esc(units.join(' / '))+'</b>'):'<b>مفيش توكن عائلة مقروء في الملف</b>')+
+    ' · الباك المختار معلن: <b>'+esc(p?((p.unit||[]).join(' / ')):'—')+'</b>'+
+    (units.length?'':' — مش هخمّن عائلة من غير توكن');
 }
 function mgOpenPack(){
   var sel=$('#mgPackSel'), msg=$('#mgPackMsg');
   if(!state.bytes){ msg.innerHTML='<span class="warn">افتح ملف الأول.</span>'; return; }
   var ps=(window.__mgPacks&&window.__mgPacks.length)?window.__mgPacks:mgPacks(), p=ps[parseInt(sel.value,10)||0]; if(!p) return;
+  try{ mgUnitLine(); }catch(e){}
   var units=mgUnits(state.bytes);
   var famOk=units.some(function(u){return (p.unit||[]).indexOf(u)>=0;});
   if(!famOk){
@@ -2317,10 +2330,14 @@ function mgOpenPack(){
   try{ document.dispatchEvent(new Event('dtx-def-attached')); }catch(e){}
 }
 try{ if($('#mgPackBtn')) $('#mgPackBtn').onclick=mgOpenPack; }catch(e){}
+try{ if($('#mgPackSel')) $('#mgPackSel').onchange=mgUnitLine; }catch(e){}
 try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e.detail);}catch(x){}}); }catch(e){}
 setTimeout(function(){try{mgFillPacks();}catch(e){}},1200);
 setTimeout(function(){try{mgFillPacks();}catch(e){}},4000);
+setTimeout(function(){try{mgUnitLine();}catch(e){}},1500);
+setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
 try{ document.addEventListener('dtx-def-attached',function(){
+  try{ mgUnitLine(); }catch(e){}
   try{ renderDefs(); }catch(e){} try{ tuneState(); }catch(e){} try{ renderTuneList(); }catch(e){}
 }); }catch(e){}
 function ms4xTryAttach(){
@@ -2814,8 +2831,8 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.17.0';
-var DTX_LIB_COUNTS={"n":7256,"c1":3865,"c2":24,"c3":3367};
+var APP_VERSION='3.17.1';
+var DTX_LIB_COUNTS={"n":7466,"c1":3865,"c2":24,"c3":3577,"x":11};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -6023,6 +6040,7 @@ function updateH1Sub(){
   }
   try{var _st=stockStatus(); if(_st&&state.bytes) txt=txt+' · '+_st.txt;}catch(e2){}
   el.textContent=txt;
+  try{ mgUnitLine(); }catch(e3){}
 }
 
 /* ثوابت SHA-256 — كانت مستخدمة من غير ما تكون معرّفة، فكل بصمة كانت بترجع فاضية */
@@ -6085,6 +6103,8 @@ function stockCoverLine(){
   }
   if(!c) return '';
   var t='مكتبة بصمات: <b>'+c.n+'</b> بصمة · مُعلَّم كملف أصلي: <b>'+c.c1+'</b> · غير أصلي بحسب مصدره: <b>'+c.c2+'</b> · مجهول المصدر: <b>'+c.c3+'</b>';
+  var nf=live?(_LX.nflag||0):(c.x||0);
+  if(nf) t+=' · معلَّم ومش مرجع: <b>'+nf+'</b>';
   var note=live?'أرقام الفهرس اللي اتحمّل دلوقتي':'أرقام الفهرس المشحون مع الملف — بتتأكد لما الفهرس يتحمّل';
   if(!live) t+=' · <span style="opacity:.8">الفهرس الحيّ لسه مش متحمّل</span>';
   return ' · <span class="dim" title="'+note+'">'+t+'</span>';
@@ -6944,12 +6964,15 @@ function cmpReportHtml(){
 
 
 /* ===== فهرس مكتبة الأصول — تحميل عند الطلب ===== */
-var LIBIDX={state:'idle',map:null,err:'',n:0,url:'lib-index.json.gz',pending:null};
+var LIBIDX={state:'idle',map:null,flag:null,err:'',n:0,nflag:0,url:'lib-index.json.gz',pending:null};
 function libState(){ return LIBIDX.state; }
 function libUse(j){
   var m=new Map();
   (j.e||[]).forEach(function(e){ m.set(e[0],{size:e[1],cls:e[2],ref:e[3]==='ref'}); });
-  LIBIDX.map=m; LIBIDX.n=m.size; LIBIDX.state='ready'; LIBIDX.pending=null; return m;
+  var f=new Map();
+  (j.x||[]).forEach(function(e){ f.set(e[0],{size:e[1],why:e[2]}); });
+  LIBIDX.map=m; LIBIDX.flag=f; LIBIDX.n=m.size; LIBIDX.nflag=f.size;
+  LIBIDX.state='ready'; LIBIDX.pending=null; return m;
 }
 function libEnsure(){
   if(LIBIDX.state==='ready') return Promise.resolve(LIBIDX.map);
@@ -6979,6 +7002,9 @@ function libVerdict(sha){
   if(LIBIDX.state==='idle'){ libEnsure().catch(function(){}); return {s:'wait',txt:'بجيب لستة المكتبة…'}; }
   if(LIBIDX.state==='loading') return {s:'wait',txt:'بجيب لستة المكتبة…'};
   if(LIBIDX.state==='error') return {s:'err',txt:'لستة المكتبة مش متحمّلة — مش هقول إن الملف في المكتبة'};
+  var fx=LIBIDX.flag&&LIBIDX.flag.get(sha);
+  if(fx) return {s:'flag',flagged:true,why:fx.why,
+    txt:'البصمة معروفة في المجموعة المجهولة بس الملف معلَّم: '+fx.why+' — مش مرجع ومش بيتستخدم في المقارنة'};
   var e=LIBIDX.map.get(sha);
   if(!e) return {s:'no',txt:'مش موجود في مكتبة الأصول ('+LIBIDX.n+' بصمة)'};
   var cl={1:'مُعلَّم كملف أصلي في مصدره',2:'غير أصلي بحسب مصدره (نُقل أو أُنشئ في المشروع)',3:'من مجموعة مجهولة المصدر'}[e.cls]||'من مجموعة مجهولة المصدر';
