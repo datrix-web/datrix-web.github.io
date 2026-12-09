@@ -800,7 +800,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.13.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.13.3</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2063,6 +2063,14 @@ function ms4xTryAttach(){
   }
 }
 function defAttached(){ return state.defImg||null; }   /* مصدر واحد: الكارت بيقرا من هنا */
+/* مصدر واحد لاسم التعريف: الكارت وسطر الخريطة بياخدوا نفس الاسم من هنا */
+function defSourceName(im){
+  im=im||state.defImg; if(!im) return '';
+  if(im.ms4x) return 'تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)';
+  if(im.xdf) return 'تعريف XDF مستورد: '+(im.label||im.key||'ملف');
+  if(im.bundled) return 'تعريف MS43 المدمج (MIT)';
+  return ((im.part?im.part+' ':'')+(im.label||im.key||'تعريف')).trim();
+}
 function renderDefs(){
   matchDefs();
   var st=$('#defState'), tw=$('#defTools'), lw=$('#defListWrap'), nd=$('#defNoDef');
@@ -2080,7 +2088,7 @@ function renderDefs(){
   }
   var im=defAttached();
   var head=(im.ms4x
-      ? '<b>تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)</b> — MS43 '+esc(String(im.sw))+' · <b>'+im.maps.length+'</b> خريطة بالاسم'
+      ? '<b>'+defSourceName(im)+'</b> — MS43 '+esc(String(im.sw))+' · <b>'+im.maps.length+'</b> خريطة بالاسم'
       : im.bundled
       ? '<b>تعريف MS43 المدمج</b> — من كود الوحدة (MIT)، <b>'+im.maps.length+'</b> منطقة بلا أسماء ولا مقاييس · التعديل محتاج تأكيد صريح'
       : '<b class="mono">'+esc(im.part+' '+(im.sw||''))+'</b> — '+esc(im.label)+' · <b>'+im.maps.length+'</b> خريطة');
@@ -2467,7 +2475,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.13.2';
+var APP_VERSION='3.13.3';
 var DTX_LIB_COUNTS={"n":7253,"c1":3865,"c2":24,"c3":3364};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -2952,6 +2960,9 @@ function renderTuneList(){
   /* تعريف XDF مستورد: الخرايط بتفتح قابلة للتعديل (mapReadOnly بيستثنيها)،
      فالسطر مايقولش «للعرض بس» — الكلام ده كان بيقول حاجة والزرار بيعمل عكسها. */
   var xdImp=!!(state.defImg&&state.defImg.xdf);
+  /* السطر بيسمّي المصدر الحقيقي: مكتبة ms4x المرخّصة، ولا ملف الـXDF المستورد باسمه.
+     الاسم من defSourceName — نفس اللي الكارت بيقوله، مش كلام متوازي. */
+  var srcTag=(xdImp?(defSourceName(state.defImg)+' — القيم خام'):'');
   var ro=!xdImp&&!(state.defImg&&state.defImg.verified)&&!state.allowUnknown;
   var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
   rows.slice(0,300).forEach(function(m,k){
@@ -2962,7 +2973,7 @@ function renderTuneList(){
       :(m.lvl===2?' <span class="tag" style="border-color:#2f6b47;color:#7fc79a">مستوى 2</span>':''));
     h+='<tr class="tunerow'+(picked?' picked':'')+'" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono">'+esc(m.id)+lvlTxt+
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
-       esc(e2.known?e2.what:(xdImp?'من تعريف XDF مستورد — القيم خام':'مش معروف في التعريف'))+'</div>'+
+       esc(e2.known?e2.what:(srcTag||'مش معروف في التعريف'))+'</div>'+
        (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
        hex(m.addr,5).toUpperCase()+'</td><td class="dim">'+m.rows+'×'+m.cols+'</td></tr>';
   });
