@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.5</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.6</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1753,6 +1753,7 @@ function renderFile(){
 
 function updateSaveState(){
   var _lic=!!(state.defImg&&state.defImg.cks&&state.defImg.cks.impl&&typeof FA20!=='undefined');
+  if(_m43&&state.defImg&&state.defImg.noCksSave) _m43=null;
   if(!state.bytes||(!state.plan&&!_lic)) return;
   var id=ECU.identify(state.bytes);
   var known=!!state.defImg;
@@ -1761,7 +1762,8 @@ function updateSaveState(){
   /* باك يدوي (اختيار المستخدم): الحفظ بيتحسب من حالة الملف + السماح، مش من إن العائلة «مدعومة».
      قبل كده كان الشرط بيطلب id.supported، وده مستحيل يتحقق لملف MG1CS003، فالزرار كان مقفول دايماً. */
   var manual=!!(state.defImg&&state.defImg.manual);
-  var canSave=_m43?true:(_lic?true:(manual? !!state.allowUnknown
+  var noCkSave=!!(state.defImg&&(state.defImg.manual||state.defImg.noCksSave));
+  var canSave=_m43?true:(_lic?true:(noCkSave? !!state.allowUnknown
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown))));
   try{ var _cn=$('#ckNote'); if(_cn) _cn.innerHTML=_lic ? 'تصحيح البصمة شغال للعائلة دي بمحرّك مرخّص ('+esc(state.defImg.cks.impl)+') — و<b>متسق ≠ آمن</b>.'
     : manual
@@ -1804,7 +1806,7 @@ function findMap(id){
   return null;
 }
 
-function orderOf(m){ return m.bits===8?'8':(m.le?'le':'be'); }
+function orderOf(m){ if(m.bits===8) return '8'; if(m.bits===32) return 'bef'; return m.le?'le':'be'; }
 
 function fmtDate(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate());}
 function fmtDateTime(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return fmtDate(t)+' '+p(d.getHours())+':'+p(d.getMinutes());}
@@ -1824,9 +1826,8 @@ function hotEdit(i,inp){
   if(m.inv){ inp.value=fmtNum(valAt(state.bytes,m.addr,orderOf(m))*m.f+(m.o||0),m.prec); return; }
   var fv=parseFloat(String(inp.value).replace(/[^0-9.\-]/g,''));
   if(isNaN(fv)) return;
-  var raw=Math.round((fv-(m.o||0))/m.f);
-  var mx=m.bits===8?255:65535;
-  if(raw<0) raw=0; if(raw>mx) raw=mx;
+  var ord=orderOf(m), raw=rawOfDisp(m,fv);
+  if(ord!=='bef'){ var mx=maxOf(ord); if(raw<0) raw=0; if(raw>mx) raw=mx; }
   writeVal(m.addr,orderOf(m),raw,it.label);
   var back=raw*m.f+(m.o||0);
   inp.value=fmtNum(back,m.prec);
@@ -1914,6 +1915,9 @@ $('#btnSave').onclick=function(){
   var work=Uint8Array.from(state.bytes);
   var res;
   var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
+  /* تعريف بيقول إن العائلة دي مالهاش تطبيق شيكسام (Mazda MZR): محرك MS43 ما يقربش الملف ده
+     مهما قال الكشف — ملف عائلة تانية مايتصلحش ببصمات عائلة غلط. */
+  if(_m43&&state.defImg&&state.defImg.noCksSave) _m43=null;
   if(_m43){
     var mres=null; try{ mres=MS43.fix(work); }catch(e1){ mres=null; }
     if(mres&&mres.length===work.length) work=Uint8Array.from(mres);
@@ -1996,7 +2000,7 @@ $('#btnSave').onclick=function(){
 
   /* باك يدوي على عائلة مش مدعومة: مفيش تصحيح شيكسام، فبنكتب تعديلاتك زي ما هي بالظبط
      ومنشغّلش محرك التصحيح أصلاً — عشان ما يتكتبش بايت «مصحح» بخوارزمية مش مرخّصة. */
-  var _manualDef=!!(state.defImg&&state.defImg.manual);
+  var _manualDef=!!(state.defImg&&(state.defImg.manual||state.defImg.noCksSave));
   if(_manualDef){ res={passes:0,verify:{bad:0,stages:[]}}; }
   else try{ res=ECU.fix(work); }catch(err){ $('#saveLog').textContent='خطأ: '+err.message; $('#saveCard').style.display=''; return; }
 
@@ -2048,18 +2052,33 @@ $('#btnSave').onclick=function(){
 /* ---------- tables ---------- */
 var curMap=null;
 
+/* 32-bit big-endian float (IEEE754) — عائلة Mazda MZR/Mazdaspeed. البتات بتتقرا وتتكتب
+   عبر DataView زي ما هي بالظبط، مش بحساب تقريبي. */
+var _f32buf=null;
+function _f32dv(){ if(!_f32buf) _f32buf=new ArrayBuffer(4); return new DataView(_f32buf); }
+function f32get(d,off){
+  var dv=_f32dv();
+  dv.setUint8(0,d[off]); dv.setUint8(1,d[off+1]); dv.setUint8(2,d[off+2]); dv.setUint8(3,d[off+3]);
+  return dv.getFloat32(0,false);
+}
+function f32set(d,off,v){
+  var dv=_f32dv(); dv.setFloat32(0,v,false);
+  d[off]=dv.getUint8(0); d[off+1]=dv.getUint8(1); d[off+2]=dv.getUint8(2); d[off+3]=dv.getUint8(3);
+}
 function valAt(d,off,order){
   if(order==='8') return d[off];
   if(order==='le') return d[off]|(d[off+1]<<8);
+  if(order==='bef') return f32get(d,off);
   return (d[off]<<8)|d[off+1];
 }
 function setVal(d,off,order,v){
   if(order==='8'){ d[off]=v&0xFF; return; }
   if(order==='le'){ d[off]=v&0xFF; d[off+1]=(v>>8)&0xFF; return; }
+  if(order==='bef'){ f32set(d,off,v); return; }
   d[off]=(v>>8)&0xFF; d[off+1]=v&0xFF;
 }
-function stepOf(order){ return order==='8'?1:2; }
-function maxOf(order){ return order==='8'?255:65535; }
+function stepOf(order){ return order==='8'?1:(order==='bef'?4:2); }
+function maxOf(order){ return order==='8'?255:(order==='bef'?Infinity:65535); }
 
 /* ---------- named map definitions ---------- */
 function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
@@ -2696,6 +2715,7 @@ function renderDefs(){
     (function(){var bd=defBadge();return '<span class="badge '+bd.cls+'">'+esc(bd.txt)+'</span>';})()+
     (im.manual?'<br><span class="warn">الباك ده اختارته إنت من رقم السوفتوير بتاعك — مش مطابق تلقائي. التصحيح التلقائي للـchecksum مقفول للعائلة دي — مفيش تطبيق مرخّص.</span>':'')+
     ((im.verified||im.manual)?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('تعريف مرخّص مش متحقق بالبصمة — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
+    (im.limNote?'<br><span class="warn">'+esc(im.limNote)+'</span>':'')+
     (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرائط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
     (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرائط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
     ((im.bundled&&(typeof MS4XDEF==='undefined'||MS4XDEF.state==='error'||MS4XDEF.state==='idle'))?'<br><span class="warn">مكتبة التعريفات المرخّصة مش متحمّلة — اللي بتشوفه من تعريف MIT المدمج.</span>':'')+
@@ -2818,7 +2838,7 @@ function diffRanges(){
 function mapAt(off){
   var im=state.defImg; if(!im) return '';
   for(var k=0;k<im.maps.length;k++){
-    var m=defObj(im.maps[k]), n=m.rows*m.cols*(m.bits===8?1:2);
+    var m=defObj(im.maps[k]), n=m.rows*m.cols*(stepOf(orderOf(m)));
     if(off>=m.addr && off<m.addr+n) return m.id;
   }
   return '';
@@ -3078,7 +3098,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.5';
+var APP_VERSION='3.19.6';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3337,7 +3357,7 @@ $('#csvIn').onchange=function(e){
         if(cellv===undefined||String(cellv).trim()===''){ continue; }
         var dv=parseFloat(String(cellv).trim());
         if(isNaN(dv)){ skipped++; continue; }
-        var nv=Math.max(0,Math.min(maxOf(curMap.order),rawOf(dv)));
+        var nv=clampRaw(curMap.order,rawOf(dv));
         if(setRawAt(r,c,nv,ch)) changed++;
       }
     }
@@ -3644,7 +3664,7 @@ function changedCells(){
       var hit=null;
       if(im){
         for(var k=0;k<im.maps.length;k++){
-          var m=defObj(im.maps[k]), st=m.bits===8?1:2, n=m.rows*m.cols*st;
+          var m=defObj(im.maps[k]), st=stepOf(orderOf(m)), n=m.rows*m.cols*st;
           if(i>=m.addr&&i<m.addr+n){ hit=m.id+':'+Math.floor((i-m.addr)/st); break; }
         }
       }
@@ -3849,9 +3869,8 @@ function commitCell(td){
   if(sc){
     var fv=parseFloat(txt.replace(/[^0-9.\-]/g,''));
     if(isNaN(fv)){ td.textContent=td.dataset.d; return; }
-    raw=Math.round((fv-(dm.o||0))/dm.f);
-    if(raw<0) raw=0;
-    if(raw>maxOf(curMap.order)) raw=maxOf(curMap.order);
+    raw=rawOfDisp(dm,fv);
+    if(curMap.order!=='bef'){ if(raw<0) raw=0; if(raw>maxOf(curMap.order)) raw=maxOf(curMap.order); }
     disp=(raw*dm.f+(dm.o||0)).toFixed(dm.prec||0);
   }else{
     raw=parseInt(txt.replace(/[^0-9]/g,''),10);
@@ -3915,7 +3934,16 @@ function mapOpsVals(){
   return v;
 }
 function dispOf(raw){ var dm=curMap&&curMap.dm; if(!dm||dm.inv||!dm.f) return raw; return raw*dm.f+(dm.o||0); }
-function rawOf(dv){ var dm=curMap&&curMap.dm; if(!dm||dm.inv||!dm.f) return Math.round(dv); return Math.round((dv-(dm.o||0))/dm.f); }
+function rawOfDisp(dm,dv){
+  if(!dm||dm.inv||!dm.f) return Math.round(dv);
+  if(orderOf(dm)==='bef') return (dv-(dm.o||0))/dm.f;
+  return Math.round((dv-(dm.o||0))/dm.f);
+}
+function rawOf(dv){ return rawOfDisp(curMap&&curMap.dm,dv); }
+function clampRaw(order,raw){
+  if(order==='bef') return raw;
+  var mx=maxOf(order); if(raw<0) raw=0; if(raw>mx) raw=mx; return raw;
+}
 function precOf(){ var dm=curMap&&curMap.dm; return (dm&&dm.prec)?dm.prec:0; }
 
 function selRange(){
@@ -4132,7 +4160,7 @@ window.addEventListener('resize',function(){ if(curMap) drawChart(); drawLog(); 
     if(mx===mn) mx=mn+1;
     var c=Math.max(0,Math.min(m.cols-1,Math.round(nx*(m.cols-1))));
     var dv=mn+(1-Math.max(0,Math.min(1,ny)))*(mx-mn);
-    var nv=Math.max(0,Math.min(maxOf(m.order),rawOf(dv)));
+    var nv=clampRaw(m.order,rawOf(dv));
     if(setRawAt(chartRow,c,nv,chartDrag.ch)){
       drawChart(); updateDirty(); refreshChecksumOnly(); renderDiff(); syncUndo();
     }
@@ -4614,7 +4642,7 @@ function expOf(dm){
           known:!!r};
 }
 function expStats(dm){
-  var st=(dm.bits===8)?1:2, order=(dm.bits===8)?'8':(dm.le?'le':'be');
+  var st=stepOf(orderOf(dm)), order=orderOf(dm);
   var n=dm.rows*dm.cols, mn=Infinity,mx=-Infinity,sum=0,cnt=0;
   for(var i=0;i<n;i++){
     var o=dm.addr+i*st; if(o+st>state.bytes.length) break;
@@ -4730,7 +4758,7 @@ function renderMapWarn(){
 var REV_IDS={NMAX:1,NMAXNL:1,NMAXDVG:1,NMAXOG:1};
 var REV_MARGIN_RPM=200;
 function revStockRpm(dm){
-  var st=(dm.bits===8)?1:2, order=(dm.bits===8)?'8':(dm.le?'le':'be');
+  var st=stepOf(orderOf(dm)), order=orderOf(dm);
   var f=dm.f||1, o=dm.o||0, mx=-Infinity;
   for(var i=0;i<dm.rows*dm.cols;i++){
     var off=dm.addr+i*st;
@@ -4770,7 +4798,8 @@ function s1Plan(){
   var rev=s1Find('NMAX');
   if(rev&&REV_IDS[rev.id]&&revStockRpm(rev)>revCapRpm(rev))
     return {ok:false,msg:'حد اللف في الملف أعلى من السقف الآمن — مش هطبّق Stage 1.'};
-  var st=(dm.bits===8)?1:2, order=(dm.bits===8)?'8':(dm.le?'le':'be');
+  var st=stepOf(orderOf(dm)), order=orderOf(dm);
+  if(order==='bef') return {ok:false,msg:'الخريطة دي قيمها float 32 بت — Stage 1 مش مطبق عليها.'};
   var f=dm.f||1, o=dm.o||0, kf=s1Find('KFLF'), axisMax=null;
   if(kf&&kf.xa){ var xh=axisVals(kf.xa,kf.cols,kf.xb,kf.xf);
     if(xh){ var mx=-Infinity; xh.forEach(function(x){ var n=Number(x); if(isFinite(n)&&n>mx) mx=n; }); if(isFinite(mx)) axisMax=mx; } }
@@ -4885,7 +4914,7 @@ function axisProblems(){
 }
 function mapTouched(m){
   if(!state.orig||!state.bytes) return false;
-  var st=m.bits===8?1:2;
+  var st=stepOf(orderOf(m));
   for(var i=0;i<m.rows*m.cols;i++){
     var off=m.addr+i*st; if(off+st>state.bytes.length) break;
     for(var j=0;j<st;j++){ if(state.orig[off+j]!==state.bytes[off+j]) return true; }
@@ -4897,7 +4926,7 @@ function bigChanges(pct){
   var out=[], seen={};
   im.maps.forEach(function(raw){
     var m=defObj(raw); if(!m.id) return;
-    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), f=m.f||1, n=0;
+    var st=stepOf(orderOf(m)), order=orderOf(m), f=m.f||1, n=0;
     for(var i=0;i<m.rows*m.cols;i++){
       var off=m.addr+i*st; if(off+st>state.bytes.length) break;
       var a=valAt(state.orig,off,order), b=valAt(state.bytes,off,order);
@@ -4914,7 +4943,7 @@ function invEdits(){
   var out=[], seen={};
   im.maps.forEach(function(raw){
     var m=defObj(raw); if(!m.id||!m.inv) return;
-    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), n=0;
+    var st=stepOf(orderOf(m)), order=orderOf(m), n=0;
     for(var i=0;i<m.rows*m.cols;i++){
       var off=m.addr+i*st; if(off+st>state.bytes.length) break;
       if(valAt(state.orig,off,order)!==valAt(state.bytes,off,order)) n++;
@@ -4970,7 +4999,7 @@ function runChecks(){
   if(im){ im.maps.forEach(function(raw){
     var m=defObj(raw);
     if(!m.id||!REV_IDS[m.id]) return;
-    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), mx=-Infinity;
+    var st=stepOf(orderOf(m)), order=orderOf(m), mx=-Infinity;
     for(var i=0;i<m.rows*m.cols;i++){
       var off=m.addr+i*st; if(off+st>state.bytes.length) break;
       var val=valAt(state.bytes,off,order)*(m.f||1)+(m.o||0);
@@ -4983,7 +5012,7 @@ function runChecks(){
   var load=null;
   if(im){ im.maps.forEach(function(raw){ var m=defObj(raw); if(m.id==='LDRXN'&&!load) load=m; }); }
   if(load){
-    var st2=load.bits===8?1:2, ord2=(load.bits===8)?'8':(load.le?'le':'be'), mx2=-Infinity;
+    var st2=stepOf(orderOf(load)), ord2=orderOf(load), mx2=-Infinity;
     for(var i2=0;i2<load.rows*load.cols;i2++){
       var o2=load.addr+i2*st2; if(o2+st2>state.bytes.length) break;
       var v2=valAt(state.bytes,o2,ord2)*(load.f||1)+(load.o||0);
@@ -5041,7 +5070,7 @@ function changedMaps(){
     var key=m.id+'@'+m.addr;
     if(seen[key]) return;
     seen[key]=1;
-    var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), f=m.f||1, o=m.o||0;
+    var st=stepOf(orderOf(m)), order=orderOf(m), f=m.f||1, o=m.o||0;
     var cnt=0, mn0=Infinity,mx0=-Infinity,mn1=Infinity,mx1=-Infinity;
     for(var i=0;i<m.rows*m.cols;i++){
       var off=m.addr+i*st; if(off+st>state.bytes.length) break;
@@ -5278,7 +5307,7 @@ function cmp3Render(){
     var m=defObj(raw); if(!m.id) return;
     var k=m.addr+'|'+(m.rows*m.cols)+'|'+(m.bits||8);
     if(seen[k]) return; seen[k]=1;
-    var st=m.bits===8?1:2, c2=0, c3=0;
+    var st=stepOf(orderOf(m)), c2=0, c3=0;
     for(var i=0;i<m.rows*m.cols;i++){
       var off=m.addr+i*st; if(off+st>base.bytes.length) break;
       var same2=true, same3=true;
@@ -5310,7 +5339,7 @@ function cmp3Render(){
 function cmp3Grid(m){
   var el=$('#cmp3Grid'); if(!el) return;
   var base=CMP3.f[0], f2=CMP3.f[1], f3=CMP3.f[2];
-  var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be'), f=m.f||1, o=m.o||0;
+  var st=stepOf(orderOf(m)), order=orderOf(m), f=m.f||1, o=m.o||0;
   var h='<div class="note" style="margin-bottom:6px"><b>'+esc(m.id)+'</b> — '+esc(expOf(m).known?expOf(m).what:'مش معروف')+
     '<br>الألوان: <span style="background:#7a4a00;padding:0 6px">برتقالي</span> = مختلف في التاني · '+
     '<span style="background:#14406b;padding:0 6px">أزرق</span> = مختلف في التالت · '+
@@ -5362,13 +5391,13 @@ function torqueMaps(){
   return (o.kf&&o.ld&&o.md)?o:null;
 }
 function cellVal(bytes,m,r,c){
-  var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be');
+  var st=stepOf(orderOf(m)), order=orderOf(m);
   var off=m.addr+(r*m.cols+c)*st;
   if(off+st>bytes.length) return null;
   return valAt(bytes,off,order)*(m.f||1)+(m.o||0);
 }
 function oneVal(bytes,m){
-  var st=m.bits===8?1:2, order=(m.bits===8)?'8':(m.le?'le':'be');
+  var st=stepOf(orderOf(m)), order=orderOf(m);
   if(m.addr+st>bytes.length) return null;
   return valAt(bytes,m.addr,order)*(m.f||1)+(m.o||0);
 }
@@ -5537,7 +5566,7 @@ function mapAtOff(off){
   var im=state.defImg; if(!im) return null;
   for(var k=0;k<im.maps.length;k++){
     var m=defObj(im.maps[k]); if(!m.id) continue;
-    var st=m.bits===8?1:2;
+    var st=stepOf(orderOf(m));
     if(off>=m.addr&&off<m.addr+m.rows*m.cols*st) return m;
   }
   return null;
@@ -5553,7 +5582,7 @@ function chgRows(){
     var op=state.undo[i];
     for(var j=op.ch.length-1;j>=0;j--){
       var c=op.ch[j], m=mapAtOff(c.off);
-      var st=m?(m.bits===8?1:2):1;
+      var st=m?(stepOf(orderOf(m))):1;
       var cellOff=m?(m.addr+Math.floor((c.off-m.addr)/st)*st):c.off;
       if(seen[cellOff]) continue; seen[cellOff]=1;
       var oldD=m?dispAt(m,state.orig,cellOff):String(state.orig[cellOff]);
@@ -9642,6 +9671,27 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 &lt;https://www.gnu.org/licenses/why-not-lgpl.html&gt;.
+</pre></details></div><div class="credrow"><b><a href="https://github.com/mrphyslaw/MazdaSpeedDefs" target="_blank" rel="noopener noreferrer">mrphyslaw/MazdaSpeedDefs</a></b> — رخصة MIT · حقوق النشر: mrphyslaw · <a class="mono credurl" href="https://github.com/mrphyslaw/MazdaSpeedDefs" target="_blank" rel="noopener noreferrer">https://github.com/mrphyslaw/MazdaSpeedDefs</a> · 13 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
+
+Copyright (c) 2026 mrphyslaw
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 </pre></details></div></div><details id="ms4xLic" style="font-size:11px;padding:0 6px 18px"><summary style="cursor:pointer">نص ترخيص GPL-3.0 لتعريفات ms4x-net/ms43</summary><pre id="ms4xLicTxt" style="white-space:pre-wrap;font-size:10.5px;max-height:260px;overflow:auto;border:1px solid #30363d;border-radius:6px;padding:8px;margin-top:6px"></pre></details>
 </body>
 </html>
