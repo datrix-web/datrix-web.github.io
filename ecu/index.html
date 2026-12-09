@@ -913,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.24</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.25</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -2506,8 +2506,21 @@ function a2lParse(text,name){
       var fv=a2lKw(node,'FNC_VALUES',3);
       rl[node.name]=fv?{pos:+fv[0],dt:fv[1]}:null;
     }else if(node.type==='COMPU_METHOD'){
-      var f=a2lFlat(node), cl=a2lKw(node,'COEFFS_LINEAR',2), co=a2lKw(node,'COEFFS',6);
-      var conv={kind:f[0]||'',fmt:f[1]||'',unit:f[2]||''};
+      /* FORMAT وPHYS_UNIT بين علامات تنصيص في كل A2L حقيقي، وa2lFlat بيرميهم —
+         فالوحدة والخانات العشرية لازم يتقروا من التوكنات المقتبسة بالترتيب:
+         [LongIdentifier, FORMAT, PHYS_UNIT]. (كان بياخد 'COEFFS' كـformat ورقم كـunit.) */
+      var qs=[],kind='';
+      (node.items||[]).forEach(function(x){
+        if(!x||x.v===undefined) return;
+        if(x.q){ qs.push(x.v); }
+        else if(!kind&&!/^COEFFS/.test(x.v)) kind=x.v;
+      });
+      var fmt='',unit='';
+      if(qs.length>=3){ fmt=qs[1]; unit=qs[2]; }
+      else if(qs.length===2){ fmt=qs[0]; unit=qs[1]; }
+      else if(qs.length===1){ fmt=qs[0]; }
+      var cl=a2lKw(node,'COEFFS_LINEAR',2), co=a2lKw(node,'COEFFS',6);
+      var conv={kind:kind,fmt:fmt,unit:unit};
       if(cl){ conv.kind='LINEAR'; conv.a=+cl[0]; conv.b=+cl[1]; }
       else if(co){ conv.kind='RAT_FUNC'; conv.c=co.map(Number); }
       cm[node.name]=conv;
@@ -3616,7 +3629,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.24';
+var APP_VERSION='3.19.25';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
