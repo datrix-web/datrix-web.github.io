@@ -634,8 +634,8 @@ body.clientmode #clientBar{display:flex!important}
       </div>
       <div id="shapeWrap" style="display:none;margin-top:10px">
         <div class="note" style="border-color:#8a3b3b">
-          <b>مرشح شكل — مش خريطة.</b> الفاحص بيدوّر على بنية محورين (أرقام بخطوة شبه ثابتة) بعديهم خلايا بيانات.
-          مفيش اسم ولا مقياس ولا وحدة، والمرشح مبيتصدّرش ومبيدخلش قائمة الخرايط. الأرقام اللي جنب كل سطر هي اللي اتقاس بيها.
+          <b>مرشح شكل — مش خريطة · تجريبي.</b> على ملف MS43 معروف: 22 من 227 مرشح بس بيبدأوا على عنوان خريطة حقيقية.
+          مفيش اسم ولا مقياس ولا وحدة، ومفيش تصدير.
         </div>
         <div class="row"><button class="btn" id="shapeRunBtn">دوّر على أشكال جداول</button>
           <span class="dim" id="shapeInfo"></span></div>
@@ -815,7 +815,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.14.2</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.15.1</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1386,12 +1386,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
 (function(root){
   function u16(b,o,le){ return le ? (b[o]|(b[o+1]<<8)) : ((b[o]<<8)|b[o+1]); }
 
-  function runAt(b,n,le,s,minLen,maxDim,bits){
+  function runAt(b,n,le,s,minLen,maxDim,bits,tolFloor){
     if(s+1>=n) return null;
     var rd=(bits===8)?function(i){return b[i];}:function(i){return u16(b,i*2,le);};
     var step0=rd(s+1)-rd(s);
     if(step0===0) return null;
-    var tol=Math.max(1,Math.floor(Math.abs(step0)*0.25));
+    var tol=Math.max((tolFloor===undefined?1:tolFloor),Math.floor(Math.abs(step0)*0.25));
     var k=1, prev=rd(s);
     while(s+k<n && k<maxDim){
       var v=rd(s+k), d=v-prev;
@@ -1416,7 +1416,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
         var n=(bits===8?b.length:b.length>>1), s=0, runs=[];
         var rd=(bits===8)?function(i){return b[i];}:function(i){return u16(b,i*2,le);};
         while(s<n-minAxis){
-          var A=runAt(b,n,le,s,minAxis,maxDim,bits);
+          var A=runAt(b,n,le,s,minAxis,maxDim,bits,opt.tolFloor);
           if(!A){ s++; continue; }
           runs.push(A); s+=A.len;
         }
@@ -2092,6 +2092,7 @@ function verifyLines(){
 function defBadge(){
   var im=state.defImg; if(!im) return {txt:'',cls:''};
   var v=verifyLines();
+  if(im.lic && !im.ms4x) return {txt:'مرخّص — مطابقة برقم النسخة والمقاس، مش متحقق بالبصمة',cls:'y'};
   if(!im.verified) return {txt:(im.partOnly?'مش متحقق — رقم القطعة بس':'مش متحقق — كشف تلقائي'),cls:'y'};
   if(state.defHow!=='بصمة منطقة الكود') return {txt:'مطابق برقم القطعة والنسخة',cls:'y'};
   if(v&&v.calDiff) return {txt:'الكود مطابق · المعايرة مختلفة',cls:'y'};
@@ -2171,12 +2172,42 @@ function ms4xEnsure(){
   })();
   return MS4XDEF.pending;
 }
+function fileHasAscii(bytes,str){
+  var n=str.length; if(!n) return -1;
+  var first=str.charCodeAt(0), L=bytes.length-n;
+  for(var i=0;i<=L;i++){
+    if(bytes[i]!==first) continue;
+    var ok=true;
+    for(var k=1;k<n;k++){ if(bytes[i+k]!==str.charCodeAt(k)){ ok=false; break; } }
+    if(ok) return i;
+  }
+  return -1;
+}
+/* قاعدة رقم النسخة للتعريفات المرخّصة غير ms4x: تطابق تام، مع تطبيع الأصفار البادئة بس.
+   01100C6 و0110C6 نفس الرقم (صفر بادئ)؛ أي فرق في غير الأصفار البادئة = رفض. */
+function licSwNorm(v){ return String(v).replace(/^0+/,''); }
+function licSwInFile(sw){
+  var b=state.bytes, n=b.length, t=licSwNorm(sw);
+  if(!t) return false;
+  if(fileHasAscii(b,String(sw))>=0) return true;      /* نفس النص حرفياً */
+  for(var i=0;i<n;i++){
+    if(b[i]<48||b[i]>57) continue;
+    if(i>0 && b[i-1]>=48 && b[i-1]<=57) continue;      /* بداية سلسلة أرقام بس */
+    var raw='';
+    for(var k=i;k<n && k<i+24;k++){ var c=b[k]; if(c<48||c>57) break; raw+=String.fromCharCode(c); }
+    if(raw && licSwNorm(raw)===t) return true;
+  }
+  return false;
+}
 function ms4xPick(d){
   if(!d) return null;
   var sw=''; try{ var id=MS43.identify(state.bytes); if(id&&id.sw) sw=String(id.sw); }catch(e){}
-  if(!sw) return null;
   for(var i=0;i<d.length;i++){
-    if(String(d[i].sw)===sw && Number(d[i].size)===state.bytes.length) return d[i];
+    var x=d[i];
+    if(x.ms4x){ if(sw && String(x.sw)===sw && Number(x.size)===state.bytes.length) return x; continue; }
+    /* تعريف مرخّص غير ms4x: رقم النسخة لازم يتقرا نصاً من الملف + المقاس مطابق.
+       المقاس لوحده مرفوض — ده بالظبط «المطابقة التقريبية» اللي اتقفلت. */
+    if(x.lic && x.sw && Number(x.size)===state.bytes.length && licSwInFile(String(x.sw))) return x;
   }
   return null;
 }
@@ -2185,7 +2216,10 @@ function ms4xTryAttach(){
   if(MS4XDEF.state==='ready'){
     var hit=ms4xPick(MS4XDEF.list);
     if(hit && (!state.defImg || !state.defImg.xdf || state.defImg.ms4x)){
-      state.defImg=hit; state.defHow='رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)';
+      state.defImg=hit;
+      state.defHow=(hit.ms4x
+        ? 'رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)'
+        : 'رقم النسخة نصاً في الملف + حجم الصورة — '+defSourceName(hit));
       try{ renderDefs(); }catch(e){} try{ tuneState(); }catch(e){} try{ renderTuneList(); }catch(e){}
     }
     return;
@@ -2251,6 +2285,7 @@ document.addEventListener('DOMContentLoaded',function(){
 function defSourceName(im){
   im=im||state.defImg; if(!im) return '';
   if(im.ms4x) return 'تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)';
+  if(im.lic) return 'تعريف مرخّص من '+String(im.src||'مصدر مرخّص').split(' · ')[0]+' ('+(im.lic||'')+')';
   if(im.xdf) return 'تعريف XDF مستورد: '+(im.label||im.key||'ملف');
   if(im.bundled) return 'تعريف MS43 المدمج (MIT)';
   return ((im.part?im.part+' ':'')+(im.label||im.key||'تعريف')).trim();
@@ -2274,12 +2309,14 @@ function renderDefs(){
   var im=defAttached();
   var head=(im.ms4x
       ? '<b>'+defSourceName(im)+'</b> — MS43 '+esc(String(im.sw))+' · <b>'+im.maps.length+'</b> خريطة بالاسم'
+      : im.lic
+      ? '<b>'+esc(defSourceName(im))+'</b> — '+esc(im.part+' '+String(im.sw))+' · مقاس '+Math.round(Number(im.size)/1024)+' كيلو · <b>'+im.maps.length+'</b> خريطة بالاسم'
       : im.bundled
       ? '<b>تعريف MS43 المدمج</b> — من كود الوحدة (MIT)، <b>'+im.maps.length+'</b> منطقة بلا أسماء ولا مقاييس · التعديل محتاج تأكيد صريح'
       : '<b class="mono">'+esc(im.part+' '+(im.sw||''))+'</b> — '+esc(im.label)+' · <b>'+im.maps.length+'</b> خريطة');
   st.innerHTML=head+' · '+
     (function(){var bd=defBadge();return '<span class="badge '+bd.cls+'">'+esc(bd.txt)+'</span>';})()+
-    (im.verified?'':'<br><span class="warn">'+(im.ms4x?('تعريف مرخّص مش متحقق بالبصمة — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
+    (im.verified?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('تعريف مرخّص مش متحقق بالبصمة — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
     (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرايط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
     (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرايط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
     ((im.bundled&&typeof MS4XDEF!=='undefined'&&MS4XDEF.state==='error')?'<br><span class="warn">مكتبة التعريفات المرخّصة مش متحمّلة — اللي بتشوفه من تعريف MIT المدمج.</span>':'')+
@@ -2661,8 +2698,8 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.14.2';
-var DTX_LIB_COUNTS={"n":7253,"c1":3865,"c2":24,"c3":3364};
+var APP_VERSION='3.15.1';
+var DTX_LIB_COUNTS={"n":7256,"c1":3865,"c2":24,"c3":3367};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
  ['nav button[data-p="tune"]',['الضبط','Tuning']],
@@ -3150,7 +3187,8 @@ function renderTuneList(){
      الاسم من defSourceName — نفس اللي الكارت بيقوله، مش كلام متوازي. */
   var srcTag='';
   if(state.defImg){
-    if(xdImp) srcTag=defSourceName(state.defImg)+' — القيم خام';
+    if(state.defImg.lic && !state.defImg.ms4x) srcTag=defSourceName(state.defImg)+' — القيم محسوبة من معادلة التعريف';
+    else if(xdImp) srcTag=defSourceName(state.defImg)+' — القيم خام';
     else if(state.defImg.bundled) srcTag=defSourceName(state.defImg)+' — بلا أسماء · القيم خلايا خام زي ما هي في الملف';
   }
   var ro=!xdImp&&!(state.defImg&&state.defImg.verified)&&!state.allowUnknown;
