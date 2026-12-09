@@ -909,7 +909,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.19</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.20</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1776,8 +1776,22 @@ function renderFile(){
   var rows=[];
   rows.push(['الحجم',(d.length/1024)+' KB']);
   rows.push(['النوع (EPK)',id.epk?('<span class="mono">'+id.epk+'</span>'):'<span class="bad">مش متعرّف</span>']);
-  rows.push(['العائلة',(id.family&&id.family!=='unknown')?id.family:'<span class="dim">مش معروفة</span>']);
+  /* العائلة هنا من نفس المصدر اللي كارت البصمات بيستخدمه (ecuIdentity/famOf)،
+     عشان مايحصلش إن الكارت ده يقول «مش معروفة» والكارت اللي تحته يقول «التصحيح مسموح». */
+  var _cont=null; try{ _cont=ecuIdentity(); }catch(e){}
+  var _famName=(id.family&&id.family!=='unknown')?id.family:'';
+  if(!_famName&&_cont&&_cont.kind==='container'&&_cont.fam){
+    if(_cont.fam.ambiguous&&_cont.fam.cands) _famName='أكتر من عائلة: '+_cont.fam.cands.join(' · ');
+    else if(_cont.fam.fam) _famName=_cont.fam.fam;
+  }
+  rows.push(['العائلة',_famName?_famName:'<span class="dim">مش معروفة</span>']);
   rows.push(['مدعوم',id.supported?'<span class="badge g">أيوه</span>':'<span class="badge y">مش متأكد</span>']);
+  if(_cont&&_cont.kind==='container'){
+    /* رقم السوفتوير واسم الكونتينر حقلين منفصلين — واحد مايقفش مكان التاني. */
+    rows.push(['رقم السوفتوير (من الملف)',_cont.sw?('<span class="mono">'+esc(_cont.sw)+'</span>'):'<span class="dim">مش مقروء من الملف</span>']);
+    var _cn=''; try{ _cn=contNameOf(d); }catch(e){}
+    rows.push(['اسم الكونتينر (من الملف)',_cn?('<span class="mono">'+esc(_cn)+'</span>'):'<span class="dim">مش مقروء من الملف</span>']);
+  }
   if(state.plan.romsys) rows.push(['ROMSYS','<span class="mono">flash_top=0x'+hex(state.plan.romsys.flashTop)+'</span>']);
   rows.push(['كتل CRC32',state.plan.crcBlocks.length]);
   rows.push(['كتل multipoint/background',state.plan.descriptors.length]);
@@ -3276,7 +3290,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.19';
+var APP_VERSION='3.19.20';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -6763,7 +6777,7 @@ function anchorsOf(b){
   return {n:n,first:first};
 }
 function _asc(b,off,len){ var s=''; for(var i=0;i<len&&off+i<b.length;i++){ var c=b[off+i]; s+=(c>=32&&c<127)?String.fromCharCode(c):'.'; } return s; }
-var _FAMS=[['MED17.5.20','MED17.5.20'],['MED17.5.5','MED17.5.5'],['MED17.5.1','MED17.5.1'],['MED17.5','MED17.5'],
+var _FAMS=[['MED17.9.8','MEDG17.9.8'],['MED17.5.20','MED17.5.20'],['MED17.5.5','MED17.5.5'],['MED17.5.1','MED17.5.1'],['MED17.5','MED17.5'],
            ['MED17.1','MED17.1'],['EDC17_CP20','EDC17CP20'],['EDC17_CP14','EDC17CP14'],
            ['EDC17CP20','EDC17CP20'],['EDC17CP14','EDC17CP14'],['/D171','MED17.1'],['/D175','MED17.5'],
            ['ME17.9.11','ME17.9.11'],['ME17.9.12','ME17.9.12'],['ME17.9.13','ME17.9.13'],
@@ -6779,6 +6793,9 @@ var VERIFIED_FAM={
     ومفيش ملف «اسمه أصلي» بيتحوّل لعائلة متحققة لمجرد إن اسمه كده. */
  'ME1798':    {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'بصمات كل بلوك على ملفات أصلية من الباك — صفر بصمة غلط'},
  'ME17921':   {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'بصمات كل بلوك على ملفات أصلية من الباك — صفر بصمة غلط'},
+ /* نفس العائلة بتكتب نفسها بصيغتين في الملف: القديمة ME1798 والجديدة MED17.9.8 (السلسلة المقروءة عند
+    0x7FE11). الأرقام دي أرقام العائلة نفسها المقاسة في KAT-Dumps، مش رقم جديد. */
+ 'MED17.9.8': {name:'MEDG17.9.8 / MEDG17.9.21', files:105, structs:1190, wrong:0, what:'نفس عائلة ME1798 — الصيغة الجديدة اللي الملفات بتكتبها MED17.9.8'},
  'ME17.9.11': {name:'ME17.9.11', files:117, structs:1050, wrong:0, what:'بصمات كل بلوك — صفر بصمة غلط، و56 ملف فيهم بلوك تالف اترفض'},
  'ME17.9.12': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
  'ME17.9.13': {name:'ME17.9.11/12/13', files:117, structs:1050, wrong:0, what:'نفس مجموعة ME17.9.11 — صفر بصمة غلط'},
@@ -7131,6 +7148,25 @@ function famOf(b){
     for(var h=0;h<hits.length;h++) if(hits[h].fam===top) return hits[h];
   }
   return hits[0];
+}
+
+/* اسم الكونتينر من السلسلة المقروءة اللي الملف بيكتبها بنفسه (مثال:
+   53/1/MED17/147/MED17.9.8//1798DCG6/GGFS_BD_6QS03C00//). ده مش رقم السوفتوير ومش بديل عنه. */
+function contNameOf(b){
+  try{
+    var isC=function(k){ return b[k]===77&&b[k+1]===69&&((b[k+2]===68&&b[k+3]===49&&b[k+4]===55)||(b[k+2]===49&&b[k+3]===55)); };
+    for(var i=0;i+4<b.length;i++){
+      if(!isC(i)) continue;
+      var a=i; while(a>0&&b[a-1]>=32&&b[a-1]<127&&i-a<80) a--;
+      var z=i; while(z<b.length&&b[z]>=32&&b[z]<127&&z-a<140) z++;
+      var t=''; for(var k=a;k<z;k++) t+=String.fromCharCode(b[k]);
+      var parts=t.split('/').filter(function(x){ return x.length; });
+      if(parts.length<3) continue;
+      var last=parts[parts.length-1];
+      if(/^[A-Z0-9_]{6,40}$/.test(last)) return last;
+    }
+  }catch(e){}
+  return '';
 }
 
 /* ---- رقم القطعة من الملف + جدول ZedSuite (VAG بس) ---- */
