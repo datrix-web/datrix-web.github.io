@@ -554,7 +554,11 @@ body.clientmode #clientBar{display:flex!important}
         <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:180px;flex:1">
         <button class="btn" id="btnXdf" type="button">افتح تعريف XDF</button>
         <input id="xdfInput" type="file" accept=".xdf,text/xml,application/xml" style="display:none">
+        <button class="btn" id="btnA2l" type="button">افتح تعريف A2L</button>
+        <input id="a2lInput" type="file" accept=".a2l,.aml,.txt,text/plain" style="display:none">
+        <button class="btn" id="btnDefDel" type="button" style="display:none">امسح التعريف المحفوظ</button>
         <span class="dim" id="xdfStatus" style="font-size:12px"></span>
+        <span class="dim" id="a2lStatus" style="font-size:12px"></span>
         <div id="tuneQuick" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
         <span class="dim" id="tuneCount"></span>
       </div>
@@ -909,7 +913,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.21</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.22</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -1829,6 +1833,7 @@ function renderFile(){
   hexRender(parseInt($('#hexAddr').value,16)||0x10000);
   state.undo=[]; state.redo=[]; state.dtcs=[]; state.lastFixKey=''; curMap=null; $('#mapEditCard').style.display='none';
   state.defImg=null; state.defHow='';   /* ملف جديد = تعريف جديد */
+  try{ defRestore(); }catch(e){}          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
   renderDefs();
   renderHome();
   updateSaveState();
@@ -1897,7 +1902,8 @@ function findMap(id){
   return null;
 }
 
-function orderOf(m){ if(m.bits===8) return '8'; if(m.bits===32) return 'bef'; return m.le?'le':'be'; }
+function orderOf(m){ if(m.bits===8) return m.sgn?'8s':'8'; if(m.bits===32) return 'bef';
+  if(m.sgn) return m.le?'les':'bes'; return m.le?'le':'be'; }
 
 function fmtDate(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate());}
 function fmtDateTime(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return fmtDate(t)+' '+p(d.getHours())+':'+p(d.getMinutes());}
@@ -2194,18 +2200,24 @@ function f32set(d,off,v){
 }
 function valAt(d,off,order){
   if(order==='8') return d[off];
+  if(order==='8s') return (d[off]>127?d[off]-256:d[off]);
   if(order==='le') return d[off]|(d[off+1]<<8);
+  if(order==='les'){ var v1=d[off]|(d[off+1]<<8); return v1>32767?v1-65536:v1; }
+  if(order==='bes'){ var v2=(d[off]<<8)|d[off+1]; return v2>32767?v2-65536:v2; }
   if(order==='bef') return f32get(d,off);
   return (d[off]<<8)|d[off+1];
 }
 function setVal(d,off,order,v){
   if(order==='8'){ d[off]=v&0xFF; return; }
-  if(order==='le'){ d[off]=v&0xFF; d[off+1]=(v>>8)&0xFF; return; }
+  if(order==='8s'){ d[off]=v&0xFF; return; }
+  if(order==='le'||order==='les'){ if(v<0) v+=65536; d[off]=v&0xFF; d[off+1]=(v>>8)&0xFF; return; }
   if(order==='bef'){ f32set(d,off,v); return; }
+  if(v<0) v+=65536;
   d[off]=(v>>8)&0xFF; d[off+1]=v&0xFF;
 }
-function stepOf(order){ return order==='8'?1:(order==='bef'?4:2); }
-function maxOf(order){ return order==='8'?255:(order==='bef'?Infinity:65535); }
+function stepOf(order){ return (order==='8'||order==='8s')?1:(order==='bef'?4:2); }
+function maxOf(order){ if(order==='8') return 255; if(order==='8s') return 127; if(order==='bef') return Infinity; if(order==='les'||order==='bes') return 32767; return 65535; }
+function minOf(order){ if(order==='8') return 0; if(order==='8s') return -128; if(order==='bef') return -Infinity; if(order==='les'||order==='bes') return -32768; return 0; }
 
 /* ---------- named map definitions ---------- */
 function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
@@ -2247,7 +2259,7 @@ function defObj(a){
   return {id:a[0],desc:a[1],addr:parseInt(a[2],16),rows:a[3],cols:a[4],bits:a[5],le:a[6],
           f:a[7],o:a[8],units:a[9],prec:a[10],cat:a[11],inv:a[12],
           xa:a[13],xb:a[14],xf:parseFloat(a[15]),ya:a[16],yb:a[17],yf:parseFloat(a[18]),
-          lvl:(a[19]===undefined?undefined:a[19]),spec:a[20],why:a[21]};
+          lvl:(a[19]===undefined?undefined:a[19]),spec:a[20],why:a[21],sgn:(a[22]===undefined?undefined:a[22])};
 }
 
 
@@ -2355,7 +2367,26 @@ function xdfImport(text,name){
     maps.push([id,title,'0x'+addr.toString(16).toUpperCase(),rows,cols,bits,bits===8?0:1,
                (lin?lin.f:1),(lin?lin.o:0),units,prec,cat,0,xa,xb,xf,ya,yb,yf]);
   });
-  var consts=root.getElementsByTagName('XDFCONSTANT').length;
+  /* الثوابت (XDFCONSTANT) بتستورد كخانة 1×1 — نفس مسار التعديل، ومش مجرد عدّاد. */
+  var consts=0;
+  [].forEach.call(root.getElementsByTagName('XDFCONSTANT'),function(t){
+    consts++;
+    var ctitle=(t.querySelector('title')||{}).textContent||'';
+    var cz=t.querySelector('XDFAXIS[id="z"]'), ced=cz?cz.querySelector('EMBEDDEDDATA'):null;
+    if(!cz||!ced||ced.getAttribute('mmedaddress')==null){ notes.push(ctitle+': ثابت من غير عنوان'); bad++; return; }
+    var caddr=xdfAddr(ced.getAttribute('mmedaddress'));
+    if(isNaN(caddr)){ notes.push(ctitle+': عنوان الثابت مش مفهوم'); bad++; return; }
+    var cbits=xdfNum(ced.getAttribute('mmedelementsizebits'))||8;
+    var cm2=cz.querySelector('MATH'), ceq=cm2?(cm2.getAttribute('equation')||'X'):'X';
+    var clin=xdfLinear(ceq);
+    var cpd=cz.querySelector('decimalpl'), cprec=cpd?parseInt(cpd.textContent,10):0; if(isNaN(cprec)) cprec=0;
+    var cun=t.querySelector('units'), cunits=cun?(cun.textContent||''):'';
+    var ccat=''; var ccm=t.querySelector('CATEGORYMEM'); if(ccm) ccat=cats[ccm.getAttribute('category')]||'';
+    var cidm=ctitle.match(/\(([A-Za-z0-9_]+)/);
+    var cid=cidm?cidm[1]:(ctitle?String(ctitle).replace(/\s+/g,' ').trim().slice(0,32):('XDFC'+t.getAttribute('uniqueid')));
+    maps.push([cid,ctitle,'0x'+caddr.toString(16).toUpperCase(),1,1,cbits,cbits===8?0:1,
+               (clin?clin.f:1),(clin?clin.o:0),cunits,cprec,ccat,clin?0:1,'','1','1','','1','1']);
+  });
   if(usedPlus) notes.push('عناوين الـXDF اتحسبت بإضافة BASEOFFSET 0x'+base.toString(16).toUpperCase()+' — الملف '+Math.round(LEN/1024)+' كيلو');
   return {maps:maps,notes:notes,bad:bad,tables:tables,consts:consts,base:base,title:name,oor:oor,maxRaw:maxRaw};
 }
@@ -2379,6 +2410,7 @@ function xdfApply(text,name){
     (_nNl?(' · '+_nNl+' خريطة بمعادلة مش خطية بتتعرض بقيم محسوبة مش خلايا خام'):'')+
     ((r.notes.length&&!_nAx&&!_nNl)?(' · '+r.notes.length+' ملاحظة'):'');
   if($('#xdfStatus')) $('#xdfStatus').textContent=msg;
+  try{ defSaveNow(); }catch(e){}
   return r;
 }
 function xdfWire(){
@@ -2391,6 +2423,283 @@ function xdfWire(){
     fr.onload=function(){ xdfApply(String(fr.result),fl.name); };
     fr.readAsText(fl,'latin1');
   };
+}
+
+
+/* ================= استيراد تعريف A2L (ASAM MCD-2 MC / ASAP2) =================
+   الشكل اتأكد من A2L حقيقي (mgflasher، Apache-2.0): CHARACTERISTIC بيحمل النوع والعنوان
+   وRECORD_LAYOUT وCOMPU_METHOD؛ والأبعاد في MAP/CURVE بتيجي من بلوكات AXIS_DESCR (مش MATRIX_DIM)،
+   والوحدة والخانات العشرية من COMPU_METHOD (FORMAT/PHYS_UNIT للمحور مش للخريطة). */
+function a2lTok(t){
+  var out=[],i=0,n=t.length,c,j,k;
+  while(i<n){
+    c=t.charAt(i);
+    if(c==='/'&&t.charAt(i+1)==='*'){ j=t.indexOf('*/',i+2); i=(j<0?n:j+2); continue; }
+    if(c==='/'&&t.charAt(i+1)==='/'){ j=t.indexOf('\n',i); i=(j<0?n:j+1); continue; }
+    if(/\s/.test(c)){ i++; continue; }
+    if(c==='"'){ k=i+1; var str=''; while(k<n&&t.charAt(k)!=='"'){ str+=t.charAt(k); k++; } out.push({q:1,v:str}); i=k+1; continue; }
+    k=i; while(k<n&&!/\s/.test(t.charAt(k))) k++;
+    out.push({q:0,v:t.slice(i,k)}); i=k;
+  }
+  return out;
+}
+function a2lTree(toks){
+  /* مكدّس صريح: أي /end بيقفل أقرب بلوك من نفس النوع، فبلوك واحد ناقص /end ميقفلش الموديول
+     ويبلع اللي بعده (كان بيضيّع كل RECORD_LAYOUT في ملفات فيها بلوك ناقص). */
+  var root={type:'',items:[]}, stack=[root], i=0, tk, bt, nm, et, k;
+  while(i<toks.length){
+    tk=toks[i];
+    if(!tk.q&&tk.v==='/begin'){
+      bt=(toks[i+1]&&!toks[i+1].q)?toks[i+1].v:''; i+=2;
+      nm=''; if(toks[i]&&!toks[i].q){ nm=toks[i].v; i++; }
+      var node={type:bt,name:nm,items:[]};
+      stack[stack.length-1].items.push(node); stack.push(node); continue;
+    }
+    if(!tk.q&&tk.v==='/end'){
+      et=(toks[i+1]&&!toks[i+1].q)?toks[i+1].v:''; i+=2;
+      for(k=stack.length-1;k>0;k--){ if(stack[k].type===et){ stack.length=k; break; } }
+      continue;
+    }
+    stack[stack.length-1].items.push(tk); i++;
+  }
+  return root.items;
+}
+function a2lFlat(node){ var o=[]; (node.items||[]).forEach(function(x){ if(x&&x.v!==undefined&&!x.q) o.push(x.v); }); return o; }
+function a2lKw(node,k,want){
+  var it=node.items||[],o=[],j,m;
+  for(j=0;j<it.length;j++){
+    if(it[j]&&!it[j].q&&it[j].v===k){
+      for(m=j+1;m<it.length&&o.length<(want||5);m++){ if(it[m]&&!it[m].q) o.push(it[m].v); }
+      return o;
+    }
+  }
+  return null;
+}
+var A2L_DT={UBYTE:8,SBYTE:8,UWORD:16,SWORD:16,ULONG:32,SLONG:32,FLOAT32_IEEE:32,FLOAT64_IEEE:64,FLOAT16_IEEE:16};
+/* عناوين الـA2L بتيجي بأساسات مختلفة (0x80000000 / 0x90000000 / 0xC0000000 ...). بنجرّب الأساسات
+   بالترتيب ونقبل أول واحد الخريطة كلها تدخل فيه؛ وبنرجّع الأساس اللي اتقرأ بيه عشان يبان في التقرير. */
+function a2lOff(a,L,need){
+  need=need||1;
+  var bases=[0,0x80000000,0x90000000,0xA0000000,0xC0000000,0x40000000];
+  for(var i=0;i<bases.length;i++){
+    var c=a-bases[i];
+    if(c>=0&&c+need<=L) return {off:c,base:bases[i]};
+  }
+  var c2=a&0x1FFFFFFF; if(c2>=0&&c2+need<=L) return {off:c2,base:a-c2};
+  var c3=a&0xFFFFFF; if(c3>=0&&c3+need<=L) return {off:c3,base:a-c3};
+  return {off:-1,base:0};
+}
+function a2lParse(text,name){
+  var tree=a2lTree(a2lTok(text));
+  var proj=null,i;
+  for(i=0;i<tree.length;i++) if(tree[i].type==='PROJECT'){ proj=tree[i]; break; }
+  var mod=null;
+  if(proj) for(i=0;i<proj.items.length;i++) if(proj.items[i].type==='MODULE'){ mod=proj.items[i]; break; }
+  if(!mod) return {err:'الملف مش A2L فيه MODULE (ASAM MCD-2 MC)'};
+  var L=state.bytes?state.bytes.length:0;
+  var rl={},cm={},chars=[];
+  mod.items.forEach(function(node){
+    if(!node||!node.type) return;
+    if(node.type==='RECORD_LAYOUT'){
+      var fv=a2lKw(node,'FNC_VALUES',3);
+      rl[node.name]=fv?{pos:+fv[0],dt:fv[1]}:null;
+    }else if(node.type==='COMPU_METHOD'){
+      var f=a2lFlat(node), cl=a2lKw(node,'COEFFS_LINEAR',2), co=a2lKw(node,'COEFFS',6);
+      var conv={kind:f[0]||'',fmt:f[1]||'',unit:f[2]||''};
+      if(cl){ conv.kind='LINEAR'; conv.a=+cl[0]; conv.b=+cl[1]; }
+      else if(co){ conv.kind='RAT_FUNC'; conv.c=co.map(Number); }
+      cm[node.name]=conv;
+    }else if(node.type==='CHARACTERISTIC'){ chars.push(node); }
+  });
+  function precOf(fmt){ var m=String(fmt||'').match(/\.(\d+)/); return m?Math.min(6,parseInt(m[1],10)):0; }
+  function linOf(conv){
+    if(!conv) return null;
+    if(conv.kind==='LINEAR') return {f:conv.a,o:conv.b};
+    if(conv.kind==='RAT_FUNC'&&conv.c){
+      var g=conv.c;
+      if(g[0]===0&&g[2]===0&&g[3]===0&&g[4]===0&&g[5]) return {f:g[1]/g[5],o:0};
+    }
+    return null;
+  }
+  var maps=[],notes=[],byType={},skipped=0,baseUse={};
+  chars.forEach(function(ch){
+    var f=a2lFlat(ch);
+    var TYPES={VALUE:1,CURVE:1,MAP:1,VAL_BLK:1,ASCII:1};
+    var sh=TYPES[f[0]]?0:1;
+    var type=f[sh];
+    byType[type]=(byType[type]||0)+1;
+    if(type==='ASCII'){ skipped++; notes.push(ch.name+': نص ASCII — مش خريطة أرقام'); return; }
+    var addr=parseInt(f[sh+1],16);
+    var layout=rl[f[sh+2]], conv=cm[f[sh+4]];
+    if(!addr||isNaN(addr)){ skipped++; notes.push(ch.name+': عنوان مش مقروء'); return; }
+    if(!layout||!layout.pos&&layout.pos!==0){ skipped++; notes.push(ch.name+': RECORD_LAYOUT ('+f[sh+2]+') مش معروف'); return; }
+    var bits=A2L_DT[layout.dt];
+    if(!bits){ skipped++; notes.push(ch.name+': نوع بيانات ('+layout.dt+') مش مدعوم'); return; }
+    var sgn=(layout.dt==='SBYTE'||layout.dt==='SWORD'||layout.dt==='SLONG')?1:0;
+    var rows=1,cols=1;
+    var md=a2lKw(ch,'MATRIX_DIM',2);
+    var axd=(ch.items||[]).filter(function(x){ return x&&x.type==='AXIS_DESCR'; });
+    if(md){ cols=+md[0]||1; rows=+md[1]||1; }
+    else if(axd.length){
+      var c1=a2lFlat(axd[0])[2], c2=axd.length>1?a2lFlat(axd[1])[2]:null;
+      if(type==='MAP'){ cols=+c1||1; rows=+c2||1; }
+      else { rows=+c1||1; cols=1; }
+    }
+    var need=rows*cols*Math.ceil(bits/8);
+    var hit=a2lOff(addr,L,need+(layout.pos||0));
+    if(hit.off<0){ skipped++; notes.push(ch.name+': العنوان 0x'+addr.toString(16).toUpperCase()+' بره الملف ('+L+' بايت)'); return; }
+    var off=hit.off+(layout.pos||0);
+    if(hit.base) baseUse[hit.base]=(baseUse[hit.base]||0)+1;
+    if(off<0||off+need>L){ skipped++; notes.push(ch.name+': بيانات الخريطة بتعدّي آخر الملف'); return; }
+    var lin=linOf(conv);
+    var inv=lin?0:1;   /* معادلة مش خطية = عرض بس، زي XDF */
+    /* تحقّق من المعادلة ضد الحدود المعلنة في الـA2L: phys(0) لازم يساوي الحد الأدنى وphys(أقصى قيمة)
+       يساوي الحد الأعلى. لو مش كده يبقى إحنا مش فاهمين المعادلة، والخريطة تتعلّم عرض بس بدل ما نعرض رقم غلط. */
+    var lo=parseFloat(f[sh+5]), hi=parseFloat(f[sh+6]);
+    if(lin&&isFinite(lo)&&isFinite(hi)&&hi>lo){
+      var rawMax=(bits===8)?(sgn?127:255):((bits===16)?(sgn?32767:65535):0);
+      if(rawMax){
+        var p0=lin.o, p1=lin.f*rawMax+lin.o, tol=Math.abs(hi-lo)*0.02+1e-9;
+        if(Math.abs(p0-lo)>tol||Math.abs(p1-hi)>tol){
+          /* المعادلة مش متفقة مع الحدود: منعرضش رقم محسوب غلط — بنعرض الخانة الخام، عرض بس. */
+          inv=1; lin=null;
+          notes.push(ch.name+': معادلة التحويل مش مطابقة للحدود المعلنة ('+lo+'..'+hi+') — القيمة بتتعرض خام ومش قابلة للتعديل');
+        }
+      }
+    }
+    var units=(conv&&conv.unit)?String(conv.unit):'';
+    var prec=precOf(conv&&conv.fmt);
+    var desc=''; for(var q=0;q<ch.items.length;q++){ if(ch.items[q]&&ch.items[q].q){ desc=ch.items[q].v; break; } }
+    maps.push([ch.name,desc||ch.name,'0x'+off.toString(16).toUpperCase(),rows,cols,bits,1,
+               (lin?lin.f:1),(lin?lin.o:0),units,prec,'A2L',inv,'','1','1','','1','1',0,'A2L','',sgn]);
+  });
+  Object.keys(baseUse).forEach(function(b){
+    notes.push('عدد الخرائط المقروءة بعنوان أساس 0x'+(+b).toString(16).toUpperCase()+': '+baseUse[b]);
+  });
+  return {maps:maps,notes:notes,bad:skipped,tables:chars.length,consts:0,title:name,module:mod.name,byType:byType,baseUse:baseUse};
+}
+function a2lApply(text,name){
+  var r;
+  try{ r=a2lParse(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
+  if(r.err){ if($('#a2lStatus')) $('#a2lStatus').textContent=r.err; return r; }
+  if(!r.maps.length){
+    var m2='مفيش خرائط قابلة للقراءة في الـA2L'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,2).join(' | ')):'');
+    if($('#a2lStatus')) $('#a2lStatus').textContent=m2;
+    r.err=m2; return r;
+  }
+  state.defNotes=(r.notes||[]).slice(0,5000);
+  state.defImg={key:'a2l:'+name,part:'A2L',sw:'',label:name,verified:false,a2l:true,
+                src:'تعريف A2L مستورد: '+name,maps:r.maps};
+  state.defHow='تعريف A2L مستورد';
+  try{ renderTuneList(); }catch(e){}
+  try{ renderDefs(); }catch(e){}
+  try{ tuneState(); }catch(e){}
+  try{ if(curMap){ curMap=null; } }catch(e){}
+  var inv=r.maps.filter(function(m){ return m[12]; }).length;
+  var msg=r.maps.length+' خريطة من A2L'+(r.bad?(' · '+r.bad+' اتخطّت — '+r.notes.slice(0,2).join(' | ')):'')+
+            (inv?(' · '+inv+' بمعادلة مش خطية (عرض بس)'):'');
+  if($('#a2lStatus')) $('#a2lStatus').textContent=msg;
+  if($('#xdfStatus')) $('#xdfStatus').textContent='';
+  try{ defSaveNow(); }catch(e){}
+  return r;
+}
+function a2lWire(){
+  var b=$('#btnA2l'), f=$('#a2lInput');
+  if(!b||!f||b.__w) return; b.__w=1;
+  b.onclick=function(){ f.click(); };
+  f.onchange=function(){
+    var fl=f.files&&f.files[0]; if(!fl) return;
+    var fr=new FileReader();
+    fr.onload=function(){ a2lApply(String(fr.result),fl.name); };
+    fr.readAsText(fl,'latin1');
+  };
+}
+
+/* ---------- التعريف المستورد بيتحفظ مع العربية (IndexedDB، مفتاح = sha256 الملف الأصلي) ----------
+   XDF بتاع MS43 = 1,400+ خريطة، فـlocalStorage مش مكانه. التعريف بيرجع «مش متحقق» بعد الاسترجاع كمان. */
+var DEF_DB='datrix-defs', DEF_VER=1, DEF_STORE='defs';
+function defDb(){
+  return new Promise(function(res,rej){
+    if(!window.indexedDB) return rej(new Error('المتصفح مش بيدعم IndexedDB'));
+    var r; try{ r=indexedDB.open(DEF_DB,DEF_VER); }catch(e){ return rej(e); }
+    r.onupgradeneeded=function(){ var db=r.result; if(!db.objectStoreNames.contains(DEF_STORE)) db.createObjectStore(DEF_STORE,{keyPath:'key'}); };
+    r.onsuccess=function(){ res(r.result); };
+    r.onerror=function(){ rej(r.error||new Error('open')); };
+  });
+}
+function defPut(rec){
+  return defDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(DEF_STORE,'readwrite'), rq=tx.objectStore(DEF_STORE).put(rec);
+    rq.onsuccess=function(){ try{db.close();}catch(e){} res(true); };
+    rq.onerror=function(){ try{db.close();}catch(e){} rej(rq.error||new Error('write')); };
+    tx.onabort=function(){ rej(tx.error||new Error('write')); };
+  }); });
+}
+function defGet(key){
+  return defDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(DEF_STORE,'readonly'), rq=tx.objectStore(DEF_STORE).get(key);
+    rq.onsuccess=function(){ try{db.close();}catch(e){} res(rq.result||null); };
+    rq.onerror=function(){ try{db.close();}catch(e){} rej(rq.error||new Error('read')); };
+  }); });
+}
+function defDel(key){
+  return defDb().then(function(db){ return new Promise(function(res,rej){
+    var tx=db.transaction(DEF_STORE,'readwrite'), rq=tx.objectStore(DEF_STORE).delete(key);
+    rq.onsuccess=function(){ try{db.close();}catch(e){} res(true); };
+    rq.onerror=function(){ try{db.close();}catch(e){} rej(rq.error||new Error('delete')); };
+  }); });
+}
+function defKeyNow(){ try{ return (state.orig||state.bytes)?('sha256:'+sha256hex(state.orig||state.bytes)):''; }catch(e){ return ''; } }
+function defSaveNow(){
+  var k=defKeyNow(), im=state.defImg;
+  if(!k||!im||!(im.xdf||im.a2l)) return Promise.resolve(false);
+  var rec={key:k,name:im.label||'',kind:(im.a2l?'a2l':'xdf'),src:im.src||'',at:new Date().toISOString(),
+           verified:false,maps:im.maps};
+  return defPut(rec).then(function(ok){
+    if($('#btnDefDel')) $('#btnDefDel').style.display='';
+    if($('#a2lStatus')) $('#a2lStatus').textContent=(im.a2l?'تعريف A2L':'تعريف XDF')+' اتحفظ مع الملف ده على الجهاز.';
+    return ok;
+  }).catch(function(e){
+    if($('#a2lStatus')) $('#a2lStatus').textContent='التعريف اشتغل بس مش اتخزن ('+e.message+') — هيفضل في الجلسة دي بس.';
+    return false;
+  });
+}
+function defRestore(){
+  var k=defKeyNow();
+  if(!k) return Promise.resolve(false);
+  return defGet(k).then(function(rec){
+    if(!rec||!rec.maps||!rec.maps.length) return false;
+    if(state.defImg) return false;                 /* تعريف مدمج/تلقائي موجود = مش هنغطّي عليه */
+    state.defImg={key:'stored:'+rec.name,part:(rec.kind==='a2l'?'A2L':'XDF'),sw:'',label:rec.name,
+                  verified:false,xdf:(rec.kind!=='a2l'),a2l:(rec.kind==='a2l'),
+                  src:(rec.src||'')+' (محفوظ مع الملف)',maps:rec.maps};
+    state.defHow='تعريف مستورد محفوظ — مش متحقق';
+    try{ renderTuneList(); }catch(e){}
+    try{ renderDefs(); }catch(e){}
+    try{ tuneState(); }catch(e){}
+    if($('#btnDefDel')) $('#btnDefDel').style.display='';
+    if($('#a2lStatus')) $('#a2lStatus').textContent='التعريف المستورد رجع من الحفظ ('+rec.maps.length+' خريطة) — لسه «مش متحقق».';
+    return true;
+  }).catch(function(){ return false; });
+}
+function defDropNow(){
+  var k=defKeyNow();
+  var im=state.defImg;
+  var p=(k?defDel(k):Promise.resolve(true)).then(function(){
+    if(state.defImg&&(state.defImg.xdf||state.defImg.a2l)){
+      state.defImg=null; state.defHow=''; state.defNotes=[];
+      try{ renderTuneList(); }catch(e){}
+      try{ renderDefs(); }catch(e){}
+      try{ tuneState(); }catch(e){}
+    }
+    if($('#btnDefDel')) $('#btnDefDel').style.display='none';
+    if($('#a2lStatus')) $('#a2lStatus').textContent='التعريف المحفوظ اتمسح من الجهاز.';
+    return true;
+  }).catch(function(e){
+    if($('#a2lStatus')) $('#a2lStatus').textContent='مش قادر أمسح التعريف المحفوظ ('+e.message+')';
+    return false;
+  });
+  return p;
 }
 
 function defSwNear(bytes,at,sw){
@@ -2449,8 +2758,8 @@ function verifyHtml(){
     '<div style="'+(v.calDiff?'color:#c62828;font-weight:700':'opacity:.75')+'">'+esc(v.cal)+'</div></div>';
 }
 function matchDefs(){
-  /* تعريف مستورد (XDF) أو مدمج بيفضل مربوط — المطابقة بالبصمة للحالة اللي مفيش فيها تعريف */
-  if(state.defImg && (state.defImg.xdf || state.defImg.bundled || state.defImg.manual)) return;
+  /* تعريف مستورد (XDF أو A2L) أو مدمج بيفضل مربوط — المطابقة بالبصمة للحالة اللي مفيش فيها تعريف */
+  if(state.defImg && (state.defImg.xdf || state.defImg.a2l || state.defImg.bundled || state.defImg.manual)) return;
   state.defImg=null; state.defHow='';
   if(!state.bytes) return;
   var fp=crc32Hex(state.bytes,0x20000,0x80000);
@@ -3293,7 +3602,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.21';
+var APP_VERSION='3.19.22';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -7128,6 +7437,7 @@ window.__dtx={ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:up
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state,
               ecuIdentity:ecuIdentity, identName:identName, jobFamily:jobFamily, famOf:famOf,
+              defKeyNow:defKeyNow, defGet:defGet, defRestore:defRestore, defSaveNow:defSaveNow, defDropNow:defDropNow, a2lParse:a2lParse,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
 
@@ -7915,6 +8225,8 @@ function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {bl
     if(prev){ try{ prev(); }catch(e){} }
     try{ updateH1Sub(); ms43AutoDefs(); renderDefs(); tuneState(); renderMedc(); renderMs43(); renderJob(); }catch(e){}
     try{ xdfWire(); }catch(e){}
+    try{ a2lWire(); }catch(e){}
+    try{ var _dd=$('#btnDefDel'); if(_dd) _dd.onclick=function(){ defDropNow(); }; }catch(e){}
   };
 })();
 
