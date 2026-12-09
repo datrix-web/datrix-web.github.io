@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.1</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.2</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3051,7 +3051,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.1';
+var APP_VERSION='3.19.2';
 var DTX_LIB_COUNTS={"n":7466,"c1":3865,"c2":24,"c3":3577,"x":11};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -6045,7 +6045,7 @@ function renderMedc(){
        جنب تعريف فتح 1415 خريطة بيقروا كتناقض. بنقول اللي اتفحص وليه مش مهم هنا. */
     var _dim=null, _idk='';
     try{ _idk=(ecuIdentity()||{}).kind||''; }catch(e5){}
-    if(_idk==='me7'||_idk==='unknown') _dim=state.defImg;
+    if((_idk==='me7'||_idk==='unknown')&&state.defImg&&state.defImg.lic&&!state.defImg.ms4x) _dim=state.defImg;
     if(_dim){
       card.style.display='';
       card.innerHTML='<div><b>تعريف الملف</b>'+
@@ -6302,7 +6302,9 @@ function updateH1Sub(){
   try{
     /* «me7» هنا معناه «فيه تعريف مفتوح»، مش معناه Bosch ME7 — ده اللي كان بيخلي ملف Subaru
        يتكتب فوقه Bosch ME7. الحاوية وMS43 عندهم سطر أغنى، فسايبينهم. */
-    var _im=((id.kind==='me7'||id.kind==='unknown')&&state.defImg)?state.defImg:null;
+    /* بس التعريفات المرخّصة اللي جاية من الباندل. تعريفات ME7 المدمجة (DEFS) مفيهاش lic،
+       وMS43 ليه مساره — دول بيفضلوا على سطرهم القديم بالحرف. */
+    var _im=((id.kind==='me7'||id.kind==='unknown')&&state.defImg&&state.defImg.lic&&!state.defImg.ms4x)?state.defImg:null;
     if(_im){
       var _bd=defBadge();
       var _kind=_im.manual?'باك يدوي':(_im.lic?('رخصة '+_im.lic):'تعريف مدمج');
