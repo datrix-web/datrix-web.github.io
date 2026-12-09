@@ -842,7 +842,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b>3.19.3</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b>3.19.4</b> · الاسم: <b>ENG:Datrix</b></p>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -3078,7 +3078,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.3';
+var APP_VERSION='3.19.4';
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
 var I18N=[
  ['nav button[data-p="home"]',['البداية','Home']],
@@ -3540,6 +3540,64 @@ function renderTuneQuick(){
     b.onclick=function(){ tuneQuick=b.dataset.q; renderTuneList(); };
   });
 }
+/* قايمة الخرائط بترسم اللي على الشاشة بس + هامش، والباقي بيتبني مع السكرول.
+   الصفوف مش بتتعدّل من هنا — التعديل بيحصل في شبكة الخريطة، فالنافذة مش بتلمس مسار الحفظ. */
+var TUNE={rows:[],start:0,H:52,WIN:26,BUF:10,measured:0,srcTag:'',ro:false,xdImp:false};
+function tuneRowHtml(m,k){
+  var e2=expOf(m);
+  var picked=!!(curMap&&curMap.addr===m.addr);
+  var lvlTxt = (m.lvl===0)?' <span class="tag" style="border-color:#8a3b3b;color:#e08a8a">مستوى 0 — مقفولة</span>'
+    :(m.lvl===1?' <span class="tag">مستوى 1</span>'
+    :(m.lvl===2?' <span class="tag" style="border-color:#2f6b47;color:#7fc79a">مستوى 2</span>':''));
+  return '<tr class="tunerow'+(picked?' picked':'')+'" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono"><span class="mname" title="'+esc(m.id)+'">'+esc(m.id)+'</span>'+lvlTxt+
+     '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
+     esc(e2.known?e2.what:(TUNE.srcTag||'مش معروف في التعريف'))+'</div>'+
+     (TUNE.ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
+     hex(m.addr,5).toUpperCase()+'</td><td class="dim"><span class="numltr">'+m.rows+'×'+m.cols+'</span></td></tr>';
+}
+function tunePaint(){
+  var el=$('#tuneList'); if(!el) return;
+  var rows=TUNE.rows||[], total=rows.length, H=TUNE.H||52, win=TUNE.WIN+TUNE.BUF;
+  var st=Math.max(0,Math.min(TUNE.start||0,Math.max(0,total-win)));
+  var end=Math.min(total,st+win);
+  var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
+  if(st>0) h+='<tr class="tunesp"><td colspan="3" style="padding:0;border:0;height:'+(st*H)+'px"></td></tr>';
+  for(var k=st;k<end;k++) h+=tuneRowHtml(rows[k],k);
+  if(end<total) h+='<tr class="tunesp"><td colspan="3" style="padding:0;border:0;height:'+((total-end)*H)+'px"></td></tr>';
+  el.innerHTML=h;
+  el.querySelectorAll('tr.tunerow').forEach(function(tr){
+    tr.onclick=function(){
+      var m=TUNE.rows[parseInt(tr.dataset.k,10)];
+      if(m.lvl===0){
+        var inf=$('#tunePickInfo');
+        if(inf) inf.innerHTML='<span class="warn">'+esc(m.id)+': '+esc(m.why||'الخريطة دي مش متحققة')+'</span> — بتتعرض للعرض بس ومش بتتعدّل.';
+        return;
+      }
+      openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m);
+      el.querySelectorAll('tr.tunerow').forEach(function(x){ x.classList.remove('picked'); });
+      tr.classList.add('picked');
+      var info=$('#tunePickInfo');
+      if(info) info.textContent='المختارة: '+m.id+' — اختار اللي بعدها من نفس القايمة.';
+    };
+  });
+  if(!TUNE.measured){
+    var r0=el.querySelector('tr.tunerow');
+    if(r0){ var hh=Math.round(r0.getBoundingClientRect().height); if(hh>10){ TUNE.H=hh; TUNE.measured=1; tunePaint(); return; } }
+  }
+  var w=$('#tuneListWrap');
+  if(w&&!w.__lazyBound){
+    w.__lazyBound=1;
+    w.addEventListener('scroll',function(){
+      if(w.__raf) return;
+      w.__raf=requestAnimationFrame(function(){
+        w.__raf=0;
+        var st2=Math.floor(w.scrollTop/(TUNE.H||52))-TUNE.BUF;
+        if(st2<0) st2=0;
+        if(st2!==TUNE.start){ TUNE.start=st2; tunePaint(); }
+      });
+    });
+  }
+}
 function renderTuneList(){
   var el=$('#tuneList'); if(!el) return;
   renderTuneGroups();
@@ -3572,35 +3630,9 @@ function renderTuneList(){
     else if(state.defImg.bundled) srcTag=defSourceName(state.defImg)+' — بلا أسماء · القيم خلايا خام زي ما هي في الملف';
   }
   var ro=!xdImp&&!(state.defImg&&(state.defImg.verified||state.defImg.manual))&&!state.allowUnknown;
-  var h='<tr><th>الاسم</th><th>العنوان</th><th>الحجم</th></tr>';
-  rows.slice(0,2000).forEach(function(m,k){
-    var e2=expOf(m);
-    var picked=!!(curMap&&curMap.addr===m.addr);
-    var lvlTxt = (m.lvl===0)?' <span class="tag" style="border-color:#8a3b3b;color:#e08a8a">مستوى 0 — مقفولة</span>'
-      :(m.lvl===1?' <span class="tag">مستوى 1</span>'
-      :(m.lvl===2?' <span class="tag" style="border-color:#2f6b47;color:#7fc79a">مستوى 2</span>':''));
-    h+='<tr class="tunerow'+(picked?' picked':'')+'" data-k="'+k+'" data-id="'+esc(m.id)+'"><td class="mono"><span class="mname" title="'+esc(m.id)+'">'+esc(m.id)+'</span>'+lvlTxt+
-       '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
-       esc(e2.known?e2.what:(srcTag||'مش معروف في التعريف'))+'</div>'+
-       (ro?' <span class="tag">للعرض بس</span>':'')+'</td><td class="mono dim">0x'+
-       hex(m.addr,5).toUpperCase()+'</td><td class="dim"><span class="numltr">'+m.rows+'×'+m.cols+'</span></td></tr>';
-  });
-  el.innerHTML=h;
-  el.querySelectorAll('tr.tunerow').forEach(function(tr){
-    tr.onclick=function(){
-      var m=rows[parseInt(tr.dataset.k,10)];
-      if(m.lvl===0){
-        var inf=$('#tunePickInfo');
-        if(inf) inf.innerHTML='<span class="warn">'+esc(m.id)+': '+esc(m.why||'الخريطة دي مش متحققة')+'</span> — بتتعرض للعرض بس ومش بتتعدّل.';
-        return;
-      }
-      openMap(m.addr,m.rows,m.cols,m.bits===8?'8':(m.le?'le':'be'),m);
-      el.querySelectorAll('tr.tunerow').forEach(function(x){ x.classList.remove('picked'); });
-      tr.classList.add('picked');
-      var info=$('#tunePickInfo');
-      if(info) info.textContent='المختارة: '+m.id+' — اختار اللي بعدها من نفس القايمة.';
-    };
-  });
+  TUNE.rows=rows; TUNE.srcTag=srcTag; TUNE.ro=ro; TUNE.start=0; TUNE.measured=0;
+  try{ var _w=$('#tuneListWrap'); if(_w) _w.scrollTop=0; }catch(e){}
+  tunePaint();
   $('#tuneCount').textContent=rows.length+' قيمة';
 }
 
@@ -3669,6 +3701,8 @@ $('#tuneSearch').oninput=function(){ renderTuneList(); };
 $('#btnPickMap').onclick=function(){
   renderTuneList();
   $('#tunePanel').classList.add('on');
+  /* اللوحة كانت مخفية وقت بناء القايمة، فالارتفاع المقيس كان صفر — بنقيسه ونرسم تاني أول ما تظهر */
+  try{ TUNE.measured=0; TUNE.start=0; tunePaint(); }catch(e){}
   var q=$('#tuneSearch'); if(q&&q.focus){ q.value=''; q.focus(); }
 };
 $('#btnPanelClose').onclick=function(){ $('#tunePanel').classList.remove('on'); };
