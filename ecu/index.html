@@ -572,6 +572,45 @@ body.clientmode #clientBar{display:flex!important}
         <input class="num" id="tuneCols" value="16" style="width:64px">
         <button class="btn" id="btnTuneManual">افتح</button>
       </div>
+      <div class="card" id="mfCard" style="margin-top:10px;display:none">
+        <h2>إطار يدوي — انت اللي بتحدد الحدود، والأداة بتتأكد من المحاور</h2>
+        <p class="note" style="margin-top:0" id="mfWhy">مفيش تعريف للصورة دي، فالأداة مش هتخمّن حدود جدول. حدّد انت البلوك، وهي بتقرا المحورين اللي قبله وتتحقق إنهم متزايدين، وتوريك القيم والعدد اللي قرأته. لو التحقق نجح بس، يفتح التعديل.</p>
+        <div class="row">
+          <span class="dim">عنوان البيانات:</span><input class="num" id="mfAddr" value="0x0" style="width:110px">
+          <span class="dim">صفوف:</span><input class="num" id="mfRows" value="16" style="width:64px">
+          <span class="dim">أعمدة:</span><input class="num" id="mfCols" value="16" style="width:64px">
+          <span class="dim">عرض الخلية:</span>
+          <select id="mfCellW" class="num" style="width:90px">
+            <option value="8">8-بت</option>
+            <option value="16" selected>16-بت</option>
+            <option value="32">32-بت عشري (float)</option>
+          </select>
+        </div>
+        <div class="row" id="mfAxisRow">
+          <span class="dim">محور الأعمدة:</span><input class="num" id="mfColAxis" placeholder="تلقائي" style="width:110px">
+          <span class="dim">محور الصفوف:</span><input class="num" id="mfRowAxis" placeholder="تلقائي" style="width:110px">
+          <span class="dim">عرض المحور:</span>
+          <select id="mfAxisW" class="num" style="width:90px">
+            <option value="0" selected>تلقائي</option>
+            <option value="8">8-بت</option>
+            <option value="16">16-بت</option>
+            <option value="32">32-بت</option>
+          </select>
+          <button class="btn" id="mfScan" type="button">دوّر على المحاور قبل البلوك</button>
+        </div>
+        <p class="note" id="mfAxisNote" style="margin:6px 0 0">المحاور في ملفات حقيقية كتير <b>مش جنب البلوك</b>. لو القراءة التلقائية فشلت، حدد انت مكان كل محور في الخانتين اللي فوق، أو اضغط «دوّر على المحاور قبل البلوك» وهي تقترح أماكن، وتقدر تصحح عدد الصفوف والأعمدة قبل ما تفتح التعديل.</p>
+        <div id="mfScanOut" class="note" style="display:none;margin-top:6px"></div>
+        <div class="row" id="mfPriorRow" style="display:none">
+          <span class="dim" id="mfPriorTxt"></span><span id="mfChips"></span>
+        </div>
+        <div class="row">
+          <button class="btn" id="mfCheck" type="button">اقرأ المحاور واتأكد</button>
+          <button class="btn pri" id="mfOpen" type="button" disabled>افتح للتعديل</button>
+          <span class="dim" id="mfInfo"></span>
+        </div>
+        <div id="mfOut" class="note" style="display:none;margin-top:8px"></div>
+        <div id="mfHint" class="dim" style="margin-top:6px"></div>
+      </div>
     </div>
   </div>
 
@@ -610,6 +649,12 @@ body.clientmode #clientBar{display:flex!important}
         <b style="color:#ff9b9b">تحذير — تعريف الخرائط مش متحقق</b>
         <p class="note" style="margin:6px 0 0">التعريف اللي على الملف ده «كشف تلقائي»، يعني <b>مكان الخلية (العنوان) نفسه ممكن يكون غلط</b> — يعني ممكن تقرا أو تكتب بايت مش بتاع الخريطة أصلاً. أي ملف تنتجه من هنا <b>للمراجعة على البنش بس</b>، ومتحمّلوش على عربية قبل ما حد يراجعه.</p>
       </div>
+    </div>
+    <div id="exportCard" style="display:none;margin-top:10px;border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:10px 12px">
+      <b style="color:#ff9b9b">تصدير بدون تصحيح بصمة</b>
+      <p class="note" style="margin:6px 0 8px">ده <b>مش حفظ</b>. الملف اللي هيطلع <b>مش هيمشي على العربية</b>: بصمة الملف (checksum) مش هتتصحح، والـECU هيرفضه أو يشتغل غلط. للمراجعة على البنش أو لمتابعة الشغل على الفلاشر بس.</p>
+      <button class="btn" id="btnExport" disabled>تصدير الملف بدون تصحيح بصمة</button>
+      <span class="dim" id="exportInfo"></span>
     </div>
     <div class="card advonly" id="batchCard">
       <h2>فحص دفعة</h2>
@@ -732,8 +777,8 @@ body.clientmode #clientBar{display:flex!important}
       </div>
       <div id="shapeWrap" style="display:none;margin-top:10px">
         <div class="note" style="border-color:#8a3b3b">
-          <b>مرشح شكل — مش خريطة · تجريبي.</b> على ملف MS43 معروف: 19 من 216 مرشح بس بيبدأوا على عنوان خريطة حقيقية.
-          مفيش اسم ولا مقياس ولا وحدة، ومفيش تصدير.
+          <b>مرشح شكل — مش خريطة.</b> <span id="shapeEvid"></span>
+          مفيش اسم ولا مقياس ولا وحدة، ومفيش تصدير — وده مقصود: القياس على ملفين حقيقيين بيقول إن أغلب المرشحين مش خرايط.
         </div>
         <div class="row"><button class="btn" id="shapeRunBtn">دوّر على أشكال جداول</button>
           <span class="dim" id="shapeInfo"></span></div>
@@ -2038,10 +2083,18 @@ function updateSaveState(){
   /* باك يدوي (اختيار المستخدم): الحفظ بيتحسب من حالة الملف + السماح، مش من إن العائلة «مدعومة».
      قبل كده كان الشرط بيطلب id.supported، وده مستحيل يتحقق لملف MG1CS003، فالزرار كان مقفول دايماً. */
   var manual=!!(state.defImg&&state.defImg.manual);
+  /* عائلة مالهاش محرّك بصمة (باك يدوي أو تعريف بلا محرّك): مفيش حفظ خالص، فيه تصدير بس.
+     الحفظ معناه «الملف ده يتحط على العربية»، والملف اللي بصمته مش متحققة مش هيمشي. */
   var noCkSave=!!(state.defImg&&(state.defImg.manual||state.defImg.noCksSave));
   var _e16=false; try{ _e16=EDC16.hasSig(state.bytes)&&!_lic; }catch(e9){}   /* EDC16: الحفظ يوصل لبوابة المحرك، وهي اللي بترفض لو البصمة مش متحقق منها */
-  var canSave=(_m43||_b46||_ms42ok)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? !!state.allowUnknown
+  var canSave=(_m43||_b46||_ms42ok)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
+  /* التصدير بدون بصمة: مسار منفصل تمامًا عن الحفظ، ومحتاج السماح الصريح، ومالوش علاقة بزر الحفظ */
+  var canExport=!!(state.bytes&&state.allowUnknown&&!canSave);
+  if($('#exportCard')) $('#exportCard').style.display=canExport?'':'none';
+  if($('#btnExport')) $('#btnExport').disabled=!canExport;
+  if($('#exportInfo')) $('#exportInfo').textContent=canExport?'':'';
+  if(!canExport&&$('#exportCard')) $('#exportCard').style.display='none';
   try{ var _cn=$('#ckNote'); if(_cn) _cn.innerHTML=_lic ? 'تصحيح البصمة شغال للعائلة دي بمحرّك مرخّص ('+esc(state.defImg.cks.impl)+') — و<b>متسق ≠ آمن</b>.'
     : manual
     ? 'الباك ده يدوي وعائلته مش مدعومة في تصحيح الشيكسام — التعديل بيتحفظ <b>من غير تصحيح بصمة</b>، والملف <b>مش هيمشي على العربية زي ما هو</b> لحد ما تظبط الشيكسام على الفلاشر. و<b>متسق ≠ آمن</b>.'
@@ -2056,7 +2109,7 @@ function updateSaveState(){
   else if(!state.allowUnknown){
     var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
     if(known&&manual){
-      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فالحفظ بيتحفظ من غير تصحيح بصمة. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم لو ده اللي انت عايزه.</span>';
+      $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فمفيش حفظ: الملف مش هيمشي على العربية. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b> — وده مش حفظ.</span>';
     }else if(_ms42&&!_ms42.ok){
       $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">الملف MS42، بس '+esc((_ms42.bad||[]).join(' · '))+' مش مطابقة على البايتات اللي في الملف — يعني الملف اتعدّل من غير تصحيح بصمة. الحفظ مقفول عليه.</span>';
     }else if(known){
@@ -2201,6 +2254,30 @@ $('#allowUnknown').onchange=function(){
   if(state.bytes&&state.defImg) renderTuneList();
 };
 $('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
+/* تصدير بدون تصحيح بصمة: مفيش أي claim إن الملف صالح للعربية. مش حفظ، ومش بيمر على محرّك بصمة. */
+try{
+$('#btnExport').onclick=function(){
+  if(!state.bytes) return;
+  var work=Uint8Array.from(state.bytes);
+  var lines=['تصدير بدون تصحيح بصمة — ده مش حفظ.'];
+  lines.push('البصمة: مش متحققة ومش متصححة. الملف مش هيمشي على العربية زي ما هو.');
+  lines.push('العائلة: '+((state.defImg&&(state.defImg.part||state.defImg.key||state.defImg.id))||'مش معروفة'));
+  lines.push(diffLine(work));
+  var name=state.name.replace(/\.(bin|ori|hex)$/i,'');
+  var outName=name+'_export_no_checksum.bin';
+  var blob=new Blob([work],{type:'application/octet-stream'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=outName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  lines.push('نزل الملف: '+outName);
+  $('#saveLog').textContent=lines.join('\n');
+  $('#saveCard').style.display='';
+  $('#saveMsg').innerHTML='<span class="warn">اتصدّر: '+esc(outName)+'</span> — <b>مش هيمشي على العربية</b>: البصمة مش متصححة. ده تصدير، مش حفظ.';
+  updateDirty();
+};
+}catch(eExp){}
+
 $('#btnRevertHome').onclick=function(){ $('#btnRevert').click(); };
 $('#btnGoAdv').onclick=function(){
   document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
@@ -2437,6 +2514,14 @@ $('#btnSave').onclick=function(){
   for(var i=0;i<work.length;i++) if(work[i]!==state.bytes[i]) changed++;
   var _stg=(res.verify&&res.verify.stages)||[];
   var _noCk=(_stg.length===0);
+  if(_noCk){
+    lines.push('');
+    lines.push('مفيش حفظ: العائلة دي مالهاش محرّك بصمة، فمفيش ملف يتحط على العربية.');
+    $('#saveLog').textContent=lines.join('\n');
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="bad">مفيش حفظ للعائلة دي.</span> مفيش محرّك بصمة بيتحقق من الملف، فمش هنطلع ملف اسمه «محفوظ». لو محتاج البايتات للمراجعة، استخدم <b>«تصدير الملف بدون تصحيح بصمة»</b> في تاب متقدم — والملف ده مش هيمشي على العربية.';
+    return;
+  }
   lines.push('');
   if(_noCk) lines.push('البصمات: مفيش تطبيق شيكسام للعائلة دي — الملف نازل من غير تصحيح بصمة');
   else lines.push('بايتات الـchecksum اللي اتصلحت: '+changed);
@@ -3474,7 +3559,8 @@ function shapeRun(){
        '<span class="numltr">'+c.rows+'×'+c.cols+'</span>'+' · '+c.bits+' بت '+(c.bits===8?'':(c.le?'LE':'BE'))+
        '<div class="dim" style="font-size:11px;font-family:system-ui,Tahoma,sans-serif;direction:rtl;margin-top:2px">'+
        'خطوة الصفوف '+c.rowAxisStep+' · خطوة الأعمدة '+c.colAxisStep+' · مدى الخلايا <span dir="ltr">'+c.dataMin+'–'+c.dataMax+'</span>'+
-       ' · نعومة/خطوة '+c.smoothVsStep+'</div></td></tr>';
+       ' · نعومة/خطوة '+c.smoothVsStep+'</div>'+
+       '<button class="btn mfuse" type="button" data-k="'+k+'" style="margin-top:6px">استخدم كإطار مبدئي</button></td></tr>';
   });
   $('#shapeList').innerHTML=h;
   $('#shapeListWrap').style.display=SHAPEC.length?'':'none';
@@ -3482,6 +3568,15 @@ function shapeRun(){
   $('#shapeList').querySelectorAll('tr.shaperow').forEach(function(tr){
     tr.onclick=function(){ shapePreview(parseInt(tr.dataset.k,10)); };
   });
+  $('#shapeList').querySelectorAll('button.mfuse').forEach(function(b){
+    b.onclick=function(ev){
+      ev.stopPropagation();
+      var c=SHAPEC&&SHAPEC[parseInt(b.dataset.k,10)]; if(!c) return;
+      mfFill(c.addr,c.rows,c.cols,c.bits,'مرشح شكل');
+      try{ document.getElementById('mfCard').scrollIntoView({block:'center'}); }catch(e){}
+    };
+  });
+  try{ mfHintFromShape(); }catch(e){}
 }
 function shapePreview(k){
   var c=SHAPEC&&SHAPEC[k]; if(!c||!state.bytes) return;
@@ -3505,8 +3600,275 @@ function shapePreview(k){
   $('#shapePrev').innerHTML=h;
   $('#shapePrevWrap').style.display='';
 }
+/* ===== الإطار اليدوي: المستخدم بيحدد الحدود، والأداة بتتحقق من المحاور ===== */
+var MF_EVIDENCE={
+  me7:{file:'ME7.1 · 8D0907551M-0002 · 1MB', cands:210, onMap:54, bigCands:68, bigOnMap:18},
+  ms43:{file:'MS43 · 430069 · 512K', cands:216, onMap:71}
+};
+var MF_PRIORS={
+  ME7:[[16,12],[12,12],[12,8],[8,8],[16,16],[6,4]],
+  MS42:[[16,12],[12,12],[8,8],[12,16],[16,16]],
+  MS43:[[16,12],[12,12],[8,8],[6,12],[4,8],[16,16]],
+  MEDC17:[[16,16],[12,12],[10,10],[8,8]],
+  EDC16:[[16,16],[12,12],[10,10],[8,8],[16,8]]
+};
+var MF={ok:false, axisW:0, le:false, row:[], col:[], addr:0, rows:0, cols:0, cellW:16};
+function mfFamilyKey(){
+  var s='';
+  try{ if(state.defImg){ s=String(state.defImg.part||'')+' '+String(state.defImg.key||'')+' '+String(state.defImg.label||''); } }catch(e){}
+  if(!s){ try{ var t=famTokenScan(state.bytes); if(t&&t.found) s+=String(t.name||''); }catch(e){} }
+  if(!s){ try{ if(MEDC17.scan(state.bytes).blocks.length) s+='MEDC17'; }catch(e){} }
+  s=s.toUpperCase();
+  if(/MEDC|MED17|MED9/.test(s)) return 'MEDC17';
+  if(/EDC1[567]/.test(s)) return 'EDC16';
+  if(/MS43/.test(s)) return 'MS43';
+  if(/MS42/.test(s)) return 'MS42';
+  if(/ME7/.test(s)) return 'ME7';
+  return '';
+}
+function mfNum(id,def){ var v=parseInt(String($(id).value||'').replace(/^0x/i,''),id==='#mfAddr'?16:10); return isNaN(v)?def:v; }
+function mfShow(){
+  var c=$('#mfCard'); if(!c) return;
+  c.style.display=state.bytes?'':'none';
+  if(!state.bytes) return;
+  var k=mfFamilyKey(), p=k?MF_PRIORS[k]:null;
+  $('#mfPriorRow').style.display=p?'':'none';
+  if(p){
+    $('#mfPriorTxt').textContent='مقاسات شائعة في '+(k||'')+':';
+    var h='';
+    p.forEach(function(d){ h+='<button class="btn mfchip" type="button" data-r="'+d[0]+'" data-c="'+d[1]+'" style="margin:2px">'+d[0]+'×'+d[1]+'</button>'; });
+    $('#mfChips').innerHTML=h;
+    $('#mfChips').querySelectorAll('button.mfchip').forEach(function(b){
+      b.onclick=function(){ $('#mfRows').value=b.dataset.r; $('#mfCols').value=b.dataset.c; mfVerify(); };
+    });
+  }else{ $('#mfPriorTxt').textContent=''; $('#mfChips').innerHTML=''; }
+  try{ var e=MF_EVIDENCE.me7, e2=MF_EVIDENCE.ms43;
+    if($('#shapeEvid')) $('#shapeEvid').textContent='القياس على ملفين حقيقيين: '+e.onMap+' من '+e.cands+' مرشح طلع على خريطة مسمّاة في '+e.file+'، و'+e2.onMap+' من '+e2.cands+' في '+e2.file+'.';
+  }catch(e3){}
+}
+/* بيقرا محورين قبل البلوك: الأعمدة آخر «cols» قيمة قبل العنوان، والصفوف اللي قبلهم.
+   بيرفض لو أي محور مش متزايد بدقة، أو طالع بره الملف. */
+function mfReadAxisVals(start,count,w,le){
+  var d=state.bytes, a=[], i, o;
+  if(start<0||count<1) return null;
+  for(i=0;i<count;i++){
+    o=start+i*w;
+    if(o<0||o+w>d.length) return null;
+    if(w===1) a.push(d[o]);
+    else if(w===2) a.push(le?(d[o]|(d[o+1]<<8)):((d[o]<<8)|d[o+1]));
+    else a.push(le?((d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0):(((d[o]<<24)|(d[o+1]<<16)|(d[o+2]<<8)|d[o+3])>>>0));
+  }
+  return a;
+}
+function mfMono(a){
+  if(!a||a.length<2) return false;
+  var up=true,dn=true,i;
+  for(i=1;i<a.length;i++){ if(!(a[i]>a[i-1])) up=false; if(!(a[i]<a[i-1])) dn=false; }
+  return up||dn;
+}
+function mfCv(a){
+  var s=0,n=0,i,d2;
+  for(i=1;i<a.length;i++){ d2=Math.abs(a[i]-a[i-1]); s+=d2; n++; }
+  if(!n) return 9;
+  var m=s/n; if(!m) return 9;
+  var v=0; for(i=1;i<a.length;i++){ d2=Math.abs(a[i]-a[i-1]); v+=(d2-m)*(d2-m); }
+  return Math.sqrt(v/n)/m;
+}
+function mfHex(id){
+  var el=$(id); if(!el) return -1;
+  var t=String(el.value||'').trim().replace(/^0x/i,'');
+  if(!t) return -1;
+  var v=parseInt(t,16);
+  return isNaN(v)?-1:v;
+}
+/* بيقرا محورين. لو المستخدم حدد مكان المحورين، بيقرا من المكان اللي هو حدده.
+   غير كده بيدوّر عليهم ورا البلوك على طول (الحالة الشائعة في بعض الملفات، مش كلها). */
+function mfReadAxes(addr,rows,cols,colAxis,rowAxis,axisW){
+  if(!state.bytes||!rows||!cols) return null;
+  var best=null, wi, w, li, le, cv, rv, sc;
+  var widths=axisW?[axisW/8]:[1,2,4];
+  var explicit=(colAxis>=0&&rowAxis>=0);
+  if(explicit){
+    for(wi=0;wi<widths.length;wi++){
+      w=widths[wi];
+      for(li=0;li<(w===1?1:2);li++){
+        le=(li===1);
+        cv=mfReadAxisVals(colAxis,cols,w,le); rv=mfReadAxisVals(rowAxis,rows,w,le);
+        if(!cv||!rv) continue;
+        if(!mfMono(cv)||!mfMono(rv)) continue;
+        sc=mfCv(cv)+mfCv(rv);
+        if(!best||sc<best.score) best={score:sc,axisW:w*8,le:le,row:rv,col:cv,rowStart:rowAxis,colStart:colAxis,explicit:true};
+      }
+    }
+    return best;
+  }
+  for(wi=0;wi<3;wi++){
+    w=[1,2,4][wi];
+    var colStart=addr-cols*w, rowStart=colStart-rows*w;
+    if(rowStart<0) continue;
+    for(li=0;li<(w===1?1:2);li++){
+      le=(li===1);
+      cv=mfReadAxisVals(colStart,cols,w,le); rv=mfReadAxisVals(rowStart,rows,w,le);
+      if(!cv||!rv) continue;
+      if(!mfMono(cv)||!mfMono(rv)) continue;
+      sc=mfCv(cv)+mfCv(rv);
+      if(!best||sc<best.score) best={score:sc,axisW:w*8,le:le,row:rv,col:cv,rowStart:rowStart,colStart:colStart,explicit:false};
+    }
+  }
+  return best;
+}
+/* اقتراح أماكن المحاور: بيدوّر ورا البلوك على مقطعين متزايدين بطول عدد الصفوف والأعمدة.
+   اقتراح بيتعرض للمستخدم، مش تحقق. */
+function mfScanAxes(addr,rows,cols){
+  var el=$('#mfScanOut'); if(!el||!state.bytes) return;
+  rows=rows||mfNum('#mfRows',16); cols=cols||mfNum('#mfCols',16);
+  var lo=Math.max(0,addr-65536), C=[], R=[], w, s, a, i;
+  /* عرض 8-بت الأول: ده العرض الغالب في محاور الخرايط الحقيقية. 16 و32 بس لو مفيش 8. */
+  var CAP=[65536,65536,1000000];
+  for(var wi=0;wi<3;wi++){
+    w=[1,2,4][wi];
+    for(s=lo;s+w*Math.min(rows,cols)<=addr;s+=w){
+      if(s+w*cols<=addr){ a=mfReadAxisVals(s,cols,w,false); if(a&&mfMono(a)){ var c1=mfCv(a), mx1=Math.max.apply(null,a); if(c1<0.35&&mx1<CAP[wi]) C.push({start:s,w:w*8,vals:a,cv:c1}); } }
+      if(s+w*rows<=addr){ a=mfReadAxisVals(s,rows,w,false); if(a&&mfMono(a)){ var c2=mfCv(a), mx2=Math.max.apply(null,a); if(c2<0.35&&mx2<CAP[wi]) R.push({start:s,w:w*8,vals:a,cv:c2}); } }
+    }
+    if(C.length||R.length) break;
+  }
+  function top(list,n){
+    list.sort(function(x,y){ return (x.w-y.w)||(x.cv-y.cv); });
+    var out=[], seen={};
+    for(i=0;i<list.length&&out.length<n;i++){ if(!seen[list[i].start]){ seen[list[i].start]=1; out.push(list[i]); } }
+    return out;
+  }
+  var tc=top(C,3), tr=top(R,3);
+  if(!tc.length&&!tr.length){
+    el.style.display='';
+    el.innerHTML='<b class="warn">مفيش اقتراح.</b> مفيش مقطعين متزايدين بطول '+rows+' و'+cols+' في آخر 64 كيلو قبل البلوك. حدد مكان المحورين بنفسك في الخانتين فوق.';
+    return;
+  }
+  function btns(list,which,label){
+    if(!list.length) return '';
+    var h='<div class="dim" style="margin-top:4px">'+label+':</div><div style="margin-top:2px">';
+    list.forEach(function(c){
+      h+='<button class="btn mfax" type="button" data-which="'+which+'" data-start="'+c.start+'" data-w="'+c.w+'" style="margin:2px">'+
+         '@0x'+hex(c.start,5).toUpperCase()+' · '+c.w+'-بت · '+c.vals.length+' قيمة · '+c.vals[0]+'…'+c.vals[c.vals.length-1]+'</button>';
+    });
+    return h+'</div>';
+  }
+  el.style.display='';
+  el.innerHTML='<b class="warn">مقترحات (مش تحقق):</b> دوس على واحد يتحط في خانته، وبعدين «اقرأ المحاور واتأكد».'+
+    btns(tc,'col','محور الأعمدة')+btns(tr,'row','محور الصفوف');
+  el.querySelectorAll('button.mfax').forEach(function(b){
+    b.onclick=function(){
+      var id=(b.dataset.which==='col')?'#mfColAxis':'#mfRowAxis';
+      $(id).value='0x'+hex(+b.dataset.start,5).toUpperCase();
+      var aw=$('#mfAxisW'); if(aw&&!parseInt(aw.value,10)) aw.value=String(+b.dataset.w);
+      mfVerify();
+    };
+  });
+}
+function mfVerify(){
+  if(!state.bytes){ return null; }
+  var addr=mfNum('#mfAddr',0), rows=mfNum('#mfRows',16), cols=mfNum('#mfCols',16);
+  rows=Math.max(1,Math.min(64,rows)); cols=Math.max(1,Math.min(64,cols));
+  var cellW=parseInt($('#mfCellW').value,10)||16;
+  var awEl=$('#mfAxisW'); var axisW=awEl?(parseInt(awEl.value,10)||0):0;
+  var ca=mfHex('#mfColAxis'), ra=mfHex('#mfRowAxis');
+  var out=$('#mfOut'); out.style.display='';
+  MF.ok=false; $('#mfOpen').disabled=true;
+  if(addr<0||addr+rows*cols*(cellW/8)>state.bytes.length){
+    out.className='note bad';
+    out.innerHTML='<b class="bad">مرفوض:</b> البلوك بيطلع بره الملف (حجم الملف '+state.bytes.length+' بايت).';
+    $('#mfInfo').textContent=''; return null;
+  }
+  var ax=mfReadAxes(addr,rows,cols,ca,ra,axisW);
+  if(!ax){
+    out.className='note bad';
+    if(ca>=0&&ra>=0){
+      out.innerHTML='<b class="bad">مرفوض:</b> المقطعين اللي انت حددتهم (@0x'+hex(ca,5).toUpperCase()+' و@0x'+hex(ra,5).toUpperCase()+
+        ') مش متزايدين بدقة عند '+rows+' صف و'+cols+' عمود. يا العنوان غلط، يا العدد غلط. مش هفتح تعديل على إطار مش متحقق.';
+    }else{
+      out.innerHTML='<b class="bad">مرفوض:</b> مفيش محورين متزايدين <b>ورا البلوك على طول</b> عند '+rows+' صف و'+cols+' عمود. '+
+        'والمحاور في ملفات كتير <b>مش جنب البلوك</b>، فده مش دليل إن البلوك مش جدول. '+
+        'حدد انت مكان كل محور في خانتين «محور الأعمدة» و«محور الصفوف» فوق، أو اضغط «دوّر على المحاور قبل البلوك» وهي تقترح. مش هفتح تعديل على إطار مش متحقق.';
+      try{ mfScanAxes(addr,rows,cols); }catch(eS){}
+    }
+    $('#mfInfo').textContent='';
+    return null;
+  }
+  MF.ok=true; MF.axisW=ax.axisW; MF.le=ax.le; MF.row=ax.row; MF.col=ax.col;
+  MF.addr=addr; MF.rows=rows; MF.cols=cols; MF.cellW=cellW; MF.explicit=!!ax.explicit;
+  var order=(cellW===8?'8':(cellW===16?(ax.le?'le':'be'):'bef'));
+  MF.order=order;
+  out.className='note ok';
+  out.innerHTML='<b class="ok">المحاور متحققة.</b> '+
+    '<div class="mono" dir="ltr" style="text-align:right;margin-top:6px">rows '+rows+' @0x'+hex(ax.rowStart,5).toUpperCase()+' ('+MF.axisW+'-bit): '+ax.row.join(', ')+'</div>'+
+    '<div class="mono" dir="ltr" style="text-align:right">cols '+cols+' @0x'+hex(ax.colStart,5).toUpperCase()+' ('+MF.axisW+'-bit): '+ax.col.join(', ')+'</div>'+
+    '<div class="dim" style="margin-top:6px">البيانات تبدأ عند 0x'+hex(addr,5).toUpperCase()+' · '+rows+'×'+cols+' خلية × '+cellW+'-بت · ترتيب البايتات '+order.toUpperCase()+
+    ' · عرض المحور '+MF.axisW+'-بت (مش لازم يساوي عرض الخلية)</div>'+
+    '<div class="dim">التحقق: المحورين متزايدين بدقة، والقيم اللي فوق هي اللي هتتعرض كعناوين للصفوف والأعمدة.</div>'+
+    (ax.explicit
+      ? '<div class="dim" style="margin-top:4px"><b class="warn">المحاور اتقرت من المكان اللي انت حددته</b> — الأداة اتأكدت إنهم متزايدين، بس مكانهم انت اللي قلت عليه مش هي.</div>'
+      : '<div class="dim" style="margin-top:4px">المحاور جنب البلوك على طول (قراءة تلقائية).</div>')+
+    '<div class="dim" style="margin-top:4px">لو الأرقام دي مش منطقية: صحّح عنوان المحور أو عدد الصفوف/الأعمدة فوق، وأعد «اقرأ المحاور واتأكد» — التعديل بيتقفل لحد ما التحقق ينجح.</div>';
+  $('#mfOpen').disabled=false;
+  $('#mfInfo').textContent='جاهز — اضغط «افتح للتعديل»';
+  return MF;
+}
+function mfOpenFrame(){
+  if(!MF.ok||!state.bytes) return;
+  var order=MF.order||(MF.cellW===8?'8':(MF.le?'le':'be'));
+  var dm={id:'إطار يدوي', desc:'إطار حدده المستخدم — المحاور اتقرت واتأكدت إنها متزايدة. مفيش اسم ولا مقياس ولا وحدة.',
+    units:'', f:1, prec:0, lvl:2, mf:true, mfAxes:{row:MF.row.slice(0),col:MF.col.slice(0)}};
+  openMap(MF.addr,MF.rows,MF.cols,order,dm);
+  try{ gotoPane('tune'); }catch(e){}
+}
+function mfFill(addr,rows,cols,bits,why){
+  $('#mfCard').style.display=state.bytes?'':'none';
+  $('#mfAddr').value='0x'+hex(addr,5).toUpperCase();
+  $('#mfRows').value=String(rows); $('#mfCols').value=String(cols);
+  $('#mfCellW').value=String(bits===8?8:(bits===32?32:16));
+  if($('#mfColAxis')) $('#mfColAxis').value='';
+  if($('#mfRowAxis')) $('#mfRowAxis').value='';
+  if($('#mfScanOut')) $('#mfScanOut').style.display='none';
+  var k=mfFamilyKey(), p=k?MF_PRIORS[k]:null, note='';
+  if(p){
+    var near=null,bd=1e9;
+    p.forEach(function(d){ var dist=Math.abs(d[0]-rows)+Math.abs(d[1]-cols); if(dist<bd){bd=dist;near=d;} });
+    if(near&&bd>0&&bd<=Math.max(2,Math.round(0.25*Math.max(rows,cols)))){
+      $('#mfRows').value=String(near[0]); $('#mfCols').value=String(near[1]);
+      note=' · اتظبط على '+near[0]+'×'+near[1]+' (مقاس شائع في '+k+')';
+    }
+  }
+  $('#mfInfo').textContent=(why?why+' — ':'')+'راجع الأبعاد واضغط «اقرأ المحاور واتأكد»'+note;
+  mfVerify();
+}
+/* خلفية بس: أكتر منطقة فيها مرشحين — مش دليل إن دي خرايط */
+function mfHintFromShape(){
+  var el=$('#mfHint'); if(!el||!SHAPEC||!SHAPEC.length){ if(el) el.textContent=''; return; }
+  var list=SHAPEC.slice(0,400).map(function(c){return c.addr;}).sort(function(a,b){return a-b;});
+  var bestI=0,bestN=0,win=20;
+  for(var i=0;i+win<=list.length;i+=1){
+    var lo=list[i],hi=list[i+win-1];
+    var n=0; for(var j=i;j<i+win;j++) if(list[j]<=hi) n++;
+    if(n>bestN){bestN=n;bestI=i;}
+  }
+  var lo=list[bestI],hi=list[Math.min(list.length-1,bestI+win-1)];
+  el.textContent='خلفية (مش دليل): أكتر منطقة فيها مرشحين بين 0x'+hex(lo,5).toUpperCase()+' و0x'+hex(hi,5).toUpperCase()+' — لو الملف ده كاليبريشن، جرّب حواليهم.';
+}
 document.addEventListener('DOMContentLoaded',function(){
   var sb=$('#shapeRunBtn'); if(sb) sb.onclick=function(){ shapeRun(); };
+  var mc=$('#mfCheck'); if(mc) mc.onclick=function(){ mfVerify(); };
+  var mo=$('#mfOpen'); if(mo) mo.onclick=function(){ mfOpenFrame(); };
+  ['#mfAddr','#mfRows','#mfCols','#mfCellW','#mfColAxis','#mfRowAxis','#mfAxisW'].forEach(function(id){
+    var el=$(id); if(el) el.addEventListener('change',function(){ $('#mfOpen').disabled=true; MF.ok=false; });
+  });
+  var ms=$('#mfScan'); if(ms) ms.onclick=function(){
+    var a=mfNum('#mfAddr',0), r=mfNum('#mfRows',16), c=mfNum('#mfCols',16);
+    r=Math.max(1,Math.min(64,r)); c=Math.max(1,Math.min(64,c));
+    mfScanAxes(a,r,c);
+  };
+  try{ mfShow(); }catch(e){}
+  try{ window.__dtx=window.__dtx||{}; window.__dtx.mf={verify:mfVerify,open:mfOpenFrame,state:function(){return MF;},familyKey:mfFamilyKey,evidence:MF_EVIDENCE,priors:MF_PRIORS}; }catch(e){}
 });
 try{ window.__dtxRender={renderDefs:renderDefs,tuneState:tuneState,renderTuneList:renderTuneList}; }catch(e){}
 function defSourceName(im){
@@ -3531,6 +3893,7 @@ function fa20CardLine(im){
 }
 
 function renderDefs(){
+  try{ mfShow(); }catch(e){}
   matchDefs();
   var st=$('#defState'), tw=$('#defTools'), lw=$('#defListWrap'), nd=$('#defNoDef');
   if(!state.bytes){
@@ -3951,7 +4314,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.35';
+var APP_VERSION='3.19.37';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -4115,6 +4478,12 @@ function axisInfo(){
 function renderAxis(){
   var box=$('#axisBox'); if(!box) return;
   if(!curMap||!curMap.dm){ box.style.display='none'; return; }
+  if(curMap.dm.mf){   /* إطار يدوي: المحاور مقروءة من الملف ومتحققة، بس مش بتتعدل من هنا */
+    box.style.display='';
+    $('#axisXWrap').style.display='none'; $('#axisYWrap').style.display='none';
+    $('#axisNote').textContent='المحاور اتقرت من الملف واتأكدت إنها متزايدة (صفوف '+curMap.rows+' · أعمدة '+curMap.cols+'). تعديل المحاور نفسه مش من هنا.';
+    return;
+  }
   var ai=axisInfo();
   box.style.display='';
   var hasX=!!(ai&&ai.x), hasY=!!(ai&&ai.y);
@@ -4169,8 +4538,8 @@ function applyAxis(ax){
 function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
 function mapCsvText(){
   var m=curMap, vals=mapOpsVals(), dm=m.dm;
-  var xh=(dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null;
-  var yh=(dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null;
+  var xh=(dm&&dm.mfAxes&&dm.mfAxes.col)?dm.mfAxes.col.map(String):((dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null);
+  var yh=(dm&&dm.mfAxes&&dm.mfAxes.row)?dm.mfAxes.row.map(String):((dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null);
   var L=[];
   L.push(['#ENG:Datrix','id='+(dm?dm.id:'table'),'addr=0x'+hex(m.addr,5).toUpperCase(),
           'rows='+m.rows,'cols='+m.cols,'unit='+((dm&&dm.units)||'raw')].join(' '));
@@ -4672,8 +5041,8 @@ function renderMap(){
   }
   var sc = dm && !dm.inv && dm.f;
   function shown(raw){ if(!sc) return String(raw); return String(parseFloat((raw*dm.f+(dm.o||0)).toFixed(dm.prec||0))); }
-  var xh=(dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null;
-  var yh=(dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null;
+  var xh=(dm&&dm.mfAxes&&dm.mfAxes.col)?dm.mfAxes.col.map(String):((dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null);
+  var yh=(dm&&dm.mfAxes&&dm.mfAxes.row)?dm.mfAxes.row.map(String):((dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null);
   var html='<tr><td class="hdr">#</td>';
   for(var c2=0;c2<m.cols;c2++) html+='<td class="hdr">'+((xh&&xh[c2]!==null)?esc(xh[c2]):c2)+'</td>';
   html+='</tr>';
@@ -5580,6 +5949,7 @@ $('#btnExpOpen').onclick=function(){
 
 /* ================= للعرض بس ================= */
 function mapReadOnly(){ var inv=!!(curMap&&curMap.dm&&curMap.dm.inv)&&!state.invAllow[curMap.addr];
+  if(curMap&&curMap.dm&&curMap.dm.mf) return false;   /* إطار يدوي متحقق: المحاور اتقرت واتأكدت قبل الفتح */
   var lv0=!!(curMap&&curMap.dm&&curMap.dm.lvl===0);
   var xd=!!(state.defImg&&state.defImg.xdf);
   return lv0||inv||(xd?false:(!(state.defImg&&state.defImg.verified)&&!state.allowUnknown)); }
