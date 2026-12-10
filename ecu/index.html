@@ -569,7 +569,7 @@ body.clientmode #clientBar{display:flex!important}
       <div class="row" style="margin-bottom:8px">
         <input id="tuneSearch" placeholder="دوّر بالاسم أو العنوان…" style="min-width:180px;flex:1">
         <button class="btn" id="btnXdf" type="button">افتح تعريف XDF</button>
-        <input id="xdfInput" type="file" accept=".xdf,text/xml,application/xml" style="display:none">
+        <input id="xdfInput" type="file" accept=".xdf,.xml,text/xml,application/xml" style="display:none">
         <button class="btn" id="btnA2l" type="button">افتح تعريف A2L</button>
         <input id="a2lInput" type="file" accept=".a2l,.aml,.txt,text/plain" style="display:none">
         <button class="btn" id="btnDefDel" type="button" style="display:none">امسح التعريف المحفوظ</button>
@@ -2695,6 +2695,193 @@ function xdfLinear(eq){
   if(Math.abs(2*f+b-a2) > 1e-6*Math.max(1,Math.abs(a2))) return null;
   return {f:f,o:b};
 }
+/* فحص سريع على النص الخام قبل أي DOM: التعريفات الكبيرة (RomRaider base فيها عشرات/مئات الصور)
+   مش هنحلّلها كلها عشان نكتشف إن مفيش صورة مطابقة — ده كان بياخد ثواني والصفحة بتقف.
+   بنقرا أرقام الصور من النص، وبنعمل مرة واحدة مجموعة المقاطع المقروءة اللي في بايتات الملف. */
+function romXmlIds(text,cap){
+  var ids=[], re=/<internalidstring>\s*([^<]{3,40}?)\s*<\/internalidstring>/g, m, n=0;
+  while((m=re.exec(text))&&ids.length<cap){ var v=m[1].trim(); if(v) ids.push(v); if(++n>4000) break; }
+  return ids;
+}
+function romXmlIdInBytes(b,id){
+  var n=b.length, m=id.length; if(!n||!m||m>n) return false;
+  var f=id.charCodeAt(0);
+  for(var i=0;i<=n-m;i++){
+    if(b[i]!==f) continue;
+    var k=1; while(k<m&&b[i+k]===id.charCodeAt(k)) k++;
+    if(k===m) return true;
+  }
+  return false;
+}
+function romXmlAsciiSet(b,minLen){
+  var set={}, i=0, n=b?b.length:0, made=0;
+  function al(c){ return (c>=48&&c<=57)||(c>=65&&c<=90)||(c>=97&&c<=122); }
+  while(i<n){
+    while(i<n&&!al(b[i])) i++;
+    var s0=i;
+    while(i<n&&al(b[i])) i++;
+    if(i-s0>=minLen&&made<200000){ set[String.fromCharCode.apply(null,b.subarray(s0,Math.min(i,s0+40)))]=1; made++; }
+  }
+  return set;
+}
+function romXmlPreCheck(text,name){
+  if(text.indexOf('<rom')<0) return null;      /* مش RomRaider/EcuFlash: مش شغلنا هنا */
+  /* سقف حجم صريح وسريع: ملفات الأساس الكبيرة (مئات الصور) مش بتتحلّل في المتصفح خالص */
+  if(text.length>8*1024*1024){
+    var _c=0,_i=0; while((_i=text.indexOf('<rom',_i+1))>0&&_c<50) _c++;
+    return {err:'ملف التعريف ده '+Math.round(text.length/1048576)+' ميجا'+((''+_c).length?(' وفيه '+_c+( _c>=50?'+':'')+' صورة'):'')+' — ده ملف أساس كبير، والتطبيق مش بيقراه في المتصفح. افتح تعريف العربية نفسها (ملف صغير لصورة واحدة) أو ملف الأساس المختصر. مفيش أي تعديل اتعمل.'};
+  }
+  var big=(text.length>1500000);
+  var roms=(text.match(/<rom[\s>]/g)||[]).length;
+  if(!big&&roms<2) return null;                       /* صغير أو صورة واحدة: سيب القراءة العادية */
+  var ids=romXmlIds(text,400);
+  if(!ids.length) return null;                        /* مفيش أرقام صور في النص: مش هنمنع */
+  var b=state.bytes||[];
+  if(!b.length) return null;
+  /* بحث مباشر في البايتات لكل رقم صورة (مش مطابقة مقطع كامل: الرقم ممكن يكون جوه مقطع أطول) */
+  var hit=false, lim=Math.min(ids.length,80);
+  for(var i=0;i<lim&&!hit;i++){ if(romXmlIdInBytes(b,ids[i])) hit=true; }
+  if(hit) return null;                                /* فيه صورة مطابقة: كمّل عادي */
+  var shown=ids.slice(0,3).join(' · ');
+  return {err:'التعريف ده فيه '+ids.length+(ids.length>=400?'+':'')+' صورة، ورقم ولا واحدة منهم موجود في الملف اللي مفتوح. الملف ده مش صورة من التعريف ده — افتح الصورة اللي التعريف معمول لها (مثال الأرقام اللي في التعريف: '+shown+'). مفيش أي تعديل اتعمل.'};
+}
+function romXmlParse(text,name){
+  /* تعريفات RomRaider وEcuFlash: كلها XML جذرها <rom>. بتتقرا على الجهاز بس، ومبتترفعش لأي مكان. */
+  var _pre=null; try{ _pre=romXmlPreCheck(text,name); }catch(e){ _pre=null; }
+  if(_pre&&_pre.err) return {err:_pre.err};
+  var doc;
+  try{ doc=new DOMParser().parseFromString(text,'application/xml'); }catch(e){ return {err:'الملف مش XML صالح'}; }
+  if(doc.getElementsByTagName('parsererror').length) return {err:'الملف مش XML صالح'};
+  var root=doc.documentElement;
+  var rootName=root?String(root.nodeName).toLowerCase():'';
+  if(!root||(rootName!=='rom'&&rootName!=='roms')) return {err:'ده مش تعريف RomRaider/EcuFlash'};
+  /* RomRaider بيحط كل صور العربية في <roms>، وكل <rom> جواه romid وتوابعه. بنختار الـrom
+     اللي رقمه موجود في بايتات الملف المفتوح — مفيش تخمين، ولو مفيش ولا واحد مطابق بنقولها. */
+  var roms=(rootName==='roms')?[].slice.call(root.getElementsByTagName('rom')):[root];
+  if(roms.length>1){
+    /* البحث في البايتات مباشرة: بناء نص من 1.5 ميجا بايت بالتكرار بيكمّد الصفحة */
+    function bytesHas(str){
+      var b=state.bytes||[], n=b.length, m=str.length;
+      if(!n||!m||m>n) return false;
+      var first=str.charCodeAt(0);
+      for(var i=0;i<=n-m;i++){
+        if(b[i]!==first) continue;
+        var k=1; while(k<m&&b[i+k]===str.charCodeAt(k)) k++;
+        if(k===m) return true;
+      }
+      return false;
+    }
+    var picked=null, ids=[];
+    roms.forEach(function(r){
+      var id=((r.getElementsByTagName('internalidstring')[0]||{}).textContent||'').trim()||((r.getElementsByTagName('xmlid')[0]||{}).textContent||'').trim();
+      if(id) ids.push(id);
+      if(!picked&&id&&bytesHas(id)) picked=r;
+    });
+    if(!picked) return {err:'التعريف ده فيه '+roms.length+' صورة، ورقم ولا واحدة منهم مش موجود في الملف اللي مفتوح — افتح الصورة اللي التعريف ده معمول لها'};
+    roms=[picked];
+  }
+  root=roms[0];
+  /* RomRaider: صورة العربية بتحط base="اسم الأساس" وبتسرد عناوينها وجداولها هي بس،
+     والباقي في <rom> الأساس. من غير دمج الأساس، القايمة تطلع ناقصة من غير ما حد يقول. */
+  var baseName='', baseRom=null, baseTables=0;
+  try{ baseName=String(root.getAttribute('base')||'').trim(); }catch(e){ baseName=''; }
+  if(baseName){
+    var _allForBase=[].slice.call(doc.getElementsByTagName('rom'));
+    for(var _bi=0;_bi<_allForBase.length;_bi++){
+      var _xe=_allForBase[_bi].getElementsByTagName('xmlid')[0];
+      var _xv=_xe?String(_xe.textContent||'').trim():'';
+      if(_xv===baseName){ baseRom=_allForBase[_bi]; break; }
+    }
+  }
+  var LEN=(state.bytes?state.bytes.length:0);
+  function num(v){ if(v==null) return NaN; v=String(v).trim(); if(!v) return NaN; if(/^0x/i.test(v)) return parseInt(v.slice(2),16); if(/^[0-9]+$/.test(v)) return parseInt(v,10); if(/^[0-9a-f]+$/i.test(v)&&/[a-f]/i.test(v)) return parseInt(v,16); return NaN; }
+  function bitsOf(t){ t=String(t||'').toLowerCase(); if(/^uint8|^int8/.test(t)) return 8; if(/^uint16|^int16/.test(t)) return 16; if(/^uint32|^int32|^float/.test(t)) return 32; return NaN; }
+  function linOf(expr){ if(!expr) return null; try{ return xdfLinear(String(expr).replace(/^x$/,'x')); }catch(e){ return null; } }
+  var _allRoms=[].slice.call(doc.getElementsByTagName('rom'));
+  var _scaleByName={};
+  _allRoms.forEach(function(_r){
+    [].slice.call(_r.getElementsByTagName('table')).forEach(function(_t){
+      var _n=String(_t.getAttribute('name')||'').trim(); var _sc=_t.getElementsByTagName('scaling')[0];
+      if(_n&&_sc&&!_scaleByName[_n]) _scaleByName[_n]=_sc;
+    });
+  });
+  var rid=root.getElementsByTagName('romid')[0];
+  function ridText(tag){ if(!rid) return ''; var e=rid.getElementsByTagName(tag)[0]; return e?(e.textContent||'').trim():''; }
+  var sw=ridText('xmlid')||ridText('internalidstring');
+  var inc=root.getElementsByTagName('include')[0];
+  var includeTxt=inc?(inc.textContent||'').trim():'';
+  var maps=[], notes=[], bad=0, threeD=0, noScale=0, oor=0;
+  /* سقف للتعريفات الضخمة: ملف RomRaider حقيقي فيه 12,351 جدول كمّد الصفحة وهو بيرسم.
+     بنقرا أول MAXTABLES جدول ونقولها صريح — الباقي مش بيتخزن ولا بيترسم. */
+  var MAXTABLES=4000;
+  var allTables=[];
+  if(baseRom){
+    var _bt=[].slice.call(baseRom.getElementsByTagName('table'));
+    baseTables=_bt.filter(function(t){ return !/axis/i.test(String(t.getAttribute('type')||'')); }).length;
+    allTables=allTables.concat(_bt);
+  }
+  allTables=allTables.concat([].slice.call(root.getElementsByTagName('table')));
+  (function(){                                  /* نفس العنوان ونفس الاسم = جدول واحد */
+    var seenK={}, uniq=[];
+    allTables.forEach(function(t){
+      var k=String(t.getAttribute('storageaddress')||t.getAttribute('address')||'')+'|'+String(t.getAttribute('name')||'');
+      if(seenK[k]) return; seenK[k]=1; uniq.push(t);
+    });
+    allTables=uniq;
+  })();
+  var totalTables=allTables.filter(function(t){ return !/axis/i.test(String(t.getAttribute('type')||'')); }).length;
+  var truncated=(totalTables>MAXTABLES);
+  var all=allTables; var kept=0;
+  all.forEach(function(t){
+    var type=String(t.getAttribute('type')||'').trim();
+    if(/axis/i.test(type)) return;                     /* محاور بتتقرا مع الجدول اللي جواها */
+    if(/^3D$/i.test(type)){ threeD++; return; }
+    if(kept>=MAXTABLES) return;
+    kept++;
+    var title=String(t.getAttribute('name')||'').trim();
+    var rawAddr=t.getAttribute('storageaddress')||t.getAttribute('address');
+    var a=num(rawAddr);
+    if(!title||isNaN(a)){ bad++; notes.push((title||'جدول')+': مفيش عنوان مقروء'); return; }
+    if(LEN && (a<0||a>=LEN)){ oor++; bad++; notes.push(title+': العنوان 0x'+a.toString(16).toUpperCase()+' بره الملف المفتوح'); return; }
+    var bits=bitsOf(t.getAttribute('storagetype'));
+    var endian=String(t.getAttribute('endian')||'').toLowerCase();
+    var sc=t.getElementsByTagName('scaling')[0]||_scaleByName[title]||null;
+    var expr=sc?(sc.getAttribute('expression')||sc.getAttribute('toexpr')||''):'';
+    var units=sc?(sc.getAttribute('units')||''):'';
+    if(isNaN(bits)&&sc) bits=bitsOf(sc.getAttribute('storagetype'));
+    if(isNaN(bits)) bits=8;
+    if(!endian&&sc) endian=String(sc.getAttribute('endian')||'').toLowerCase();
+    var lin=linOf(expr);
+    if(expr&&!lin) notes.push(title+': معادلة مش خطية ('+expr+') — بتتعرض خام');
+    if(!expr) noScale++;
+    var rows=num(t.getAttribute('sizey')), cols=num(t.getAttribute('sizex'));
+    var ax=[].slice.call(t.getElementsByTagName('table')).filter(function(c){return /axis/i.test(String(c.getAttribute('type')||''));});
+    ax.forEach(function(c){
+      var isX=/^x/i.test(String(c.getAttribute('type')));
+      var n=num(c.getAttribute('elements'))||num(c.getAttribute('size'))||num(c.getAttribute(isX?'sizex':'sizey'));
+      if(isX){ if(!isNaN(n)) cols=n; } else { if(!isNaN(n)) rows=n; }
+    });
+    if(isNaN(rows)||rows<1) rows=1;
+    if(isNaN(cols)||cols<1) cols=1;
+    var id=title.replace(/\s+/g,' ').trim().slice(0,48)||('XML0x'+a.toString(16).toUpperCase());
+    maps.push([id,title,'0x'+a.toString(16).toUpperCase(),rows,cols,bits,(bits===8?0:(endian==='little'?1:0)),
+               (lin?lin.f:1),(lin?lin.o:0),units,0,'',0,'','1','1','','1','1']);
+  });
+  if(!maps.length){
+    var why='مفيش خرائط قابلة للقراءة في التعريف ده';
+    if(threeD) why+=' — فيه '+threeD+' جدول 3D مش مدعوم لسه';
+    if(bad) why+=' — '+bad+' جدول من غير عنوان مقروء أو بره الملف';
+    if(includeTxt) why+=' — الملف بيعتمد على تعريف أساسي ('+includeTxt+') لازم تفتحه هو كمان';
+    return {err:why,notes:notes};
+  }
+  if(truncated) notes.push('التعريف فيه '+totalTables+' جدول — اتقرا أول '+MAXTABLES+' بس. الباقي مش معروض.');
+  if(baseName&&baseRom) notes.push('التعريف ده بيورّث من أساس ('+baseName+') — اتضاف منه '+baseTables+' جدول.');
+  else if(baseName&&!baseRom) notes.push('التعريف ده بيورّث من أساس ('+baseName+') مش موجود في الملف — الخرائط اللي في الأساس ناقصة هنا.');
+  if(threeD) notes.push(threeD+' جدول 3D اتساب بره — مش مدعوم لسه');
+  if(noScale) notes.push(noScale+' جدول من غير معادلة تحويل — بيتعرض خام');
+  if(includeTxt) notes.push('التعريف ده بيعتمد على أساسي ('+includeTxt+') — الخرائط اللي معادلها في الأساسي بتتعرض خام هنا');
+  return {maps:maps,notes:notes,bad:bad,sw:sw,include:includeTxt,name:name};
+}
 function xdfImport(text,name){
   var doc;
   try{ doc=new DOMParser().parseFromString(text,'application/xml'); }catch(e){ return {err:'الملف مش XML صالح'}; }
@@ -2827,15 +3014,25 @@ function defStillOn(){
   }catch(e){ return ''; }
 }
 function xdfApply(text,name){
+  var _pre0=null; try{ _pre0=romXmlPreCheck(text,name); }catch(e){ _pre0=null; }
+  if(_pre0&&_pre0.err){ if($('#xdfStatus')) $('#xdfStatus').textContent=_pre0.err; return {err:_pre0.err,notes:[]}; }
   var r;
+  var _isXdf=true;
   try{ r=xdfImport(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
+  if(r&&r.err&&/ده مش ملف XDF/.test(r.err)){
+    var _x=null; try{ _x=romXmlParse(text,name); }catch(e){ _x={err:'فشل قراءة الملف: '+e.message}; }
+    if(_x&&!_x.err){ r=_x; _isXdf=false; }
+    else if(_x&&_x.err){ r={err:_x.err,notes:(_x.notes||[])}; }
+  }
   if(r.err){ if($('#xdfStatus')) $('#xdfStatus').textContent=r.err; return r; }
   if(!r.maps.length && r.oor){ var msg='مفيش خرائط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'+defStillOn(); if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
   if(!r.maps.length){ var m2='مفيش خرائط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):'')+defStillOn(); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
   state.defNotes=(r.notes||[]).slice(0,5000);
-  state.defStamp=state.bytes; state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
-                src:'تعريف XDF مستورد: '+name,maps:r.maps};
-  state.defHow='تعريف XDF مستورد';
+  state.defStamp=state.bytes; state.defImg=(_isXdf
+    ? {key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,src:'تعريف XDF مستورد: '+name,maps:r.maps}
+    : {key:'xml:'+name,part:'XML',sw:(r.sw||''),label:name,verified:false,xdf:true,userXml:true,
+       src:'تعريف XML من عندك (RomRaider/EcuFlash) — مش متحقق عندنا: '+name,maps:r.maps});
+  state.defHow=(_isXdf?'تعريف XDF مستورد':'تعريف XML مستورد من جهازك');
   try{ renderTuneList(); }catch(e){}
   try{ renderDefs(); }catch(e){}
   try{ tuneState(); }catch(e){}
@@ -2845,6 +3042,7 @@ function xdfApply(text,name){
     (_nAx?(' · '+_nAx+' محور بأسماء من التعريف نفسه — طبع الـXDF، مش عيب في الاستيراد'):'')+
     (_nNl?(' · '+_nNl+' خريطة بمعادلة مش خطية بتتعرض بقيم محسوبة مش خلايا خام'):'')+
     ((r.notes.length&&!_nAx&&!_nNl)?(' · '+r.notes.length+' ملاحظة'):'');
+  try{ (r.notes||[]).forEach(function(x){ if(/3D|اتقرا أول/.test(x)) msg+=' · '+x; }); }catch(e){}
   msg+=defSwWarn(name);
   if($('#xdfStatus')) $('#xdfStatus').textContent=msg;
   try{ defSaveNow(); }catch(e){}
@@ -2858,6 +3056,11 @@ function xdfWire(){
     var fl=f.files&&f.files[0]; if(!fl) return;
     if(!state.bytes||!state.bytes.length){                      /* مفيش ملف = مفيش عناوين نطابق عليها */
       if($('#xdfStatus')) $('#xdfStatus').textContent='افتح ملف ECU الأول — التعريف بيتطابق مع عناوين الملف.';
+      try{ f.value=''; }catch(e){}
+      return;
+    }
+    if(fl.size>8*1024*1024){                       /* ملف أساس كبير: رفض قبل أي قراءة */
+      if($('#xdfStatus')) $('#xdfStatus').textContent='ملف التعريف ده '+Math.round(fl.size/1048576)+' ميجا — أكبر من اللي التطبيق بيقراه في المتصفح (الحد 8 ميجا). ده غالبًا ملف أساس كبير فيه صور كتير. افتح تعريف العربية نفسها (ملف صغير لصورة واحدة). مفيش أي تعديل اتعمل.';
       try{ f.value=''; }catch(e){}
       return;
     }
@@ -4425,7 +4628,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.46';
+var APP_VERSION='3.19.51-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
