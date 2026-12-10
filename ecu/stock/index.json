@@ -1,7 +1,7 @@
 {
  "v": 1,
  "built": "2026-12-10T18:36:19",
- "total": 8364,
+ "total": 8357,
  "brands": [
   {
    "slug": "alfa-romeo",
@@ -81,16 +81,16 @@
   {
    "slug": "citroen",
    "name": "Citroen",
-   "files": 503,
+   "files": 500,
    "stock": 16,
-   "unverified": 464,
+   "unverified": 463,
    "ambiguous": 0,
-   "reference": 23,
+   "reference": 21,
    "slice": "stock/citroen.json",
-   "bytes": 322932704,
+   "bytes": 318606571,
    "cks_verified": 3,
-   "cks_unknown": 464,
-   "cks_not_supported": 36,
+   "cks_unknown": 463,
+   "cks_not_supported": 34,
    "cks_failed": 0
   },
   {
@@ -456,16 +456,16 @@
   {
    "slug": "peugeot",
    "name": "Peugeot",
-   "files": 719,
+   "files": 715,
    "stock": 28,
-   "unverified": 603,
+   "unverified": 600,
    "ambiguous": 0,
-   "reference": 88,
+   "reference": 87,
    "slice": "stock/peugeot.json",
-   "bytes": 300680448,
+   "bytes": 300644353,
    "cks_verified": 7,
-   "cks_unknown": 603,
-   "cks_not_supported": 109,
+   "cks_unknown": 600,
+   "cks_not_supported": 108,
    "cks_failed": 0
   },
   {
