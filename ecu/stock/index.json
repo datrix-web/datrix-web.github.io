@@ -1,7 +1,7 @@
 {
  "v": 1,
- "built": "2026-12-10T07:43:04",
- "total": 4270,
+ "built": "2026-12-10T08:06:37",
+ "total": 4533,
  "brands": [
   {
    "slug": "citroen",
@@ -19,6 +19,21 @@
    "cks_failed": 0
   },
   {
+   "slug": "dacia",
+   "name": "Dacia",
+   "files": 4,
+   "stock": 0,
+   "unverified": 4,
+   "ambiguous": 0,
+   "reference": 0,
+   "slice": "stock/dacia.json",
+   "bytes": 327598,
+   "cks_verified": 0,
+   "cks_unknown": 4,
+   "cks_not_supported": 0,
+   "cks_failed": 0
+  },
+  {
    "slug": "fiat",
    "name": "Fiat",
    "files": 1110,
@@ -31,6 +46,36 @@
    "cks_verified": 2,
    "cks_unknown": 963,
    "cks_not_supported": 145,
+   "cks_failed": 0
+  },
+  {
+   "slug": "honda",
+   "name": "Honda",
+   "files": 125,
+   "stock": 0,
+   "unverified": 125,
+   "ambiguous": 0,
+   "reference": 0,
+   "slice": "stock/honda.json",
+   "bytes": 9289316,
+   "cks_verified": 0,
+   "cks_unknown": 125,
+   "cks_not_supported": 0,
+   "cks_failed": 0
+  },
+  {
+   "slug": "lada",
+   "name": "Lada",
+   "files": 2,
+   "stock": 0,
+   "unverified": 2,
+   "ambiguous": 0,
+   "reference": 0,
+   "slice": "stock/lada.json",
+   "bytes": 65536,
+   "cks_verified": 0,
+   "cks_unknown": 2,
+   "cks_not_supported": 0,
    "cks_failed": 0
   },
   {
@@ -151,6 +196,36 @@
    "cks_verified": 10,
    "cks_unknown": 0,
    "cks_not_supported": 30,
+   "cks_failed": 0
+  },
+  {
+   "slug": "suzuki",
+   "name": "Suzuki",
+   "files": 8,
+   "stock": 0,
+   "unverified": 8,
+   "ambiguous": 0,
+   "reference": 0,
+   "slice": "stock/suzuki.json",
+   "bytes": 180224,
+   "cks_verified": 0,
+   "cks_unknown": 8,
+   "cks_not_supported": 0,
+   "cks_failed": 0
+  },
+  {
+   "slug": "toyota",
+   "name": "Toyota",
+   "files": 124,
+   "stock": 0,
+   "unverified": 124,
+   "ambiguous": 0,
+   "reference": 0,
+   "slice": "stock/toyota.json",
+   "bytes": 86949888,
+   "cks_verified": 0,
+   "cks_unknown": 124,
+   "cks_not_supported": 0,
    "cks_failed": 0
   },
   {
