@@ -179,6 +179,7 @@ tr.liveok td{background:#0d2114}
   input:not([type]),input[type=text],input[type=search],input[type=number],textarea,select{font-size:16px}
 }
 @media (max-width:430px){ #medcCard .medcRange,#medcCard .medcType,#medcCard .medcSw,#ms43Card .medcRange,#ms43Card .medcType,#ms43Card .medcSw{display:none} #medcCard table,#ms43Card table{font-size:11px} #medcCard td,#medcCard th,#ms43Card td,#ms43Card th{padding:4px 2px} }
+#stockList{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
 <style id="clientCss">
 body.clientmode nav button:not([data-p="home"]){display:none!important}
@@ -4376,7 +4377,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.41';
+var APP_VERSION='3.19.43';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5088,7 +5089,7 @@ function stockRenderBrands(){
   });
 }
 function stockPickBrand(slug){
-  STOCK.brand=slug; STOCK.slice=null; STOCK.fam='';
+  STOCK.brand=slug; STOCK.slice=null; STOCK.fam=''; STOCK.groupBy=null;   /* ماركة جديدة = تجميع افتراضي جديد */
   $('#stockFams').innerHTML=''; $('#stockList').innerHTML='';
   var meta=(STOCK.idx.brands.filter(function(b){return b.slug===slug;})[0])||null;
   stockSay('بجيب '+((meta&&meta.name)||slug)+'…');
@@ -5140,24 +5141,68 @@ function stockPartPrefix(f){
   var p=String(f.part||f.sw||'').replace(/[^0-9A-Za-z]/g,'');
   return p?p.slice(0,4).toUpperCase():'';
 }
+/* التجميع الافتراضي ذكي: الموديل لو الماركة عندها موديلات، وإلا العيلة، وإلا قايمة واحدة مرتبة بالمقاس.
+   مفيش ماركة تفتح على جروب واحد «مش معروف». */
+function stockHasModel(files){ return (files||[]).some(function(f){ return !!String(f.model||'').trim(); }); }
+function stockHasFam(files){ return (files||[]).some(function(f){ return !!stockFamOf(f); }); }
+function stockModelCoverage(files){
+  var n=(files||[]).length; if(!n) return 0;
+  var m=(files||[]).filter(function(f){ return !!String(f.model||'').trim(); }).length;
+  return m/n;
+}
+/* النص: لو الموديل معروف في أقل من نص صفوف الماركة، القايمة المرتبة أنفع من جروبات +
+   جروب «مش معروف» ضخم. زرار الموديل بيفضل موجود للي عايز يجمّع. */
+function stockDefaultGroup(files){
+  var hasM=stockHasModel(files), hasF=stockHasFam(files);
+  if(hasM && stockModelCoverage(files)>=0.5) return 'model';
+  if(!hasM && hasF) return 'family';
+  return 'flat';
+}
 function stockGroupOf(f){
-  if((STOCK.groupBy||'model')==='model') return String(f.model||'').trim();
+  var g=STOCK.groupBy||'model';
+  if(g==='model') return String(f.model||'').trim();
+  if(g==='flat') return '';
   return stockFamOf(f);
+}
+function stockSortList(list){
+  var mode=STOCK.unkSort||'size';
+  return list.slice().sort(function(a,b){
+    if(mode==='part'){ var pa=stockPartPrefix(a),pb=stockPartPrefix(b); if(pa!==pb) return pa<pb?-1:1; }
+    else if(mode==='name'){ return String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1; }
+    else { var d=(+a.size||0)-(+b.size||0); if(d) return d; }
+    return String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1;
+  });
 }
 function stockRenderFams(){
   var box=$('#stockFams'); if(!box||!STOCK.slice) return;
-  var byModel=(STOCK.groupBy||'model')==='model';
+  var files=STOCK.slice.files||[];
+  var hasM=stockHasModel(files), hasF=stockHasFam(files);
+  var g=STOCK.groupBy||stockDefaultGroup(files);
+  if((g==='model'&&!hasM)||(g==='family'&&!hasF)) g=stockDefaultGroup(files);
+  STOCK.groupBy=g;
+  var byModel=(g==='model');
+  var h='<div class="row" style="gap:6px;margin-bottom:6px"><span class="dim">تجميع:</span>';
+  if(hasM) h+='<button class="btn grpbtn'+(g==='model'?' pri':'')+'" type="button" data-grp="model">الموديل</button>';
+  if(hasF) h+='<button class="btn grpbtn'+(g==='family'?' pri':'')+'" type="button" data-grp="family">عيلة ECU</button>';
+  h+='<button class="btn grpbtn'+(g==='flat'?' pri':'')+'" type="button" data-grp="flat">كل الملفات</button></div>';
+  if(g==='flat'){
+    /* مفيش موديل ولا عيلة: قايمة واحدة مرتبة، مش جروب «مش معروف» بيفتح على طول */
+    h+='<div class="dim" style="margin-bottom:4px">كل الملفات ('+files.length+')</div>';
+    box.innerHTML=h;
+    box.querySelectorAll('button.grpbtn').forEach(function(btn){
+      btn.onclick=function(){ STOCK.groupBy=btn.dataset.grp; STOCK.fam=''; $('#stockList').innerHTML=''; stockRenderFams(); };
+    });
+    stockPickFam('');
+    return;
+  }
   var fams={}, order=[], unk=[];
-  STOCK.slice.files.forEach(function(f){
+  files.forEach(function(f){
     var k=stockGroupOf(f);
     if(!k){ unk.push(f); return; }
     if(!fams[k]){ fams[k]=[]; order.push(k); }
     fams[k].push(f);
   });
   order.sort(function(a,b){ return fams[b].length-fams[a].length || (a<b?-1:1); });
-  var h='<div class="row" style="gap:6px;margin-bottom:6px"><span class="dim">تجميع:</span>'+
-        '<button class="btn grpbtn'+(byModel?' pri':'')+'" type="button" data-grp="model">الموديل</button>'+
-        '<button class="btn grpbtn'+(!byModel?' pri':'')+'" type="button" data-grp="family">عيلة ECU</button></div>';
   h+='<div class="dim" style="margin-bottom:4px">'+(byModel?'الموديلات':'العائلات')+' ('+(order.length+(unk.length?1:0))+')</div><div class="row" style="flex-wrap:wrap;gap:6px">';
   order.forEach(function(k){
     var ns=fams[k].filter(function(f){return f.verdict==='stock';}).length;
@@ -5174,21 +5219,16 @@ function stockRenderFams(){
   box.querySelectorAll('button.stockfam').forEach(function(b){
     b.onclick=function(){ stockPickFam(b.dataset.fam); };
   });
-  box.querySelectorAll('button.grpbtn').forEach(function(b){
-    b.onclick=function(){ STOCK.groupBy=b.dataset.grp; $('#stockList').innerHTML=''; stockRenderFams(); };
+  box.querySelectorAll('button.grpbtn').forEach(function(btn){
+    btn.onclick=function(){ STOCK.groupBy=btn.dataset.grp; STOCK.fam=''; $('#stockList').innerHTML=''; stockRenderFams(); };
   });
 }
 function stockPickFam(fam){
   STOCK.fam=fam;
-  var all=(STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).filter(function(f){ return stockGroupOf(f)===fam; });
-  if(!fam){                                  /* المجهولة: ترتيب ينفع الورشة تلاقي ملف من غير ما تعرف العيلة */
-    var mode=STOCK.unkSort||'size';
-    all=all.slice().sort(function(a,b){
-      if(mode==='part'){ var pa=stockPartPrefix(a),pb=stockPartPrefix(b); if(pa!==pb) return pa<pb?-1:1; }
-      else if(mode==='name'){ return String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1; }
-      else { var d=(+a.size||0)-(+b.size||0); if(d) return d; }
-      return String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1;
-    });
+  var flat=((STOCK.groupBy||'model')==='flat');
+  var all=(STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).filter(function(f){ return flat?true:stockGroupOf(f)===fam; });
+  if(flat||!fam){                            /* مفيش تجميع: ترتيب ينفع الورشة تلاقي ملف */
+    all=stockSortList(all);
   }
   var box=$('#stockList'); if(!box) return;
   if(!all.length){ box.innerHTML=''; return; }
@@ -5236,10 +5276,19 @@ function stockPickFam(fam){
   }
   var counts=GROUPS.map(function(g){ return all.filter(function(f){ return clsOf(f)===g[0]; }).length; });
   var h='';
-  if(!fam){   /* المجهولة: بنقول صريح إن العيلة مش معروفة، وبندّي ترتيب ينفع بدل ما نقفلها */
+  if(flat||!fam){   /* مفيش تجميع مفيد: بنقولها صريح وبندّي ترتيب ينفع الورشة بدل ما نقفلها */
     var cls={}; all.forEach(function(f){ cls[stockSizeClass(f.size)]=1; });
-    h+='<div class="note" style="margin:2px 0 6px">'+(STOCK.groupBy==='family'?'العيلة مش معروفة من نص الصف':'الموديل مش معروف من بيانات الصف')+' — الملفات دي حقيقية بس مفيش فيها ما يدل على '+(STOCK.groupBy==='family'?'العيلة':'الموديل')+'. '+
-       'الترتيب الافتراضي بالمقاس ('+Object.keys(cls).length+' فئة مقاس).</div>'+
+    var _fl=(STOCK.slice&&STOCK.slice.files)||[];
+    var _hasM=stockHasModel(_fl), _hasF=stockHasFam(_fl);
+    var _noGroup=(!_hasM&&!_hasF);
+    var _mcount=_fl.filter(function(f){return !!String(f.model||'').trim();}).length;
+    h+='<div class="note" style="margin:2px 0 6px">'+(flat
+       ? (_noGroup
+          ? 'الماركة دي مفيش فيها موديل ولا عيلة متحققة من البايتات، فمفيش تجميع — كل الملفات في قايمة واحدة مرتبة بفئة المقاس ('+Object.keys(cls).length+' فئة).'
+          : (_hasM
+             ? 'الموديل معروف في '+_mcount+' من '+_fl.length+' صف بس (أقل من النص)، فالماركة بتفتح على قايمة واحدة مرتبة بفئة المقاس ('+Object.keys(cls).length+' فئة). زرار «الموديل» فوق لو عايز تجميع.'
+             : 'كل ملفات الماركة في قايمة واحدة زي ما طلبت، مرتبة بفئة المقاس ('+Object.keys(cls).length+' فئة).'))
+       : ((STOCK.groupBy==='family'?'العيلة مش معروفة من نص الصف':'الموديل مش معروف من بيانات الصف')+' — الملفات دي حقيقية بس مفيش فيها ما يدل على '+(STOCK.groupBy==='family'?'العيلة':'الموديل')+'. الترتيب الافتراضي بالمقاس ('+Object.keys(cls).length+' فئة مقاس).'))+'</div>'+
        '<div class="row" style="gap:6px;margin-bottom:6px"><span class="dim">ترتيب:</span>'+
        '<select id="unkSort" class="num" style="min-width:170px">'+
        '<option value="size"'+(STOCK.unkSort!=='part'&&STOCK.unkSort!=='name'?' selected':'')+'>فئة المقاس</option>'+
@@ -5247,7 +5296,7 @@ function stockPickFam(fam){
        '<option value="name"'+(STOCK.unkSort==='name'?' selected':'')+'>الاسم</option>'+
        '</select></div>';
   }
-  h+='<div class="dim" style="margin-bottom:4px">'+esc(fam||'عيلة مش معروفة')+' — '+counts[0]+' أصلي · '+counts[1]+' بصمة مش متحققة · '+counts[2]+' هوية متنازع عليها · '+counts[3]+' مرجع</div>';
+  h+='<div class="dim" style="margin-bottom:4px">'+esc(flat?'كل الملفات':(fam||(STOCK.groupBy==='family'?'عيلة مش معروفة':'موديل مش معروف')))+' — '+counts[0]+' أصلي · '+counts[1]+' بصمة مش متحققة · '+counts[2]+' هوية متنازع عليها · '+counts[3]+' مرجع</div>';
   var any=false;
   GROUPS.forEach(function(g){
     var rows=all.filter(function(f){ return clsOf(f)===g[0]; });
@@ -5262,7 +5311,7 @@ function stockPickFam(fam){
     b.onclick=function(){ stockOpen(b.dataset.md5,b); };
   });
   var us=$('#unkSort');
-  if(us) us.onchange=function(){ STOCK.unkSort=us.value; stockPickFam(''); };
+  if(us) us.onchange=function(){ STOCK.unkSort=us.value; stockPickFam(STOCK.fam||''); };
 }
 
 function stockOpen(md5,btn){
@@ -5275,7 +5324,8 @@ function stockOpen(md5,btn){
   var ckName=ck==='verified'?'متحققة بمحرك العائلة':(ck==='failed'?'فاشلة — الملف اتعدّل من غير ما تتحسب بصمته':'مش متحققة (مفيش محرك للعائلة دي)');
   var rows=[
     ['الملف',f.name],['الفئة',clsName],['الماركة',STOCK.brand||''],
-    ['العائلة',f.family||''],['رقم السوفتوير',f.sw||'—'],['رقم القطعة',f.part||'—'],
+    ['العائلة',f.family||''],['الموديل',f.model||'—'],['النص الأصلي (فولدر أو مصدر)',f.famraw||'—'],
+    ['رقم السوفتوير',f.sw||'—'],['رقم القطعة',f.part||'—'],
     ['المقاس',stockFmt(f.size)],['md5',f.md5],['البصمة',ckName],
     ['محرك البصمة',f.cksEngine||'—'],['المراحل',f.cksStage||'—'],
     ['سبب التصنيف',f.reason||'—']
