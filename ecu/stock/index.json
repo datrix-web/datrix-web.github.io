@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "built": "2026-12-10T05:58:59",
+ "total": 735,
+ "brands": [
+  {
+   "slug": "citroen",
+   "name": "Citroen",
+   "files": 42,
+   "stock": 18,
+   "reference": 24,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/citroen.json",
+   "bytes": 41385984
+  },
+  {
+   "slug": "fiat",
+   "name": "Fiat",
+   "files": 156,
+   "stock": 52,
+   "reference": 104,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/fiat.json",
+   "bytes": 42991616
+  },
+  {
+   "slug": "nissan",
+   "name": "Nissan",
+   "files": 45,
+   "stock": 4,
+   "reference": 41,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/nissan.json",
+   "bytes": 15368192
+  },
+  {
+   "slug": "opel",
+   "name": "Opel",
+   "files": 49,
+   "stock": 23,
+   "reference": 26,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/opel.json",
+   "bytes": 19124224
+  },
+  {
+   "slug": "psa-group",
+   "name": "PSA Group",
+   "files": 1,
+   "stock": 1,
+   "reference": 0,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/psa-group.json",
+   "bytes": 1048576
+  },
+  {
+   "slug": "peugeot",
+   "name": "Peugeot",
+   "files": 134,
+   "stock": 31,
+   "reference": 103,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/peugeot.json",
+   "bytes": 83132416
+  },
+  {
+   "slug": "renault",
+   "name": "Renault",
+   "files": 108,
+   "stock": 12,
+   "reference": 96,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/renault.json",
+   "bytes": 43548672
+  },
+  {
+   "slug": "seat",
+   "name": "Seat",
+   "files": 35,
+   "stock": 20,
+   "reference": 15,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/seat.json",
+   "bytes": 43450368
+  },
+  {
+   "slug": "skoda",
+   "name": "Skoda",
+   "files": 40,
+   "stock": 27,
+   "reference": 13,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/skoda.json",
+   "bytes": 47964160
+  },
+  {
+   "slug": "volkswagen",
+   "name": "Volkswagen",
+   "files": 125,
+   "stock": 98,
+   "reference": 27,
+   "ambiguous": 0,
+   "unverified": 0,
+   "slice": "stock/volkswagen.json",
+   "bytes": 128311296
+  }
+ ]
+}
