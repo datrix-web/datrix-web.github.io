@@ -4377,7 +4377,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.43';
+var APP_VERSION='3.19.44';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5203,7 +5203,9 @@ function stockRenderFams(){
     fams[k].push(f);
   });
   order.sort(function(a,b){ return fams[b].length-fams[a].length || (a<b?-1:1); });
-  h+='<div class="dim" style="margin-bottom:4px">'+(byModel?'الموديلات':'العائلات')+' ('+(order.length+(unk.length?1:0))+')</div><div class="row" style="flex-wrap:wrap;gap:6px">';
+  /* العدد المعروض = عدد الأسماء الحقيقية بس، والمجهول بيتقال جنبه بالعدد — الرقم ما يتقراش غلط */
+  h+='<div class="dim" style="margin-bottom:4px">'+(byModel?'الموديلات':'العائلات')+' ('+order.length+')'+
+     (unk.length?(' + '+unk.length+(byModel?' من غير موديل':' من غير عيلة')):'')+'</div><div class="row" style="flex-wrap:wrap;gap:6px">';
   order.forEach(function(k){
     var ns=fams[k].filter(function(f){return f.verdict==='stock';}).length;
     h+='<button class="btn stockfam" type="button" data-fam="'+esc(k)+'" style="margin:2px">'+esc(k)+
