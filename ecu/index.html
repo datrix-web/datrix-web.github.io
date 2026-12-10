@@ -224,6 +224,18 @@ body.clientmode #clientBar{display:flex!important}
       <p class="note" id="defCountLine" style="margin:6px 0 0"></p>
     </div>
 
+    <div class="card" id="stockCard" style="display:none">
+      <h2>مكتبة الملفات الأصلية</h2>
+      <p class="note" style="margin-top:0">ملفات مقروءة من عربيات حقيقية، كل ملف متخزن ببصمته (md5). اختار الماركة، بعدها العائلة، وبعدها افتح الملف في المحرر على طول. <b>قواعد الحفظ زي ما هي</b>: العائلة اللي ملهاش محرّك بصمة متحقق بتتفتح للعرض والتصدير بس.</p>
+      <p class="note" style="margin:6px 0 0"><b>الكتالوج مش مخزن تنزيل:</b> المكتبة بتقولك إن الإصدار ده مدعوم وموجود ومتحقق منه، ومش بتنزّل ملف من الموقع. الملف اللي عندك على جهازك هو اللي بتفتحه.</p>
+      <p class="note" style="margin:6px 0 0"><b>«أصلي»</b> معناه فحص البايتات لقى صورة كاملة وهوية متقروءة من جوّه الصورة. <b>«مرجع»</b> معناه بايتات حقيقية بس مش صورة أصلية (نسخة معدّلة، أو هوية مش في الصورة، أو مكررة) — بيتعرض في مجموعة منفصلة ومش بيتقال عليه أصل. الملفات اللي فحصها رفض مش بتظهر خالص.</p>
+      <div class="row" id="stockBrands" style="flex-wrap:wrap;gap:6px"></div>
+      <div id="stockFams" style="margin-top:8px"></div>
+      <div id="stockList" style="margin-top:8px"></div>
+      <div id="stockDetail" style="margin-top:8px"></div>
+      <div id="stockMsg" class="note" style="display:none;margin-top:6px"></div>
+    </div>
+
     <div class="card clientstep" id="notesCard" style="display:none">
       <h2>ملاحظات على الملف</h2>
       <textarea id="notesBox" rows="5" placeholder="اكتب ملاحظاتك على الملف هنا…"></textarea>
@@ -1947,18 +1959,20 @@ $('#fileInput').onchange=function(e){
   if(errEl){ errEl.style.display='none'; errEl.textContent=''; }
   try{ medcMsgOverride=''; }catch(err){}
   var r=new FileReader();
-  r.onload=function(){
-    var buf=new Uint8Array(r.result);
-    state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=f.name; state.dirty=false;
-    clearIdentitySurfaces();
-    renderFile();
-    /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
-       وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
-    setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },350);
-    setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },1600);
-  };
+  r.onload=function(){ loadBytes(f.name, new Uint8Array(r.result)); };
   r.readAsArrayBuffer(f);
 };
+/* مسار فتح واحد: الملف من الجهاز ومن المكتبة بيدخلوا من هنا، فكل قواعد التعريف والحفظ بتتطبق زي ما هي. */
+function loadBytes(name,buf){
+  state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=name; state.dirty=false;
+  clearIdentitySurfaces();
+  renderFile();
+  /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
+     وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
+  setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },350);
+  setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },1600);
+  try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
+}
 
 /* ملف جديد: الشاشة بتتفرّغ من هوية الملف القديم قبل أي حساب تقيل.
    لو الحساب اتأخر (ملف حاوية 2 ميجا)، الكارت بيفضل يقول عائلة الملف اللي قبله — وده أسوأ غلط في ورشة.
@@ -3877,6 +3891,7 @@ document.addEventListener('DOMContentLoaded',function(){
     mfScanAxes(a,r,c);
   };
   try{ mfShow(); }catch(e){}
+  try{ stockInit(); }catch(e){}
   try{ window.__dtx=window.__dtx||{}; window.__dtx.mf={verify:mfVerify,open:mfOpenFrame,state:function(){return MF;},familyKey:mfFamilyKey,evidence:MF_EVIDENCE,priors:MF_PRIORS}; }catch(e){}
 });
 try{ window.__dtxRender={renderDefs:renderDefs,tuneState:tuneState,renderTuneList:renderTuneList}; }catch(e){}
@@ -4323,7 +4338,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.38';
+var APP_VERSION='3.19.40';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -4981,6 +4996,174 @@ $('#btnTuneManual').onclick=function(){
   if(!(c>=1&&c<=64)){ mapOpenRefuse('عدد الأعمدة لازم يكون من 1 لـ64 (المكتوب: '+($('#tuneCols').value||'فاضي')+').'); return; }
   openMap(a,r,c,'be');
 };
+
+/* ---------- مكتبة الملفات الأصلية: فهرس + شرائح لكل ماركة + ملفات باسم البصمة ---------- */
+var STOCK={idx:null,slice:null,brand:'',fam:'',busy:false};
+function stockSay(t,bad){
+  var el=$('#stockMsg'); if(!el) return;
+  if(!t){ el.style.display='none'; el.textContent=''; return; }
+  el.style.display=''; el.className='note '+(bad?'bad':'dim'); el.textContent=t;
+}
+function stockFmt(n){
+  if(n>=1048576) return (n/1048576).toFixed(1)+' ميجا';
+  if(n>=1024) return Math.round(n/1024)+' كيلو';
+  return n+' بايت';
+}
+function stockInit(){
+  if(STOCK.idx||STOCK.busy) return;
+  STOCK.busy=true;
+  fetch('stock/index.json',{cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(j){
+    STOCK.idx=j; STOCK.busy=false;
+    var c=$('#stockCard'); if(!c) return;
+    if(!j||!j.brands||!j.brands.length){ c.style.display='none'; return; }
+    c.style.display='';
+    stockRenderBrands();
+  }).catch(function(){ STOCK.busy=false; var c=$('#stockCard'); if(c) c.style.display='none'; });
+}
+function stockRenderBrands(){
+  var box=$('#stockBrands'); if(!box) return;
+  var h='';
+  STOCK.idx.brands.forEach(function(b){
+    h+='<button class="btn stockbrand" type="button" data-slug="'+esc(b.slug)+'" style="margin:2px">'+
+       esc(b.name)+' <span class="dim">'+(b.stock!=null?b.stock:b.files)+' أصلي'+
+       ((b.reference!=null&&b.reference>0)?(' · '+b.reference+' مرجع'):'')+'</span></button>';
+  });
+  box.innerHTML=h;
+  box.querySelectorAll('button.stockbrand').forEach(function(btn){
+    btn.onclick=function(){ stockPickBrand(btn.dataset.slug); };
+  });
+}
+function stockPickBrand(slug){
+  STOCK.brand=slug; STOCK.slice=null; STOCK.fam='';
+  $('#stockFams').innerHTML=''; $('#stockList').innerHTML='';
+  var meta=(STOCK.idx.brands.filter(function(b){return b.slug===slug;})[0])||null;
+  stockSay('بجيب '+((meta&&meta.name)||slug)+'…');
+  fetch('stock/'+slug+'.json',{cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(j){
+    STOCK.slice=j; stockSay('');
+    stockRenderFams();
+  }).catch(function(e){ stockSay('مش قادر أجيب قايمة الماركة دي ('+e.message+').',true); });
+}
+function stockRenderFams(){
+  var box=$('#stockFams'); if(!box||!STOCK.slice) return;
+  var fams={}, order=[];
+  STOCK.slice.files.forEach(function(f){
+    var k=f.family||'—';
+    if(!fams[k]){ fams[k]=[]; order.push(k); }
+    fams[k].push(f);
+  });
+  order.sort(function(a,b){ return a.toLowerCase()<b.toLowerCase()?-1:1; });
+  var h='<div class="dim" style="margin-bottom:4px">العائلات ('+order.length+')</div><div class="row" style="flex-wrap:wrap;gap:6px">';
+  order.forEach(function(k){
+    var ns=fams[k].filter(function(f){return f.verdict==='stock';}).length;
+    var nr=fams[k].filter(function(f){return f.verdict==='reference';}).length;
+    h+='<button class="btn stockfam" type="button" data-fam="'+esc(k)+'" style="margin:2px">'+esc(k)+
+       ' <span class="dim">'+(ns?ns+' أصلي':'')+(ns&&nr?' · ':'')+(nr?nr+' مرجع':'')+'</span></button>';
+  });
+  h+='</div>';
+  box.innerHTML=h;
+  box.querySelectorAll('button.stockfam').forEach(function(b){
+    b.onclick=function(){ stockPickFam(b.dataset.fam); };
+  });
+}
+function stockPickFam(fam){
+  STOCK.fam=fam;
+  var all=(STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).filter(function(f){ return (f.family||'—')===fam; });
+  var box=$('#stockList'); if(!box) return;
+  if(!all.length){ box.innerHTML=''; return; }
+  var stock=all.filter(function(f){ return f.verdict==='stock'; });
+  /* المرفوض ما بيتعرضش أبدًا، حتى لو وصل في الشريحة بالغلط: الفهرس بيرميه من الأصل، وده حزام تاني */
+  function clsOf(f){ return f.cls4 || f.verdict || ''; }
+  all=all.filter(function(f){ var c=clsOf(f); return c==='stock'||c==='stock_unverified'||c==='identity_ambiguous'||c==='reference'; });
+  var GROUPS=[
+    ['stock','أصلية','g','بايتات كاملة والهوية متقروءة من الصورة'],
+    ['stock_unverified','أصلية — البصمة مش متحققة','y','المقاس والتغطية سليمين، بس مفيش محرك بصمة أثبت الملف'],
+    ['identity_ambiguous','هوية متنازع عليها','y','صورة كاملة، بس فيه ملف تاني بنفس رقم القطعة والسوفتوير ببايتات مختلفة'],
+    ['reference','مراجع','y','ملف حقيقي بس مش مدخل أصلي: معدّل بالاسم، أو من غير هوية في الصورة، أو نسخة مكررة']
+  ];
+  function cksCell(f){
+    var c=String(f.cks||'').toLowerCase();
+    if(c==='verified') return '<span class="badge g" style="font-size:11px">متحققة</span>';
+    if(c==='failed') return '<span class="badge" style="font-size:11px;background:#7a1f1f;color:#fff">فاشلة</span>';
+    return '<span class="dim">مش متحققة</span>';
+  }
+  function table(rows){
+    var h='<table class="tbl"><thead><tr><th>الملف</th><th>رقم السوفتوير</th><th>رقم القطعة</th><th>المقاس</th><th>ملاحظة</th><th>البصمة</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(f){
+      /* الملاحظات من فحص البايتات بتتعرض زي ما هي — مش بنخمّن حالة الملف من عندنا */
+      var notes=[];
+      if(f.verdict!=='stock'&&f.reason) notes.push('سبب التصنيف: '+f.reason);
+      if(f.idsrc==='image') notes.push('الهوية من الصورة');
+      else if(f.verdict==='stock') notes.push('الهوية من الصورة');
+      if(f.namemod==='yes') notes.push('الاسم معدّل');
+      if(f.notes) notes.push(f.notes);
+      var z=parseFloat(String(f.zero||'').replace(',','.'));
+      if(!isNaN(z)&&z>=50) notes.push('بايتات صفر '+z+'%');
+      if(f.dup) notes.push('مطابق لملف تاني');
+      h+='<tr class="stockrow" data-md5="'+esc(f.md5)+'" data-verdict="'+esc(f.verdict)+'">'+
+         '<td class="mono" dir="ltr" style="text-align:left">'+esc(f.name)+'</td>'+
+         '<td class="mono">'+(f.sw?esc(f.sw):'<span class="dim">—</span>')+'</td>'+
+         '<td class="mono">'+(f.part?esc(f.part):'<span class="dim">—</span>')+'</td>'+
+         '<td class="dim">'+stockFmt(f.size)+'</td>'+
+         '<td class="dim" style="font-size:12px">'+(notes.length?esc(notes.join(' · ')):'')+'</td>'+
+         '<td style="font-size:12px">'+cksCell(f)+'</td>'+
+         '<td><button class="btn stockopen" type="button" data-md5="'+esc(f.md5)+'">تفاصيل</button></td></tr>';
+    });
+    return h+'</tbody></table>';
+  }
+  var counts=GROUPS.map(function(g){ return all.filter(function(f){ return clsOf(f)===g[0]; }).length; });
+  var h='<div class="dim" style="margin-bottom:4px">'+esc(fam)+' — '+counts[0]+' أصلي · '+counts[1]+' بصمة مش متحققة · '+counts[2]+' هوية متنازع عليها · '+counts[3]+' مرجع</div>';
+  var any=false;
+  GROUPS.forEach(function(g){
+    var rows=all.filter(function(f){ return clsOf(f)===g[0]; });
+    if(!rows.length) return;
+    any=true;
+    h+='<div class="badge '+g[2]+'" style="margin:12px 0 2px">'+g[1]+' ('+rows.length+')</div>'+
+       '<p class="note" style="margin:0 0 4px">'+g[3]+'</p>'+table(rows);
+  });
+  if(!any) h+='<div class="note" style="margin:6px 0 4px">مفيش صفوف مقروءة في العائلة دي.</div>';
+  box.innerHTML=h;
+  box.querySelectorAll('button.stockopen').forEach(function(b){
+    b.onclick=function(){ stockOpen(b.dataset.md5,b); };
+  });
+}
+
+function stockOpen(md5,btn){
+  var f=null;
+  (STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).forEach(function(x){ if(x.md5===md5) f=x; });
+  if(!f){ stockSay('الملف مش موجود في الكتالوج.',true); return; }
+  var cls=f.cls4||f.verdict||'';
+  var clsName={'stock':'أصلية','stock_unverified':'أصلية — البصمة مش متحققة','identity_ambiguous':'هوية متنازع عليها','reference':'مرجع'}[cls]||cls;
+  var ck=String(f.cks||'').toLowerCase();
+  var ckName=ck==='verified'?'متحققة بمحرك العائلة':(ck==='failed'?'فاشلة — الملف اتعدّل من غير ما تتحسب بصمته':'مش متحققة (مفيش محرك للعائلة دي)');
+  var rows=[
+    ['الملف',f.name],['الفئة',clsName],['الماركة',STOCK.brand||''],
+    ['العائلة',f.family||''],['رقم السوفتوير',f.sw||'—'],['رقم القطعة',f.part||'—'],
+    ['المقاس',stockFmt(f.size)],['md5',f.md5],['البصمة',ckName],
+    ['محرك البصمة',f.cksEngine||'—'],['المراحل',f.cksStage||'—'],
+    ['سبب التصنيف',f.reason||'—']
+  ];
+  var h='<div class="card" style="margin-top:8px"><h2 style="font-size:15px">كتالوج — '+esc(f.name)+'</h2>'+
+    '<table class="tbl"><tbody>'+rows.map(function(r){
+      return '<tr><td class="dim">'+esc(r[0])+'</td><td class="mono" dir="ltr" style="text-align:left">'+esc(String(r[1]||''))+'</td></tr>';
+    }).join('')+'</tbody></table>'+
+    '<p class="note" style="margin:8px 0 4px"><b>مفيش تنزيل من الموقع.</b> الإصدار ده مدعوم وموجود ومتحقق منه، والملف نفسه بتفتحه من جهازك.</p>'+
+    '<div class="row"><button class="btn pri" type="button" id="stockOpenLocal">افتح نسخة عندك</button></div></div>';
+  var d=$('#stockDetail'); if(d) d.innerHTML=h;
+  var b=$('#stockOpenLocal');
+  if(b) b.onclick=function(){
+    var fi=$('#fileInput');
+    if(fi){ fi.click(); stockSay('اختار نسخة الملف من جهازك — نقارن بصمتها بـ '+f.md5.slice(0,8)+'…'); }
+  };
+  stockSay('كتالوج: '+f.name+' — '+stockFmt(f.size)+' · '+ckName);
+}
+
+try{ window.__dtxStock={init:stockInit,pickBrand:stockPickBrand,pickFam:stockPickFam,open:stockOpen,state:function(){return STOCK;},fmt:stockFmt}; }catch(e){}
 
 /* ---------- PWA ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
