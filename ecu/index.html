@@ -2782,12 +2782,38 @@ function xdfImport(text,name){
   if(usedPlus) notes.push('عناوين الـXDF اتحسبت بإضافة BASEOFFSET 0x'+base.toString(16).toUpperCase()+' — الملف '+Math.round(LEN/1024)+' كيلو');
   return {maps:maps,notes:notes,bad:bad,tables:tables,consts:consts,base:base,title:name,oor:oor,maxRaw:maxRaw};
 }
+function openSwTag(){
+  var t='';
+  try{ var a=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; if(a&&a.sw) t=String(a.sw); }catch(e){}
+  if(!t){ try{ var b=ECU.identify(state.bytes); if(b&&b.sw) t=String(b.sw); }catch(e){} }
+  if(!t){ try{ var c=(typeof MS42!=='undefined')?MS42.identify(state.bytes):null; if(c&&c.sw) t=String(c.sw); }catch(e){} }
+  if(!t){ try{ var d=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; if(d&&d.sw) t=String(d.sw); }catch(e){} }
+  return String(t||'').toUpperCase();
+}
+function swTokenFromName(n){
+  var m=String(n||'').toUpperCase().match(/([0-9][A-Z0-9]{8,11})/);
+  return m?m[1]:'';
+}
+function defSwWarn(name){
+  var a=swTokenFromName(name), b=openSwTag();
+  if(!a||b.length<6) return '';
+  var ka=a.slice(0,9), kb=b.slice(0,9);
+  if(ka.indexOf(kb)===0||kb.indexOf(ka)===0) return '';
+  return ' · تحذير: اسم التعريف بيقول '+a+' والملف اللي مفتوح معرّف بـ '+b+' — العناوين ممكن تكون مش بتاعة الملف ده، راجعه قبل أي تعديل.';
+}
+function defStillOn(){
+  try{
+    var im=(typeof defAttached==='function')?defAttached():null;
+    if(!im||!im.label) return '';
+    return ' · التعريف اللي شغال دلوقتي لسه: '+im.label;
+  }catch(e){ return ''; }
+}
 function xdfApply(text,name){
   var r;
   try{ r=xdfImport(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
   if(r.err){ if($('#xdfStatus')) $('#xdfStatus').textContent=r.err; return r; }
-  if(!r.maps.length && r.oor){ var msg='مفيش خرائط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'; if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
-  if(!r.maps.length){ var m2='مفيش خرائط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):''); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
+  if(!r.maps.length && r.oor){ var msg='مفيش خرائط اتقرأت: أعلى عنوان في الـXDF هو 0x'+(r.maxRaw||0).toString(16).toUpperCase()+' والملف اللي مفتوح '+(state.bytes?state.bytes.length:0)+' بايت — يعني التعريف أكبر من الملف. افتح الملف المطابق للتعريف.'+defStillOn(); if($('#xdfStatus')) $('#xdfStatus').textContent=msg; r.err=msg; return r; }
+  if(!r.maps.length){ var m2='مفيش خرائط قابلة للقراءة في الملف ده'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,3).join(' | ')):'')+defStillOn(); if($('#xdfStatus')) $('#xdfStatus').textContent=m2; r.err=m2; return r; }
   state.defNotes=(r.notes||[]).slice(0,5000);
   state.defStamp=state.bytes; state.defImg={key:'xdf:'+name,part:'XDF',sw:'',label:name,verified:false,xdf:true,
                 src:'تعريف XDF مستورد: '+name,maps:r.maps};
@@ -2801,6 +2827,7 @@ function xdfApply(text,name){
     (_nAx?(' · '+_nAx+' محور بأسماء من التعريف نفسه — طبع الـXDF، مش عيب في الاستيراد'):'')+
     (_nNl?(' · '+_nNl+' خريطة بمعادلة مش خطية بتتعرض بقيم محسوبة مش خلايا خام'):'')+
     ((r.notes.length&&!_nAx&&!_nNl)?(' · '+r.notes.length+' ملاحظة'):'');
+  msg+=defSwWarn(name);
   if($('#xdfStatus')) $('#xdfStatus').textContent=msg;
   try{ defSaveNow(); }catch(e){}
   return r;
@@ -2811,6 +2838,11 @@ function xdfWire(){
   b.onclick=function(){ f.click(); };
   f.onchange=function(){
     var fl=f.files&&f.files[0]; if(!fl) return;
+    if(!state.bytes||!state.bytes.length){                      /* مفيش ملف = مفيش عناوين نطابق عليها */
+      if($('#xdfStatus')) $('#xdfStatus').textContent='افتح ملف ECU الأول — التعريف بيتطابق مع عناوين الملف.';
+      try{ f.value=''; }catch(e){}
+      return;
+    }
     var fr=new FileReader();
     fr.onload=function(){ xdfApply(String(fr.result),fl.name); };
     fr.readAsText(fl,'latin1');
@@ -2998,9 +3030,9 @@ function a2lParse(text,name){
 function a2lApply(text,name){
   var r;
   try{ r=a2lParse(text,name); }catch(e){ r={err:'فشل قراءة الملف: '+e.message}; }
-  if(r.err){ if($('#a2lStatus')) $('#a2lStatus').textContent=r.err; return r; }
+  if(r.err){ if($('#a2lStatus')) $('#a2lStatus').textContent=r.err+defStillOn(); return r; }
   if(!r.maps.length){
-    var m2='مفيش خرائط قابلة للقراءة في الـA2L'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,2).join(' | ')):'');
+    var m2='مفيش خرائط قابلة للقراءة في الـA2L'+(r.notes.length?(' — أول سبب: '+r.notes.slice(0,2).join(' | ')):'')+defStillOn();
     if($('#a2lStatus')) $('#a2lStatus').textContent=m2;
     r.err=m2; return r;
   }
@@ -3015,6 +3047,7 @@ function a2lApply(text,name){
   var inv=r.maps.filter(function(m){ return m[12]; }).length;
   var msg=r.maps.length+' خريطة من A2L'+(r.bad?(' · '+r.bad+' اتخطّت — '+r.notes.slice(0,2).join(' | ')):'')+
             (inv?(' · '+inv+' بمعادلة مش خطية (عرض بس)'):'');
+  msg+=defSwWarn(name);
   if($('#a2lStatus')) $('#a2lStatus').textContent=msg;
   if($('#xdfStatus')) $('#xdfStatus').textContent='';
   try{ defSaveNow(); }catch(e){}
@@ -3026,6 +3059,11 @@ function a2lWire(){
   b.onclick=function(){ f.click(); };
   f.onchange=function(){
     var fl=f.files&&f.files[0]; if(!fl) return;
+    if(!state.bytes||!state.bytes.length){                      /* مفيش ملف = مفيش عناوين نطابق عليها */
+      if($('#a2lStatus')) $('#a2lStatus').textContent='افتح ملف ECU الأول — التعريف بيتطابق مع عناوين الملف.';
+      try{ f.value=''; }catch(e){}
+      return;
+    }
     var fr=new FileReader();
     fr.onload=function(){ a2lApply(String(fr.result),fl.name); };
     fr.readAsText(fl,'latin1');
@@ -4338,7 +4376,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.40';
+var APP_VERSION='3.19.41';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5009,27 +5047,40 @@ function stockFmt(n){
   if(n>=1024) return Math.round(n/1024)+' كيلو';
   return n+' بايت';
 }
+/* الفهرس لو ما وصلش، القسم ما يختفيش: بنقوله بصراحة إن الكتالوج مش محمّل وإن الملف المحلي شغال */
+function stockIdxMissing(why){
+  var c=$('#stockCard'); if(!c) return;
+  c.style.display='';
+  var f=$('#stockFams'); if(f) f.innerHTML='';
+  var b=$('#stockBrands'); if(b) b.innerHTML='';
+  var l=$('#stockList');
+  if(l) l.innerHTML='<div class="note" style="margin:6px 0">'+esc(why)+' الكتالوج مش متاح للحظة دي — وده مابيمنعش الشغل: افتح ملفك من جهازك من زرار الفتح فوق، وكل قواعد الحفظ زي ما هي.</div>';
+  stockSay(why, false);
+}
 function stockInit(){
   if(STOCK.idx||STOCK.busy) return;
   STOCK.busy=true;
-  fetch('stock/index.json',{cache:'no-cache'}).then(function(r){
+  fetch('stock/index.json',{cache:'no-store'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json();
   }).then(function(j){
     STOCK.idx=j; STOCK.busy=false;
     var c=$('#stockCard'); if(!c) return;
-    if(!j||!j.brands||!j.brands.length){ c.style.display='none'; return; }
+    if(!j||!j.brands||!j.brands.length){ stockIdxMissing('فهرس المكتبة فاضي — مفيش ماركات متسجلة.'); return; }
     c.style.display='';
     stockRenderBrands();
-  }).catch(function(){ STOCK.busy=false; var c=$('#stockCard'); if(c) c.style.display='none'; });
+  }).catch(function(){ STOCK.busy=false; stockIdxMissing('فهرس المكتبة مش محمّل دلوقتي.'); });
 }
 function stockRenderBrands(){
   var box=$('#stockBrands'); if(!box) return;
   var h='';
   STOCK.idx.brands.forEach(function(b){
+    /* العدد المعروض = كل الصفوف القابلة للتصفح، مش الأصلي بس: ماركة بـ124 ملف مكانت تظهر «0 أصلي» */
+    var _files=(b.files!=null?b.files:(b.stock||0));
+    var _st=(b.stock||0), _ref=(b.reference||0);
     h+='<button class="btn stockbrand" type="button" data-slug="'+esc(b.slug)+'" style="margin:2px">'+
-       esc(b.name)+' <span class="dim">'+(b.stock!=null?b.stock:b.files)+' أصلي'+
-       ((b.reference!=null&&b.reference>0)?(' · '+b.reference+' مرجع'):'')+'</span></button>';
+       esc(b.name)+' <span class="dim">'+_files+' ملف'+(_st?(' · '+_st+' أصلي'):'')+
+       (_ref?(' · '+_ref+' مرجع'):'')+'</span></button>';
   });
   box.innerHTML=h;
   box.querySelectorAll('button.stockbrand').forEach(function(btn){
@@ -5041,7 +5092,9 @@ function stockPickBrand(slug){
   $('#stockFams').innerHTML=''; $('#stockList').innerHTML='';
   var meta=(STOCK.idx.brands.filter(function(b){return b.slug===slug;})[0])||null;
   stockSay('بجيب '+((meta&&meta.name)||slug)+'…');
-  fetch('stock/'+slug+'.json',{cache:'no-cache'}).then(function(r){
+  /* ?v= من وقت بناء الفهرس: GitHub Pages بيكاش 10 دقايق، فالشريحة القديمة كانت بتفضل تظهر بعد تحديث الكتالوج */
+  var _sv=encodeURIComponent((STOCK.idx&&STOCK.idx.built)||APP_VERSION);
+  fetch('stock/'+slug+'.json?v='+_sv,{cache:'no-cache'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json();
   }).then(function(j){
@@ -5049,31 +5102,94 @@ function stockPickBrand(slug){
     stockRenderFams();
   }).catch(function(e){ stockSay('مش قادر أجيب قايمة الماركة دي ('+e.message+').',true); });
 }
+/* عيلة ECU من النص اللي في الصف نفسه بس (اسم الملف/التعريف/النسخة) — مش من اسم فولدر ومش تخمين.
+   اللي مفيش فيه توكن عيلة معروفة بيروح لـ«عيلة مش معروفة» في الآخر، وده أغلب الكتالوج، وبنقوله صريح. */
+var STOCK_FAMTOK=['MED17','MED9','EDC17','EDC16','EDC15','ME7','M1.5','M1.7','M1.3','M2.1','M2.7','M3.3','M3.7',
+  'M4.4','M5.1','M5.2','M7.4','IAW','LUCAS','MJD','MD1','MG1','SIM2K','SAGEM','MARELLI','MOTRONIC','PPD','SID803'];
+var STOCK_FAMRE=/^(EDC\d+[A-Z0-9]*|EDC|ME\d+(\.\d+)*|MED\d+[A-Z0-9.]*|MEDG[\d.]*|M\d\.\d+(\.\d+)*|IAW[A-Z0-9]*|LUCAS[A-Z0-9]*|MJD\d*[A-Z0-9]*|MD1[A-Z0-9]*|MG1[A-Z0-9]*|SIM2K[A-Z0-9-]*|SAGEM[A-Z0-9]*|MARELLI[A-Z0-9]*|MOTRONIC[A-Z0-9]*|PPD\d*[A-Z0-9]*|SID\d+[A-Z0-9]*|EMS\d*[A-Z0-9]*)$/;
+function stockFamTok(v){
+  var out=[];
+  String(v||'').split(/[;\/,]/).forEach(function(x){
+    x=x.trim().toUpperCase();
+    if(x&&STOCK_FAMRE.test(x)&&out.indexOf(x)<0) out.push(x);
+  });
+  return out.join('/');
+}
+function stockFamOf(f){
+  /* العمود اللي من البايتات أولًا — بس لو قيمته عيلة حقيقية. اسم موديل (206 · PUNTO) مش عيلة. */
+  var byCol=stockFamTok(f.family);
+  if(byCol) return byCol;
+  if(String(f.family||'').toLowerCase()==='unknown') return '';   /* البايتات قالت مجهولة = مجهولة */
+  /* رأي تاني من نص الصف، وملفات صغيرة (ليبل 56 بايت) مابتاخدش عيلة من مجرد ذكر اسم */
+  if((+f.size||0)<8192) return '';
+  var t=((f.family||'')+' '+(f.variant||'')+' '+(f.name||'')).toUpperCase(), hit=[];
+  STOCK_FAMTOK.forEach(function(k){ if(t.indexOf(k)>=0&&hit.indexOf(k)<0) hit.push(k); });
+  return hit.join('/');
+}
+function stockSizeClass(n){
+  n=+n||0;
+  if(n<=64*1024) return '≤64 كيلو';
+  if(n<=128*1024) return '128 كيلو';
+  if(n<=256*1024) return '256 كيلو';
+  if(n<=512*1024) return '512 كيلو';
+  if(n<=1024*1024) return '1 ميجا';
+  if(n<=2048*1024) return '2 ميجا';
+  return 'أكبر من 2 ميجا';
+}
+function stockPartPrefix(f){
+  var p=String(f.part||f.sw||'').replace(/[^0-9A-Za-z]/g,'');
+  return p?p.slice(0,4).toUpperCase():'';
+}
+function stockGroupOf(f){
+  if((STOCK.groupBy||'model')==='model') return String(f.model||'').trim();
+  return stockFamOf(f);
+}
 function stockRenderFams(){
   var box=$('#stockFams'); if(!box||!STOCK.slice) return;
-  var fams={}, order=[];
+  var byModel=(STOCK.groupBy||'model')==='model';
+  var fams={}, order=[], unk=[];
   STOCK.slice.files.forEach(function(f){
-    var k=f.family||'—';
+    var k=stockGroupOf(f);
+    if(!k){ unk.push(f); return; }
     if(!fams[k]){ fams[k]=[]; order.push(k); }
     fams[k].push(f);
   });
-  order.sort(function(a,b){ return a.toLowerCase()<b.toLowerCase()?-1:1; });
-  var h='<div class="dim" style="margin-bottom:4px">العائلات ('+order.length+')</div><div class="row" style="flex-wrap:wrap;gap:6px">';
+  order.sort(function(a,b){ return fams[b].length-fams[a].length || (a<b?-1:1); });
+  var h='<div class="row" style="gap:6px;margin-bottom:6px"><span class="dim">تجميع:</span>'+
+        '<button class="btn grpbtn'+(byModel?' pri':'')+'" type="button" data-grp="model">الموديل</button>'+
+        '<button class="btn grpbtn'+(!byModel?' pri':'')+'" type="button" data-grp="family">عيلة ECU</button></div>';
+  h+='<div class="dim" style="margin-bottom:4px">'+(byModel?'الموديلات':'العائلات')+' ('+(order.length+(unk.length?1:0))+')</div><div class="row" style="flex-wrap:wrap;gap:6px">';
   order.forEach(function(k){
     var ns=fams[k].filter(function(f){return f.verdict==='stock';}).length;
-    var nr=fams[k].filter(function(f){return f.verdict==='reference';}).length;
     h+='<button class="btn stockfam" type="button" data-fam="'+esc(k)+'" style="margin:2px">'+esc(k)+
-       ' <span class="dim">'+(ns?ns+' أصلي':'')+(ns&&nr?' · ':'')+(nr?nr+' مرجع':'')+'</span></button>';
+       ' <span class="dim">'+fams[k].length+(ns?' · '+ns+' أصلي':'')+'</span></button>';
   });
+  if(unk.length){
+    var ustock=unk.filter(function(f){return f.verdict==='stock';}).length;
+    h+='<button class="btn stockfam" type="button" data-fam="" style="margin:2px">'+(byModel?'موديل مش معروف':'عيلة مش معروفة')+
+       ' <span class="dim">'+unk.length+(ustock?' · '+ustock+' أصلي':'')+'</span></button>';
+  }
   h+='</div>';
   box.innerHTML=h;
   box.querySelectorAll('button.stockfam').forEach(function(b){
     b.onclick=function(){ stockPickFam(b.dataset.fam); };
   });
+  box.querySelectorAll('button.grpbtn').forEach(function(b){
+    b.onclick=function(){ STOCK.groupBy=b.dataset.grp; $('#stockList').innerHTML=''; stockRenderFams(); };
+  });
 }
 function stockPickFam(fam){
   STOCK.fam=fam;
-  var all=(STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).filter(function(f){ return (f.family||'—')===fam; });
+  var all=(STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).filter(function(f){ return stockGroupOf(f)===fam; });
+  if(!fam){                                  /* المجهولة: ترتيب ينفع الورشة تلاقي ملف من غير ما تعرف العيلة */
+    var mode=STOCK.unkSort||'size';
+    all=all.slice().sort(function(a,b){
+      if(mode==='part'){ var pa=stockPartPrefix(a),pb=stockPartPrefix(b); if(pa!==pb) return pa<pb?-1:1; }
+      else if(mode==='name'){ return String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1; }
+      else { var d=(+a.size||0)-(+b.size||0); if(d) return d; }
+      return String(a.name).toLowerCase()<String(b.name).toLowerCase()?-1:1;
+    });
+  }
   var box=$('#stockList'); if(!box) return;
   if(!all.length){ box.innerHTML=''; return; }
   var stock=all.filter(function(f){ return f.verdict==='stock'; });
@@ -5093,7 +5209,7 @@ function stockPickFam(fam){
     return '<span class="dim">مش متحققة</span>';
   }
   function table(rows){
-    var h='<table class="tbl"><thead><tr><th>الملف</th><th>رقم السوفتوير</th><th>رقم القطعة</th><th>المقاس</th><th>ملاحظة</th><th>البصمة</th><th></th></tr></thead><tbody>';
+    var h='<table class="tbl"><thead><tr><th>الملف</th><th>رقم السوفتوير</th><th>رقم القطعة</th><th>المقاس</th><th>عيلة ECU</th><th>الموديل</th><th>ملاحظة</th><th>البصمة</th><th></th></tr></thead><tbody>';
     rows.forEach(function(f){
       /* الملاحظات من فحص البايتات بتتعرض زي ما هي — مش بنخمّن حالة الملف من عندنا */
       var notes=[];
@@ -5110,6 +5226,8 @@ function stockPickFam(fam){
          '<td class="mono">'+(f.sw?esc(f.sw):'<span class="dim">—</span>')+'</td>'+
          '<td class="mono">'+(f.part?esc(f.part):'<span class="dim">—</span>')+'</td>'+
          '<td class="dim">'+stockFmt(f.size)+'</td>'+
+         '<td class="mono" style="font-size:12px">'+(function(){var g=stockFamOf(f);return g?esc(g):'<span class="dim">—</span>';})()+'</td>'+
+         '<td class="dim" style="font-size:12px">'+(f.model?esc(f.model):'<span class="dim">—</span>')+'</td>'+
          '<td class="dim" style="font-size:12px">'+(notes.length?esc(notes.join(' · ')):'')+'</td>'+
          '<td style="font-size:12px">'+cksCell(f)+'</td>'+
          '<td><button class="btn stockopen" type="button" data-md5="'+esc(f.md5)+'">تفاصيل</button></td></tr>';
@@ -5117,7 +5235,19 @@ function stockPickFam(fam){
     return h+'</tbody></table>';
   }
   var counts=GROUPS.map(function(g){ return all.filter(function(f){ return clsOf(f)===g[0]; }).length; });
-  var h='<div class="dim" style="margin-bottom:4px">'+esc(fam)+' — '+counts[0]+' أصلي · '+counts[1]+' بصمة مش متحققة · '+counts[2]+' هوية متنازع عليها · '+counts[3]+' مرجع</div>';
+  var h='';
+  if(!fam){   /* المجهولة: بنقول صريح إن العيلة مش معروفة، وبندّي ترتيب ينفع بدل ما نقفلها */
+    var cls={}; all.forEach(function(f){ cls[stockSizeClass(f.size)]=1; });
+    h+='<div class="note" style="margin:2px 0 6px">'+(STOCK.groupBy==='family'?'العيلة مش معروفة من نص الصف':'الموديل مش معروف من بيانات الصف')+' — الملفات دي حقيقية بس مفيش فيها ما يدل على '+(STOCK.groupBy==='family'?'العيلة':'الموديل')+'. '+
+       'الترتيب الافتراضي بالمقاس ('+Object.keys(cls).length+' فئة مقاس).</div>'+
+       '<div class="row" style="gap:6px;margin-bottom:6px"><span class="dim">ترتيب:</span>'+
+       '<select id="unkSort" class="num" style="min-width:170px">'+
+       '<option value="size"'+(STOCK.unkSort!=='part'&&STOCK.unkSort!=='name'?' selected':'')+'>فئة المقاس</option>'+
+       '<option value="part"'+(STOCK.unkSort==='part'?' selected':'')+'>بادئة رقم القطعة</option>'+
+       '<option value="name"'+(STOCK.unkSort==='name'?' selected':'')+'>الاسم</option>'+
+       '</select></div>';
+  }
+  h+='<div class="dim" style="margin-bottom:4px">'+esc(fam||'عيلة مش معروفة')+' — '+counts[0]+' أصلي · '+counts[1]+' بصمة مش متحققة · '+counts[2]+' هوية متنازع عليها · '+counts[3]+' مرجع</div>';
   var any=false;
   GROUPS.forEach(function(g){
     var rows=all.filter(function(f){ return clsOf(f)===g[0]; });
@@ -5131,6 +5261,8 @@ function stockPickFam(fam){
   box.querySelectorAll('button.stockopen').forEach(function(b){
     b.onclick=function(){ stockOpen(b.dataset.md5,b); };
   });
+  var us=$('#unkSort');
+  if(us) us.onchange=function(){ STOCK.unkSort=us.value; stockPickFam(''); };
 }
 
 function stockOpen(md5,btn){
@@ -6615,23 +6747,38 @@ function checkRowHtml(x){
   return '<div class="row" style="justify-content:space-between;align-items:flex-start;border-bottom:1px solid #1e2733;padding:7px 0">'+
     '<span style="flex:1">'+esc(x.t)+'<div class="dim" style="font-size:12px;margin-top:2px">'+esc(x.d)+'</div></span>'+lab+'</div>';
 }
+function checkSummaryHtml(c){
+  /* إجمالي واحد بيسمّي الأرقام: مفيش «تمام» أخضر فوقه بند أحمر أو أصفر من غير ما يتقال */
+  var n=c.ok+(c.warn||0)+(c.bad||0);
+  var cls=c.bad?'bad':((c.warn||0)>0?'warn':'ok');
+  var txt=n+' فحص · '+c.ok+' تمام';
+  if(c.warn) txt+=' · '+c.warn+' راجع';
+  if(c.bad) txt+=' · '+c.bad+' مشكلة';
+  else txt+=(c.warn?'' : ' · مفيش مشكلة');
+  return '<span class="'+cls+'">'+txt+'</span>';
+}
 function renderCheckCard(){
   var el=$('#checkCard'); if(!el) return;
   if(!state.bytes){ el.style.display='none'; return; }
   el.style.display='';
-  var k=checkCounts(), c=k.c;
-  $('#checkSummary').innerHTML=(c.bad?('<span class="bad">'+c.bad+' مشكلة</span>'):'<span class="ok">مفيش مشكلة</span>')+
-    ' · '+c.ok+' تمام'+(c.warn?(' · '+c.warn+' راجع'):'');
+  $('#checkSummary').innerHTML=checkSummaryHtml(checkCounts().c);
 }
 function showCheckSheet(){
   var k=checkCounts(), h='';
+  h+='<div class="row" style="justify-content:space-between;border-bottom:1px solid #223;padding:2px 0 8px;margin-bottom:4px">'+
+     '<b>المجموع</b><span>'+checkSummaryHtml(k.c)+'</span></div>';
   h+=k.list.map(checkRowHtml).join('');
   h+='<p class="note" style="margin:10px 0 0">الفحص مش بديل عن التجربة — <b>متسق ≠ آمن</b>.</p>';
   $('#checkBody').innerHTML=h;
   $('#checkSheet').classList.add('on');
+  /* تلميح: من غير السطر ده المستخدم ممكن يفتكر إن زرار الحفظ مابيعملش حاجة */
+  var m=$('#saveMsg');
+  if(m) m.innerHTML='<span class="dim">الفحص فتح — راجع النتايج، ولو تمام اضغط «احفظ» جوه الشيت. لسه مفيش حاجة اتحفظت.</span>';
 }
 $('#btnChecks').onclick=function(){ showCheckSheet(); };
-$('#btnCheckClose').onclick=function(){ $('#checkSheet').classList.remove('on'); };
+$('#btnCheckClose').onclick=function(){ $('#checkSheet').classList.remove('on');
+  var m=$('#saveMsg'); if(m) m.innerHTML='<span class="dim">قفلت الفحص من غير حفظ — مفيش ملف اتحفظ، وتعديلاتك لسه على الشاشة.</span>';
+};
 $('#btnCheckSave').onclick=function(){
   $('#checkSheet').classList.remove('on');
   window.__saveOk=true;
@@ -9357,6 +9504,10 @@ function renderProjects(){
 function medcScan(){ try{ return MEDC17.scan(state.bytes); }catch(e){ return {blocks:[],damaged:[],reserved:[],rows:[]}; } }
 
 /* ===== إعادة ربط ما بعد التحميل (كانت اتشالت في حادثة الحذف) ===== */
+(function(){                            /* الاستيراد لازم يشتغل من أول ما الصفحة تفتح — قبل كده كان مربوط بعد التحميل بس */
+  try{ xdfWire(); }catch(e){}
+  try{ a2lWire(); }catch(e){}
+})();
 (function(){
   var prev=window.__afterLoad;
   window.__afterLoad=function(){
