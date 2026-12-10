@@ -342,6 +342,7 @@ body.clientmode #clientBar{display:flex!important}
       </div>
       <div id="homeDiff" class="note" style="margin-top:10px"></div>
       <p class="note" style="margin:10px 0 0"><b>متسق ≠ آمن</b> على الموتور.</p>
+      <div id="calWarn" class="note" style="display:none;margin-top:10px"></div>
       <div id="saveMsg" class="note" style="margin-top:10px"></div>
     </div>
 
@@ -2085,6 +2086,15 @@ function renderFile(){
 }
 
 function updateSaveState(){
+  /* تحذير الصورة الجزئية: بيتحسب قبل أي بوابة، عشان يظهر على الشاشة قبل التصدير حتى لو الحفظ مقفول. */
+  try{
+    var _cpw=calPartial();
+    var _cw=$('#calWarn');
+    if(_cw){
+      if(_cpw&&_cpw.partial){ _cw.style.display=''; _cw.innerHTML='<span class="warn">الملف المفتوح <b>صورة جزئية</b> — '+esc(_cpw.why)+'. أي ملف يتصدّر من هنا بيطلع <b>معايرة</b>، مش فلاش كامل، ومش ينفع يتكتب على ECU كامل.</span>'; }
+      else { _cw.style.display='none'; _cw.innerHTML=''; }
+    }
+  }catch(e0w){}
   var _lic=!!(state.defImg&&state.defImg.cks&&state.defImg.cks.impl&&typeof FA20!=='undefined');
   if(_m43&&state.defImg&&state.defImg.noCksSave) _m43=null;
   if(!state.bytes||(!state.plan&&!_lic)) return;
@@ -2283,6 +2293,7 @@ $('#btnExport').onclick=function(){
   if(!state.bytes) return;
   var work=Uint8Array.from(state.bytes);
   var lines=['تصدير بدون تصحيح بصمة — ده مش حفظ.'];
+  try{ var _ecp=calPartial(); if(_ecp&&_ecp.partial) lines.push('الملف المفتوح صورة جزئية — '+_ecp.why+'. اللي بيتصدّر معايرة، مش فلاش كامل.'); }catch(e0ec){}
   lines.push('البصمة: مش متحققة ومش متصححة. الملف مش هيمشي على العربية زي ما هو.');
   lines.push('العائلة: '+((state.defImg&&(state.defImg.part||state.defImg.key||state.defImg.id))||'مش معروفة'));
   lines.push(diffLine(work));
@@ -2419,7 +2430,10 @@ $('#btnSave').onclick=function(){
     mlines.push('');
     mlines.push(diffLine(work)); var _sw1=swWarnLine(); if(_sw1) mlines.push(_sw1);
     var mname=state.name.replace(/\.(bin|ori|hex)$/i,'');
-    var mout=mname+'_bench-review.bin';
+    var _mcp=null; try{ _mcp=calPartial(); }catch(e0mcp){ _mcp=null; }
+    var _msuf=(_mcp&&_mcp.partial)?'_cal':'';
+    if(_mcp&&_mcp.partial){ mlines.push(''); mlines.push('الملف المفتوح صورة جزئية — '+_mcp.why+'.'); mlines.push('اللي نزل ملف معايرة، مش فلاش كامل.'); }
+    var mout=mname+_msuf+'_bench-review.bin';
     var mblob=new Blob([work],{type:'application/octet-stream'});
     var ma=document.createElement('a');
     ma.href=URL.createObjectURL(mblob); ma.download=mout;
@@ -2429,7 +2443,8 @@ $('#btnSave').onclick=function(){
     mlines.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
     $('#saveLog').textContent=mlines.join('\n');
     $('#saveCard').style.display='';
-    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(mout)+'</span> — نسخة للمراجعة على البنش. البصمات متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
+    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(mout)+'</span> — نسخة للمراجعة على البنش. البصمات متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.'
+      +((_mcp&&_mcp.partial)?' <span class="warn">الملف ده معايرة مش صورة كاملة.</span>':'');
     updateDirty();
     return;
   }
@@ -3195,9 +3210,38 @@ function verifyLines(){
   }
   return {code:code, cal:cal, codeDiff:!byFp, calDiff:(cal.indexOf('مختلفة')>=0)};
 }
+/* صورة جزئية: الحكم من الحجم والتخطيط، مش من اسم الملف.
+   - MS43: 64 كيلو معايرة من صورة 512 كيلو (الموديول بيعرفها من الحجم نفسه).
+   - أي تعريف معلّق عناوين خرائطه برّه الملف: الملف منطقة من الصورة، مش الصورة الكاملة.
+   مصدر واحد: الشارة، كارت الحفظ، سطر التصدير، والتقرير كلهم بيقروا من هنا. */
+function calPartial(){
+  var b=state.bytes; if(!b) return null;
+  var n=b.length, m43=null;
+  try{ m43=(typeof MS43!=='undefined')?MS43.identify(b):null; }catch(e){ m43=null; }
+  if(m43&&m43.calOnly) return {partial:true,size:n,full:524288,fam:'Siemens MS43',
+    why:'معايرة 64 كيلو من صورة 512 كيلو (الحجم 65536 بايت)'};
+  /* تخطيط: عناوين التعريف بره الملف = الملف منطقة من الصورة.
+     بندخلش على تعريفات بعناوين ذاكرة (0x8xxxxxxx زي ME7/EDC16): دي مش إزاحات ملف،
+     والمقارنة بيها كانت هتعلّم كل ملف كامل على إنه «جزئي». */
+  var im=state.defImg;
+  if(im&&im.maps&&im.maps.length){
+    var out=0,maxA=0,memMapped=false;
+    for(var i=0;i<im.maps.length;i++){ var a=parseInt(im.maps[i][2],16); if(!isFinite(a)) continue;
+      if(a>=0x80000000) memMapped=true;
+      if(a>maxA) maxA=a;
+      if(a>=n) out++; }
+    if(!memMapped && out>0 && out*2>=im.maps.length) return {partial:true,size:n,full:null,fam:(defName(im)||''),
+      why:'الملف '+fmtMB(n)+' وعناوين التعريف لحد 0x'+maxA.toString(16).toUpperCase()+' — منطقة من الصورة مش صورة كاملة'};
+  }
+  return {partial:false,size:n};
+}
+
 function defBadge(){
   var im=state.defImg; if(!im) return {txt:'',cls:''};
   var v=verifyLines();
+  /* الصورة الجزئية بتسبق أي شارة تانية: «متحقق» على معايرة 64 كيلو مش معناها إن الملف فلاش كامل. */
+  var _cp=null; try{ _cp=calPartial(); }catch(e0cp){ _cp=null; }
+  if(_cp&&_cp.partial) return {txt:'صورة جزئية — '+_cp.why,cls:'y'};
   if(im.manual) return {txt:'باك اختارته إنت — مش مطابق تلقائي',cls:'y'};
   if(im.lic && !im.ms4x && im.refHit) return {txt:'متحقق بالبصمة',cls:'g'};
   if(im.lic && !im.ms4x) return {txt:'مرخّص — التعريف اتطابق برقم النسخة والمقاس (مش بالبصمة)',cls:'y'};
@@ -4294,6 +4338,8 @@ $('#btnReport').onclick=function(){
      '<tr><th class="medcType">النوع</th><td>'+esc((id.family&&id.family!=='unknown')?id.family:'—')+'</td></tr>'+
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
      '<tr><th>الحجم</th><td>'+sizeTxt(state.bytes.length)+'</td></tr>'+
+     (function(){ var cp=null; try{cp=calPartial();}catch(e0r){cp=null;}
+        return (cp&&cp.partial)?('<tr><th>نوع الملف</th><td><b>صورة جزئية</b> — '+esc(cp.why)+' · مش فلاش كامل</td></tr>'):''; })()+
      (im?('<tr><th>التعريف</th><td>'+esc(im.label)+' ('+esc(defName(im))+' '+esc(im.sw)+') '+esc(defBadge().txt)+'</td></tr>'):'')+
      (function(){ var v=verifyLines(); return v?('<tr><th>التحقق</th><td>'+esc(v.code)+'<br>'+esc(v.cal)+'</td></tr>'):''; })()+
      '</table>';
@@ -4377,7 +4423,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.44';
+var APP_VERSION='3.19.45';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
