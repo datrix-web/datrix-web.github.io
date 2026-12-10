@@ -227,11 +227,13 @@ body.clientmode #clientBar{display:flex!important}
 
     <div class="card" id="stockCard" style="display:none">
       <h2>مكتبة الملفات الأصلية</h2>
-      <p class="note" style="margin-top:0">ملفات مقروءة من عربيات حقيقية، كل ملف متخزن ببصمته (md5). اختار الماركة، بعدها العائلة، وبعدها افتح الملف في المحرر على طول. <b>قواعد الحفظ زي ما هي</b>: العائلة اللي ملهاش محرّك بصمة متحقق بتتفتح للعرض والتصدير بس.</p>
-      <p class="note" style="margin:6px 0 0"><b>الكتالوج مش مخزن تنزيل:</b> المكتبة بتقولك إن الإصدار ده مدعوم وموجود ومتحقق منه، ومش بتنزّل ملف من الموقع. الملف اللي عندك على جهازك هو اللي بتفتحه.</p>
+      <p class="note" style="margin-top:0">كتالوج بيانات ملفات ECU. اختار الماركة وابحث بالاسم أو ببصمة MD5 أو SHA-256. تقدر تفتح نسختك من جهازك. <b>قواعد الحفظ زي ما هي</b>: العائلة اللي ملهاش محرّك بصمة متحقق بتتفتح للعرض والتصدير بس.</p>
+      <p class="note" style="margin:6px 0 0"><b>الكتالوج مش مخزن تنزيل:</b> وجود صف في الكتالوج مش معناه إن الملف اتفحص أو إن التعديل عليه مدعوم. الملف اللي عندك على جهازك هو اللي بتفتحه.</p>
       <p class="note" style="margin:6px 0 0"><b>«أصلي»</b> معناه فحص البايتات لقى صورة كاملة وهوية متقروءة من جوّه الصورة. <b>«مرجع»</b> معناه بايتات حقيقية بس مش صورة أصلية (نسخة معدّلة، أو هوية مش في الصورة، أو مكررة) — بيتعرض في مجموعة منفصلة ومش بيتقال عليه أصل. الملفات اللي فحصها رفض مش بتظهر خالص.</p>
+      <p id="stockTotals" class="note" role="status"></p>
       <div class="row" id="stockBrands" style="flex-wrap:wrap;gap:6px"></div>
       <div id="stockFams" style="margin-top:8px"></div>
+      <div id="stockFilterWrap" hidden style="margin-top:8px"><label for="stockFilter">بحث في الماركة</label> <input id="stockFilter" type="search" placeholder="اسم الملف أو البصمة" style="max-width:100%"> <span id="stockResults" role="status"></span></div>
       <div id="stockList" style="margin-top:8px"></div>
       <div id="stockDetail" style="margin-top:8px"></div>
       <div id="stockMsg" class="note" style="display:none;margin-top:6px"></div>
@@ -4423,7 +4425,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.45';
+var APP_VERSION='3.19.46';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5115,6 +5117,11 @@ function stockInit(){
     var c=$('#stockCard'); if(!c) return;
     if(!j||!j.brands||!j.brands.length){ stockIdxMissing('فهرس المكتبة فاضي — مفيش ماركات متسجلة.'); return; }
     c.style.display='';
+    var total=j.brands.reduce(function(a,b){return a+(Number(b.files)||0);},0);
+    var checked=j.brands.reduce(function(a,b){return a+(Number(b.cks_verified)||0);},0);
+    $('#stockTotals').textContent=total.toLocaleString('en-US')+' صف في '+j.brands.length+' ماركة · checksum متحقق: '+checked+' · غير متحقق: '+(total-checked).toLocaleString('en-US');
+    var filter=$('#stockFilter');
+    filter.oninput=function(){ if(STOCK.slice) stockPickFam(STOCK.fam||''); };
     stockRenderBrands();
   }).catch(function(){ STOCK.busy=false; stockIdxMissing('فهرس المكتبة مش محمّل دلوقتي.'); });
 }
@@ -5135,7 +5142,8 @@ function stockRenderBrands(){
   });
 }
 function stockPickBrand(slug){
-  STOCK.brand=slug; STOCK.slice=null; STOCK.fam=''; STOCK.groupBy=null;   /* ماركة جديدة = تجميع افتراضي جديد */
+  STOCK.brand=slug; STOCK.slice=null; STOCK.fam=''; STOCK.groupBy=null;
+  $('#stockFilter').value=''; $('#stockFilterWrap').hidden=true; $('#stockResults').textContent=''; $('#stockDetail').innerHTML='';   /* ماركة جديدة = تجميع افتراضي جديد */
   $('#stockFams').innerHTML=''; $('#stockList').innerHTML='';
   var meta=(STOCK.idx.brands.filter(function(b){return b.slug===slug;})[0])||null;
   stockSay('بجيب '+((meta&&meta.name)||slug)+'…');
@@ -5145,6 +5153,7 @@ function stockPickBrand(slug){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json();
   }).then(function(j){
+    if(STOCK.brand!==slug) return;
     STOCK.slice=j; stockSay('');
     stockRenderFams();
   }).catch(function(e){ stockSay('مش قادر أجيب قايمة الماركة دي ('+e.message+').',true); });
@@ -5279,6 +5288,11 @@ function stockPickFam(fam){
     all=stockSortList(all);
   }
   var box=$('#stockList'); if(!box) return;
+  $('#stockDetail').innerHTML='';
+  $('#stockFilterWrap').hidden=false;
+  var q=$('#stockFilter').value.trim().toLowerCase();
+  if(q) all=all.filter(function(f){return [f.name,f.md5,f.sha256,f.sw,f.part].some(function(v){return String(v||'').toLowerCase().indexOf(q)!==-1;});});
+  $('#stockResults').textContent=all.length+' نتيجة';
   if(!all.length){ box.innerHTML=''; return; }
   var stock=all.filter(function(f){ return f.verdict==='stock'; });
   /* المرفوض ما بيتعرضش أبدًا، حتى لو وصل في الشريحة بالغلط: الفهرس بيرميه من الأصل، وده حزام تاني */
@@ -5286,7 +5300,7 @@ function stockPickFam(fam){
   all=all.filter(function(f){ var c=clsOf(f); return c==='stock'||c==='stock_unverified'||c==='identity_ambiguous'||c==='reference'; });
   var GROUPS=[
     ['stock','أصلية','g','بايتات كاملة والهوية متقروءة من الصورة'],
-    ['stock_unverified','أصلية — البصمة مش متحققة','y','المقاس والتغطية سليمين، بس مفيش محرك بصمة أثبت الملف'],
+    ['stock_unverified','مُدرج كأصلي، غير متحقق','y','صفوف غير متحققة. المقاس والاسم ممكن يكونوا من فهرس المصدر فقط.'],
     ['identity_ambiguous','هوية متنازع عليها','y','صورة كاملة، بس فيه ملف تاني بنفس رقم القطعة والسوفتوير ببايتات مختلفة'],
     ['reference','مراجع','y','ملف حقيقي بس مش مدخل أصلي: معدّل بالاسم، أو من غير هوية في الصورة، أو نسخة مكررة']
   ];
@@ -5309,7 +5323,7 @@ function stockPickFam(fam){
       var z=parseFloat(String(f.zero||'').replace(',','.'));
       if(!isNaN(z)&&z>=50) notes.push('بايتات صفر '+z+'%');
       if(f.dup) notes.push('مطابق لملف تاني');
-      h+='<tr class="stockrow" data-md5="'+esc(f.md5)+'" data-verdict="'+esc(f.verdict)+'">'+
+      h+='<tr class="stockrow" data-key="'+esc(stockKey(f))+'" data-verdict="'+esc(f.verdict)+'">'+
          '<td class="mono" dir="ltr" style="text-align:left">'+esc(f.name)+'</td>'+
          '<td class="mono">'+(f.sw?esc(f.sw):'<span class="dim">—</span>')+'</td>'+
          '<td class="mono">'+(f.part?esc(f.part):'<span class="dim">—</span>')+'</td>'+
@@ -5318,7 +5332,7 @@ function stockPickFam(fam){
          '<td class="dim" style="font-size:12px">'+(f.model?esc(f.model):'<span class="dim">—</span>')+'</td>'+
          '<td class="dim" style="font-size:12px">'+(notes.length?esc(notes.join(' · ')):'')+'</td>'+
          '<td style="font-size:12px">'+cksCell(f)+'</td>'+
-         '<td><button class="btn stockopen" type="button" data-md5="'+esc(f.md5)+'">تفاصيل</button></td></tr>';
+         '<td><button class="btn stockopen" type="button" data-key="'+esc(stockKey(f))+'">تفاصيل</button></td></tr>';
     });
     return h+'</tbody></table>';
   }
@@ -5356,39 +5370,40 @@ function stockPickFam(fam){
   if(!any) h+='<div class="note" style="margin:6px 0 4px">مفيش صفوف مقروءة في العائلة دي.</div>';
   box.innerHTML=h;
   box.querySelectorAll('button.stockopen').forEach(function(b){
-    b.onclick=function(){ stockOpen(b.dataset.md5,b); };
+    b.onclick=function(){ stockOpen(b.dataset.key,b); };
   });
   var us=$('#unkSort');
   if(us) us.onchange=function(){ STOCK.unkSort=us.value; stockPickFam(STOCK.fam||''); };
 }
 
-function stockOpen(md5,btn){
-  var f=null;
-  (STOCK.slice&&STOCK.slice.files?STOCK.slice.files:[]).forEach(function(x){ if(x.md5===md5) f=x; });
+function stockKey(f){ return f.md5?'md5:'+f.md5:'sha256:'+f.sha256; }
+function stockOpen(key,btn){
+  var rowsInBrand=(STOCK.slice&&STOCK.slice.files)||[];
+  var f=rowsInBrand.find(function(x){ return stockKey(x)===key || (!!x.md5 && x.md5===key); });
   if(!f){ stockSay('الملف مش موجود في الكتالوج.',true); return; }
   var cls=f.cls4||f.verdict||'';
-  var clsName={'stock':'أصلية','stock_unverified':'أصلية — البصمة مش متحققة','identity_ambiguous':'هوية متنازع عليها','reference':'مرجع'}[cls]||cls;
+  var clsName={'stock':'أصلية','stock_unverified':'مُدرج كأصلي، غير متحقق','identity_ambiguous':'هوية متنازع عليها','reference':'مرجع'}[cls]||cls;
   var ck=String(f.cks||'').toLowerCase();
   var ckName=ck==='verified'?'متحققة بمحرك العائلة':(ck==='failed'?'فاشلة — الملف اتعدّل من غير ما تتحسب بصمته':'مش متحققة (مفيش محرك للعائلة دي)');
   var rows=[
     ['الملف',f.name],['الفئة',clsName],['الماركة',STOCK.brand||''],
     ['العائلة',f.family||''],['الموديل',f.model||'—'],['النص الأصلي (فولدر أو مصدر)',f.famraw||'—'],
     ['رقم السوفتوير',f.sw||'—'],['رقم القطعة',f.part||'—'],
-    ['المقاس',stockFmt(f.size)],['md5',f.md5],['البصمة',ckName],
+    ['المقاس',stockFmt(f.size)],['MD5',f.md5||'غير متاح'],['SHA-256',f.sha256||'غير متاح'],['البصمة',ckName],
     ['محرك البصمة',f.cksEngine||'—'],['المراحل',f.cksStage||'—'],
     ['سبب التصنيف',f.reason||'—']
   ];
-  var h='<div class="card" style="margin-top:8px"><h2 style="font-size:15px">كتالوج — '+esc(f.name)+'</h2>'+
+  var h='<div class="card" style="margin-top:8px;overflow-wrap:anywhere"><h2 style="font-size:15px">كتالوج — '+esc(f.name)+'</h2>'+
     '<table class="tbl"><tbody>'+rows.map(function(r){
       return '<tr><td class="dim">'+esc(r[0])+'</td><td class="mono" dir="ltr" style="text-align:left">'+esc(String(r[1]||''))+'</td></tr>';
     }).join('')+'</tbody></table>'+
-    '<p class="note" style="margin:8px 0 4px"><b>مفيش تنزيل من الموقع.</b> الإصدار ده مدعوم وموجود ومتحقق منه، والملف نفسه بتفتحه من جهازك.</p>'+
+    '<p class="note" style="margin:8px 0 4px"><b>مفيش تنزيل من الموقع.</b> الصف ده بيانات كتالوج. تقدر تفتح نسختك الأصلية من جهازك.</p>'+
     '<div class="row"><button class="btn pri" type="button" id="stockOpenLocal">افتح نسخة عندك</button></div></div>';
   var d=$('#stockDetail'); if(d) d.innerHTML=h;
   var b=$('#stockOpenLocal');
   if(b) b.onclick=function(){
     var fi=$('#fileInput');
-    if(fi){ fi.click(); stockSay('اختار نسخة الملف من جهازك — نقارن بصمتها بـ '+f.md5.slice(0,8)+'…'); }
+    if(fi){ fi.click(); stockSay('اختار نسخة الملف من جهازك.'); }
   };
   stockSay('كتالوج: '+f.name+' — '+stockFmt(f.size)+' · '+ckName);
 }
