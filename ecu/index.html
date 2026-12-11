@@ -2301,7 +2301,7 @@ function orderOf(m){ if(m.bits===8) return m.sgn?'8s':'8'; if(m.bits===32) retur
 function fmtDate(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate());}
 function fmtDateTime(t){var d=t?new Date(t):new Date();var p=function(n){return (n<10?'0':'')+n};return fmtDate(t)+' '+p(d.getHours())+':'+p(d.getMinutes());}
 function sizeTxt(n){
-  if(n>=1048576) return (n/1048576)+' ميجا بايت';
+  if(n>=1048576) return (n/1048576).toFixed(1)+' ميجا بايت';
   return Math.round(n/1024)+' كيلوبايت';
 }
 
@@ -4834,7 +4834,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.57-dev';
+var APP_VERSION='3.19.58-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
