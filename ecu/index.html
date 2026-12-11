@@ -3124,9 +3124,18 @@ function xdfImport(text,name){
   function axisInfo(ax){
     if(!ax) return null;
     var e=ax.querySelector('EMBEDDEDDATA');
-    if(!e||e.getAttribute('mmedaddress')==null) return null;
+    /* محور من غير عنوان: التعريف نفسه شايل أسماء/قيم المحور في <LABEL value="...">.
+       قبل كده كنا بنقول «بأسماء من التعريف» ونرمي القيم دي؛ دلوقتي بنستخدمها كقيم محور. */
+    function labelAxis(){
+      var ls=ax.getElementsByTagName('LABEL');
+      if(!ls||!ls.length) return null;
+      var out=[];
+      for(var i=0;i<ls.length;i++){ var v=ls[i].getAttribute('value'); out.push(String(v==null?ls[i].textContent:v)); }
+      return 'L|'+out.join('\u0001');
+    }
+    if(!e||e.getAttribute('mmedaddress')==null){ var L0=labelAxis(); return L0?{a:L0,b:'8',f:'1'}:null; }
     var a=xdfAddr(e.getAttribute('mmedaddress'));
-    if(isNaN(a)) return null;
+    if(isNaN(a)){ var L1=labelAxis(); return L1?{a:L1,b:'8',f:'1'}:null; }
     var bits=xdfNum(e.getAttribute('mmedelementsizebits'))||8;
     /* خطوة المحور: mmedmajorstridebits بالبت. السالب معناه إن العنصر اللي بعده ورا (عناوين بتنزل)،
        وده شائع في تعريفات المجتمع (-32 = كل عنصر 4 بايت قبل اللي قبله). القديم كان بيفترض خطوة 1
@@ -4854,7 +4863,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.60-dev';
+var APP_VERSION='3.19.61-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5847,7 +5856,13 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 /* ---------- map table ---------- */
 function axisVals(a,n,bits,f){
   if(!a) return null;
-  var sp=String(a).split('|'), off=parseInt(sp[0],16); if(isNaN(off)) return null;
+  var sa=String(a);
+  if(sa.indexOf('L|')===0){
+    var arr=sa.slice(2).split('\u0001'), lo=[];
+    for(var li=0;li<n;li++) lo.push(li<arr.length?arr[li]:'');
+    return lo;
+  }
+  var sp=sa.split('|'), off=parseInt(sp[0],16); if(isNaN(off)) return null;
   var step=(sp.length>1)?parseInt(sp[1],10):1; if(!isFinite(step)||step===0) step=1;
   if(parseInt(bits,10)!==8) return null;
   var out=[];
