@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ابعت ملفك — ENG:Datrix</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#223;--fg:#e6edf3;--dim:#8b949e;--blue:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+h1{font-size:20px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:8px 0}
+.dim{color:var(--dim)}
+.note{color:var(--dim);font-size:13px}
+label.file{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer}
+label.file input{display:none}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:embed}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+.g{background:rgba(63,185,80,.15);color:var(--ok)}
+.y{background:rgba(210,153,34,.15);color:var(--warn)}
+.r{background:rgba(248,81,73,.15);color:var(--bad)}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.sec{background:#30363d}
+#out{display:none}
+</style>
+</head>
+<body>
+<header>ENG:Datrix · ابعت ملفك</header>
+<main>
+  <div class="card">
+    <h1>ابعت ملف قراءة الـECU بتاعك</h1>
+    <p>اختار الملف اللي طلعته من العربية. الصفحة بتقراه <b>جوه متصفحك</b> — الملف <b>مش بيترفع لأي سيرفر</b> ومش بيتحفظ عندنا.</p>
+    <p class="note">بنحتاج ملف قراءة كامل (flash read) من نفس العربية. لو معاك ملف تعديل جاهز، ده مش المطلوب هنا.</p>
+    <label class="file">اختار ملف الـECU<input type="file" id="sendFile" accept=".bin,.ori,.hex,.BIN,.ORI"></label>
+    <div id="msg" class="note" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="out">
+    <h2>نتيجة القراءة</h2>
+    <div id="rows"></div>
+    <div id="verdict" style="margin-top:12px"></div>
+    <div id="action" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>قبل ما تبعت</h2>
+    <p class="note">الصفحة دي بتقرا الملف على جهازك وبتطلع البصمة والعائلة. مفيش أي تعديل بيتحفظ على العربية من غير تأكيدك، وأي شغل بنعمله بيرجع لك كملف تفلّشه انت.</p>
+  </div>
+</main>
+<script src="defs.js"></script>
+<script>
+function sizeTxt(n){ return (n<1048576)?(Math.round(n/1024)+' كيلو بايت'):((n/1048576).toFixed(2)+' ميجا بايت'); }
+function md5hex(bytes){
+  var S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var K=new Array(64); for(var i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  var l=bytes.length, pad=((l+9+63)&~63), m=new Uint8Array(pad); m.set(bytes); m[l]=0x80;
+  var bitLen=l*8, hi=Math.floor(bitLen/4294967296);
+  for(var q=0;q<4;q++){ m[pad-8+q]=(bitLen>>>(8*q))&0xFF; m[pad-4+q]=(hi>>>(8*q))&0xFF; }
+  var a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476,M=new Int32Array(16);
+  for(var off=0;off<pad;off+=64){
+    for(var j=0;j<16;j++) M[j]=m[off+j*4]|(m[off+j*4+1]<<8)|(m[off+j*4+2]<<16)|(m[off+j*4+3]<<24);
+    var A=a0,B=b0,C=c0,D=d0;
+    for(var k=0;k<64;k++){
+      var F,g;
+      if(k<16){F=(B&C)|(~B&D);g=k;} else if(k<32){F=(D&B)|(~D&C);g=(5*k+1)%16;}
+      else if(k<48){F=B^C^D;g=(3*k+5)%16;} else {F=C^(B|~D);g=(7*k)%16;}
+      var tmp=D;D=C;C=B;var sum=(A+F+K[k]+M[g])|0;B=(B+((sum<<S[k])|(sum>>>(32-S[k]))))|0;A=tmp;
+    }
+    a0=(a0+A)|0;b0=(b0+B)|0;c0=(c0+C)|0;d0=(d0+D)|0;
+  }
+  function w(x){var o='';for(var i2=0;i2<4;i2++)o+=((x>>>(8*i2))&0xFF).toString(16).padStart(2,'0');return o;}
+  return w(a0)+w(b0)+w(c0)+w(d0);
+}
+function findAscii(d,str){
+  var n=str.length,f=str.charCodeAt(0);
+  for(var i=0;i+n<=d.length;i++){ if(d[i]!==f) continue; var ok=true; for(var k=1;k<n;k++){ if(d[i+k]!==str.charCodeAt(k)){ok=false;break;} } if(ok) return i; }
+  return -1;
+}
+function sha256hex(bytes){ return null; }  /* مش مستخدم هنا: البصمة اللي بنطابقها هي md5 + رقم القطعة */
+function matchFamily(bytes){
+  for(var i=0;i<SEND_DEFS.length;i++){
+    var p=SEND_DEFS[i][0];
+    if(!p) continue;
+    if(findAscii(bytes,p)>=0) return SEND_DEFS[i];
+  }
+  return null;
+}
+var qs=new URLSearchParams(location.search);
+function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function run(file){
+  var msg=document.getElementById('msg');
+  msg.textContent='بقرا الملف على جهازك…';
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var b=new Uint8Array(r.result);
+      var md5=md5hex(b);
+      var hit=matchFamily(b);
+      var rows='';
+      rows+='<div class="kv"><span>الملف</span><b class="mono">'+esc(file.name)+'</b></div>';
+      rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+'</b></div>';
+      rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
+      rows+='<div class="kv"><span>العائلة</span><b>'+(hit?esc(hit[2]):'<span class="dim">مش معروفة من البصمة</span>')+'</b></div>';
+      document.getElementById('rows').innerHTML=rows;
+      var v='', act='';
+      if(hit){
+        v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>. <b>ابعت الملف ونتأكد إن كاليبريشنك مدعوم</b> — الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
+        var subj='طلب تعديل ECU — '+file.name;
+        var body='ENG:Datrix — طلب تعديل\nالملف: '+file.name+'\nالحجم: '+sizeTxt(b.length)+'\nmd5: '+md5+'\nالعائلة: '+hit[2]+'\nرقم القطعة: '+hit[0]+'\n\n(هرفق ملف القراءة في نفس الرسالة)';
+        act='<a class="btn" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)+'">ابعت الملف على الإيميل</a> ';
+        act+='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/257361-%D8%A3%D8%B9%D8%AF-%D9%84%D9%83-%D9%85%D9%84%D9%81-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-ecu-%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%A7%D8%A1%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D8%A3%D8%B5%D9%84%D9%8A%D8%A9">اطلب من كفيل</a> ';
+        act+='<button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
+      } else {
+        v='<span class="badge y">مش قادرين نأكد العائلة من المتصفح</span><p>ده مش معناه إن عربيتك مش مدعومة — معناه إن الفحص السريع في المتصفح مالقاش علامة عائلة معروفة. ابعت البصمة وهنقولك بالظبط. <b>ولو عائلتك مش عندنا تعريف، مش هناخد منك فلوس.</b></p>';
+        var subj2='استفسار عائلة ECU — '+file.name;
+        var body2='ENG:Datrix — استفسار\nالملف: '+file.name+'\nالحجم: '+sizeTxt(b.length)+'\nmd5: '+md5+'\n\nممكن تأكدوا لو العائلة دي عندكم؟';
+        act='<a class="btn sec" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj2)+'&body='+encodeURIComponent(body2)+'">ابعت البصمة على الإيميل</a>';
+      }
+      document.getElementById('verdict').innerHTML=v;
+      document.getElementById('action').innerHTML=act;
+      document.getElementById('out').style.display='';
+      msg.textContent='الملف اتقرا على جهازك — مفيش حاجة اترفعت.';
+      var cp=document.getElementById('btnCopy');
+      if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText('md5: '+md5+' | '+file.name+' | '+(hit?hit[2]:'')); cp.textContent='اتنسخ'; }catch(e){} };
+      window.__sendResult={name:file.name,size:b.length,md5:md5,part:hit?hit[0]:null,family:hit?hit[2]:null};
+    }catch(e){
+      msg.textContent='حصل خطأ وأنا بقرا الملف: '+(e&&e.message||e);
+    }
+  };
+  r.onerror=function(){ msg.textContent='مقدرتش أقرا الملف من الجهاز.'; };
+  r.readAsArrayBuffer(file);
+}
+document.getElementById('sendFile').onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(f) run(f); };
+</script>
+</body>
+</html>
