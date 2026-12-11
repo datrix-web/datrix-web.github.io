@@ -1974,6 +1974,36 @@ $('#fileInput').onchange=function(e){
   }
   if(errEl){ errEl.style.display='none'; errEl.textContent=''; }
   try{ medcMsgOverride=''; }catch(err){}
+  /* ملف ضخم (فوق 8 ميجا): القراءة والتحليل في Worker — الخيط الرئيسي مابيمسكش البايتات هنا */
+  if(f.size>8000000){
+    var tok0=++_loadTok;
+    state.loading=true; state.bytes=null; state.orig=null; state.name=f.name;
+    clearIdentitySurfaces();
+    if($('#homeFile')) $('#homeFile').textContent=f.name;
+    try{ setBar(f.name); }catch(e){}
+    cardNote('بقرا الملف وأحلّله في الخلفية… ('+Math.round(f.size/1024)+' كيلو)');
+    dtxAnalyzeBig(f, tok0, function(res){
+      state.loading=false;
+      if(!res){ cardNote('مقدرتش أقرا الملف في الخلفية — جرّب تختاره تاني.'); return; }
+      var el=document.getElementById('loadErr');
+      if(!el) return;
+      el.style.display=''; el.style.color='#9cf';
+      el.innerHTML='<div class="kv"><span>الملف</span><b>'+esc(f.name)+'</b></div>'+
+        '<div class="kv"><span>الحجم</span><b>'+sizeTxt(res.size)+'</b></div>'+
+        '<div class="kv"><span>md5</span><b class="mono">'+res.md5+'</b></div>'+
+        '<div class="kv"><span>العائلة</span><b>'+(res.label?esc(res.label):'<span class="dim">مش معروفة من رقم القطعة</span>')+'</b></div>'+
+        '<div style="margin-top:8px"><button class="btn" id="btnBigFull" type="button">افتح التحليل الكامل (خرائط وتعديل)</button></div>'+
+        '<div class="note" style="margin-top:6px">الملف الكبير بيتقرا في الخلفية عشان الصفحة تفضل شغالة. التحليل الكامل بياخد لحظة.</div>';
+      var bf=document.getElementById('btnBigFull');
+      if(bf) bf.onclick=function(){
+        bf.disabled=true; cardNote('بحمّل الملف للتحليل الكامل…');
+        var r2=new FileReader();
+        r2.onload=function(){ loadBytes(f.name, new Uint8Array(r2.result)); };
+        r2.readAsArrayBuffer(f);
+      };
+    });
+    return;
+  }
   var r=new FileReader();
   r.onload=function(){ loadBytes(f.name, new Uint8Array(r.result)); };
   r.readAsArrayBuffer(f);
@@ -2721,6 +2751,65 @@ function crc32Hex(d,from,to){
 
 var _ftCache={ref:null,undo:-1,s:''};
 var _ms4xTriedFor=null, _mdBusy=false;
+/* ===== Worker: قراءة الملف وتحليله بره الخيط الرئيسي =====
+   الملف الكبير (فوق 6 ميجا) بيتقرا ويتحلّل هنا: القراءة، البصمة، ومطابقة رقم القطعة.
+   الخيط الرئيسي مابيمسكش الـ8 ميجا غير لما المستخدم يطلب التحليل الكامل أو يعدّل. */
+var DTX_WORKER_SRC = `
+self.onmessage=function(ev){
+  var d=ev.data||{};
+  if(d.cmd!=='read') return;
+  try{
+    var fr=new FileReaderSync();
+    var buf=fr.readAsArrayBuffer(d.file);
+    var b=new Uint8Array(buf);
+    var md5=md5hex(b);
+    var hit=null;
+    for(var i=0;i<d.defs.length;i++){
+      var part=d.defs[i][0]; if(!part) continue;
+      if(findAscii(b,part)>=0){ hit=d.defs[i]; break; }
+    }
+    self.postMessage({ok:true,size:b.length,md5:md5,part:hit?hit[0]:null,label:hit?hit[2]:null});
+  }catch(e){ self.postMessage({ok:false,err:(e&&e.message)||String(e)}); }
+};
+function findAscii(d,str){var n=str.length,f=str.charCodeAt(0);for(var i=0;i+n<=d.length;i++){if(d[i]!==f)continue;var ok=true;for(var k=1;k<n;k++){if(d[i+k]!==str.charCodeAt(k)){ok=false;break;}}if(ok)return i;}return -1;}
+function md5hex(bytes){
+  var S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var K=new Array(64);for(var i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  var l=bytes.length,pad=((l+9+63)&~63),m=new Uint8Array(pad);m.set(bytes);m[l]=0x80;
+  var bitLen=l*8,hi=Math.floor(bitLen/4294967296);
+  for(var q=0;q<4;q++){m[pad-8+q]=(bitLen>>>(8*q))&0xFF;m[pad-4+q]=(hi>>>(8*q))&0xFF;}
+  var a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476,M=new Int32Array(16);
+  for(var off=0;off<pad;off+=64){
+    for(var j=0;j<16;j++)M[j]=m[off+j*4]|(m[off+j*4+1]<<8)|(m[off+j*4+2]<<16)|(m[off+j*4+3]<<24);
+    var A=a0,B=b0,C=c0,D=d0;
+    for(var k=0;k<64;k++){var F,g;if(k<16){F=(B&C)|(~B&D);g=k;}else if(k<32){F=(D&B)|(~D&C);g=(5*k+1)%16;}else if(k<48){F=B^C^D;g=(3*k+5)%16;}else{F=C^(B|~D);g=(7*k)%16;}var tmp=D;D=C;C=B;var sum=(A+F+K[k]+M[g])|0;B=(B+((sum<<S[k])|(sum>>>(32-S[k]))))|0;A=tmp;}
+    a0=(a0+A)|0;b0=(b0+B)|0;c0=(c0+C)|0;d0=(d0+D)|0;
+  }
+  function w(x){var o='';for(var i2=0;i2<4;i2++)o+=((x>>>(8*i2))&0xFF).toString(16).padStart(2,'0');return o;}
+  return w(a0)+w(b0)+w(c0)+w(d0);
+}
+`;
+var _dtxWorker=null;
+function dtxWorker(){
+  if(_dtxWorker) return _dtxWorker;
+  try{ _dtxWorker=new Worker(URL.createObjectURL(new Blob([DTX_WORKER_SRC],{type:'text/javascript'}))); }catch(e){ _dtxWorker=null; }
+  return _dtxWorker;
+}
+function dtxDefsCompact(){
+  var out=[];
+  for(var i=0;i<DEFS.length;i++){ if(DEFS[i]&&DEFS[i].part) out.push([DEFS[i].part, DEFS[i].sw||'', DEFS[i].label||'']); }
+  return out;
+}
+function dtxAnalyzeBig(file, tok, onDone){
+  var w=dtxWorker();
+  if(!w){ onDone(null); return; }
+  w.onmessage=function(ev){
+    var d=ev.data||{};
+    if(tok!==_loadTok) return;
+    onDone(d.ok?d:null);
+  };
+  try{ w.postMessage({cmd:'read', file:file, defs:dtxDefsCompact()}); }catch(e){ onDone(null); }
+}
 
 /* الشرائح: أي شغل طويل بيتقطع وبيسيب المتصفح يتنفس بين الأجزاء */
 function uiYield(){ return new Promise(function(r){ setTimeout(r,0); }); }
@@ -4745,7 +4834,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.55-dev';
+var APP_VERSION='3.19.57-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
