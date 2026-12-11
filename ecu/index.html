@@ -3075,6 +3075,20 @@ function romXmlParse(text,name){
   if(includeTxt) notes.push('التعريف ده بيعتمد على أساسي ('+includeTxt+') — الخرائط اللي معادلها في الأساسي بتتعرض خام هنا');
   return {maps:maps,notes:notes,bad:bad,sw:sw,include:includeTxt,name:name};
 }
+/* ترميز الـXDF: ملفات المجتمع بتتوزع بترميزين — UTF-8 وWindows-1252. بنجرّب UTF-8 الأول (صارم)،
+   ولو فشل نقرا 1252. القراية القديمة بـlatin1 كانت بتخرّب أي نص غير إنجليزي في أسماء الخرائط والوحدات. */
+var DTX_C1={'\u0080':'\u20AC','\u0082':'\u201A','\u0083':'\u0192','\u0084':'\u201E','\u0085':'\u2026','\u0086':'\u2020','\u0087':'\u2021','\u0088':'\u02C6','\u0089':'\u2030','\u008A':'\u0160','\u008B':'\u2039','\u008C':'\u0152','\u008E':'\u017D','\u0091':'\u2018','\u0092':'\u2019','\u0093':'\u201C','\u0094':'\u201D','\u0095':'\u2022','\u0096':'\u2013','\u0097':'\u2014','\u0098':'\u02DC','\u0099':'\u2122','\u009A':'\u0161','\u009B':'\u203A','\u009C':'\u0153','\u009E':'\u017E','\u009F':'\u0178'};
+/* ملفات كتير اتحوّلت من ترميز 8-بت لـUTF-8 وبقى فيها حروف تحكم C1 (U+0080–U+009F) مكان الحروف الأصلية.
+   بنحوّل اللي ليه مقابل معروف في cp1252، واللي ملوش مقابل (0x81/0x8D/0x8F/0x90/0x9D) بنشيله —
+   أحسن من صندوق فاضي في وسط اسم الخريطة. */
+function dtxC1Fix(t){ return t.replace(/[\u0080-\u009F]/g,function(c){ return DTX_C1[c]!==undefined?DTX_C1[c]:''; }); }
+function dtxDecodeText(buf){
+  var t;
+  try{ t=new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+  catch(e){ try{ return new TextDecoder('windows-1252').decode(buf); }catch(e2){ return new TextDecoder('iso-8859-1').decode(buf); } }
+  if(/[\u0080-\u009F]/.test(t)) t=dtxC1Fix(t);
+  return t;
+}
 function xdfImport(text,name){
   var doc;
   try{ doc=new DOMParser().parseFromString(text,'application/xml'); }catch(e){ return {err:'الملف مش XML صالح'}; }
@@ -3258,8 +3272,8 @@ function xdfWire(){
       return;
     }
     var fr=new FileReader();
-    fr.onload=function(){ xdfApply(String(fr.result),fl.name); };
-    fr.readAsText(fl,'latin1');
+    fr.onload=function(){ xdfApply(dtxDecodeText(fr.result),fl.name); };
+    fr.readAsArrayBuffer(fl);
   };
 }
 
@@ -4834,7 +4848,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.58-dev';
+var APP_VERSION='3.19.59-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9231,7 +9245,7 @@ function famCardHtml(k,live){
 window.__dtx={FAMDESC:FAMDESC, famLive:famLive, famDescOf:famDescOf, famStatusOf:famStatusOf, famCardHtml:famCardHtml, famSaveOk:famSaveOk, clearIdentitySurfaces:clearIdentitySurfaces, famDescValidate:famDescValidate, famDescValidateAll:famDescValidateAll, ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:updateDirty, MEDC17:MEDC17, sha256hex:sha256hex, renderJob:renderJob, jobGet:jobGet,
   projAll:projAll, projSave:projSave, projOpenById:projOpenById, projDelete:projDelete, projRename:projRename,
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
-              logChosen:logChosen, logRows:logRows, state:state,
+              logChosen:logChosen, logRows:logRows, state:state, dtxDecodeText:dtxDecodeText,
               ecuIdentity:ecuIdentity, identName:identName, famIdentity:famIdentity, jobFamily:jobFamily, jobReportData:jobReportData, famOf:famOf,
               defKeyNow:defKeyNow, defGet:defGet, defRestore:defRestore, defSaveNow:defSaveNow, defDropNow:defDropNow, a2lParse:a2lParse,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
