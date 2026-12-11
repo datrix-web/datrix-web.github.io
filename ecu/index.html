@@ -1967,10 +1967,35 @@ $('#fileInput').onchange=function(e){
   r.readAsArrayBuffer(f);
 };
 /* مسار فتح واحد: الملف من الجهاز ومن المكتبة بيدخلوا من هنا، فكل قواعد التعريف والحفظ بتتطبق زي ما هي. */
+var _loadTok=0, _rf={bytes:null,id:null,plan:null,v:null};
+function cardNote(t){
+  var el=document.getElementById('loadErr');
+  if(!el) return;
+  if(!t){ el.style.display='none'; el.textContent=''; return; }
+  el.style.display=''; el.style.color='#8cf'; el.textContent=t;
+}
 function loadBytes(name,buf){
+  var tok=++_loadTok;
   state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=name; state.dirty=false;
+  _rf={bytes:null,id:null,plan:null,v:null};
+  state.loading=true;
   clearIdentitySurfaces();
-  renderFile();
+  cardNote('بيقرا الملف… '+Math.round(buf.length/1024)+' كيلو');
+  setTimeout(function(){ _loadGo(tok); },0);
+}
+async function _loadGo(tok){
+  var b=state.bytes;
+  try{
+    var id=ECU.identify(b);
+    await uiYield(); if(tok!==_loadTok||state.bytes!==b) return;
+    var plan=ECU.discover(b);
+    await uiYield(); if(tok!==_loadTok||state.bytes!==b) return;
+    var v=ECU.verify(b,plan);
+    await uiYield(); if(tok!==_loadTok||state.bytes!==b) return;
+    _rf={bytes:b,id:id,plan:plan,v:v};
+    renderFile();
+    setTimeout(function(){ state.loading=false; try{ cardNote(''); }catch(e){} },0);
+  }catch(e){ try{ cardNote('حصل خطأ وأنا بفتح الملف: '+((e&&e.message)||e)); }catch(_){} return; }
   /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
      وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
   setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },350);
@@ -1999,9 +2024,9 @@ function clearIdentitySurfaces(){
 }
 function renderFile(){
   var d=state.bytes;
-  var id=ECU.identify(d);
-  state.plan=ECU.discover(d);
-  var v=ECU.verify(d,state.plan);
+  var id, v;
+  if(_rf&&_rf.bytes===d&&_rf.id){ id=_rf.id; state.plan=_rf.plan; v=_rf.v; _rf={bytes:null,id:null,plan:null,v:null}; }
+  else { id=ECU.identify(d); state.plan=ECU.discover(d); v=ECU.verify(d,state.plan); }
 
   setBar(state.name);
 
@@ -2070,21 +2095,29 @@ function renderFile(){
   $('#vResults').innerHTML=''; $('#vInfo').textContent='';
   $('#hexOut').textContent=''; $('#hexInfo').textContent='';
   $('#btnHexGo').disabled=false;
-  updateDirty();
-  hexRender(parseInt($('#hexAddr').value,16)||0x10000);
+  _step(updateDirty);
+  _step(function(){ hexRender(parseInt($('#hexAddr').value,16)||0x10000); });
   state.undo=[]; state.redo=[]; state.dtcs=[]; state.lastFixKey=''; curMap=null; $('#mapEditCard').style.display='none';
   state.defImg=null; state.defStamp=null; state.defHow='';   /* ملف جديد = تعريف جديد */
-  try{ defRestore(); }catch(e){}          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
-  renderDefs();
-  renderHome();
-  updateSaveState();
-  renderDiff();
-  syncUndo();
-  $('#btnProjSave').disabled=false;
-  $('#btnLibAdd').disabled=false;
-  notesLoad();
-  tuneState();
-  try{ if(window.__afterLoad) window.__afterLoad(); }catch(e){}
+  _step(function(){ try{ defRestore(); }catch(e){} });          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
+  if(state.loading){
+    /* فتح ملف: الأسطح التقيلة في وقت فراغ، مش في وش الفتح */
+    _idleChain([renderDefs, renderHome, updateSaveState, renderDiff, syncUndo,
+                function(){ $('#btnProjSave').disabled=false; $('#btnLibAdd').disabled=false; },
+                notesLoad, tuneState,
+                function(){ try{ if(window.__afterLoad) window.__afterLoad(); }catch(e){} }]);
+  } else {
+    _step(renderDefs);
+    _step(renderHome);
+    _step(updateSaveState);
+    _step(renderDiff);
+    _step(syncUndo);
+    $('#btnProjSave').disabled=false;
+    $('#btnLibAdd').disabled=false;
+    _step(notesLoad);
+    _step(tuneState);
+    _step(function(){ try{ if(window.__afterLoad) window.__afterLoad(); }catch(e){} });
+  }
 }
 
 function updateSaveState(){
@@ -2159,8 +2192,20 @@ try{ window.__dtxSave=updateSaveState; }catch(e){}
 function updateDirty(){
   var diff=0;
   if(state.bytes&&state.orig){
+    if(state.bytes.length>1048576){ _updateDirtyBig(); return; }   /* ملف كبير: العد بالمقاطع */
     for(var i=0;i<state.bytes.length;i++) if(state.bytes[i]!==state.orig[i]) diff++;
   }
+  _dirtyPaint(diff);
+}
+async function _updateDirtyBig(){
+  var b=state.bytes, o=state.orig, diff=0, n=b.length, t0=performance.now();
+  for(var i=0;i<n;i++){
+    if(b[i]!==o[i]) diff++;
+    if(((i&0x1FFFF)===0) && performance.now()-t0>40){ t0=performance.now(); await uiYield(); if(state.bytes!==b) return; }
+  }
+  _dirtyPaint(diff);
+}
+function _dirtyPaint(diff){
   state.dirty=diff>0;
   var txt=diff?('<span class="warn">فيه تعديلات مش محفوظة</span>'):'<span class="dim">مفيش تعديل</span>';
   $('#dirtyFlag').innerHTML=txt;
@@ -2625,16 +2670,38 @@ function minOf(order){ if(order==='8') return 0; if(order==='8s') return -128; i
 /* ---------- named map definitions ---------- */
 function esc(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
 
+var _CRCT=null;
+function _crcTab(){
+  if(!_CRCT){ _CRCT=new Int32Array(256);
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); _CRCT[n]=c; } }
+  return _CRCT;
+}
 function crc32Hex(d,from,to){
-  var c=0xFFFFFFFF, n=Math.min(to,d.length);
-  for(var i=from;i<n;i++){
-    c^=d[i];
-    for(var k=0;k<8;k++) c=(c>>>1)^(0xEDB88320 & -(c&1));
-  }
+  /* جدول جاهز بدل 8 لفات لكل بايت: نفس النتيجة بالحرف، أسرع عشرات المرات على ملف 8 ميجا */
+  var T=_crcTab(), c=0xFFFFFFFF, n=Math.min(to,d.length);
+  for(var i=from;i<n;i++) c=(c>>>8)^T[(c^d[i])&0xFF];
   return ((c^0xFFFFFFFF)>>>0).toString(16).padStart(8,'0');
 }
 
 var _ftCache={ref:null,undo:-1,s:''};
+var _ms4xTriedFor=null;
+/* الشرائح: أي شغل طويل بيتقطع وبيسيب المتصفح يتنفس بين الأجزاء */
+function uiYield(){ return new Promise(function(r){ setTimeout(r,0); }); }
+/* خطوة مؤجّلة: أثناء فتح ملف بنخلي كل خطوة في مهمة لوحدها عشان الواجهة تتنفس بينهم */
+function _step(fn){ if(state.loading){ setTimeout(function(){ try{ fn(); }catch(e){} },0); } else { try{ fn(); }catch(e){} } }
+/* الأسطح التقيلة (قايمة التعريفات، كروت الرئيسية، شريط الضبط، المكتبة) بتترسم بعد ما الكارت يظهر،
+   واحدة ورا التانية في وقت فراغ — عشان فتح الملف يبان في لحظته والصفحة تفضل تستجيب. */
+function _idle(fn){ setTimeout(function(){ try{ fn(); }catch(e){} },90); }   /* مش requestIdleCallback: مش بيتنادى لو التاب مش ظاهر */
+function _idleChain(fns){
+  var i=0;
+  function nx(){
+    if(i>=fns.length) return;
+    var f=fns[i++];
+    _idle(function(){ f(); setTimeout(nx,60); });
+  }
+  nx();
+}
+var _mdScanning=false;
 function fileText(){
   var b=(typeof state!=='undefined'&&state.bytes)?state.bytes:null;
   if(!b) return '';
@@ -3471,7 +3538,8 @@ function matchDefs(){
   for(var i=0;i<DEFS.length;i++){
     if(DEFS[i].fp===fp){ state.defStamp=state.bytes; state.defImg=DEFS[i]; state.defHow='بصمة منطقة الكود'; return; }
   }
-  ms4xTryAttach();   /* التعريفات المرخّصة: بتتحمّل عند الحاجة، ومطابقة رقم النسخة + الحجم بالحرف */
+  /* محاولة تحميل المكتبة المرخّصة مرة واحدة لكل ملف: النداء المتكرر بيرجع يعيد المحاولة فيلف على نفسه */
+  if(_ms4xTriedFor!==state.bytes){ _ms4xTriedFor=state.bytes; ms4xTryAttach(); }
   var partOnly=null;
   for(var j=0;j<DEFS.length;j++){
     /* تعريفات ms4x عناوينها خاصة بنسخة السوفتوير: ممنوع تتربط برقم القطعة بس أو بـ«قريب» */
@@ -4207,7 +4275,15 @@ function fa20CardLine(im){
 function renderDefs(){
   try{ mfShow(); }catch(e){}
   matchDefs();
+  defPaint();
+}
+function defPaint(){
   var st=$('#defState'), tw=$('#defTools'), lw=$('#defListWrap'), nd=$('#defNoDef');
+  if(_mdScanning){
+    st.innerHTML='<span class="dim">بيدوّر على تعريف للصورة دي…</span>';
+    if(tw) tw.style.display='none';
+    return;
+  }
   if(!state.bytes){
     st.textContent='افتح ملف الأول.'; tw.style.display='none'; lw.style.display='none'; nd.style.display='none';
     return;
@@ -4628,7 +4704,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.51-dev';
+var APP_VERSION='3.19.54-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -7428,10 +7504,43 @@ function md5hex(bytes){
   function w(x){ var o=''; for(var i2=0;i2<4;i2++) o+=((x>>>(8*i2))&0xFF).toString(16).replace(/^([0-9a-f])$/,'0$1'); return o; }
   return w(a0)+w(b0)+w(c0)+w(d0);
 }
+/* نسخة مقسومة من md5 للملفات الكبيرة: نفس الحساب بالحرف، بس بيسيب المتصفح يتنفس */
+async function md5hexAsync(bytes){
+  var S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+         4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var K=new Array(64);
+  for(var i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  var l=bytes.length, pad=((l+9+63)&~63), m=new Uint8Array(pad);
+  m.set(bytes); m[l]=0x80;
+  var bitLen=l*8, hi=Math.floor(bitLen/4294967296);
+  for(var q=0;q<4;q++){ m[pad-8+q]=(bitLen>>>(8*q))&0xFF; m[pad-4+q]=(hi>>>(8*q))&0xFF; }
+  var a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476, M=new Int32Array(16);
+  var t0=performance.now();
+  for(var off=0;off<pad;off+=64){
+    for(var j=0;j<16;j++) M[j]=m[off+j*4]|(m[off+j*4+1]<<8)|(m[off+j*4+2]<<16)|(m[off+j*4+3]<<24);
+    var A=a0,B=b0,C=c0,D=d0;
+    for(var k=0;k<64;k++){
+      var F,g;
+      if(k<16){ F=(B&C)|(~B&D); g=k; }
+      else if(k<32){ F=(D&B)|(~D&C); g=(5*k+1)%16; }
+      else if(k<48){ F=B^C^D; g=(3*k+5)%16; }
+      else { F=C^(B|~D); g=(7*k)%16; }
+      var tmp=D; D=C; C=B;
+      var sum=(A+F+K[k]+M[g])|0;
+      B=(B+((sum<<S[k])|(sum>>>(32-S[k]))))|0; A=tmp;
+    }
+    a0=(a0+A)|0; b0=(b0+B)|0; c0=(c0+C)|0; d0=(d0+D)|0;
+    if(((off>>6)&0x3FF)===0 && performance.now()-t0>40){ t0=performance.now(); await uiYield(); }
+  }
+  function w(x){ var o=''; for(var i2=0;i2<4;i2++) o+=((x>>>(8*i2))&0xFF).toString(16).replace(/^([0-9a-f])$/,'0$1'); return o; }
+  return w(a0)+w(b0)+w(c0)+w(d0);
+}
 /* ---- تسجيل كل ملف بيتفتح + بصمة md5 ---- */
-function libAddCurrent(){
+function libAddCurrent(){ _libAddCurrent(); }
+async function _libAddCurrent(){
   if(!state.orig||!state.orig.length) return;
-  var md5=md5hex(state.orig);
+  var md5=(state.orig.length>1048576)?(await md5hexAsync(state.orig)):md5hex(state.orig);
+  await uiYield();
   var all=libGet(), old=null;
   all.forEach(function(x){ if(x.md5===md5) old=x; });
   var lib=all.filter(function(x){ return x.md5!==md5; });
@@ -7441,7 +7550,7 @@ function libAddCurrent(){
     ecu:(state.defImg?(defName(state.defImg)+' '+String(state.defImg.sw||'')).trim():''),
     verified:!!(state.defImg&&state.defImg.verified),
     notes:(old&&old.notes)||'', b64:(old&&old.b64)||null};
-  if(!rec.b64){ try{ rec.b64=b64(state.orig); }catch(e){} }
+  if(!rec.b64&&state.orig.length<=1572864){ try{ rec.b64=b64(state.orig); }catch(e){} }   /* فوق 1.5 ميجا مفيش تخزين نسخة: المتصفح مش هيشيلها */
   lib.unshift(rec);
   var total=0, out=[];
   for(var i=0;i<lib.length;i++){
