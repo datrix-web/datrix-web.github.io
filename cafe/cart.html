@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كافيه الساحة — السلة</title><link rel="stylesheet" href="../assets/fonts/cairo.css"><script src="store.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3ec;color:#241a12;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid #e8ddcc}.topin{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.logo{font-weight:900;font-size:18px}.logo span{color:#8a5a2b}
+.box{background:#fff;border:1px solid #e8ddcc;border-radius:14px;padding:16px;margin:14px 0}
+h1{font-size:20px;margin:16px 0 8px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eee5d7}
+.line b{font-weight:800}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid #e8ddcc;background:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:13.5px;border:1px solid #e8ddcc;border-radius:9px;padding:9px 10px;width:100%}
+.field{margin-bottom:11px}.field label{display:block;font-size:12.5px;font-weight:700;color:#8b7a66;margin-bottom:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#8a5a2b;color:#fff;border:0;border-radius:10px;padding:13px 18px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;color:#241a12;border:1px solid #e8ddcc;width:auto;padding:9px 14px;font-size:13px}
+.note{font-size:12.5px;color:#8b7a66}.total{font-size:20px;font-weight:900;color:#8a5a2b}
+.grid2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.msg{min-height:20px;font-weight:700;font-size:13px;color:#b02a1c}
+</style></head><body>
+<header class="top"><div class="wrap topin"><a class="logo" href="index.html">كافيه <span>الساحة</span></a><a href="index.html" class="note">رجوع للمنيو</a></div></header>
+<main class="wrap">
+<h1>السلة</h1>
+<div id="items"></div>
+<div class="box" id="form" style="display:none">
+  <div class="grid2">
+    <div class="field"><label>الطلب</label><select id="place"><option value="طاولة">على الطاولة (داخل الكافيه)</option><option value="تيك أواي">تيك أواي</option><option value="توصيل">توصيل</option></select></div>
+    <div class="field" id="twrap"><label>رقم الطاولة</label><select id="table"></select></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>الاسم</label><input id="name" placeholder="اسمك"></div>
+    <div class="field"><label>الموبايل</label><input id="phone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+  </div>
+  <div class="field"><label>ملاحظات للباريستا</label><textarea id="note" rows="2" placeholder="سكر زيادة، من غير تلج، حليب لوز…"></textarea></div>
+  <div class="field"><label>الدفع</label><select id="pay"><option>كاش</option><option>فيزا / ماستر</option><option>انستاباي</option><option>محفظة إلكترونية</option></select></div>
+  <div class="line"><span>الإجمالي</span><b id="tot"></b></div>
+  <div class="msg" id="msg"></div>
+  <button class="btn" id="order" style="margin-top:10px">تأكيد الطلب</button>
+</div>
+<div id="empty" class="box" style="display:none"><p class="note">السلة فاضية. <a href="index.html" style="color:#8a5a2b;font-weight:800">ارجع للمنيو</a></p></div>
+</main>
+<script>
+(function(){
+  var c=C.cart(), keys=Object.keys(c);
+  var t=document.getElementById('table');
+  for(var i=1;i<=14;i++){ var o=document.createElement('option'); o.value=i; o.textContent='طاولة '+i; t.appendChild(o); }
+  function paint(){
+    keys=Object.keys(C.cart());
+    document.getElementById('items').innerHTML = keys.length ? ('<div class="box">'+keys.map(function(k){
+      var it=C.cart()[k];
+      return '<div class="line"><div><b>'+it.name+'</b><div class="note">'+it.size+(it.extras.length?' · '+it.extras.join(' + '):'')+'</div></div>'
+        +'<div style="text-align:center"><div class="qty"><button data-k="'+k+'" data-d="-1">−</button><span>'+it.qty+'</span><button data-k="'+k+'" data-d="1">+</button></div>'
+        +'<div class="note">'+C.money(it.price*it.qty)+'</div></div></div>';
+    }).join('')
+    +'<div class="line"><span>المجموع</span><b>'+C.money(C.subtotal())+'</b></div>'
+    +(C.discount()?'<div class="line"><span>خصم Happy Hour (25% على القهوة الساخنة)</span><b style="color:#1d7a4d">− '+C.money(C.discount())+'</b></div>':'')
+    +'<div class="line"><span>الإجمالي</span><span class="total">'+C.money(C.total())+'</span></div></div>') : '';
+    document.getElementById('form').style.display=keys.length?'block':'none';
+    document.getElementById('empty').style.display=keys.length?'none':'block';
+    document.getElementById('tot').textContent=C.money(C.total());
+  }
+  document.getElementById('items').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-k]'); if(!b) return;
+    var k=b.getAttribute('data-k'), d=parseInt(b.getAttribute('data-d'),10);
+    var it=C.cart()[k]; C.setQty(k, it.qty+d); paint();
+  });
+  document.getElementById('place').addEventListener('change',function(e){
+    document.getElementById('twrap').style.display = e.target.value==='طاولة'?'block':'none';
+  });
+  document.getElementById('order').addEventListener('click',function(){
+    var n=document.getElementById('name').value.trim(), p=document.getElementById('phone').value.trim();
+    if(!n||!p){ document.getElementById('msg').textContent='اكتب الاسم والموبايل.'; return; }
+    var r=C.placeOrder({place:document.getElementById('place').value, table:document.getElementById('table').value,
+      name:n, phone:p, pay:document.getElementById('pay').value, note:document.getElementById('note').value.trim()});
+    location.href='order.html?code='+r.code;
+  });
+  paint();
+})();
+</script></body></html>

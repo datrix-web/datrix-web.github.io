@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كافيه الساحة — اختيار المشروب</title>
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.DRINKS=[
+{code:"H-01",name:"إسبريسو سنجل",cat:"قهوة ساخنة",price:35,desc:"شوت إسبريسو من خلطة البرازيل وإثيوبيا، تحميص وسط."},
+{code:"H-02",name:"إسبريسو دوبل",cat:"قهوة ساخنة",price:45,desc:"شوتين، للي بيحب القهوة تقيلة."},
+{code:"H-03",name:"أمريكانو",cat:"قهوة ساخنة",price:45,desc:"إسبريسو دوبل مع مياه سخنة، من غير لبن."},
+{code:"H-04",name:"كابتشينو",cat:"قهوة ساخنة",price:55,desc:"إسبريسو مع لبن مبخّر ورغوة كثيفة."},
+{code:"H-05",name:"لاتيه",cat:"قهوة ساخنة",price:60,desc:"لبن مبخّر زيادة ورسمة على الوش."},
+{code:"H-06",name:"فلات وايت",cat:"قهوة ساخنة",price:65,desc:"قهوة أقوى مع لبن أقل، في كوباية صغيرة."},
+{code:"H-07",name:"موكا",cat:"قهوة ساخنة",price:70,desc:"إسبريسو وشوكولاتة ولبن، مع كريمة اختياري."},
+{code:"H-08",name:"كراميل ماكياتو",cat:"قهوة ساخنة",price:75,desc:"طبقات لبن وصوص كراميل وقهوة."},
+{code:"H-09",name:"قهوة تركي",cat:"قهوة ساخنة",price:30,desc:"على الرملة، سادة أو سكر زيادة."},
+{code:"C-01",name:"آيس لاتيه",cat:"قهوة باردة",price:70,desc:"إسبريسو دوبل على لبن بارد وتلج."},
+{code:"C-02",name:"آيس سبانيش لاتيه",cat:"قهوة باردة",price:80,desc:"لبن مكثف محلى مع إسبريسو وتلج."},
+{code:"C-03",name:"فرابيه كراميل",cat:"قهوة باردة",price:85,desc:"قهوة مخفوقة مع كراميل وكريمة."},
+{code:"C-04",name:"كولد برو",cat:"قهوة باردة",price:75,desc:"تنقيط بارد 18 ساعة، طعم ناعم من غير مرارة."},
+{code:"T-01",name:"شاي",cat:"شاي وأعشاب",price:20,desc:"شاي كشري ثقيل، سادة أو بالنعناع."},
+{code:"T-02",name:"شاي بالنعناع",cat:"شاي وأعشاب",price:25,desc:"شاي مع نعناع طازة."},
+{code:"T-03",name:"كركديه",cat:"شاي وأعشاب",price:25,desc:"ساخن أو مثلج."},
+{code:"T-04",name:"ينسون باللبن",cat:"شاي وأعشاب",price:30,desc:"ينسون مغلي مع لبن."},
+{code:"T-05",name:"سحلب",cat:"شاي وأعشاب",price:40,desc:"بالقشطة والمكسرات."},
+{code:"J-01",name:"برتقال فريش",cat:"عصائر وسموذي",price:45,desc:"معصور في المحل، من غير سكر."},
+{code:"J-02",name:"ليمون بالنعناع",cat:"عصائر وسموذي",price:40,desc:"ليمون بلدي ونعناع وتلج."},
+{code:"J-03",name:"موهيتو",cat:"عصائر وسموذي",price:55,desc:"ليمون ونعناع وصودا."},
+{code:"J-04",name:"سموذي مانجو",cat:"عصائر وسموذي",price:75,desc:"مانجو طبيعي مع زبادي."},
+{code:"D-01",name:"تشيز كيك",cat:"حلويات",price:65,desc:"تشيز كيك نيويورك بالفراولة."},
+{code:"D-02",name:"براوني",cat:"حلويات",price:55,desc:"براوني سخن مع صوص شوكولاتة."},
+{code:"D-03",name:"كرواسون بالزبدة",cat:"حلويات",price:35,desc:"مخبوز في المحل كل صباح."},
+{code:"D-04",name:"وافل بالنوتيلا",cat:"حلويات",price:70,desc:"وافل بلجيكي مع شوكولاتة ومكسرات."},
+{code:"S-01",name:"كلوب ساندويتش",cat:"ساندويتشات خفيفة",price:90,desc:"فراخ مشوية وجبنة وخضار مع بطاطس."},
+{code:"S-02",name:"توست جبنة",cat:"ساندويتشات خفيفة",price:45,desc:"جبنة رومي أو شيدر."},
+{code:"S-03",name:"كرواسون جبنة",cat:"ساندويتشات خفيفة",price:50,desc:"كرواسون سخن مع جبنة شيدر."}];
+window.EXTRAS=[["حليب لوز",12],["شوت إسبريسو",15],["كريمة",10],["صوص كراميل",10],["سيرب فانيليا",10]];
+window.SIZES=[["وسط",0],["كبير",10]];</script>
+<script src="store.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3ec;color:#241a12;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid #e8ddcc;background:#f7f3ec}.topin{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:10px}
+.logo{font-weight:900;font-size:18px}.logo span{color:#8a5a2b}
+.cartlink{background:#2f2013;color:#fff;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12.5px}
+.box{background:#fff;border:1px solid #e8ddcc;border-radius:14px;padding:16px;margin:16px 0}
+h1{font-size:20px;margin:14px 0 4px}
+img.hero{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;background:#efe6d8}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid #eee5d7}
+label.opt{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee5d7;font-size:14px}
+input,select{font-family:inherit;font-size:13.5px;border:1px solid #e8ddcc;border-radius:9px;padding:8px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#8a5a2b;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;color:#241a12;border:1px solid #e8ddcc}
+.total{font-size:20px;font-weight:900;color:#8a5a2b}
+.note{font-size:12.5px;color:#8b7a66}
+</style></head><body>
+<header class="top"><div class="wrap topin"><a class="logo" href="index.html">كافيه <span>الساحة</span></a><a class="cartlink" href="cart.html">السلة (0)</a></div></header>
+<main class="wrap" id="app"></main>
+<script>
+(function(){
+  var code=new URLSearchParams(location.search).get('code');
+  var d=window.DRINKS.filter(function(x){return x.code===code;})[0];
+  if(!d){ document.getElementById('app').innerHTML='<p class="note">المشروب مش موجود.</p>'; return; }
+  var size=0, extras=[];
+  var app=document.getElementById('app');
+  app.innerHTML='<h1>'+d.name+'</h1><p class="note">'+d.cat+'</p>'
+   +'<img class="hero" src="img/'+d.code+'.jpg" alt="'+d.name+'" onerror="this.style.display=\'none\'">'
+   +'<div class="box"><p style="margin:0 0 8px">'+d.desc+'</p>'
+   +'<div id="sizes"></div><div id="extras" style="margin-top:8px"></div></div>'
+   +'<div class="box"><div class="row"><span>السعر</span><span class="total" id="pr"></span></div>'
+   +'<div class="row"><span>الكمية</span><span><input type="number" id="qty" value="1" min="1" max="20" style="width:76px"></span></div>'
+   +'<div style="margin-top:12px"><button class="btn" id="add">أضف للسلة</button></div>'
+   +'<div class="note" id="msg" style="min-height:18px;font-weight:700;color:#1d7a4d"></div></div>';
+  document.getElementById('sizes').innerHTML=window.SIZES.map(function(s,i){
+    return '<label class="opt"><span>'+s[0]+'</span><span><input type="radio" name="sz" value="'+i+'"'+(i===0?' checked':'')+'> '+(s[1]?('+'+s[1]+' ج.م'):'زي السعر')+'</span></label>';
+  }).join('');
+  document.getElementById('extras').innerHTML=window.EXTRAS.map(function(e,i){
+    return '<label class="opt"><span>'+e[0]+'</span><span><input type="checkbox" data-e="'+i+'"> +'+e[1]+' ج.م</span></label>';
+  }).join('');
+  function price(){
+    var p=d.price+window.SIZES[size][1];
+    extras.forEach(function(i){ p+=window.EXTRAS[i][1]; });
+    return p;
+  }
+  function paint(){ document.getElementById('pr').textContent=C.money(price()*(parseInt(document.getElementById('qty').value||'1',10))); }
+  document.getElementById('sizes').addEventListener('change',function(e){ size=parseInt(e.target.value,10); paint(); });
+  document.getElementById('extras').addEventListener('change',function(){
+    extras=[]; document.querySelectorAll('#extras input:checked').forEach(function(c){ extras.push(parseInt(c.getAttribute('data-e'),10)); }); paint();
+  });
+  document.getElementById('qty').addEventListener('input',paint);
+  document.getElementById('add').addEventListener('click',function(){
+    var q=Math.max(1,parseInt(document.getElementById('qty').value||'1',10));
+    C.add({code:d.code,name:d.name,size:window.SIZES[size][0],extras:extras.map(function(i){return window.EXTRAS[i][0];}),price:price(),qty:q});
+    document.getElementById('msg').textContent='تمت الإضافة — جاري تحويلك للسلة…';
+    setTimeout(function(){ location.href='cart.html'; },600);
+  });
+  paint();
+  var b=document.querySelector('.cartlink'); if(b) b.textContent='السلة ('+C.count()+')';
+})();
+</script></body></html>

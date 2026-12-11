@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوق النيل — تم استلام طلبك</title><link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script src="data.js"></script><script src="store.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f7f2;color:#14210f;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid #dce8dc}.topin{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.logo{font-weight:900;font-size:18px}.logo span{color:#1f7a3d}
+.box{background:#fff;border:1px solid #dce8dc;border-radius:14px;padding:16px;margin:14px 0}
+h1{font-size:20px;margin:16px 0 4px}
+.code{font-size:26px;font-weight:900;color:#1f7a3d}
+.steps{display:flex;gap:6px;margin:14px 0 4px}
+.step{flex:1;text-align:center;font-size:12px;color:#7b8b79}
+.step .dot{height:6px;border-radius:99px;background:#e6efe6;margin-bottom:6px}
+.step.on{color:#1f7a3d;font-weight:800}.step.on .dot{background:#1f7a3d}
+.line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e6efe6}
+.note{font-size:12.5px;color:#7b8b79}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#1f7a3d;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;width:100%}
+</style></head><body>
+<header class="top"><div class="wrap topin"><a class="logo" href="index.html">سوق <span>النيل</span></a><a href="index.html" class="note">طلب جديد</a></div></header>
+<main class="wrap" id="app"></main>
+<script>
+(function(){
+  var code=new URLSearchParams(location.search).get('code');
+  var list=M.orders(), o=null;
+  list.forEach(function(x){ if(x.code===code) o=x; });
+  if(!o) o=list[0];
+  if(!o){ document.getElementById('app').innerHTML='<p class="note">مفيش طلب.</p>'; return; }
+  var steps=['جديد','قيد التجهيز','خرج للتوصيل','تم التسليم'];
+  function paint(){
+    var idx=Math.max(0,steps.indexOf(o.status));
+    document.getElementById('app').innerHTML='<h1>تم استلام طلبك</h1>'
+      +'<div class="box"><div class="note">كود الطلب</div><div class="code">'+o.code+'</div>'
+      +'<div class="steps">'+steps.map(function(s,i){ return '<div class="step'+(i<=idx?' on':'')+'"><div class="dot"></div>'+s+'</div>'; }).join('')+'</div>'
+      +'<p class="note">ميعاد التوصيل: '+o.slot+' · '+o.area+' · '+o.addr+'</p>'
+      +'<p class="note">الدفع: '+o.pay+' · اسم العميل: '+o.name+'</p></div>'
+      +'<div class="box">'+Object.keys(o.items).map(function(k){ var p=M.prod(k);
+          return '<div class="line"><span>'+p.name+' × '+o.items[k]+'</span><span>'+M.money(p.price*o.items[k])+'</span></div>'; }).join('')
+        +(o.discount?'<div class="line"><span>خصم عروض اليوم</span><b style="color:#1f7a3d">− '+M.money(o.discount)+'</b></div>':'')
+        +'<div class="line"><span>التوصيل</span><span>'+(o.delivery?M.money(o.delivery):'مجاني')+'</span></div>'
+        +'<div class="line"><span>الإجمالي</span><b>'+M.money(o.total)+'</b></div></div>'
+      +'<div class="box"><b>نقاط الولاء</b><p class="note">اتضافت '+Math.floor((o.subtotal-o.discount)/10)+' نقطة. رصيدك: '+M.points()+' نقطة، وكل 500 نقطة = خصم 25 ج.م على الطلب اللي بعده.</p></div>'
+      +'<a class="btn" href="index.html">كمّل تسوق</a>';
+  }
+  paint(); setInterval(paint,3000);
+})();
+</script></body></html>

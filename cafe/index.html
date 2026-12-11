@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كافيه الساحة — قهوة على أصولها</title>
+<meta name="description" content="منيو كافيه الساحة: قهوة، مشروبات باردة، حلويات. اطلب من الترابيزة بالـ QR أو تيك أواي.">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<script>window.DRINKS=[
+{code:"H-01",name:"إسبريسو سنجل",cat:"قهوة ساخنة",price:35,desc:"شوت إسبريسو من خلطة البرازيل وإثيوبيا، تحميص وسط.",hot:1},
+{code:"H-02",name:"إسبريسو دوبل",cat:"قهوة ساخنة",price:45,desc:"شوتين، للي بيحب القهوة تقيلة.",hot:1},
+{code:"H-03",name:"أمريكانو",cat:"قهوة ساخنة",price:45,desc:"إسبريسو دوبل مع مياه سخنة، من غير لبن."},
+{code:"H-04",name:"كابتشينو",cat:"قهوة ساخنة",price:55,desc:"إسبريسو مع لبن مبخّر ورغوة كثيفة.",hot:1},
+{code:"H-05",name:"لاتيه",cat:"قهوة ساخنة",price:60,desc:"لبن مبخّر زيادة ورسمة على الوش.",hot:1},
+{code:"H-06",name:"فلات وايت",cat:"قهوة ساخنة",price:65,desc:"قهوة أقوى مع لبن أقل، في كوباية صغيرة."},
+{code:"H-07",name:"موكا",cat:"قهوة ساخنة",price:70,desc:"إسبريسو وشوكولاتة ولبن، مع كريمة اختياري.",hot:1},
+{code:"H-08",name:"كراميل ماكياتو",cat:"قهوة ساخنة",price:75,desc:"طبقات لبن وصوص كراميل وقهوة."},
+{code:"H-09",name:"قهوة تركي",cat:"قهوة ساخنة",price:30,desc:"على الرملة، سادة أو سكر زيادة."},
+{code:"C-01",name:"آيس لاتيه",cat:"قهوة باردة",price:70,desc:"إسبريسو دوبل على لبن بارد وتلج.",hot:1},
+{code:"C-02",name:"آيس سبانيش لاتيه",cat:"قهوة باردة",price:80,desc:"لبن مكثف محلى مع إسبريسو وتلج.",hot:1},
+{code:"C-03",name:"فرابيه كراميل",cat:"قهوة باردة",price:85,desc:"قهوة مخفوقة مع كراميل وكريمة."},
+{code:"C-04",name:"كولد برو",cat:"قهوة باردة",price:75,desc:"تنقيط بارد 18 ساعة، طعم ناعم من غير مرارة."},
+{code:"T-01",name:"شاي",cat:"شاي وأعشاب",price:20,desc:"شاي كشري ثقيل، سادة أو بالنعناع."},
+{code:"T-02",name:"شاي بالنعناع",cat:"شاي وأعشاب",price:25,desc:"شاي مع نعناع طازة.",hot:1},
+{code:"T-03",name:"كركديه",cat:"شاي وأعشاب",price:25,desc:"ساخن أو مثلج."},
+{code:"T-04",name:"ينسون باللبن",cat:"شاي وأعشاب",price:30,desc:"ينسون مغلي مع لبن."},
+{code:"T-05",name:"سحلب",cat:"شاي وأعشاب",price:40,desc:"بالقشطة والمكسرات."},
+{code:"J-01",name:"برتقال فريش",cat:"عصائر وسموذي",price:45,desc:"معصور في المحل، من غير سكر.",hot:1},
+{code:"J-02",name:"ليمون بالنعناع",cat:"عصائر وسموذي",price:40,desc:"ليمون بلدي ونعناع وتلج."},
+{code:"J-03",name:"موهيتو",cat:"عصائر وسموذي",price:55,desc:"ليمون ونعناع وصودا.",hot:1},
+{code:"J-04",name:"سموذي مانجو",cat:"عصائر وسموذي",price:75,desc:"مانجو طبيعي مع زبادي."},
+{code:"D-01",name:"تشيز كيك",cat:"حلويات",price:65,desc:"تشيز كيك نيويورك بالفراولة.",hot:1},
+{code:"D-02",name:"براوني",cat:"حلويات",price:55,desc:"براوني سخن مع صوص شوكولاتة."},
+{code:"D-03",name:"كرواسون بالزبدة",cat:"حلويات",price:35,desc:"مخبوز في المحل كل صباح."},
+{code:"D-04",name:"وافل بالنوتيلا",cat:"حلويات",price:70,desc:"وافل بلجيكي مع شوكولاتة ومكسرات."},
+{code:"S-01",name:"كلوب ساندويتش",cat:"ساندويتشات خفيفة",price:90,desc:"فراخ مشوية وجبنة وخضار مع بطاطس."},
+{code:"S-02",name:"توست جبنة",cat:"ساندويتشات خفيفة",price:45,desc:"جبنة رومي أو شيدر."},
+{code:"S-03",name:"كرواسون جبنة",cat:"ساندويتشات خفيفة",price:50,desc:"كرواسون سخن مع جبنة شيدر."}];
+window.EXTRAS=[["حليب لوز",12],["شوت إسبريسو",15],["كريمة",10],["صوص كراميل",10],["سيرب فانيليا",10]];
+window.SIZES=[["وسط",0],["كبير",10]];
+</script>
+<script src="store.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f7f3ec;color:#241a12;font-family:Cairo,system-ui,sans-serif;font-size:15px;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(247,243,236,.97);border-bottom:1px solid #e8ddcc}
+.topin{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:18px}.logo span{color:#8a5a2b}
+.nav{display:flex;gap:13px;font-size:13.5px;color:#6b5a48;margin-inline-start:auto;flex-wrap:wrap;align-items:center}
+.cartlink{background:#2f2013;color:#fff;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12.5px}
+.hero{background:linear-gradient(160deg,#2a1a0e,#6b4522);color:#fff;border-radius:18px;padding:24px 18px;margin:16px 0}
+.hero h1{color:#fff;margin:0 0 6px;font-size:clamp(21px,5vw,30px);font-weight:900}
+.hero p{margin:0 0 14px;color:#f1e3d2;font-size:14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:4px 11px;font-size:12px}
+h2{font-size:17px;margin:0 0 10px;font-weight:900}
+.sub{color:#6b5a48;margin:0 0 16px;font-size:13.5px}
+.box{background:#fff;border:1px solid #e8ddcc;border-radius:14px;padding:16px;margin:14px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chip{border:1px solid #e8ddcc;background:#fff;border-radius:99px;padding:7px 13px;font-family:inherit;font-size:13px;color:#6b5a48;cursor:pointer}
+.chip.on{background:#8a5a2b;color:#fff;border-color:#8a5a2b}
+input,select,textarea{font-family:inherit;font-size:13.5px;background:#fff;border:1px solid #e8ddcc;border-radius:9px;padding:8px 10px;color:#241a12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#8a5a2b;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#241a12;border:1px solid #e8ddcc}
+.btn.sm{padding:7px 12px;font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.dcard{background:#fff;border:1px solid #e8ddcc;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.dcard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#efe6d8}
+.dcard .b{padding:9px 11px 11px;flex:1;display:flex;flex-direction:column;gap:2px}
+.dcard b{font-size:13.5px;line-height:1.35}
+.dcard .d{font-size:11.5px;color:#8b7a66;flex:1}
+.dcard .p{color:#8a5a2b;font-weight:900;font-size:14px}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;background:#f3ece0;color:#8a5a2b}
+.pill.hot{background:#fbe9e2;color:#b02a1c}
+.line{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee5d7}
+.line b{font-weight:800}
+.note{font-size:12.5px;color:#8b7a66}
+footer{margin-top:26px;border-top:1px solid #e8ddcc;padding:18px 0 30px;color:#8b7a66;font-size:12.5px}
+.msg{font-size:13px;font-weight:700;color:#1d7a4d;min-height:18px}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid #e8ddcc;background:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.loyal{background:linear-gradient(160deg,#fdf6e9,#f7ead2);border:1px solid #eedcc0;border-radius:16px;padding:16px;margin:14px 0}
+.loyal .num{font-size:26px;font-weight:900;color:#8a5a2b}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="index.html">كافيه <span>الساحة</span></a>
+  <nav class="nav">
+    <a href="#menu">المنيو</a><a href="#book">احجز ترابيزة</a><a href="bar.html">شاشة الباريستا</a>
+    <a href="cart.html" class="cartlink">السلة (0)</a>
+  </nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <h1>قهوة على أصولها، من غير استعجال</h1>
+  <p>اطلب من ترابيزتك بالـ QR، أو خدها تيك أواي في السكة. كل مشروب بيتحضّر بعد الطلب.</p>
+  <div class="badges">
+    <span class="badge">مفتوح النهاردة 8 ص – 1 ص</span>
+    <span class="badge">توصيل مجاني داخل دمنهور</span>
+    <span class="badge" id="hh">Happy Hour 3 – 6 م: خصم 25% على القهوة الساخنة</span>
+  </div>
+</div>
+
+<div class="loyal">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><b>نقاطك</b><div class="note">كل 10 ج.م = نقطة. 200 نقطة = أي مشروب مجانًا.</div></div>
+    <div style="text-align:center"><div class="num" id="pts">0</div><div class="note">نقطة</div></div>
+  </div>
+</div>
+
+<div class="box" id="menu">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h2>المنيو</h2>
+    <input type="search" id="q" placeholder="دوّر على مشروب…" style="min-width:180px;flex:1;max-width:260px">
+  </div>
+  <div class="bar" id="cats"></div>
+  <div class="grid" id="list"></div>
+</div>
+
+<div class="box" id="book">
+  <h2>احجز ترابيزة</h2>
+  <p class="note">الحجز مؤكد لمدة 15 دقيقة بعد الميعاد. لو جاي في جروب أكبر من 8، كلم الكاشير.</p>
+  <div class="bar">
+    <select id="bdate" aria-label="التاريخ"></select>
+    <select id="btime" aria-label="الميعاد"></select>
+    <select id="bguests" aria-label="عدد الأفراد"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+    <input id="bname" placeholder="الاسم" aria-label="الاسم">
+    <input id="bphone" placeholder="الموبايل" inputmode="tel" aria-label="الموبايل">
+    <button class="btn sm" id="bookbtn">احجز</button>
+  </div>
+  <div class="msg" id="bookmsg"></div>
+</div>
+</main>
+<script>
+(function(){
+  var cat='كل المنيو', q='';
+  var cats=['كل المنيو'];
+  window.DRINKS.forEach(function(d){ if(cats.indexOf(d.cat)<0) cats.push(d.cat); });
+  function renderCats(){
+    document.getElementById('cats').innerHTML=cats.map(function(c){
+      return '<button class="chip'+(c===cat?' on':'')+'" data-c="'+c+'">'+c+'</button>';
+    }).join('');
+  }
+  function render(){
+    var list=window.DRINKS.filter(function(d){
+      return (cat==='كل المنيو'||d.cat===cat) && (!q||d.name.indexOf(q)>-1);
+    });
+    document.getElementById('list').innerHTML=list.map(function(d){
+      return '<div class="dcard"><img src="img/'+d.code+'.jpg" alt="'+d.name+'" loading="lazy" onerror="this.style.display=\'none\'">'
+      +'<div class="b"><b>'+d.name+'</b><div class="d">'+d.desc+'</div>'
+      +'<div class="p">'+C.money(d.price)+(d.hot?' <span class="pill hot">الأكثر طلبًا</span>':'')+'</div>'
+      +'<div class="bar" style="margin:6px 0 0"><a class="btn sm" href="item.html?code='+d.code+'">اختار وأضف</a></div></div></div>';
+    }).join('') || '<p class="note">مفيش نتيجة.</p>';
+  }
+  document.getElementById('cats').addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return; cat=b.getAttribute('data-c'); renderCats(); render();
+  });
+  document.getElementById('q').addEventListener('input',function(e){ q=e.target.value.trim(); render(); });
+  document.getElementById('pts').textContent=C.points();
+  if(C.happy()) document.getElementById('hh').textContent='دلوقتي Happy Hour: خصم 25% على القهوة الساخنة';
+  var bd=document.getElementById('bdate'), d0=new Date();
+  for(var i=0;i<7;i++){ var d=new Date(d0.getTime()+i*86400000); var o=document.createElement('option');
+    o.value=d.toISOString().slice(0,10); o.textContent=(i===0?'النهاردة':i===1?'بكرة':d.toLocaleDateString('ar-EG',{weekday:'long'})); bd.appendChild(o); }
+  var bt=document.getElementById('btime'), times=['10:00','12:00','14:00','16:00','18:00','20:00','22:00','00:00'];
+  times.forEach(function(t){ var o=document.createElement('option'); o.value=t; o.textContent=t; bt.appendChild(o); });
+  document.getElementById('bookbtn').addEventListener('click',function(){
+    var n=document.getElementById('bname').value.trim(), p=document.getElementById('bphone').value.trim();
+    if(!n||!p){ document.getElementById('bookmsg').textContent='اكتب الاسم والموبايل.'; return; }
+    var code=C.book({date:bd.value,time:bt.value,guests:document.getElementById('bguests').value,name:n,phone:p});
+    document.getElementById('bookmsg').textContent='تم الحجز — كود '+code+'، مستنيينك.';
+  });
+  renderCats(); render();
+})();
+</script>
+<footer><div class="wrap"><div>كافيه الساحة — عرض تجريبي. الطلب والحجز مش حقيقيين، والبيانات كلها تجريبية.</div>
+<div><a href="../index.html">رجوع للموقع الرئيسي</a></div></div></footer>
+</body></html>
