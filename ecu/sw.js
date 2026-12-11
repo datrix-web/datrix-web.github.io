@@ -3,7 +3,7 @@
    أصول ثابتة (أيقونات، manifest): cache-first
    اسم الكاش فيه رقم الإصدار، والكاشات القديمة بتتمسح في activate
    VERSION هنا لازم يساوي APP_VERSION في index.html — الاتنين بيتكتبوا من build2.py */
-const VERSION = '3.19.54-dev';
+const VERSION = '3.19.55-dev';
 const CACHE = 'eng-datrix-' + VERSION;
 const BASE = new URL('./', self.location).href;
 const SHELL = new URL('index.html', BASE).href;

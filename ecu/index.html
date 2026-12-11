@@ -216,6 +216,7 @@ body.clientmode #clientBar{display:flex!important}
       <h2>١ · افتح ملف الـECU</h2>
       <div class="row">
         <label class="file big">اختار الملف<input type="file" id="fileInput" accept=".bin,.ori,.hex,.BIN"></label>
+        <button class="btn" id="btnDemoFile" type="button" style="background:#30363d">جرّب على ملف تجريبي</button>
         <div id="loadErr" style="display:none;margin-top:6px;font-size:13px;color:#ff6b6b"></div>
         <span class="dim" id="homeFile">مفيش ملف مفتوح</span>
         <button class="btn" id="btnClientMode">وضع العميل</button>
@@ -225,11 +226,22 @@ body.clientmode #clientBar{display:flex!important}
       <p class="note" id="defCountLine" style="margin:6px 0 0"></p>
     </div>
 
+    <div class="card" id="tgtCard">
+      <h2>عائلات ECU بنعرفها وملفاتها لسه مش عندنا</h2>
+      <p class="note" style="margin-top:0">دي عائلات عربيات شغالة في مصر (صيني وهندي) وإحنا عارفين عائلة الـECU بتاعتها. <b>مفيش ملف عندنا لأي واحدة منهم</b> — اللي بتفتحه دايمًا هو نسختك من جهازك.</p>
+      <input id="tgtQ" type="search" placeholder="اكتب ماركة أو موديل: شيري، تيجو، MG5…" style="max-width:100%">
+      <style>#tgtList table{table-layout:fixed;width:100%;font-size:12px}#tgtList td,#tgtList th{vertical-align:top;word-break:break-word}#tgtList th:nth-child(1),#tgtList td:nth-child(1){width:15%}#tgtList th:nth-child(2),#tgtList td:nth-child(2){width:23%}#tgtList th:nth-child(3),#tgtList td:nth-child(3){width:24%}#tgtList th:nth-child(4),#tgtList td:nth-child(4){width:38%}</style>
+<div id="tgtList" style="margin-top:8px"><div class="tgtrow" data-h="شيري تيجو 3 (1.5/1.6) bosch me7.8.8" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· تيجو 3 (1.5/1.6)</span></div><div class="mono" style="margin:2px 0">Bosch ME7.8.8</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — قراءة وكتابة OBD بأدوات عادية · المصدر: كتالوج originalecu (عائلة تيجو)</div></div><div class="tgtrow" data-h="شيري تيجو 5 (2.0 / 1.5t) bosch me7.9.7 / me7.9.7.1" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· تيجو 5 (2.0 / 1.5T)</span></div><div class="mono" style="margin:2px 0">Bosch ME7.9.7 / ME7.9.7.1</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — قراءة كاملة تحتاج بوت أحياناً؛ ده الموديل اللي لقينا له باك مابات مجاني · المصدر: باك مابات GitHub + كتالوج A5</div></div><div class="tgtrow" data-h="شيري تيجو 5 (نسخ) bosch me17.8.8 / me17.u.6" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· تيجو 5 (نسخ)</span></div><div class="mono" style="margin:2px 0">Bosch ME17.8.8 / ME17.U.6</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — ME17 الصيني بيتقرأ عادة بدون فتح · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="شيري تيجو 7 / 8 (1.5t) bosch med17.8.2" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· تيجو 7 / 8 (1.5T)</span></div><div class="mono" style="margin:2px 0">Bosch MED17.8.2</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">محتاج أداة — MEDC17: القراءة عادة متاحة، الكتابة محتاجة أداة بتدعم الحماية والـchecksum · المصدر: كتالوج originalecu / auto-remap</div></div><div class="tgtrow" data-h="شيري تيجو 7 / 8 (نسخ أحدث) bosch mg1us008" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· تيجو 7 / 8 (نسخ أحدث)</span></div><div class="mono" style="margin:2px 0">Bosch MG1US008</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مقفول تشفير — TriCore AURIX بتوقيع RSA - محتاج فتح (unlock) قبل أي كتابة · المصدر: كتالوج auto-remap + mastertuning</div></div><div class="tgtrow" data-h="شيري تيجو 8 2.0t 2023 غير محدد (hw f01r00dc2b / sw f218d1a469 / d4t20)" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· تيجو 8 2.0T 2023</span></div><div class="mono" style="margin:2px 0">غير محدد (HW F01R00DC2B / SW F218D1A469 / D4T20)</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">غير متحقق — الكتالوجات مسمّتش العائلة؛ محتاج قراءة فعلية · المصدر: ecutune.ru (مدفوع، للاسترشاد فقط)</div></div><div class="tgtrow" data-h="شيري أريزو 5/6 bosch me17.8.8.1 / me7.8.8 / med17.8.2 / marelli mm11gb" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· أريزو 5/6</span></div><div class="mono" style="margin:2px 0">Bosch ME17.8.8.1 / ME7.8.8 / MED17.8.2 / Marelli MM11GB</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">حسب النسخة — ME17 وME7 مفتوحين؛ MED17 محتاج أداة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="شيري a5 / a3 (وإسبيرانزا a516) bosch me7.9.7 / me7.9.7.1" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· A5 / A3 (وإسبيرانزا A516)</span></div><div class="mono" style="margin:2px 0">Bosch ME7.9.7 / ME7.9.7.1</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — أقدم وأسهل عائلة في شيري · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="شيري qq3 siemens simk31 / marelli iaw 4ac" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">شيري <span class="dim" style="font-weight:400">· QQ3</span></div><div class="mono" style="margin:2px 0">Siemens SIMK31 / Marelli IAW 4AC</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">بوت — دعم الأدوات محدود، القراءة ببوت/مباشر من الفلاشة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="جيلي إمجراند ec7 (1.5/1.8) delphi mt22.5 / mt22.1u / mt80 + bosch me7.8.8" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جيلي <span class="dim" style="font-weight:400">· إمجراند EC7 (1.5/1.8)</span></div><div class="mono" style="margin:2px 0">Delphi MT22.5 / MT22.1U / MT80 + Bosch ME7.8.8</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">بوت/كلاين — بعض نسخ MT22.5 وMT80 محمية قراءة ومحتاجة بوت · المصدر: كتالوج originalecu + c4ip + منتدى GT</div></div><div class="tgtrow" data-h="جيلي فجن / ڤيجن (vision) bosch me7.8.8 / med17.8.2" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جيلي <span class="dim" style="font-weight:400">· فجن / ڤيجن (Vision)</span></div><div class="mono" style="margin:2px 0">Bosch ME7.8.8 / MED17.8.2</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">حسب النسخة — ME7 مفتوح، MED17 محتاج أداة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="جيلي إمجراند 2021+ bosch mg1ua008" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جيلي <span class="dim" style="font-weight:400">· إمجراند 2021+</span></div><div class="mono" style="margin:2px 0">Bosch MG1UA008</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مقفول تشفير — MG1 - محتاج فتح · المصدر: كتالوج ecufiles</div></div><div class="tgtrow" data-h="جيلي كولراي 1.5t bosch med17.8.10 / med17.3.8 / mg1us708" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جيلي <span class="dim" style="font-weight:400">· كولراي 1.5T</span></div><div class="mono" style="margin:2px 0">Bosch MED17.8.10 / MED17.3.8 / MG1US708</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">حسب النسخة — MED17 محتاج أداة؛ MG1US708 مقفول · المصدر: كتالوج ecufiles</div></div><div class="tgtrow" data-h="جيلي إمجراند gl / gt bosch med17.8.10 / med17.8.3" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جيلي <span class="dim" style="font-weight:400">· إمجراند GL / GT</span></div><div class="mono" style="margin:2px 0">Bosch MED17.8.10 / MED17.8.3</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">محتاج أداة — MEDC17 · المصدر: كتالوج ecufiles</div></div><div class="tgtrow" data-h="mg mg3 bosch me17.8.8 / me17.8.8.1 / me7.8.8" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">MG <span class="dim" style="font-weight:400">· MG3</span></div><div class="mono" style="margin:2px 0">Bosch ME17.8.8 / ME17.8.8.1 / ME7.8.8</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — أسهل عائلة MG في السوق · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="mg mg5 1.5 (100/130 حصان) bosch me17.8.8.1" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">MG <span class="dim" style="font-weight:400">· MG5 1.5 (100/130 حصان)</span></div><div class="mono" style="margin:2px 0">Bosch ME17.8.8.1</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — بيتقرأ ويتكتب OBD · المصدر: كتالوج originalecu / auto-remap</div></div><div class="tgtrow" data-h="mg mg5 1.5 (150 حصان) bosch mg1us008 / mg1cs028" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">MG <span class="dim" style="font-weight:400">· MG5 1.5 (150 حصان)</span></div><div class="mono" style="margin:2px 0">Bosch MG1US008 / MG1CS028</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مقفول تشفير — محتاج فتح قبل أي شغل · المصدر: كتالوج auto-remap</div></div><div class="tgtrow" data-h="mg mg zs 1.5 me17.8.8 / me17.8.8.1 / med17.8.10 / med17.3.85" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">MG <span class="dim" style="font-weight:400">· MG ZS 1.5</span></div><div class="mono" style="margin:2px 0">ME17.8.8 / ME17.8.8.1 / MED17.8.10 / MED17.3.85</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">حسب النسخة — النسخ القديمة مفتوحة، MED17 محتاج أداة · المصدر: كتالوج originalecu / auto-remap</div></div><div class="tgtrow" data-h="mg mg hs 1.5t bosch med17.8.10" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">MG <span class="dim" style="font-weight:400">· MG HS 1.5T</span></div><div class="mono" style="margin:2px 0">Bosch MED17.8.10</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">محتاج أداة — تصحيح لكلامي السابق: الكتالوج بيقول MED17.8.10 مش MG1 · المصدر: كتالوج originalecu (MG HS)</div></div><div class="tgtrow" data-h="mg mg6 me17.8.8 / mg1us008" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">MG <span class="dim" style="font-weight:400">· MG6</span></div><div class="mono" style="margin:2px 0">ME17.8.8 / MG1US008</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">حسب النسخة — حسب الموديل/السنة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="byd f3 1.5 / 1.6 (4g18) delphi mt20u / mt20u2" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">BYD <span class="dim" style="font-weight:400">· F3 1.5 / 1.6 (4G18)</span></div><div class="mono" style="margin:2px 0">Delphi MT20U / MT20U2</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">بوت — MT20U2 غالباً محتاج بوت؛ الستوكات الموجودة كلها بالاسم ده · المصدر: automoto-firmware + c4ip</div></div><div class="tgtrow" data-h="byd f3 (نسخ) bosch m7.9.7 / m7.9.71 / me7.9.10 / delphi mt22.1u" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">BYD <span class="dim" style="font-weight:400">· F3 (نسخ)</span></div><div class="mono" style="margin:2px 0">Bosch M7.9.7 / M7.9.71 / ME7.9.10 / Delphi MT22.1U</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح/بوت — M7.9.7 وME7.9.10 أسهل في القراءة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="byd f0 bosch m7.8.8" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">BYD <span class="dim" style="font-weight:400">· F0</span></div><div class="mono" style="margin:2px 0">Bosch M7.8.8</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح —  · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="byd f6 / s7 byd tb10 / m7.8.8 / m7.9.71" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">BYD <span class="dim" style="font-weight:400">· F6 / S7</span></div><div class="mono" style="margin:2px 0">BYD TB10 / M7.8.8 / M7.9.71</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">غير متحقق — TB10 عائلة من BYD نفسها ومعلوماتها قليلة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="جريت وول هافال h6 (2010-2013) delphi mt22u" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جريت وول <span class="dim" style="font-weight:400">· هافال H6 (2010-2013)</span></div><div class="mono" style="margin:2px 0">Delphi MT22U</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">بوت — مؤكد من توثيق البين أوت الرسمي · المصدر: asemanshop (توثيق ECU)</div></div><div class="tgtrow" data-h="جريت وول هافال h6 (أحدث) me17.8.8 / med17.3.85 / mg1us008 / mg1ua008" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جريت وول <span class="dim" style="font-weight:400">· هافال H6 (أحدث)</span></div><div class="mono" style="margin:2px 0">ME17.8.8 / MED17.3.85 / MG1US008 / MG1UA008</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">حسب النسخة — الحديث بيتحول لـMG1 المقفول · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="جريت وول وينجل (ديزل) delphi dcm3.7 / dcm7.1a" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جريت وول <span class="dim" style="font-weight:400">· وينجل (ديزل)</span></div><div class="mono" style="margin:2px 0">Delphi DCM3.7 / DCM7.1A</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">محتاج أداة — ديزل - محتاج أداة متخصصة · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="جريت وول هافال h9 / تانك bosch mg1us018 / mg1cs080" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">جريت وول <span class="dim" style="font-weight:400">· هافال H9 / تانك</span></div><div class="mono" style="margin:2px 0">Bosch MG1US018 / MG1CS080</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مقفول تشفير — MG1 - محتاج فتح · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="بريليانس v5 1.5t bosch me7.8.8 (f01r00dc06 / a45at15t)" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">بريليانس <span class="dim" style="font-weight:400">· V5 1.5T</span></div><div class="mono" style="margin:2px 0">Bosch ME7.8.8 (F01R00DC06 / A45AT15T)</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح —  · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="بريليانس m1 / frv bosch me7.8.8 / me17.8.8" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">بريليانس <span class="dim" style="font-weight:400">· M1 / FRV</span></div><div class="mono" style="margin:2px 0">Bosch ME7.8.8 / ME17.8.8</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح —  · المصدر: كتالوج originalecu</div></div><div class="tgtrow" data-h="إسبيرانزا a516 = شيري a5 bosch me7.9.7" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">إسبيرانزا <span class="dim" style="font-weight:400">· A516 = شيري A5</span></div><div class="mono" style="margin:2px 0">Bosch ME7.9.7</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">مفتوح — نفس عائلة شيري بالظبط · المصدر: خرائط الموديلات + كتالوج شيري</div></div><div class="tgtrow" data-h="إسبيرانزا a620 = شيري easter/b11 حسب نسخة شيري" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">إسبيرانزا <span class="dim" style="font-weight:400">· A620 = شيري Easter/B11</span></div><div class="mono" style="margin:2px 0">حسب نسخة شيري</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">غير متحقق — محتاج قراءة فعلية · المصدر: خرائط الموديلات</div></div><div class="tgtrow" data-h="إسبيرانزا a113 = شيري a1 / a216 = qq6 marelli iaw / siemens حسب النسخة" style="border:1px solid #223;border-radius:8px;padding:8px;margin-bottom:8px"><div style="font-weight:700">إسبيرانزا <span class="dim" style="font-weight:400">· A113 = شيري A1 / A216 = QQ6</span></div><div class="mono" style="margin:2px 0">Marelli IAW / Siemens حسب النسخة</div><div><span class="badge y">مرجع — الملف مش عندنا</span></div><div class="dim" style="font-size:12px;margin-top:4px">بوت — زي شيري الصغيرة · المصدر: كتالوج شيري</div></div></div>
+
+
     <div class="card" id="stockCard" style="display:none">
-      <h2>مكتبة الملفات الأصلية</h2>
+      <h2>كتالوج الملفات الأصلية — مراجع، مش تنزيل</h2>
+      <p class="note" style="margin-top:0"><b>مفيش ولا ملف هنا للتحميل.</b> كل صف ده بيانات عن ملف موجود في الدنيا، والملف نفسه مش عندنا ومش بنستضيفه. اللي بتفتحه دايمًا هو نسختك من جهازك.</p>
       <p class="note" style="margin-top:0">كتالوج بيانات ملفات ECU. اختار الماركة وابحث بالاسم أو ببصمة MD5 أو SHA-256. تقدر تفتح نسختك من جهازك. <b>قواعد الحفظ زي ما هي</b>: العائلة اللي ملهاش محرّك بصمة متحقق بتتفتح للعرض والتصدير بس.</p>
+      <details><summary class="note" style="cursor:pointer;margin:6px 0 0">إزاي تقرا الكتالوج (اضغط)</summary>
       <p class="note" style="margin:6px 0 0"><b>الكتالوج مش مخزن تنزيل:</b> وجود صف في الكتالوج مش معناه إن الملف اتفحص أو إن التعديل عليه مدعوم. الملف اللي عندك على جهازك هو اللي بتفتحه.</p>
       <p class="note" style="margin:6px 0 0"><b>«أصلي»</b> معناه فحص البايتات لقى صورة كاملة وهوية متقروءة من جوّه الصورة. <b>«مرجع»</b> معناه بايتات حقيقية بس مش صورة أصلية (نسخة معدّلة، أو هوية مش في الصورة، أو مكررة) — بيتعرض في مجموعة منفصلة ومش بيتقال عليه أصل. الملفات اللي فحصها رفض مش بتظهر خالص.</p>
+      </details>
       <p id="stockTotals" class="note" role="status"></p>
       <div class="row" id="stockBrands" style="flex-wrap:wrap;gap:6px"></div>
       <div id="stockFams" style="margin-top:8px"></div>
@@ -1968,6 +1980,30 @@ $('#fileInput').onchange=function(e){
 };
 /* مسار فتح واحد: الملف من الجهاز ومن المكتبة بيدخلوا من هنا، فكل قواعد التعريف والحفظ بتتطبق زي ما هي. */
 var _loadTok=0, _rf={bytes:null,id:null,plan:null,v:null};
+/* ملف تجريبي: بيتولّد في الذاكرة، مش متشحّن ولا بيتحمّل من أي مكان.
+   مكتوب عليه من أول لحظة إنه مش ملف عربية — عشان محدش يفتكره صورة حقيقية. */
+function makeDemoFile(){
+  var n=524288, b=new Uint8Array(n);
+  for(var i=0;i<n;i++) b[i]=(i*31+7)&0xFF;
+  var tag='DEMO-IMAGE-NOT-A-CAR';
+  for(var k=0;k<tag.length;k++) b[0x100+k]=tag.charCodeAt(k);
+  return b;
+}
+try{
+  var _bd=document.getElementById('btnDemoFile');
+  if(_bd) _bd.onclick=function(){
+    try{
+      var b=makeDemoFile();
+      loadBytes('ملف-تجريبي.bin', b);
+      setTimeout(function(){
+        try{
+          var el=document.getElementById('loadErr');
+          if(el){ el.style.display=''; el.style.color='#d29922'; el.textContent='ده ملف تجريبي اتولّد جوه البرنامج — مش صورة ECU حقيقية، ومينفعش يتحفظ على عربية. الغرض إنك تشوف الشاشات.'; }
+        }catch(e){}
+      },400);
+    }catch(e){}
+  };
+}catch(e){}
 function cardNote(t){
   var el=document.getElementById('loadErr');
   if(!el) return;
@@ -2684,7 +2720,8 @@ function crc32Hex(d,from,to){
 }
 
 var _ftCache={ref:null,undo:-1,s:''};
-var _ms4xTriedFor=null;
+var _ms4xTriedFor=null, _mdBusy=false;
+
 /* الشرائح: أي شغل طويل بيتقطع وبيسيب المتصفح يتنفس بين الأجزاء */
 function uiYield(){ return new Promise(function(r){ setTimeout(r,0); }); }
 /* خطوة مؤجّلة: أثناء فتح ملف بنخلي كل خطوة في مهمة لوحدها عشان الواجهة تتنفس بينهم */
@@ -3517,7 +3554,11 @@ function defBadge(){
   if(im.manual) return {txt:'باك اختارته إنت — مش مطابق تلقائي',cls:'y'};
   if(im.lic && !im.ms4x && im.refHit) return {txt:'متحقق بالبصمة',cls:'g'};
   if(im.lic && !im.ms4x) return {txt:'مرخّص — التعريف اتطابق برقم النسخة والمقاس (مش بالبصمة)',cls:'y'};
-  if(!im.verified) return {txt:(im.partOnly?'مش متحقق — رقم القطعة بس':'مش متحقق — كشف تلقائي'),cls:'y'};
+  if(!im.verified){
+    if(im.a2l) return {txt:'تعريف مستخدم (A2L) — مش متحقق',cls:'y'};
+    if(im.xdf) return {txt:'تعريف مستخدم (XDF) — مش متحقق',cls:'y'};
+    return {txt:(im.partOnly?'مش متحقق — رقم القطعة بس':'مش متحقق — كشف تلقائي'),cls:'y'};
+  }
   if(state.defHow!=='بصمة منطقة الكود') return {txt:'مطابق برقم القطعة والنسخة',cls:'y'};
   if(v&&v.calDiff) return {txt:'الكود مطابق · المعايرة مختلفة',cls:'y'};
   if(v&&v.cal.indexOf('مش متحقق')>=0) return {txt:'الكود مطابق · المعايرة مش متحقق منها',cls:'y'};
@@ -4648,7 +4689,7 @@ $('#btnReport').onclick=function(){
   }
   h+='<h2>تنبيه</h2><div class="warn">البرنامج بيتأكد إن الملف متسق (حساباته مظبوطة) — مش إن التعديل آمن على موتور معيّن. '+
      'الملف الناتج نسخة للمراجعة على البنش، ومسؤولية تحميله على العربية على اللي بيفلش.</div>';
-  h+='</html>';
+  h+='</main></body></html>';
   var base=state.name.replace(/\.(bin|ori|hex)$/i,'');
   download(base+'_report.html', new Blob([h],{type:'text/html;charset=utf-8'}));
 };
@@ -4704,7 +4745,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.54-dev';
+var APP_VERSION='3.19.55-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5412,7 +5453,7 @@ function stockRenderBrands(){
     var _files=(b.files!=null?b.files:(b.stock||0));
     var _st=(b.stock||0), _ref=(b.reference||0);
     h+='<button class="btn stockbrand" type="button" data-slug="'+esc(b.slug)+'" style="margin:2px">'+
-       esc(b.name)+' <span class="dim">'+_files+' ملف'+(_st?(' · '+_st+' أصلي'):'')+
+       esc(b.name)+' <span class="dim">'+_files+' صف مرجع'+(_st?(' · '+_st+' أصلي'):'')+
        (_ref?(' · '+_ref+' مرجع'):'')+'</span></button>';
   });
   box.innerHTML=h;
@@ -9438,7 +9479,7 @@ function stockCoverLine(){
   if(nf) t+=' · معلَّم ومش مرجع: <b>'+nf+'</b>';
   var note=live?'أرقام الفهرس اللي اتحمّل دلوقتي':'أرقام الفهرس المشحون مع الملف — بتتأكد لما الفهرس يتحمّل';
   if(!live) t+=' · <span style="opacity:.8">الفهرس الحيّ لسه مش متحمّل</span>';
-  return ' · <span class="dim" title="'+note+'">'+t+'</span>';
+  return ' · <details style="display:inline"><summary class="dim" style="display:inline;cursor:pointer">أرقام المكتبة</summary><span class="dim">'+t+'</span></details>';
 }
 
 function stockStatus(){
@@ -13334,3 +13375,14 @@ SOFTWARE.
 </pre></details></div></div><details id="ms4xLic" style="font-size:11px;padding:0 6px 18px"><summary style="cursor:pointer">نص ترخيص GPL-3.0 لتعريفات ms4x-net/ms43</summary><pre id="ms4xLicTxt" style="white-space:pre-wrap;font-size:10.5px;max-height:260px;overflow:auto;border:1px solid #30363d;border-radius:6px;padding:8px;margin-top:6px"></pre></details>
 </body>
 </html>
+<script>
+(function(){
+  var q=document.getElementById('tgtQ');
+  if(!q) return;
+  q.addEventListener('input',function(){
+    var v=(this.value||'').trim().toLowerCase();
+    var rows=document.querySelectorAll('#tgtList .tgtrow');
+    for(var i=0;i<rows.length;i++){ rows[i].style.display=(!v||rows[i].dataset.h.indexOf(v)>=0)?'':'none'; }
+  });
+})();
+</script>
