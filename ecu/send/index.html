@@ -123,7 +123,7 @@ function run(file){
       }
       document.getElementById('verdict').innerHTML=v;
       document.getElementById('action').innerHTML=act;
-      document.getElementById('out').style.display='';
+      document.getElementById('out').style.display='block';
       msg.textContent='الملف اتقرا على جهازك — مفيش حاجة اترفعت.';
       var cp=document.getElementById('btnCopy');
       if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText('md5: '+md5+' | '+file.name+' | '+(hit?hit[2]:'')); cp.textContent='اتنسخ'; }catch(e){} };
