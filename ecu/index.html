@@ -5042,7 +5042,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.71-dev';
+var APP_VERSION='3.19.72-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -10563,7 +10563,9 @@ var EMS3132CKS=(function(){
   var AREAS={
     boot:{start:0x0000,end:0x36BE,stampAt:0x3EF4,initFix:0x3041},
     prog:{seg:[[0x10210,0x20000],[0x20000,0x30000],[0x30000,0x40000]],stampAt:0x10010,initAt:0x10070},
-    cal:{start:0x805E,end:0xFFD0,stampAt:0x7FE0,initAt:0x005A}
+    /* الختم عند 0xFFE0، والبداية هي نفس كلمة منطقة البرنامج (0x10070) — مش الكلمة اللي عند 0x005A
+       زي ما كان مكتوب في التوثيق. اتأكد على 5 قراءات E2 بمعايرتين مختلفتين (0xF5FF و0x64DB). */
+    cal:{start:0x805E,end:0xFFD0,stampAt:0xFFE0,initAt:0x10070}
   };
   function compute(b){
     if(!b||b.length!==0x40000) return null;
@@ -10587,6 +10589,30 @@ var EMS3132CKS=(function(){
   }
   return {compute:compute,fixCal:fixCal,areas:AREAS};
 })();
+/* حفظ EMS3132 E2: بيعيد حساب ختم المعايرة وبيتأكد إن التلات مناطق مطابقة قبل ما ينزّل أي ملف */
+function ems3132Save(){
+  var b=state.bytes;
+  var r=EMS3132CKS.compute(b);
+  var msg=document.getElementById('saveMsg');
+  if(!r){ if(msg) msg.innerHTML='<span class="bad">مقاس الملف مش 256 كيلو — البصمة متعرفة على صورة E2 الكاملة بس.</span>'; return; }
+  if(!r.prog.ok||!r.boot.ok){
+    if(msg) msg.innerHTML='<span class="bad">مش هينزل ملف: بصمة '+(r.prog.ok?'':'البرنامج')+(r.boot.ok?'':' والبوت')+' مش مطابقة. الأصل نفسه مش سليم.</span>';
+    return;
+  }
+  var fx=EMS3132CKS.fixCal(b);
+  var r2=EMS3132CKS.compute(fx.bytes);
+  if(!r2.cal.ok||!r2.prog.ok||!r2.boot.ok){
+    if(msg) msg.innerHTML='<span class="bad">مش هينزل ملف: إعادة الحساب مانتجتش تلات مناطق مطابقة.</span>';
+    return;
+  }
+  var base=state.name.replace(/\.(bin|ori|hex)$/i,'');
+  var out=base+'_tuned.bin';
+  download(out,new Blob([fx.bytes],{type:'application/octet-stream'}));
+  var H=function(v){ return '0x'+('0000'+v.toString(16).toUpperCase()).slice(-4); };
+  if(msg) msg.innerHTML='<span class="ok">نزل الملف: '+esc(out)+'</span> — ختم المعايرة اتصلح من '+H(fx.before)+' لـ'+H(fx.after)+
+    '، والبرنامج ('+H(r2.prog.stamp)+') والبوت ('+H(r2.boot.stamp)+') زي ما هما. التلات مناطق مطابقة — ده الملف اللي بيتفلش. احتفظ بنسخة من الأصل قبل الكتابة.';
+  try{ state.lastEmsSave={cal:fx.after,prog:r2.prog.stamp,boot:r2.boot.stamp,at:Date.now()}; }catch(e){}
+}
 function renderEmsCks(){
   var el=document.getElementById('emsCksCard'); if(!el) return;
   try{
@@ -10605,8 +10631,12 @@ function renderEmsCks(){
     var h='';
     h+=row('البرنامج (program)',r.prog,'0x10010 مقابل الكلمة عند 0x10070 — مطابق على 5 قراءات E2');
     h+=row('البوت (boot)',r.boot,'0x3EF4 ببداية 0x3041 على 0x0000-0x36BD — مطابق على 5 قراءات E2');
-    h+=row('المعايرة (cal)',r.cal,'الحساب على 0x805E-0xFFCF ببداية من 0x005A — مش مثبت');
-    h+='<div class="note" style="margin-top:8px;color:#d29922">الحفظ على EMS3132 مقفول: منطقة المعايرة هي اللي بتتعدل، وبصمتها مش مثبتة. السجل عند 0xFFE0 فيه 0xF5FF ومدى 0x805E-0xFFCF، بس الـCRC المحسوب على المدى ده بـ0xE905 — يعني الختم اللي الوحدة بتتحقق منه مش هو ده، ومش هخمّنه. الكتابة على العربية من غير بصمة معايرة صح = الوحدة بتسجل عطل وتفشل فحص الذاكرة.</div>';
+    h+=row('المعايرة (cal)',r.cal,'0xFFE0 مقابل 0x805E-0xFFCF — مطابق على 5 قراءات E2 بمعايرتين مختلفتين');
+    var calOk=!!(r.cal&&r.cal.ok);
+    h+='<div class="note" style="margin-top:8px;color:#ff9b9b"><b>الملف ده بيتفلش في ECU عربية حقيقية.</b> خد نسخة من الملف الأصلي واحتفظ بها قبل أي كتابة، ومتكتبش على وحدة غير لما تكون متأكد إن الملف اللي نازل بصمته مطابقة.</div>';
+    h+='<div class="note" style="margin-top:8px;color:'+(calOk?'#3fb950':'#d29922')+'">'+(calOk
+      ? 'الحفظ متاح على E2: عند الحفظ بيتحسب ختم المعايرة الجديد ويتكتب عند 0xFFE0، والبرنامج والبوت بيتأكدوا مطابقين قبل ما ينزل الملف. البصمة دي متأكدة على 5 قراءات E2 حقيقية.'
+      : 'بصمة المعايرة مش مطابقة في الملف ده (ختم 0x'+('0000'+r.cal.stamp.toString(16).toUpperCase()).slice(-4)+' والمحسوب 0x'+('0000'+r.cal.calc.toString(16).toUpperCase()).slice(-4)+') — الملف معدّل أو من نسخة تانية. الحفظ مقفول.')+'</div>';
     body.innerHTML=h;
   }catch(e){ el.style.display='none'; }
 }
@@ -10702,8 +10732,36 @@ function dtxAxNote(){
           });
         }
         try{ dtxAxNote(); }catch(e){}
+        try{ renderEmsCks(); }catch(e){}
+        /* EMS3132 E2: الحفظ مسموح لما البرنامج والبوت مطابقين — الختم بيتصلح عند الحفظ */
+        try{
+          var _im=state.defImg;
+          if(_im&&String(_im.key||'').indexOf('ems3132:')===0&&_im.verified&&!dtxWriteBlocked()){
+            var _r=EMS3132CKS.compute(state.bytes);
+            var _okE=!!(_r&&_r.prog.ok&&_r.boot.ok);
+            ['btnSave','btnSaveHome','btnTuneSave'].forEach(function(id){
+              var e=document.getElementById(id);
+              if(e){ e.disabled=!_okE; e.title=_okE?'':'بصمة البرنامج أو البوت مش مطابقة — مش هنكتب على الوحدة'; }
+            });
+          }
+        }catch(e){}
       }catch(e){}
       return r;
+    };
+  }catch(e){}
+})();
+/* EMS3132: مسار الحفظ بتاعه هو محرّك البصمة، مش MS43/MEDC17 */
+(function(){
+  try{
+    var el=document.getElementById('btnSave'); if(!el) return;
+    var impl=el.onclick;
+    el.onclick=function(){
+      if(!state.bytes) return;
+      try{
+        var im=state.defImg;
+        if(im&&String(im.key||'').indexOf('ems3132:')===0&&im.verified) return ems3132Save();
+      }catch(e){}
+      return impl.apply(this,arguments);
     };
   }catch(e){}
 })();
