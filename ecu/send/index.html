@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ابعت ملفك — ENG:Datrix</title>
+<title>افحص ملفك وابعث تفاصيله — ENG:Datrix</title>
 <style>
 :root{--bg:#0d1117;--card:#161b22;--line:#223;--fg:#e6edf3;--dim:#8b949e;--blue:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
 *{box-sizing:border-box}
@@ -30,12 +30,12 @@ label.file input{display:none}
 </style>
 </head>
 <body>
-<header>ENG:Datrix · ابعت ملفك</header>
+<header>ENG:Datrix · افحص ملفك وابعث تفاصيله</header>
 <main>
   <div class="card">
-    <h1>ابعت ملف قراءة الـECU بتاعك</h1>
+    <h1>افحص ملفك وابعث تفاصيله</h1>
     <p>اختار الملف اللي طلعته من العربية. الصفحة بتقراه <b>جوه متصفحك</b> — الملف <b>مش بيترفع لأي سيرفر</b> ومش بيتحفظ عندنا.</p>
-    <p class="note"><b>مهم:</b> إحنا مش بنوعد بسرية مش قادرين عليها. قراية الـECU ممكن يكون جواها بيانات الوحدة. اللي بيتبعت في الطلب هو البصمة والعيلة وحالة البصمة بس — <b>من غير اسم الملف</b> — وإرسال الملف الخام اختياري وبشرط موافقة صاحب العربية.</p>
+    <p class="note"><b>مهم:</b> إحنا مش بنوعد بسرية مش قادرين عليها. قراية الـECU ممكن يكون جواها بيانات الوحدة. الطلب فيه البصمة والعيلة وحالة البصمة، والتفاصيل الاختيارية اللي إنت كتبتها — <b>من غير اسم الملف</b> — وإرسال الملف الخام اختياري وبشرط موافقة صاحب العربية.</p>
     <p class="note">بنحتاج ملف قراءة كامل (flash read) من نفس العربية. لو معاك ملف تعديل جاهز، ده مش المطلوب هنا.</p>
     <label class="file">اختار ملف الـECU<input type="file" id="sendFile" accept=".bin,.ori,.hex,.BIN,.ORI"></label>
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -123,21 +123,27 @@ function matchFamily(bytes){
 try{ if(typeof SEND_DEFS!=='undefined'&&SEND_DEFS.push) SEND_DEFS.push(['S110140011A','','EMS3132 (E2) — رينو/داسيا K7M']); }catch(e){}
 var qs=new URLSearchParams(location.search);
 function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+var sendRead=0;
 function run(file){
+  var readId=++sendRead;
+  document.getElementById('out').style.display='none';
+  document.getElementById('action').textContent='';
   var msg=document.getElementById('msg');
   msg.textContent='بقرا الملف على جهازك…';
   var r=new FileReader();
   r.onload=function(){
+    if(readId!==sendRead) return;
     try{
       var b=new Uint8Array(r.result);
       var md5=md5hex(b);
       var hit=matchFamily(b);
       var cks=cksState(b);
+      var partLabel=hit&&/^(?:MS4[123]|BMS46|MSS52|EDC16)$/i.test(hit[0])?'العلامة اللي اتقرأت':'رقم القطعة';
       var rows='';
       rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+'</b></div>';
       rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
       rows+='<div class="kv"><span>العائلة</span><b>'+(hit?esc(hit[2]):'<span class="dim">مش معروفة من البصمة</span>')+'</b></div>';
-      if(hit) rows+='<div class="kv"><span>رقم القطعة</span><b class="mono">'+esc(hit[0])+'</b></div>';
+      if(hit) rows+='<div class="kv"><span>'+partLabel+'</span><b class="mono">'+esc(hit[0])+'</b></div>';
       rows+='<div class="kv"><span>حالة البصمة</span><b>'+esc(cks)+'</b></div>';
       document.getElementById('rows').innerHTML=rows;
       var v='', act='';
@@ -150,7 +156,7 @@ function run(file){
                'الحجم: '+sizeTxt(b.length),
                'md5: '+md5,
                'العائلة: '+(hit?hit[2]:'مش معروفة من البصمة'),
-               'رقم القطعة: '+(hit?hit[0]:'—'),
+               partLabel+': '+(hit?hit[0]:'—'),
                'حالة البصمة: '+cks,
                'الماركة/الموديل/السنة: '+(car||'—'),
                'صاحب العربية موافق على إرسال القراءة لو احتجناها: '+((own&&own.checked)?'نعم':'لا'),
@@ -159,16 +165,12 @@ function run(file){
       }
       if(hit){
         v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>. الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
-        var subj='طلب مراجعة ECU — '+hit[2];
-        var body=reviewText('طلب مراجعة');
-        act='<a class="btn" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)+'">افتح مسودة طلب مراجعة</a> ';
+        act='<a class="btn" id="btnDraft" href="mailto:viewrsai1@gmail.com">افتح مسودة طلب مراجعة</a> ';
         act+='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/257361-%D8%A3%D8%B9%D8%AF-%D9%84%D9%83-%D9%85%D9%84%D9%81-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-ecu-%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%A7%D8%A1%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D8%A3%D8%B5%D9%84%D9%8A%D8%A9">اطلب من كفيل</a> ';
         act+='<button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
       } else {
         v='<span class="badge y">مش قادرين نأكد العائلة من المتصفح</span><p>ده مش معناه إن عربيتك مش مدعومة — معناه إن الفحص السريع في المتصفح مالقاش علامة عائلة معروفة. ابعت البصمة وهنقولك بالظبط. <b>ولو عائلتك مش عندنا تعريف، مش هناخد منك فلوس.</b></p>';
-        var subj2='استفسار عائلة ECU';
-        var body2=reviewText('استفسار عائلة');
-        act='<a class="btn sec" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj2)+'&body='+encodeURIComponent(body2)+'">افتح مسودة استفسار</a> <button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
+        act='<a class="btn sec" id="btnDraft" href="mailto:viewrsai1@gmail.com">افتح مسودة استفسار</a> <button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
       }
       /* الملف الخام اختياري وبعد اتفاق — مفيش تعليمات لتعديل الملف */
       v+='<p class="note" style="margin-top:8px">الملف الخام <b>اختياري</b> ومش بيتبعت من الصفحة دي. لو احتجناه هنكلمك الأول على طريقة النقل، وبس لو صاحب العربية موافق. ومتعدّلش أي حاجة في الملف عشان تشيل بيانات — لو مش مرتاح تبعت الملف، ابعت البصمة وبس.</p>';
@@ -176,6 +178,18 @@ function run(file){
       document.getElementById('action').innerHTML=act;
       document.getElementById('out').style.display='block';
       msg.textContent='الملف اتقرا على جهازك — مفيش حاجة اترفعت.';
+      var kind=hit?'طلب مراجعة':'استفسار عائلة';
+      var subject=hit?('طلب مراجعة ECU — '+hit[2]):'استفسار عائلة ECU';
+      var draft=document.getElementById('btnDraft');
+      function refreshDraft(){
+        draft.href='mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(reviewText(kind));
+      }
+      refreshDraft();
+      draft.addEventListener('click',refreshDraft);
+      document.getElementById('carBrand').oninput=refreshDraft;
+      document.getElementById('carModel').oninput=refreshDraft;
+      document.getElementById('carYear').oninput=refreshDraft;
+      document.getElementById('ownerOk').onchange=refreshDraft;
       var cp=document.getElementById('btnCopy');
       if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(reviewText(hit?'طلب مراجعة':'استفسار عائلة')); cp.textContent='اتنسخ'; }catch(e){} };
       window.__sendResult={size:b.length,md5:md5,part:hit?hit[0]:null,family:hit?hit[2]:null,cks:cks};
@@ -183,7 +197,7 @@ function run(file){
       msg.textContent='حصل خطأ وأنا بقرا الملف: '+(e&&e.message||e);
     }
   };
-  r.onerror=function(){ msg.textContent='مقدرتش أقرا الملف من الجهاز.'; };
+  r.onerror=function(){ if(readId!==sendRead) return; msg.textContent='مقدرتش أقرا الملف من الجهاز.'; };
   r.readAsArrayBuffer(file);
 }
 document.getElementById('sendFile').onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(f) run(f); };
