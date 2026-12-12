@@ -2075,6 +2075,16 @@ function dtxDescramble(buf){
   if(n%2) out[n-1]=buf[n-1];
   return out;
 }
+/* بيرجّع الـVIN لصورته الأصلية في نسخة الحفظ — نفس المكان بالظبط */
+function dtxRestoreVin(u8){
+  try{
+    for(var i=0;i<DTX_VIN.length;i++){
+      var v=DTX_VIN[i];
+      if(v.off+17<=u8.length){ for(var k=0;k<17;k++) u8[v.off+k]=v.bytes[k]; }
+    }
+  }catch(e){}
+  return u8;
+}
 function dtxMonoRuns(b,lo,hi,n){
   n=n||8; lo=lo||0x10000; hi=Math.min(hi||0x19800,b.length);
   var c=0;
@@ -2089,11 +2099,14 @@ function dtxMonoRuns(b,lo,hi,n){
    (WBA/WBX/WBS/WDD/WVW/VF1/4US/5UX/SAL/YV1/JHM...). الشرط: 17 حرف على الأقل محاطين بحدود
    0x00/0xFF، وفيهم حرفين ورقمين على الأقل — ده اللي بيمنع إن بيانات عادية تتشال بالغلط. */
 function dtxVinChar(c){ return (c>=48&&c<=57)||(c>=65&&c<=90&&c!==73&&c!==79&&c!==81); }
+/* الـVIN اللي اتشال من الملف: بيتحفظ في متغير جلسة في الذاكرة بس — مش على state (اللي بيتحوّل لمشروع)،
+   ولا بيتخزن، ولا بيتعرض، ولا بيتكتب في أي لوج. الغرض الوحيد: يترجع مكانه في الملف اللي بيتحفظ. */
+var DTX_VIN=[];
 /* قايمة WMI مش شرط للكشف — هي مسار تاني للحالة اللي الـVIN فيها جوّه بلوك نصّي أطول.
    المسار الأول (الأساسي): 17 حرف بالظبط محاطين بـ00/FF — ده اللي بيتشاف على ملفات حقيقية
    (KMHDN46D65U981368 في SIMK43 قبله 00 وبعده FF). اتجرّب على 90 ملف في المكتبة: صفر إيجابيات كاذبة. */
 var DTX_WMI=/^(WBA|WBB|WBC|WBS|WBX|WDB|WDC|WDD|WDF|WDK|WMW|4US|4UZ|5UX|5UM|5UJ|5YM|5YJ|WAU|WUA|WVG|WVW|WV1|WV2|1VW|3VW|VF1|VF3|VF6|VF7|VF9|VR1|VR3|UU1|UU3|UU5|UU6|TMB|TMA|TMP|JHM|JHL|JNB|KMH|KNA|KNB|KNC|KND|KMF|SAL|SAJ|SAD|YV1|YV2|YV4|ZFA|ZFF|ZAM|ZAR|1HG|2HG|3HG|1FA|2FA|3FA|1FT|2FT|3FT|1GC|2GC|3GC|1N4|3N1|JN1|JN8|1T1|2T1|4T1|5TB|JT2|JTD|JTE|JTH|JTM|JTN|JTJ|WP0|WP1|W0L|W0V|VSS|NM0|MA3|MBH|9BW|9BD|LSG|KL1|KL4|KL8|LDC|LVV|LGB|LSV|MHY|MNT|PMA|RC2|RKM|SCA|SCC|SCF|SD1|SUF|SUJ|SUR|SUU|TCC|TDM|TRA|TSE|TSM|TW1|U5Y|U6Y|UZ1|VL4|VMK|VN1|VR7|VS1|VS2|VS3|VSA|VSE|VSK|XLR|XW8|XWK|YAR|YS2|YS3|YT1|YT9|YY2)/;
-function dtxStripVin(b){
+function dtxStripVin(b,record){
   var hits=0,n=b.length,i=0;
   while(i<n){
     if(!dtxVinChar(b[i])){ i++; continue; }
@@ -2113,7 +2126,14 @@ function dtxStripVin(b){
         if(DTX_WMI.test(w)) hit=true;
       }
     }
-    if(hit){ for(var z=i;z<end;z++) b[z]=0; hits++; }
+    if(hit){
+      if(record){
+        var dup=false;
+        for(var q=0;q<DTX_VIN.length;q++) if(DTX_VIN[q].off===i) dup=true;
+        if(!dup){ var keep=[]; for(var z2=i;z2<end;z2++) keep.push(b[z2]); DTX_VIN.push({off:i,bytes:keep}); }
+      }
+      for(var z=i;z<end;z++) b[z]=0; hits++;
+    }
     i=j;
   }
   return hits;
@@ -2167,7 +2187,7 @@ function dtxUnscrambleIfNeeded(){
     if(r2>Math.max(50,5*r1)){
       state.bytes=dec; state.orig=Uint8Array.from(dec);
       state.descrambled=true;
-      var vins=dtxStripVin(state.bytes); try{ dtxStripVin(state.orig); }catch(e){}
+      var vins=dtxStripVin(state.bytes,true); try{ dtxStripVin(state.orig); }catch(e){}
       state.vinStripped=vins;
       dtxLockNote('<b>الملف كان مشفّر واتفك للعرض والتحليل</b>'+(vins?(' — وشيلنا '+vins+' VIN من النسخة الشغّالة'):'')+'. الحفظ مقفول: الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي.');
       /* الحفظ مقفول على الملف المفكوك: إعادة التشفير خطوة لازمة قبل أي كتابة على العربية */
@@ -2176,7 +2196,7 @@ function dtxUnscrambleIfNeeded(){
       });
       return {scrambled:true,raw:r1,dec:r2,vins:vins};
     }
-    var vins2=dtxStripVin(b); if(vins2){ try{ dtxStripVin(state.orig); }catch(e){} state.vinStripped=vins2; }
+    var vins2=dtxStripVin(b,true); if(vins2){ try{ dtxStripVin(state.orig); }catch(e){} state.vinStripped=vins2; }
     state.descrambled=false; dtxLockNote('');
     return {scrambled:false,raw:r1,dec:r2,vins:vins2};
   }catch(e){ return null; }
@@ -2184,7 +2204,7 @@ function dtxUnscrambleIfNeeded(){
 
 function loadBytes(name,buf){
   var tok=++_loadTok;
-  state.descrambled=false; state.vinStripped=0; dtxLockNote('');
+  state.descrambled=false; state.vinStripped=0; DTX_VIN=[]; dtxLockNote('');
   state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=name; state.dirty=false;
   _rf={bytes:null,id:null,plan:null,v:null};
   state.loading=true;
@@ -2359,7 +2379,16 @@ function updateSaveState(){
      الحفظ معناه «الملف ده يتحط على العربية»، والملف اللي بصمته مش متحققة مش هيمشي. */
   var noCkSave=!!(state.defImg&&(state.defImg.manual||state.defImg.noCksSave));
   var _e16=false; try{ _e16=EDC16.hasSig(state.bytes)&&!_lic; }catch(e9){}   /* EDC16: الحفظ يوصل لبوابة المحرك، وهي اللي بترفض لو البصمة مش متحقق منها */
-  var canSave=(_m43||_b46||_ms42ok)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
+  /* محرّك بصمة EMS3132 E2 بيدخل في حساب «فيه محرّك بصمة» — من غيره الشاشة بتقول «الحفظ مقفول» والزرار مفتوح */
+  var _ems=false;
+  try{
+    var _imE=state.defImg;
+    if(_imE&&String(_imE.key||'').indexOf('ems3132:')===0&&_imE.verified){
+      var _rE=EMS3132CKS.compute(dtxRestoreVin(Uint8Array.from(state.bytes)));
+      _ems=!!(_rE&&_rE.prog.ok&&_rE.boot.ok);
+    }
+  }catch(e0e){}
+  var canSave=(_m43||_b46||_ms42ok||_ems)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   /* التصدير بدون بصمة: مسار منفصل تمامًا عن الحفظ، ومحتاج السماح الصريح، ومالوش علاقة بزر الحفظ */
   var canExport=!!(state.bytes&&state.allowUnknown&&!canSave);
@@ -2378,7 +2407,7 @@ function updateSaveState(){
      و«للقراءة بس» بتتقال بس لما مفيش تعريف خالص — مش لما التعريف شغّال ومفيش محرّك بصمة. */
   var _ro=$('#saveReadOnly');
   var _mfOpen=!!(curMap&&curMap.dm&&curMap.dm.mf);
-  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16);
+  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16||_ems);
   var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
   /* سبب واحد بس لرسالة الحفظ: نفس المتغيرات اللي بتحدد canSave، فالشاشة بتقول اللي البناء بيعمله. */
   var _why='';
@@ -2390,8 +2419,8 @@ function updateSaveState(){
       _why='إطار يدوي على ملف مفيش له محرّك بصمة متحقق عندنا، فمفيش حفظ: مش هنطلع ملف اسمه «محفوظ» واحنا مش قادرين نتأكد من بصمته. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b> — وده مش حفظ.';
     }else if(known&&manual){
       _why='الباك اليدوي معلّق ('+_maps+' خريطة مسمّاة) — عائلته مش في محرّكات البصمة عندنا، فمفيش حفظ: الملف مش هيمشي على العربية. فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b> — وده مش حفظ.';
-    }else if(known){
-      _why='التعريف معلّق ('+_maps+' خريطة مسمّاة) — بس مفيش محرّك بصمة للعائلة دي عندنا، فالحفظ مقفول. الملف للمراجعة على البنش بس.';
+    }else if(known&&_ems){
+      _why='بصمة البرنامج أو البوت مش مطابقة في الملف ده — الحفظ مقفول لحد ما الأصل يبقى سليم.';
     }else{
       _why='الملف ده مش متعرّف عليه بقيم مسمّاة، ومفيش محرّك بصمة متحقق عليه — للقراءة بس. لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b>.';
     }
@@ -2549,7 +2578,7 @@ $('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
 try{
 $('#btnExport').onclick=function(){
   if(!state.bytes) return;
-  var work=Uint8Array.from(state.bytes);
+  var work=dtxRestoreVin(Uint8Array.from(state.bytes));
   var lines=['تصدير بدون تصحيح بصمة — ده مش حفظ.'];
   try{ var _ecp=calPartial(); if(_ecp&&_ecp.partial) lines.push('الملف المفتوح صورة جزئية — '+_ecp.why+'. اللي بيتصدّر معايرة، مش فلاش كامل.'); }catch(e0ec){}
   lines.push('البصمة: مش متحققة ومش متصححة. الملف مش هيمشي على العربية زي ما هو.');
@@ -2588,7 +2617,7 @@ $('#btnRevert').onclick=function(){
 /* ---------- save ---------- */
 $('#btnSave').onclick=function(){
   if(!state.bytes) return;
-  var work=Uint8Array.from(state.bytes);
+  var work=dtxRestoreVin(Uint8Array.from(state.bytes));
   var res;
   var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
   /* تعريف بيقول إن العائلة دي مالهاش تطبيق شيكسام (Mazda MZR): محرك MS43 ما يقربش الملف ده
@@ -5042,7 +5071,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.72-dev';
+var APP_VERSION='3.19.73-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -8564,7 +8593,7 @@ var MEDC17=(function(){
 /* ---- ربط MEDC17: تحديث البطاقة + مسار الحفظ ---- */
 function medcSave(){
   if(dtxWriteBlocked()) return dtxBlockNote();
-  var work=Uint8Array.from(state.bytes);
+  var work=dtxRestoreVin(Uint8Array.from(state.bytes));
   var res=MEDC17.fix(work);
   var lines=[], bad=0;
   if(res.noTermMode){
@@ -9319,7 +9348,7 @@ function renderMedc(){
 }
 function medcSave(){
   if(dtxWriteBlocked()) return dtxBlockNote();
-  var work=Uint8Array.from(state.bytes);
+  var work=dtxRestoreVin(Uint8Array.from(state.bytes));
   var res=MEDC17.fix(work);
   var lines=[], bad=0;
   lines.push('بصمات MEDC17 — تصحيح: '+res.done.length+' · فشل: '+res.failed.length);
@@ -9950,7 +9979,7 @@ function renderMs43(){
   card.innerHTML=h;
   var fx=$('#btnMs43Fix');
   if(fx) fx.onclick=function(){
-    var work=Uint8Array.from(state.bytes);
+    var work=dtxRestoreVin(Uint8Array.from(state.bytes));
     var out=null; try{ out=MS43.fix(work); }catch(e){ out=null; }
     if(!out){ ms43MsgOverride='<span class="bad">التصحيح مكتملش — مفيش ملف هينزل.</span>'; renderMs43(); return; }
     state.bytes=(out.length===state.bytes.length)?out:Uint8Array.from(out);
@@ -10088,7 +10117,7 @@ function jobReportData(){
     size:(state.orig?state.orig.length:0), log:jobRows(),
     base:'', out:'', ok:false, detail:'', work:null};
   if(!state.bytes) return d;
-  var work=Uint8Array.from(state.bytes), m43=null;
+  var work=dtxRestoreVin(Uint8Array.from(state.bytes)), m43=null;
   try{ m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e){ m43=null; }
   if(m43){ try{ var o=MS43.fix(work); if(o&&o.length===work.length) work=Uint8Array.from(o); }catch(e1){} }
   else { try{ ECU.fix(work); }catch(e2){} }
@@ -10591,7 +10620,8 @@ var EMS3132CKS=(function(){
 })();
 /* حفظ EMS3132 E2: بيعيد حساب ختم المعايرة وبيتأكد إن التلات مناطق مطابقة قبل ما ينزّل أي ملف */
 function ems3132Save(){
-  var b=state.bytes;
+  /* الصورة اللي بتتحفظ: الـVIN رجع مكانه الأول، والبصمة بتتحسب على الصورة النهائية دي */
+  var b=dtxRestoreVin(Uint8Array.from(state.bytes));
   var r=EMS3132CKS.compute(b);
   var msg=document.getElementById('saveMsg');
   if(!r){ if(msg) msg.innerHTML='<span class="bad">مقاس الملف مش 256 كيلو — البصمة متعرفة على صورة E2 الكاملة بس.</span>'; return; }
@@ -10609,9 +10639,21 @@ function ems3132Save(){
   var out=base+'_tuned.bin';
   download(out,new Blob([fx.bytes],{type:'application/octet-stream'}));
   var H=function(v){ return '0x'+('0000'+v.toString(16).toUpperCase()).slice(-4); };
-  if(msg) msg.innerHTML='<span class="ok">نزل الملف: '+esc(out)+'</span> — ختم المعايرة اتصلح من '+H(fx.before)+' لـ'+H(fx.after)+
+  if(msg) msg.innerHTML='<span class="ok">نزل الملف: '+esc(out)+'</span>'+(DTX_VIN.length?' — بيانات الوحدة الأصلية (زي الـVIN) رجعت زي ما كانت في الملف الأصلي.':'')+
+    ' — ختم المعايرة اتصلح من '+H(fx.before)+' لـ'+H(fx.after)+
     '، والبرنامج ('+H(r2.prog.stamp)+') والبوت ('+H(r2.boot.stamp)+') زي ما هما. التلات مناطق مطابقة — ده الملف اللي بيتفلش. احتفظ بنسخة من الأصل قبل الكتابة.';
   try{ state.lastEmsSave={cal:fx.after,prog:r2.prog.stamp,boot:r2.boot.stamp,at:Date.now()}; }catch(e){}
+  /* الختم الجديد بيتكتب في الصورة الشغّالة كمان (بتتبع تراجع)، فالكارت بيفضل يقول «التلات مناطق مطابقة»
+     بعد التنزيل — قبل كده كان بيفضل عارض الختم القديم. الـVIN مش بيرجع هنا: الصورة الشغّالة تفضل من غيره. */
+  try{
+    if(state.bytes[0xFFE0]!==(fx.after&0xFF)||state.bytes[0xFFE1]!==((fx.after>>8)&0xFF)){
+      pushOp('ختم المعايرة',[{off:0xFFE0,old:state.bytes[0xFFE0],new:fx.after&0xFF},
+                             {off:0xFFE1,old:state.bytes[0xFFE1],new:(fx.after>>8)&0xFF}]);
+      state.bytes[0xFFE0]=fx.after&0xFF; state.bytes[0xFFE1]=(fx.after>>8)&0xFF;
+    }
+  }catch(e){}
+  try{ updateSaveState(); }catch(e){}
+  try{ renderEmsCks(); }catch(e){}
 }
 function renderEmsCks(){
   var el=document.getElementById('emsCksCard'); if(!el) return;
@@ -10619,7 +10661,8 @@ function renderEmsCks(){
     var im=state.defImg, b=state.bytes;
     var isEms=!!(im&&String(im.key||'').indexOf('ems3132:')===0);
     if(!isEms||!b||b.length!==0x40000){ el.style.display='none'; return; }
-    var r=EMS3132CKS.compute(b);
+    /* البصمة بتتحسب على الصورة اللي هتتحفظ (بالـVIN في مكانه) — نفس اللي بيتكتب في الملف */
+    var r=EMS3132CKS.compute(dtxRestoreVin(Uint8Array.from(b)));
     el.style.display='';
     var body=document.getElementById('emsCksBody'); if(!body) return;
     if(!r){ body.innerHTML='مقاس الملف مش 256 كيلو — البصمة دي متعرفة على صورة E2 الكاملة بس.'; return; }
@@ -10737,7 +10780,7 @@ function dtxAxNote(){
         try{
           var _im=state.defImg;
           if(_im&&String(_im.key||'').indexOf('ems3132:')===0&&_im.verified&&!dtxWriteBlocked()){
-            var _r=EMS3132CKS.compute(state.bytes);
+            var _r=EMS3132CKS.compute(dtxRestoreVin(Uint8Array.from(state.bytes)));
             var _okE=!!(_r&&_r.prog.ok&&_r.boot.ok);
             ['btnSave','btnSaveHome','btnTuneSave'].forEach(function(id){
               var e=document.getElementById(id);
