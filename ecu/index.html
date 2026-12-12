@@ -196,6 +196,7 @@ body.clientmode #clientBar{display:flex!important}
   <div id="ecubar">مفيش ملف مفتوح</div>
   <button class="btn" id="btnLang" style="margin-inline-start:auto;padding:6px 12px">EN</button>
 </header>
+<div id="dtxAxBar" style="display:none;padding:8px 16px;background:rgba(88,166,255,.10);border-bottom:1px solid #1f6feb;color:#9cc7ff;font-size:13px;line-height:1.6"></div>
 <div id="dtxLockBar" style="display:none;padding:9px 16px;background:rgba(210,153,34,.12);border-bottom:1px solid #d29922;color:#f0c674;font-size:13.5px;line-height:1.6"></div>
 
 <nav>
@@ -4183,6 +4184,7 @@ setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
 /* التعريف المرخّص بيتعلّق بعد فتح الملف (تحميل باك)، فكل واجهة بتعرض الهوية لازم تتحدث معاه —
    وإلا كارت العربية يفضل يقول «لسه مش متعرّف» والهيدر يقول Siemens MS43. */
 function refreshIdentitySurfaces(){
+  try{ dtxAxNote(); }catch(e){}
   try{ updateH1Sub(); }catch(e){}
   try{ renderHome(); }catch(e){}
   try{ if(typeof renderJob==='function') renderJob(); }catch(e){}
@@ -5035,7 +5037,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.68-dev';
+var APP_VERSION='3.19.69-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5594,7 +5596,10 @@ function renderTuneList(){
      الاسم من defSourceName — نفس اللي الكارت بيقوله، مش كلام متوازي. */
   var srcTag='';
   if(state.defImg){
-    if(state.defImg.lic && !state.defImg.ms4x) srcTag=defSourceName(state.defImg)+' — القيم محسوبة من معادلة التعريف';
+    /* الأولوية للحقيقة الأقوى: التعريف المتحقق. قبل كده كان فرع builtin بيسبق verified،
+       فالسطر يقول «غير متحقق» تحت عنوان بيقول «تعريف متحقق» — كلمتين متضادتين على نفس الشاشة. */
+    if(state.defImg.verified) srcTag=defSourceName(state.defImg)+' — تعريف متحقق'+(state.defImg.verified_note?(' · '+state.defImg.verified_note):'');
+    else if(state.defImg.lic && !state.defImg.ms4x) srcTag=defSourceName(state.defImg)+' — القيم محسوبة من معادلة التعريف';
     else if(state.defImg&&state.defImg.builtin) srcTag=defSourceName(state.defImg)+' — غير متحقق لحد ما يتطبق على قراية حقيقية';
     else if(xdImp) srcTag=defSourceName(state.defImg)+' — القيم خام';
     else if(state.defImg.bundled) srcTag=defSourceName(state.defImg)+' — بلا أسماء · القيم خلايا خام زي ما هي في الملف';
@@ -5603,7 +5608,16 @@ function renderTuneList(){
   TUNE.rows=rows; TUNE.srcTag=srcTag; TUNE.ro=ro; TUNE.start=0; TUNE.measured=0;
   try{ var _w=$('#tuneListWrap'); if(_w) _w.scrollTop=0; }catch(e){}
   tunePaint();
-  $('#tuneCount').textContent=rows.length+' قيمة';
+  /* السطر بيعرض عدد القيم + على أي قراية اتحقق التعريف (لو متحقق) — الكلام عن التحقق مكانه هنا،
+     مرة واحدة، بدل ما يتكرر تحت كل صف أو يتناقض معاه. */
+  var _vn='';
+  try{
+    if(state.defImg&&state.defImg.verified&&state.defImg.verified_note){
+      var _n=String(state.defImg.verified_note);
+      _vn=' · '+(/^اتحقق/.test(_n)?_n:('متحقق على: '+_n));
+    }
+  }catch(e){}
+  $('#tuneCount').textContent=rows.length+' قيمة'+_vn;
 }
 
 function changedCells(){
@@ -9485,7 +9499,7 @@ function ems3132Apply(){
                  m.scale, offAdj, u, m.dp, 'EMS3132', 0,
                  xs.a, xs.b, xs.f, ys.a, ys.b, ys.f]);
     });
-    state.defImg={key:D.key,part:D.part,sw:'S110140011A',label:D.label_ar,verified:!!D.verified,xdf:true,builtin:true,
+    state.defImg={key:D.key,part:D.part,sw:'S110140011A',label:D.label_ar,verified:!!D.verified,verified_note:D.verified_note||'',xdf:true,builtin:true,
       src:'تعريف EMS3132 مكتوب عندنا — وقائع من github.com/mihaits/ems3132-logan-re (عناوين/أبعاد/وحدات بس)',
       maps:maps};
     state.defHow=D.verified?'تعريف EMS3132 (E2) — متحقق على قراية حقيقية':'تعريف EMS3132 (E2) — غير متحقق';
@@ -9956,6 +9970,7 @@ var MS43BUNDLED={"src": "emdzej/ms43-wiki · data/code_refs.json", "commit": "aa
 try{ window.__dtx.MS43BUNDLED=MS43BUNDLED; }catch(e){}
 try{ window.__dtx.defNotes=function(){ return (state.defNotes||[]).slice(0); }; }catch(e){}
 try{ window.__dtx.refreshCounts=function(){ try{ renderDefCountLine(); }catch(e){} }; }catch(e){}
+try{ window.__dtxAx={score:dtxAxScore,note:dtxAxNote,axes:dtxAxAxes,refresh:function(){try{updateSaveState();}catch(e){}},level:function(){var a=dtxAxScore();return a?a.level:null;}}; }catch(e){}
 try{ window.__dtx.stripVin=dtxStripVin; window.__dtx.writeBlocked=dtxWriteBlocked; window.__dtx.blockNote=dtxBlockNote; window.__dtx.lockNote=dtxLockNote; window.__dtx.download=download; }catch(e){}
 function ms43BundledFor(){
   try{
@@ -10524,6 +10539,74 @@ function certWire(){
 }
 certWire();
 
+/* ===== مطابقة محاور التعريف بالملف: مقياس نسبي قبل أي تعديل =====
+   الفكرة: محاور التعريف (X/Y) عندها عنوان وطول. بنقراها من الملف اللي مفتوح:
+   محور رتيب ومتزايد = المحور ده موجود في المكان ده فعلاً. النسبة = المحاور السليمة ÷ المحاور اللي فيها بيانات.
+   القياس على ملفات حقيقية (تعريف ME7.1 لـ8D0907551A-0003 و96 محور):
+     الملف المطابق 96/96 = 1.00 · نفس العائلة بنسخة تانية (RS4 8D0907551K) 6/96 = 0.06 · عائلة تانية (MS43) 0.01 · EMS3132 0.03.
+   يعني الحدود 0.25 (عائلة محددة) و0.05 (قريب) اتفصلت على بيانات حقيقية مش على تقدير. */
+function dtxAxAxes(im){
+  var out=[], seen={}, ms=(im&&im.maps)||[];
+  for(var i=0;i<ms.length;i++){
+    var m=ms[i]; if(!m||m.length<18) continue;
+    var pairs=[[m[13],m[4],m[14]],[m[16],m[3],m[17]]];
+    for(var k=0;k<2;k++){
+      var str=String(pairs[k][0]||''); if(str.indexOf('0x')!==0) continue;
+      var sp=str.split('|'), addr=parseInt(sp[0],16), w=parseInt(sp[1]||'1',10), le=(sp[2]!=='0');
+      var cnt=parseInt(pairs[k][1],10), bits=parseInt(pairs[k][2]||String(w*8),10);
+      if(!(addr>=0)||!(cnt>0)||!(w===1||w===2)) continue;
+      var key=addr+'/'+cnt+'/'+w+'/'+(le?1:0);
+      if(seen[key]) continue; seen[key]=1;
+      out.push({a:addr,n:cnt,w:w,le:le,bits:bits});
+    }
+  }
+  return out;
+}
+function dtxAxScore(){
+  try{
+    var im=state.defImg, b=state.bytes;
+    if(!im||!b) return null;
+    var ax=dtxAxAxes(im); if(ax.length<8) return {n:ax.length,ok:0,blank:0,score:null,level:'na'};
+    var ok=0,blank=0,n=0;
+    for(var i=0;i<ax.length;i++){
+      var a=ax[i], w=a.w, end=a.a+a.n*w;
+      /* محور بره حدود الملف = التعريف ده مش بتاع الملف ده — بيتحسب فاشل مش بيتجاهل */
+      if(end>b.length){ n++; continue; }
+      var vals=[], allz=true, allf=true;
+      for(var j=0;j<a.n;j++){
+        var o=a.a+j*w, v;
+        if(w===2) v=a.le?(b[o]|(b[o+1]<<8)):((b[o]<<8)|b[o+1]); else v=b[o];
+        vals.push(v);
+        if(v!==0) allz=false;
+        if(v!==(w===2?0xFFFF:0xFF)) allf=false;
+      }
+      /* منطقة أصفار أو FF = بيانات مش مكتوبة، مش دليل على ملف غلط — مش بتتحسب */
+      if(allz||allf){ blank++; continue; }
+      n++;
+      /* المحور ممكن يكون تزايدي أو تنازلي (محور حمل عالي→واطي شائع) — الاتنين سليمين */
+      var up=true, dn=true;
+      for(var k2=1;k2<vals.length;k2++){ if(vals[k2]<vals[k2-1]) up=false; if(vals[k2]>vals[k2-1]) dn=false; if(!up&&!dn) break; }
+      if((up&&vals[vals.length-1]>vals[0])||(dn&&vals[vals.length-1]<vals[0])) ok++;
+    }
+    if(n<8) return {n:n,ok:ok,blank:blank,score:null,level:'na'};
+    var sc=ok/n;
+    return {n:n,ok:ok,blank:blank,score:sc,level:(sc>=0.25?'fam':(sc>=0.05?'near':'far'))};
+  }catch(e){ return null; }
+}
+function dtxAxNote(){
+  var el=document.getElementById('dtxAxBar'); if(!el) return;
+  var A=dtxAxScore();
+  if(!A||A.level==='na'){ el.style.display='none'; el.innerHTML=''; return; }
+  var pct=Math.round(A.score*100), head='';
+  if(A.level==='fam'){ el.style.background='rgba(63,185,80,.10)'; el.style.borderBottomColor='#2ea043'; el.style.color='#7ee787';
+    head='<b>محاور التعريف مطابقة '+pct+'%</b> ('+A.ok+'/'+A.n+') — عائلة محددة، الملف ده هو الملف اللي التعريف اتعمل عليه.'; }
+  else if(A.level==='near'){ el.style.background='rgba(210,153,34,.10)'; el.style.borderBottomColor='#d29922'; el.style.color='#f0c674';
+    head='<b>محاور التعريف مطابقة '+pct+'%</b> بس ('+A.ok+'/'+A.n+') — قريب: نفس العائلة بنسخة سوفتوير تانية على الأغلب. راجع القيم قبل أي تعديل، والتعديل مسموح.'; }
+  else { el.style.background='rgba(248,81,73,.10)'; el.style.borderBottomColor='#f85149'; el.style.color='#ff9b9b';
+    head='<b>محاور التعريف مطابقة '+pct+'%</b> ('+A.ok+'/'+A.n+') — الملف ده مش نسخة من الملف اللي التعريف اتعمل عليه. الحفظ مقفول إلا لو فعّلت «اسمح بتعديل وحفظ ملف مش متعرف عليه».'; }
+  if(A.blank) head+=' <span style="opacity:.8">('+A.blank+' محور منطقته فاضية ومش محسوب)</span>';
+  el.style.display=''; el.innerHTML=head;
+}
 /* الملف المفكوك: أي إعادة حساب لحالة الحفظ ممنوع ترجّع الأزرار شغالة —
    القفل بيتطبّق بعد كل updateSaveState، مش مرة واحدة وقت الفك. */
 (function(){
@@ -10538,6 +10621,15 @@ certWire();
             if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
           });
         }
+        /* محاور التعريف مش من طبقة الملف خالص: الحفظ بيتقفل لما التعريف يبان إنه لملف تاني */
+        var _A=dtxAxScore();
+        if(_A&&_A.level==='far'&&!state.allowUnknown){
+          ['btnSave','btnSaveHome','btnExport','btnSaveTop','btnTuneSave','btnJobSave','btnProjSave'].forEach(function(id){
+            var el=document.getElementById(id);
+            if(el){ el.disabled=true; el.title='محاور التعريف مش مطابقة للملف ده ('+Math.round(_A.score*100)+'%)'; }
+          });
+        }
+        try{ dtxAxNote(); }catch(e){}
       }catch(e){}
       return r;
     };
