@@ -4264,6 +4264,12 @@ function allDefs(){
   return out;
 }
 function renderSup(){
+  /* العيلة اتحددت = قايمة «ملفات مدعومة» لعائلات تانية بتبقى لبس مباشر على ملف المستخدم.
+     بنشيل الكارت بالكامل، مش القايمة اللي تحته. */
+  var _fk=''; try{ _fk=dtxFamKnown(); }catch(e){ _fk=''; }
+  var _card=document.getElementById('supCard');
+  if(_card) _card.style.display=_fk?'none':'';
+  if(_fk) return;
   var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>مقاس</th><th>الحالة</th></tr>';
   allDefs().forEach(function(im){
     h+='<tr><td class="mono">'+esc(defName(im)+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+((im.maps&&im.maps.length)||im.mapCount||0)+'</td>'+
@@ -4561,6 +4567,7 @@ function refreshIdentitySurfaces(){
   try{ dtxAxNote(); }catch(e){}
   try{ renderEmsCks(); }catch(e){}
   try{ if(typeof renderSimkCks==='function') renderSimkCks(); }catch(e){}
+  try{ if(typeof renderSup==='function') renderSup(); }catch(e){}
   try{ updateH1Sub(); }catch(e){}
   try{ renderHome(); }catch(e){}
   try{ if(typeof renderJob==='function') renderJob(); }catch(e){}
@@ -5425,7 +5432,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.6-dev';
+var APP_VERSION='3.21.7-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
