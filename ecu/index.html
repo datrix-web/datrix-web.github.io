@@ -608,7 +608,7 @@ body.clientmode #clientBar{display:flex!important}
       <div id="tuneMsg" class="note" style="display:none;margin-top:6px"></div>
       <div class="card" id="mfCard" style="margin-top:10px;display:none">
         <h2>إطار يدوي — انت اللي بتحدد الحدود، والأداة بتتأكد من المحاور</h2>
-        <p class="note" style="margin-top:0" id="mfWhy">مفيش تعريف للصورة دي، فالأداة مش هتخمّن حدود جدول. حدّد انت البلوك، وهي بتقرا المحورين اللي قبله وتتحقق إنهم متزايدين، وتوريك القيم والعدد اللي قرأته. لو التحقق نجح بس، يفتح التعديل.</p>
+        <p class="note" style="margin-top:0" id="mfWhy">مفيش خرائط معروفة للصورة دي، فالأداة مش هتخمّن حدود جدول. حدّد انت البلوك، وهي بتقرا المحورين اللي قبله وتتحقق إنهم متزايدين، وتوريك القيم والعدد اللي قرأته. لو التحقق نجح بس، يفتح التعديل.</p>
         <div class="row">
           <span class="dim">عنوان البيانات:</span><input class="num" id="mfAddr" value="0x0" style="width:110px">
           <span class="dim">صفوف:</span><input class="num" id="mfRows" value="16" style="width:64px">
@@ -2530,10 +2530,28 @@ function renderFile(){
   try{ var _mc=$('#mapEditCard'); if(_mc) _mc.style.display='none'; }catch(e3){}
   /* «مستني تعريف» حالة حقيقية من أول لحظة الفتح: أي سطح بيسأل عن التعريف قبل ما القرار
      يوصل لازم يعرف إن القرار لسه جاي — مش يستنتج «مفيش تعريف». */
+  /* حالة التعريف: pending من أول لحظة، وبتتحول done لما قرار المطابقة يخلص فعلاً —
+     مش بمؤقت أعمى. قبل كده كان المؤقت بيقفل الحالة بعد 2.5 ثانية سواء الباندل وصل ولا لأ،
+     فمرة يلاقي التعريف ومرة لأ (سباق توقيت) — نفس الملف يفتح مرة بخرائط ومرة من غيرها. */
   state.defPending=true;
-  (function(){ var tok=state.bytes; setTimeout(function(){
-    if(state.defPending && state.bytes===tok){ state.defPending=false; try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){} }
-  }, 2500); })();
+  /* الحالة بتتقفل على قرار حقيقي بس (تعريف اتعلّق، أو المكتبة اتقرت ومفيش مرشح، أو المكتبة
+     فشلت بعد كل المحاولات). المؤقت مش بيقول «مفيش خرائط» لوحده — كان بيعمل كده بعد 2.5 ثانية
+     فمرة يلحق الباندل ومرة لأ، ونفس الملف يفتح مرة بخرائط ومرة من غيرها. */
+  (function(){
+    var tok=state.bytes, tries=0;
+    var tick=function(){
+      if(!state.defPending || state.bytes!==tok) return;
+      tries++;
+      try{ if(typeof dtxTrySimkDef==='function') dtxTrySimkDef(); }catch(e){}
+      try{ if(typeof ms4xTryAttach==='function') ms4xTryAttach(); }catch(e){}
+      if(!state.defPending || state.bytes!==tok) return;
+      if(tries<10){ setTimeout(tick, 700); return; }
+      /* آخر المحاولات خلصت: نقول الحقيقة — مكتبة التعريفات ما وصلتش، مش «مفيش خرائط». */
+      state.defPending=false; state.defLibUnreachable=true;
+      try{ renderDefs(); }catch(e){} try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){}
+    };
+    setTimeout(tick, 700);
+  })();
   _step(function(){ try{ defRestore(); }catch(e){} });          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
   if(state.loading){
     /* فتح ملف: الأسطح التقيلة في وقت فراغ، مش في وش الفتح */
@@ -4220,8 +4238,23 @@ function verifyHtml(){
     '<div style="'+(v.codeDiff?'color:#a33':'opacity:.75')+'">'+esc(v.code)+'</div>'+
     '<div style="'+(v.calDiff?'color:#c62828;font-weight:700':'opacity:.75')+'">'+esc(v.cal)+'</div></div>';
 }
+/* قرار التعريف اتقفل: تعريف اتربط فعلاً — الحالة تتحول done والواجهات ترسم مرة واحدة. */
+function dtxDefSettled(){
+  try{
+    if(!state.defPending) return;
+    state.defPending=false;
+    try{ renderDefs(); }catch(e){}
+    try{ refreshIdentitySurfaces(); }catch(e){}
+    try{ updateSaveState(); }catch(e){}
+    try{ renderMedc(); }catch(e){}
+    try{ tuneState(); }catch(e){}
+  }catch(e){}
+}
 function matchDefs(){
   /* تعريف مستورد (XDF أو A2L) أو مدمج بيفضل مربوط — المطابقة بالبصمة للحالة اللي مفيش فيها تعريف */
+  /* تعريف مربوط بالملف المفتوح دلوقتي مابيتشالش بإعادة رسم. قبل كده كان الشرط بيسمح لتعريف
+     مرخّص (زي MS42 من الباندل) إنه يتمسح لو matchDefs اتنادت تاني بعد ما اتربط — فمرة يظهر ومرة يختفي. */
+  if(state.defImg && state.defStamp===state.bytes) return;
   if(state.defImg && (state.defImg.xdf || state.defImg.a2l || state.defImg.bundled || state.defImg.manual)) return;
   state.defImg=null; state.defStamp=null; state.defHow='';
   if(!state.bytes) return;
@@ -4547,6 +4580,7 @@ function mgOpenPack(){
   var im={}; for(var k in p) im[k]=p[k];
   im.manual=true; im.verified=false;
   state.defStamp=state.bytes; state.defImg=im;
+  try{ if(typeof dtxDefSettled==='function') dtxDefSettled(); }catch(e){}
   state.defHow='باك اختاره المستخدم برقم السوفتوير — مش مطابقة تلقائية';
   /* حالة الحفظ لازم تتحسب من جديد بعد ما الباك يتعلّق — قبل كده كانت بتفضل محسوبة قبل الفتح */
   try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
@@ -4556,7 +4590,11 @@ function mgOpenPack(){
 }
 try{ if($('#mgPackBtn')) $('#mgPackBtn').onclick=mgOpenPack; }catch(e){}
 try{ if($('#mgPackSel')) $('#mgPackSel').onchange=mgUnitLine; }catch(e){}
-try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e.detail);}catch(x){} try{ if(window.__dtxSup) window.__dtxSup(); else renderSup(); }catch(x){}}); }catch(e){}
+try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e.detail);}catch(x){} try{ if(window.__dtxSup) window.__dtxSup(); else renderSup(); }catch(x){}
+  /* الباندل وصل والملف مفتوح من غير تعريف: قرار التعريف بيتحسب تاني للملف الحالي — من غير كده
+     الملف اللي اتفتح قبل وصول الباندل بيفضل «مفيش خرائط» نهائي. */
+  try{ if(state.bytes && !defAttached()) ms4xTryAttach(); }catch(x){}
+}); }catch(e){}
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},1200);
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},4000);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},1500);
@@ -4610,6 +4648,7 @@ function ms4xTryAttach(){
     }
     if(hit && (!state.defImg || state.defImg.bundled || !state.defImg.xdf || state.defImg.ms4x)){
       state.defStamp=state.bytes; state.defImg=hit;
+      try{ if(typeof dtxDefSettled==='function') dtxDefSettled(); }catch(e){}
       try{ refreshIdentitySurfaces(); }catch(e){}
       state.defHow=(hit.ms4x
         ? 'رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)'
@@ -4632,7 +4671,7 @@ function ms4xTryAttach(){
   }
   /* الباندل اتقرا ومفيش مرشح: القرار خلص — «مفيش تعريف» حالة نهائية تتقال فورًا،
      مش تفضل معلّقة لحد مهلة الأمان. */
-  if(MS4XDEF.state==='ready'){ state.defPending=false; try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){} }
+  if(MS4XDEF.state==='ready'){ state.defPending=false; try{ renderDefs(); }catch(e){} try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){} }
 }
 /* تعريف مربوط بملف تاني = مش موجود. الحفظ بالمرجع مش بالترتيب الزمني:
    لو الملف اتغيّر، التعريف القديم بيتشاف غلط حتى لو لسه في الذاكرة. */
@@ -5023,11 +5062,9 @@ function defPaint(){
     if($('#shapeWrap')) $('#shapeWrap').style.display='';
     /* لما العيلة معروفة، قايمة تعريفات عائلات تانية بتبقى لبس صريح: المستخدم يفتكرها لملفه.
        فبنقول الحقيقة بس، وبنطلب منه تعريف ملفه هو. القايمة بترجع لما العيلة مش معروفة. */
-    $('#defNoDefTxt').innerHTML=(_fk2
-      ? ('العائلة اتحددت: <b>'+esc(_fk2)+'</b> — مفيش خرائط ليها. لو عندك تعريف XDF للملف ده ارفعه من «افتح تعريف»، وهو بيتحقق قبل ما يفتح أي خريطة.')
-      : ('مفيش خرائط مفتوحة موثوقة للصورة دي، ومش هخمّن عناوين. '+
-         'التعريفات المتاحة: '+DEFS.map(function(x){return '<b class="mono">'+x.part+'</b> '+x.label}).join(' · ')+
-         '.<br>افتح ملف من دول، أو استخدم العنوان اليدوي أو البحث عن قيمة تحت.'));
+    /* مفيش قايمة تعريفات عائلات تانية هنا في أي حالة: المستخدم بيفتكرها لملفه. سطرين بس. */
+    $('#defNoDefTxt').innerHTML=((_fk2?('العائلة اتحددت: <b>'+esc(_fk2)+'</b> — '):'')+
+      'مفيش خرائط للصورة دي — ارفع تعريف XDF لو عندك، أو ابعت القراية كاملة بالمقاس المعروف.');
     return;
   }
   var im=defAttached();
@@ -5437,7 +5474,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.10-dev';
+var APP_VERSION='3.21.12-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
