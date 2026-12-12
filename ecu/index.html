@@ -2126,9 +2126,6 @@ function dtxAttachSimkDef(){
     if(sk.cal==='ca662001'){ _x=DTX_SIMK_XDF; _n=DTX_SIMK_DEF_NAME;
       _src='تعريف مشتق من OpenGK (Apache-2.0) — مش من المصنّع';
       _how='تعريف مشتق: مطابقة بايت مع صورة ca662001 المرجعية'; }
-    else if(sk.cal==='ca663045'){ _x=DTX_SIMK_663045_XDF; _n=DTX_SIMK_663045_NAME;
-      _src='تعريف OpenGK (Apache-2.0) لكاليبريشن ca663045 — مش من المصنّع';
-      _how='تعريف OpenGK لكاليبريشن ca663045: ملفنا مطابق بايت-بايت لصورة المستودع بعد شيل الـVIN'; }
     else if(sk.cal==='ca663056'){
       if(state.bytes.length!==524288||!state.orig||DTX_SIMK_663056_REFS.indexOf(sha256hex(state.orig))<0) return null;
       _x=DTX_SIMK_663056_XDF; _n='Siemens SIMK43 ca663056 — OpenGK (Apache-2.0)';
@@ -2343,8 +2340,14 @@ function dtxLockNote(html){
   if(!html){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display=''; el.innerHTML=html;
 }
+function dtxCalNeedsReview(){
+  var sk=dtxSimkIdentity(state.orig||state.bytes);
+  return !!(sk&&sk.cal==='ca663045');
+}
+function dtxReviewMessage(){ return 'ca663045 للقراءة بس: توافق عناوين الخرائط مع نسخة السوفتوير دي لسه مش متحقق. الحفظ والتصدير مقفولين.'; }
 function dtxWriteBlocked(){
   try{
+    if(dtxCalNeedsReview()) return true;
     if(!state.descrambled) return false;
     /* الملف المفكوك بيتفتح للكتابة لما محرك بصمة SIMK43 يتحقق من الصورة المفكوكة كلها،
        والتنزيل بيرجع يشفّرها بنفس الوصلات. غير كده يفضل مقفول زي ما هو. */
@@ -2352,6 +2355,7 @@ function dtxWriteBlocked(){
   }catch(e){ return true; }
 }
 function dtxBlockNote(){
+  if(dtxCalNeedsReview()){ dtxLockNote(dtxReviewMessage()); cardNote(dtxReviewMessage()); return null; }
   try{ dtxLockNote('<b>الحفظ مقفول على الملف ده.</b> كان مشفّر واتفك للعرض والتحليل — الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي. مش هينزل أي ملف من بايتات الصورة.'); }catch(e){}
   try{ cardNote('الحفظ مقفول على الملف المفكوك — الكتابة على العربية محتاجة إعادة تشفير ومراجعة.'); }catch(e){}
   return null;
@@ -2620,7 +2624,8 @@ function updateSaveState(){
   var canSave=(_m43||_b46||_ms42ok||_ems||_simk||_me7)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   /* التصدير بدون بصمة: مسار منفصل تمامًا عن الحفظ، ومحتاج السماح الصريح، ومالوش علاقة بزر الحفظ */
-  var canExport=!!(state.bytes&&state.allowUnknown&&!canSave);
+  var review=dtxCalNeedsReview(); if(review) canSave=false;
+  var canExport=!!(state.bytes&&state.allowUnknown&&!canSave&&!review);
   if($('#exportCard')) $('#exportCard').style.display=canExport?'':'none';
   if($('#btnExport')) $('#btnExport').disabled=!canExport;
   if($('#exportInfo')) $('#exportInfo').textContent=canExport?'':'';
@@ -2654,6 +2659,7 @@ function updateSaveState(){
       _why='الملف ده مش متعرّف عليه بقيم مسمّاة، ومفيش محرّك بصمة متحقق عليه — للقراءة بس. لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b>.';
     }
   }
+  if(review) _why=dtxReviewMessage();
   if(_why) $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">'+_why+'</span>';
 }
 
@@ -2815,6 +2821,7 @@ $('#btnSaveHome').onclick=function(){ $('#btnSave').click(); };
 try{
 $('#btnExport').onclick=function(){
   if(!state.bytes) return;
+  if(dtxCalNeedsReview()) return dtxBlockNote();
   var work=dtxRestoreVin(Uint8Array.from(state.bytes));
   var lines=['تصدير بدون تصحيح بصمة — ده مش حفظ.'];
   try{ var _ecp=calPartial(); if(_ecp&&_ecp.partial) lines.push('الملف المفتوح صورة جزئية — '+_ecp.why+'. اللي بيتصدّر معايرة، مش فلاش كامل.'); }catch(e0ec){}
@@ -2854,6 +2861,7 @@ $('#btnRevert').onclick=function(){
 /* ---------- save ---------- */
 $('#btnSave').onclick=function(){
   if(!state.bytes) return;
+  if(dtxCalNeedsReview()) return dtxBlockNote();
   var work=dtxRestoreVin(Uint8Array.from(state.bytes));
   var res;
   var _m43=null; try{ _m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){ _m43=null; }
@@ -5053,6 +5061,7 @@ function defPaint(){
     return;
   }
   if(!defAttached()){
+    if(dtxCalNeedsReview()){ st.textContent=dtxReviewMessage(); tw.style.display='none'; lw.style.display='none'; nd.style.display='none'; return; }
     var _hint=''; try{ _hint=sizeMismatchHint(state.bytes); }catch(e){}
     var _fk2=dtxFamKnown();
     st.innerHTML=(_fk2
@@ -5081,6 +5090,7 @@ function defPaint(){
     (im.manual?'<br><span class="warn">الباك ده اختارته إنت من رقم السوفتوير بتاعك — مش مطابق تلقائي. التصحيح التلقائي للـchecksum مقفول للعائلة دي — مفيش تطبيق مرخّص.</span>':'')+
     ((im.verified||im.manual)?'':'<br><span class="warn">'+((im.ms4x||im.lic)?('مرخّص — التعريف اتطابق برقم النسخة والمقاس (مش بالبصمة) — اتربط بـ'+(state.defHow||'مطابقة غير معروفة')+' — '+esc(String(im.src||''))+' — الترخيص '+(im.lic||'GPL-3.0')+'. راجع القيمة قبل أي فلاش.'):im.bundled?'تعريف مدمج — العناوين من كود الوحدة، ومن غير أسماء ولا مقاييس. مكان الخلية بيتأكد بالمعاينة قبل أي فلاش.':'تعريف كشف تلقائي — مش متحقق، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.')+'</span>')+
     (im.limNote?'<br><span class="warn">'+esc(im.limNote)+'</span>':'')+
+    ((im.sw==='ca663056'&&im.lic==='Apache-2.0'&&im.src==='OpenGK')?'<br><span class="dim">OpenGK: <a style="color:#7cbbff" href="../NOTICE-OpenGK-ca663056.txt" target="_blank" rel="noopener">المصدر والتعديلات (NOTICE)</a> · <a style="color:#7cbbff" href="../LICENCES/APACHE-2.0-opengk-simk.txt" target="_blank" rel="noopener">الترخيص (Apache-2.0)</a></span>':'')+
     (im.xdf?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في أي خريطة من التعريف ده <b>محسوبة من معادلة التعريف</b> (× معامل + إزاحة)، مش الخلية الخام اللي في الملف. الخرائط اللي معادلتها مش خطية بتتعرض خام ومكتوب عليها في سطر الملاحظات.</span>':'')+
     (im.bundled?'<br><span class="dim" style="font-size:12px">القيم اللي بتشوفها في الخرائط دي <b>هي الخلية الخام زي ما هي في الملف</b> — المصدر مبيعطيش مقياس ولا معادلة، فمفيش تحويل بينهم.</span>':'')+
     ((im.bundled&&(typeof MS4XDEF==='undefined'||MS4XDEF.state==='error'||MS4XDEF.state==='idle'))?'<br><span class="warn">مكتبة التعريفات المرخّصة مش متحمّلة — اللي بتشوفه من تعريف MIT المدمج.</span>':'')+
@@ -5475,7 +5485,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.15-dev';
+var APP_VERSION='3.21.16-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -11439,7 +11449,7 @@ function dtxAxNote(){
         if(dtxWriteBlocked()){
           ['btnSave','btnSaveHome','btnExport','btnSaveTop','btnTuneSave','btnJobSave','btnProjSave'].forEach(function(id){
             var el=document.getElementById(id);
-            if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
+            if(el){ el.disabled=true; el.title=dtxCalNeedsReview()?dtxReviewMessage():'الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
           });
         }
         /* محاور التعريف مش من طبقة الملف خالص: الحفظ بيتقفل لما التعريف يبان إنه لملف تاني */
