@@ -4516,6 +4516,17 @@ function mgPacks(list){
 }
 function mgFillPacks(list){
   var sel=$('#mgPackSel'), card=$('#mgPackCard'); if(!sel||!card) return;
+  /* البانل ده لباكات MG1 / B48-B58 (BMW) — بيتعرض بس لما مفيش تعريف مربوط بالملف.
+     ملف عليه تعريف SIMK43/EMS3132 أو غيره مالوش دعوة بالبانل ده، وكان بيظهر عليه ويِلخبط. */
+  var _att=null; try{ _att=defAttached(); }catch(e0){}
+  if(_att){ card.style.display='none'; return; }
+  /* وكمان لو العيلة اتعرّفت من الملف نفسه (ME7 وخلافه) البانل مالوش لازمة —
+     بيتعرض بس لما العيلة مجهولة أو توكن الوحدة بتاع الباكات ظاهر في الملف. */
+  try{
+    var _u=state.bytes?mgUnits(state.bytes):[];
+    var _f=''; try{ var _fi=famIdentity(); _f=(_fi&&_fi.fam)?String(_fi.fam):''; }catch(e1){}
+    if(_f && !_u.length){ card.style.display='none'; return; }
+  }catch(e2){}
   var ps=mgPacks(list); if(!ps.length){ card.style.display='none'; return; }
   window.__mgPacks=ps;
   card.style.display='';
@@ -5479,7 +5490,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.26-dev';
+var APP_VERSION='3.21.27-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
