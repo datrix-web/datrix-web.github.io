@@ -788,6 +788,10 @@ body.clientmode #clientBar{display:flex!important}
       <h2>بصمة EMS3132</h2>
       <div id="emsCksBody" class="note" style="margin-top:0"></div>
     </div>
+    <div class="card" id="simkCksCard" style="display:none">
+      <h2>بصمة SIMK43 / SIMK41</h2>
+      <div id="simkCksBody" class="note" style="margin-top:0"></div>
+    </div>
     <div class="card" id="mgPackCard" style="display:none">
       <h2>باكات MG1 / B48-B58 — اختيار من رقم السوفتوير</h2>
       <div class="note" style="margin-top:0">الباك مش بيتختار تلقائي ومش بيتخمّن. اختار رقم السوفتوير اللي عندك، والأداة بتتحقق من عائلة الوحدة في الملف، ومن المقاس، ومن كل عنوان قبل ما تفتح أي خريطة. لو أي فحص فشل، الباك مش هيفتح.</div>
@@ -2546,7 +2550,14 @@ function updateSaveState(){
       _ems=!!(_rE&&_rE.prog.ok&&_rE.boot.ok);
     }
   }catch(e0e){}
-  var canSave=(_m43||_b46||_ms42ok||_ems)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
+  /* محرّك بصمة SIMK43/41: الحفظ مسموح لما الشكل يتعرف وبوت/برنامج الملف نفسه مطابقين.
+     الكاليبريشن بيتصلح وقت الحفظ — أي تعديل في خريطة بيكسر ختمه، وده مش سبب لقفل الحفظ. */
+  var _simk=false;
+  try{
+    var _rS=SIMK43CKS.compute(state.bytes);
+    _simk=!!(_rS&&!_rS.regions.some(function(x){return (!x.skip&&x.name!==SIMK43CKS.calName&&!x.ok);}));
+  }catch(e0s){ _simk=false; }
+  var canSave=(_m43||_b46||_ms42ok||_ems||_simk)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   /* التصدير بدون بصمة: مسار منفصل تمامًا عن الحفظ، ومحتاج السماح الصريح، ومالوش علاقة بزر الحفظ */
   var canExport=!!(state.bytes&&state.allowUnknown&&!canSave);
@@ -2565,7 +2576,7 @@ function updateSaveState(){
      و«للقراءة بس» بتتقال بس لما مفيش تعريف خالص — مش لما التعريف شغّال ومفيش محرّك بصمة. */
   var _ro=$('#saveReadOnly');
   var _mfOpen=!!(curMap&&curMap.dm&&curMap.dm.mf);
-  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16||_ems);
+  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16||_ems||_simk);
   var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
   /* سبب واحد بس لرسالة الحفظ: نفس المتغيرات اللي بتحدد canSave، فالشاشة بتقول اللي البناء بيعمله. */
   var _why='';
@@ -2815,6 +2826,55 @@ $('#btnSave').onclick=function(){
     $('#saveCard').style.display='';
     $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(bout)+'</span> — نسخة للمراجعة على البنش. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
     updateDirty();
+    return;
+  }
+  /* SIMK43/41: بصمة حقيقية لكل منطقة. بوت/برنامج مش مطابقين = الملف نفسه تالف، مفيش تنزيل.
+     الكاليبريشن بس هو اللي بيتصلح تلقائي (ده اللي بيتغير مع أي تعديل خريطة). */
+  var _sk=null; try{ _sk=SIMK43CKS.compute(work); }catch(e0sk){ _sk=null; }
+  if(_sk){
+    var skl=[];
+    skl.push('SIMK43/41 · شكل '+_sk.type+' · '+work.length+' بايت');
+    var hard=_sk.regions.filter(function(x){ return (!x.skip&&x.name!==SIMK43CKS.calName&&!x.ok); });
+    if(hard.length){
+      _sk.regions.forEach(function(x){ skl.push((x.skip?'SKIP ':(x.ok?'OK   ':'BAD  '))+x.name+(x.skip?'':' @'+simkCksH(x.stored)+(x.calc!=null?' calc='+simkCksH(x.calc):''))); });
+      skl.push('');
+      skl.push('مش هينزل ملف: '+hard.map(function(x){return x.name;}).join(' و')+' مش مطابق في الملف الأصلي نفسه.');
+      $('#saveLog').textContent=skl.join('\n');
+      $('#saveCard').style.display='';
+      $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — البصمة مش مطابقة في '+(hard.map(function(x){return x.name;}).join(' و'))+'.</span> التفاصيل في «متقدم».';
+      try{ renderSimkCks(); }catch(e){}
+      return;
+    }
+    var fxsk=SIMK43CKS.fixRegion(work,SIMK43CKS.calName);
+    if(fxsk) work=Uint8Array.from(fxsk.bytes);
+    var vsk=SIMK43CKS.compute(work);
+    if(!vsk||!vsk.ok){
+      skl.push('');
+      skl.push('مش هينزل ملف: إعادة حساب ختم الكاليبريشن مانتجتش بصمة مطابقة.');
+      $('#saveLog').textContent=skl.join('\n');
+      $('#saveCard').style.display='';
+      $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — البصمة مش مطابقة بعد إعادة الحساب.</span>';
+      try{ renderSimkCks(); }catch(e){}
+      return;
+    }
+    vsk.regions.forEach(function(x){ skl.push((x.skip?'SKIP ':(x.ok?'OK   ':'BAD  '))+x.name+(x.skip?'':' @'+simkCksH(x.stored))); });
+    skl.push('');
+    skl.push(diffLine(work)); var _swsk=swWarnLine(); if(_swsk) skl.push(_swsk);
+    var nsk=state.name.replace(/\.(bin|ori|hex)$/i,'');
+    var osk=nsk+'_bench-review.bin';
+    var ask=document.createElement('a');
+    ask.href=URL.createObjectURL(new Blob([work],{type:'application/octet-stream'})); ask.download=osk;
+    document.body.appendChild(ask); ask.click(); ask.remove();
+    setTimeout(function(){URL.revokeObjectURL(ask.href)},4000);
+    skl.push('نزل الملف: '+osk);
+    skl.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
+    $('#saveLog').textContent=skl.join('\n');
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(osk)+'</span> — '+
+      (fxsk?('ختم الكاليبريشن اتصلح من '+simkCksH(fxsk.before)+' لـ'+simkCksH(fxsk.after)+'، '):'')+
+      'والبوت والبرنامج زي ما هما. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
+    updateDirty();
+    try{ renderSimkCks(); }catch(e){}
     return;
   }
   var _m42s=null; try{ _m42s=(typeof MS42!=='undefined')?MS42.identify(state.bytes):null; }catch(e0m42s){ _m42s=null; }
@@ -4387,6 +4447,7 @@ setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
 function refreshIdentitySurfaces(){
   try{ dtxAxNote(); }catch(e){}
   try{ renderEmsCks(); }catch(e){}
+  try{ if(typeof renderSimkCks==='function') renderSimkCks(); }catch(e){}
   try{ updateH1Sub(); }catch(e){}
   try{ renderHome(); }catch(e){}
   try{ if(typeof renderJob==='function') renderJob(); }catch(e){}
@@ -5244,7 +5305,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.20.2-dev';
+var APP_VERSION='3.21.0-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -10875,6 +10936,133 @@ var EMS3132CKS=(function(){
   }
   return {compute:compute,fixCal:fixCal,areas:AREAS};
 })();
+/* ===== بصمة SIMK43/41 (هيونداي/كيا): CRC-16 مقلوبة (0xA001) على مناطق الملف بيوصّفها بنفسه =====
+   الطريقة — البولي، وشكل جدول المناطق، والإحداثيات — وقائع عن الكنترولر، والتنفيذ ده مكتوب هنا من الصفر
+   ومتحقَّق على 5 قراءات حقيقية: ماتريكس ca660078، سوناتا ca661016، توكسون ca663045 وca669012، سبورتاج ca663045
+   — المحسوب = المخزون في كل منطقة في الخمسة (12 فحص بصمة، 3 أشكال فلاش مختلفة).
+   شكل الملف: عند عنوان الختم بايت عدد المناطق (0 أو 0xFF = منطقة ممسوحة). كل منطقة 8 بايت:
+   +4 بداية (3 بايت، الأصغر الأول) و+8 نهاية. أول منطقة بتبدأ من كلمة عند init، وكل منطقة بتاخد بصمة
+   اللي قبلها كبداية — سلسلة. المخزون مكتوب بايتين بترتيب مقلوب. */
+var SIMK43CKS=(function(){
+  function crc(b,s,e,init){
+    var c=init&0xFFFF;
+    for(var i=s;i<e;i++){ c^=b[i]; for(var k=0;k<8;k++) c=(c&1)?((c>>1)^0xA001):(c>>1); }
+    return c&0xFFFF;
+  }
+  function rd2(b,o){ return (b[o]|(b[o+1]<<8))&0xFFFF; }
+  function rd3(b,o){ return (b[o]|(b[o+1]<<8)|(b[o+2]<<16))>>>0; }
+  function sw(v){ return ((v&0xFF)<<8)|((v>>8)&0xFF); }
+  var CAL='الكاليبريشن';
+  var TYPES=[
+    {name:'2mbit',flag:0xFEFE,regions:[
+      {name:'البوت',init:0x3FE4,cks:0x3EF4,off:0},
+      {name:CAL,init:0x00800C,cks:0x0FEE0,off:-0x040000},
+      {name:'البرنامج',init:0x010052,cks:0x010010,off:-0x040000}]},
+    {name:'4mbit (FL2)',flag:0x16135,regions:[
+      {name:'البوت',init:0x3FE4,cks:0x3EEC,off:-0x080000},
+      {name:'MTOS',init:0xC012,cks:0xC000,off:0},
+      {name:CAL,init:0x01000C,cks:0x017EE0,off:-0x080000},
+      {name:'البرنامج',init:0x020052,cks:0x020010,off:-0x080000}]},
+    {name:'4mbit',flag:0x017EFE,regions:[
+      {name:'البوت',init:0x3FE4,cks:0x3EF4,off:0},
+      {name:'MTOS',init:0xC012,cks:0xC000,off:0},
+      {name:CAL,init:0x01000C,cks:0x017EE0,off:-0x080000},
+      {name:'البرنامج',init:0x020052,cks:0x020010,off:-0x080000}]},
+    {name:'v6 (5WY17)',flag:0xDEFE,regions:[
+      {name:'البوت',init:0x3FE4,cks:0x3EF4,off:0},
+      {name:CAL,init:0x0800C,cks:0xDEE0,off:-0x080000},
+      {name:'البرنامج',init:0x010052,cks:0x010010,off:-0x080000}]},
+    {name:'v6 (5WY18+)',flag:0xEEFE,regions:[
+      {name:'البوت',init:0x3FE4,cks:0x3EF4,off:0},
+      {name:CAL,init:0x0800C,cks:0xEEE0,off:-0x080000},
+      {name:'البرنامج',init:0x010052,cks:0x010010,off:-0x080000}]},
+    {name:'8mbit',flag:0x97EFE,regions:[
+      {name:'البوت',init:0x3FE4,cks:0x3EEC,off:0},
+      {name:'MTOS',init:0xC012,cks:0xC000,off:0},
+      {name:'RSW',init:0x82014,cks:0x82000,off:0},
+      {name:CAL,init:0x09000C,cks:0x097EE0,off:0},
+      {name:'البرنامج',init:0x0A0052,cks:0x0A0010,off:0}]},
+    {name:'SIMK2K',flag:0x01401E,regions:[
+      {name:CAL,init:0x01200C,cks:0x014000,off:-0x080000},
+      {name:'البرنامج',init:0x020052,cks:0x020010,off:-0x080000}]}
+  ];
+  /* الشكل بيتحدد من علامة «OK» في الملف — مفيش تخمين بالمقاس ولا بالاسم. */
+  function pick(b){
+    for(var i=0;i<TYPES.length;i++){
+      var t=TYPES[i], f=t.flag;
+      if(f+1>=b.length) continue;
+      if(b[f]!==0x4F||b[f+1]!==0x4B) continue;
+      var regs=t.regions.filter(function(r){
+        if(r.name!=='MTOS') return true;
+        return (b[r.init]===0x4D&&b[r.init+1]===0x54);
+      });
+      return {type:t.name,regions:regs};
+    }
+    return null;
+  }
+  function walk(b,r){
+    var zones=b[r.cks+2];
+    if(zones===0||zones===0xFF) return {skip:true,zones:zones};
+    var za=r.cks, prev=null, ranges=[];
+    for(var i=0;i<zones;i++){
+      var st=rd3(b,za+4)+r.off, sp=rd3(b,za+8)+r.off+1;
+      if(!(st>=0&&sp>st&&sp<=b.length)) return {badRange:true,zones:zones};
+      var init=(i===0)?rd2(b,r.init):prev;
+      prev=crc(b,st,sp,init); za+=8; ranges.push([st,sp]);
+    }
+    return {zones:zones,calc:sw(prev),ranges:ranges};
+  }
+  function compute(b){
+    if(!b||!b.length) return null;
+    var p=pick(b); if(!p) return null;
+    var out={type:p.type,regions:[],ok:true};
+    p.regions.forEach(function(r){
+      var w=walk(b,r);
+      var rec={name:r.name,zones:w.zones,stored:(b[r.cks]<<8|b[r.cks+1]),calc:(w.calc==null?null:w.calc),
+               skip:!!w.skip,badRange:!!w.badRange,ok:false,ranges:(w.ranges||null)};
+      if(rec.skip){ out.regions.push(rec); return; }
+      if(rec.badRange){ out.ok=false; out.regions.push(rec); return; }
+      rec.ok=(rec.calc===rec.stored);
+      if(!rec.ok) out.ok=false;
+      out.regions.push(rec);
+    });
+    return out;
+  }
+  /* إعادة كتابة ختم منطقة واحدة (الكاليبريشن بعد أي تعديل). مش بتمس أي بايت تاني. */
+  function fixRegion(b,name){
+    var p=pick(b); if(!p) return null;
+    var outB=Uint8Array.from(b), did=null;
+    p.regions.forEach(function(r){
+      if(name&&r.name!==name) return;
+      var w=walk(b,r); if(w.skip||w.badRange) return;
+      var before=(b[r.cks]<<8|b[r.cks+1]);
+      outB[r.cks]=(w.calc>>8)&0xFF; outB[r.cks+1]=w.calc&0xFF;
+      did={region:r.name,before:before,after:w.calc};
+    });
+    return did?{bytes:outB,before:did.before,after:did.after,region:did.region}:null;
+  }
+  return {compute:compute,fixRegion:fixRegion,calName:CAL,types:TYPES};
+})();
+function simkCksH(v){ return '0x'+('0000'+v.toString(16).toUpperCase()).slice(-4); }
+function renderSimkCks(){
+  var el=document.getElementById('simkCksCard'); if(!el) return;
+  try{
+    var b=state.bytes; if(!b){ el.style.display='none'; return; }
+    var r=SIMK43CKS.compute(b);
+    if(!r){ el.style.display='none'; return; }
+    var h='<div class="note" style="margin-top:0">شكل الفلاش: <b>'+esc(r.type)+'</b> — البصمة بتتقري من جدول جوه الملف نفسه، مش من اسم الملف ولا مقاسه.</div>';
+    r.regions.forEach(function(x){
+      var st=x.skip?'<span class="dim">مفيش خانات — منطقة ممسوحة</span>'
+        :(x.badRange?'<span class="bad">جدول مناطق تالف</span>'
+        :(x.ok?'<span class="ok">مطابق</span>':'<span class="bad">مختلف</span>'));
+      h+='<div class="kv"><span>'+esc(x.name)+'</span><b>'+st+'</b>'+
+         (x.skip||x.badRange?'':'<span class="dim"> · مخزون '+simkCksH(x.stored)+(x.calc!=null?' · محسوب '+simkCksH(x.calc):'')+'</span>')+'</div>';
+    });
+    if(!r.ok) h+='<div class="note" style="margin-top:6px"><span class="bad">البصمة مش مطابقة</span> — الملف ده مش هيتحفظ زي ما هو. لو الكاليبريشن بس هو المختلف، الحفظ بيعيد حسابه ويكتبه قبل التنزيل.</div>';
+    document.getElementById('simkCksBody').innerHTML=h;
+    el.style.display='';
+  }catch(e){ el.style.display='none'; }
+}
 /* حفظ EMS3132 E2: بيعيد حساب ختم المعايرة وبيتأكد إن التلات مناطق مطابقة قبل ما ينزّل أي ملف */
 function ems3132Save(){
   /* الصورة اللي بتتحفظ: الـVIN رجع مكانه الأول، والبصمة بتتحسب على الصورة النهائية دي */
@@ -10941,6 +11129,7 @@ function renderEmsCks(){
   }catch(e){ el.style.display='none'; }
 }
 try{ window.__dtxCks=EMS3132CKS; }catch(e){}
+try{ window.__dtxSimkCks=SIMK43CKS; }catch(e){}
 /* ===== مطابقة محاور التعريف بالملف: مقياس نسبي قبل أي تعديل =====
    الفكرة: محاور التعريف (X/Y) عندها عنوان وطول. بنقراها من الملف اللي مفتوح:
    محور رتيب ومتزايد = المحور ده موجود في المكان ده فعلاً. النسبة = المحاور السليمة ÷ المحاور اللي فيها بيانات.
