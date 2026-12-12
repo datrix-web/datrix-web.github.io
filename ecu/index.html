@@ -5017,7 +5017,7 @@ function defPaint(){
     var _fk2=dtxFamKnown();
     st.innerHTML=(_fk2
         ? ('<span class="warn">العائلة اتحددت: <b>'+esc(_fk2)+'</b> — مفيش خرائط ليها</span>')
-        : ('<span class="warn">مفيش تعريف مفتوح للصورة دي</span>'))+' <span class="dim">('+(state.bytes.length/1024)+'KB)</span>'+
+        : ('<span class="warn">مفيش خرائط مفتوحة للصورة دي</span>'))+' <span class="dim">('+(state.bytes.length/1024)+'KB)</span>'+
       (_hint?('<div class="note" style="margin-top:6px">'+_hint+'</div>'):'');
     tw.style.display='none'; lw.style.display='none'; nd.style.display='';
     if($('#shapeWrap')) $('#shapeWrap').style.display='';
@@ -5025,7 +5025,7 @@ function defPaint(){
        فبنقول الحقيقة بس، وبنطلب منه تعريف ملفه هو. القايمة بترجع لما العيلة مش معروفة. */
     $('#defNoDefTxt').innerHTML=(_fk2
       ? ('العائلة اتحددت: <b>'+esc(_fk2)+'</b> — مفيش خرائط ليها. لو عندك تعريف XDF للملف ده ارفعه من «افتح تعريف»، وهو بيتحقق قبل ما يفتح أي خريطة.')
-      : ('مفيش تعريف مفتوح موثوق للصورة دي، ومش هخمّن عناوين. '+
+      : ('مفيش خرائط مفتوحة موثوقة للصورة دي، ومش هخمّن عناوين. '+
          'التعريفات المتاحة: '+DEFS.map(function(x){return '<b class="mono">'+x.part+'</b> '+x.label}).join(' · ')+
          '.<br>افتح ملف من دول، أو استخدم العنوان اليدوي أو البحث عن قيمة تحت.'));
     return;
@@ -5437,7 +5437,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.9-dev';
+var APP_VERSION='3.21.10-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
