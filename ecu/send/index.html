@@ -138,7 +138,8 @@ function run(file){
       var md5=md5hex(b);
       var hit=matchFamily(b);
       var cks=cksState(b);
-      var partLabel=hit&&/^(?:MS4[123]|BMS46|MSS52|EDC16)$/i.test(hit[0])?'العلامة اللي اتقرأت':'رقم القطعة';
+      var partLabel=hit&&hit[0]==='S110140011A'?'معرّف السوفتوير':
+        (hit&&/^(?:MS4[123]|BMS46|MSS52|EDC16)$/i.test(hit[0])?'العلامة اللي اتقرأت':'رقم القطعة');
       var rows='';
       rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+'</b></div>';
       rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
