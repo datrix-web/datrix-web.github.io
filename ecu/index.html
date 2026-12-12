@@ -3143,9 +3143,17 @@ function xdfImport(text,name){
     var sb=xdfNum(e.getAttribute('mmedmajorstridebits'));
     var step=1;
     if(isFinite(sb)&&sb!==0){ step=sb/8; if(!isFinite(step)||step===0) step=1; }
+    /* ترتيب البايت للمحور: mmedtypeflags بت 0x01 = LSB first. بنحفظه مع العنوان عشان القراية
+       تفك 16-بت صح (قبل كده axisVals كانت بترجع null لأي محور غير 8-بت، فالمحاور 16-بت مكانت
+       بتتقرا من الملف خالص). */
+    var tf=xdfNum(e.getAttribute('mmedtypeflags'));
+    var le=(isNaN(tf)?1:((tf&0x01)?1:0));
     var m=ax.querySelector('MATH'), l=xdfLinear(m?m.getAttribute('equation'):'X');
     if(!l) return null;
-    return {a:'0x'+a.toString(16).toUpperCase()+(step!==1?('|'+step):''),b:String(bits),f:String(l.f)};
+    var av='0x'+a.toString(16).toUpperCase();
+    if(step!==1||bits!==8) av+='|'+step;
+    if(bits!==8) av+='|'+le;
+    return {a:av,b:String(bits),f:String(l.f)};
   }
   [].forEach.call(root.getElementsByTagName('XDFTABLE'),function(t){
     tables++;
@@ -4863,7 +4871,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.61-dev';
+var APP_VERSION='3.19.62-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5864,12 +5872,18 @@ function axisVals(a,n,bits,f){
   }
   var sp=sa.split('|'), off=parseInt(sp[0],16); if(isNaN(off)) return null;
   var step=(sp.length>1)?parseInt(sp[1],10):1; if(!isFinite(step)||step===0) step=1;
-  if(parseInt(bits,10)!==8) return null;
-  var out=[];
+  var le=(sp.length>2)?(sp[2]==='1'):true;
+  var nb=parseInt(bits,10);
+  if(nb!==8&&nb!==16) return null;
+  var w=nb/8, out=[], B=state.bytes;
+  var sc=isNaN(f)?1:f;
   for(var i=0;i<n;i++){
     var o=off+i*step;
-    if(o<0||o>=state.bytes.length){ out.push(null); continue; }
-    out.push(String(Math.round(state.bytes[o]*(isNaN(f)?1:f))));
+    if(o<0||o+w>B.length){ out.push(null); continue; }
+    var v;
+    if(nb===8) v=B[o];
+    else v=le?(B[o]|(B[o+1]<<8)):((B[o]<<8)|B[o+1]);
+    out.push(String(Math.round(v*sc)));
   }
   return out;
 }
