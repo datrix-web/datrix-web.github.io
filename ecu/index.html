@@ -2525,6 +2525,9 @@ function renderFile(){
   /* ليستة الخرائط والجريد بتوع الملف القديم بيتفضّوا فورًا. من غير ده، لو الملف الجديد
      مالوش تعريف، الليستة القديمة تفضل ظاهرة وقابلة للضغط — أي تعديل على عناوين مش بتاعته. */
   try{ var _tl=$('#tuneList'); if(_tl) _tl.innerHTML=''; }catch(e0){}
+  /* سطر عدّاد الخرائط بيتفضّى مع الليستة: قبل كده كان بيفضل شايل رقم الملف اللي قبله،
+     فملف مالوش تعريف كان يقول «3745 خريطة بالاسم» تحت كارت بيقول مفيش خرائط. */
+  try{ var _pi=$('#tunePickInfo'); if(_pi) _pi.textContent=''; }catch(e4){}
   try{ var _mg=$('#mapGrid'); if(_mg) _mg.innerHTML=''; }catch(e1){}
   try{ if(typeof curMap!=='undefined') curMap=null; }catch(e2){}
   try{ var _mc=$('#mapEditCard'); if(_mc) _mc.style.display='none'; }catch(e3){}
@@ -2538,14 +2541,17 @@ function renderFile(){
      فشلت بعد كل المحاولات). المؤقت مش بيقول «مفيش خرائط» لوحده — كان بيعمل كده بعد 2.5 ثانية
      فمرة يلحق الباندل ومرة لأ، ونفس الملف يفتح مرة بخرائط ومرة من غيرها. */
   (function(){
-    var tok=state.bytes, tries=0;
+    /* التوكن رقم فتح مش مرجع مصفوفة: مرجع البايتس بيتبدّل مع إعادة التحقق، فالمقارنة
+       بالمرجع كانت بتوقف الحلقة وتسيب الحالة معلّقة على ملف مالوش قرار. */
+    state.openSeq=(state.openSeq||0)+1;
+    var tok=state.openSeq, tries=0;
     var tick=function(){
-      if(!state.defPending || state.bytes!==tok) return;
+      if(!state.defPending || state.openSeq!==tok) return;
       tries++;
       try{ if(typeof dtxTrySimkDef==='function') dtxTrySimkDef(); }catch(e){}
       try{ if(typeof ms4xTryAttach==='function') ms4xTryAttach(); }catch(e){}
-      if(!state.defPending || state.bytes!==tok) return;
-      if(tries<10){ setTimeout(tick, 700); return; }
+      if(!state.defPending || state.openSeq!==tok) return;
+      if(tries<12){ setTimeout(tick, 700); return; }
       /* آخر المحاولات خلصت: نقول الحقيقة — مكتبة التعريفات ما وصلتش، مش «مفيش خرائط». */
       state.defPending=false; state.defLibUnreachable=true;
       try{ renderDefs(); }catch(e){} try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){}
@@ -4348,21 +4354,11 @@ function sizeMismatchHint(b){
     out.push('<b>'+esc(defName(d)+' '+String(d.sw||''))+'</b> معلن لمقاس '+Math.round(Number(d.size)/1024)+' كيلو وملفك '+Math.round(b.length/1024)+' كيلو — مرفوض بالمقاس. '+esc(String(d.label||''))+' · هات قراءة بالمقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي.');
   });
   if(!out.length && _noFam){
-    var fams={}, order=[];
-    _pool.forEach(function(d){
-      if(!d||!d.size) return;
-      var m=String(d.part||'').match(/MSS52|MS41|MS42|MS43|MG1CS\d+|MEVD17/);
-      if(!m) return;
-      var k=m[0];
-      if(!fams[k]){ fams[k]={sz:{}}; order.push(k); }
-      fams[k].sz[Math.round(Number(d.size)/1024)]=1;
-    });
-    var parts=[];
-    order.forEach(function(k){ parts.push('<b>'+esc(k)+'</b> ('+Object.keys(fams[k].sz).sort(function(a,b){return a-b;}).join(' / ')+' كيلو)'); });
+    /* مفيش أي قايمة عائلات على ملف مش بتاعها — لا في «القيم» ولا في «متقدم». سطر واحد بس. */
     return 'ملفك '+Math.round(b.length/1024)+' كيلو، ومفيش جواه توكن عيلة مكتوب بحروف إنجليزي أربطه بتعريف — يعني مش هقدر أقول العيلة من الملف نفسه. '+
       'هات قراءة كاملة بنفس المقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي، أو ابعتلي رقم السوفتوير اللي على الوحدة.';
   }
-  return out.length?('التعريفات القريبة: '+out.join(' · ')):'';
+  return '';   /* مفيش قايمة تعريفات قريبة */
 }
 
 var MS4XDEF={state:'idle',list:null,err:'',url:'defs/index.json.gz',base:'defs/',pending:null,packs:{},fail:null};
@@ -5473,7 +5469,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.12-dev';
+var APP_VERSION='3.21.13-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
