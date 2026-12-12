@@ -123,6 +123,14 @@ function matchFamily(bytes){
 try{ if(typeof SEND_DEFS!=='undefined'&&SEND_DEFS.push) SEND_DEFS.push(['S110140011A','','EMS3132 (E2) — رينو/داسيا K7M']); }catch(e){}
 var qs=new URLSearchParams(location.search);
 function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+/* الصف القديم فيه علامة مطابقة، مش نوع المعرّف. الأنواع هنا للأرقام المؤكدة بس. */
+function sendIdentifierLabel(hit){
+  var id=String(hit&&hit[0]||'').trim().toUpperCase();
+  if(/^(?:MS4[123]|BMS46|MSS52|EDC16)$/.test(id)) return 'العلامة اللي اتقرأت';
+  if(id==='S110140011A') return 'معرّف السوفتوير';
+  if(id==='06A906032HN') return 'رقم القطعة';
+  return 'المعرّف';
+}
 var sendRead=0;
 function run(file){
   var readId=++sendRead;
@@ -138,8 +146,7 @@ function run(file){
       var md5=md5hex(b);
       var hit=matchFamily(b);
       var cks=cksState(b);
-      var partLabel=hit&&hit[0]==='S110140011A'?'معرّف السوفتوير':
-        (hit&&/^(?:MS4[123]|BMS46|MSS52|EDC16)$/i.test(hit[0])?'العلامة اللي اتقرأت':'رقم القطعة');
+      var partLabel=sendIdentifierLabel(hit);
       var rows='';
       rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+'</b></div>';
       rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
