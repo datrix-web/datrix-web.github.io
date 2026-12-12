@@ -52,7 +52,10 @@ footer a{color:var(--accent);text-decoration:none}
  tr:last-child{border-bottom:0}
  td{border:0;padding:3px 0;display:flex;justify-content:space-between;gap:12px;text-align:left}
  td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;font-weight:600;flex:0 0 auto}
- td.mono{font-size:12.5px;text-align:left}
+ td.mono{font-size:12.5px;text-align:left;flex-direction:column;align-items:flex-start;gap:2px}
+ td.mono::before{margin-bottom:1px}
+ .mono b{white-space:nowrap}
+ .mono{overflow-wrap:anywhere}
  .card{overflow-x:visible}
 }
 
