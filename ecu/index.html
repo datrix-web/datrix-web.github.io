@@ -2123,10 +2123,7 @@ function dtxAttachSimkDef(){
     var sk=dtxSimkIdentity(state.bytes); if(!sk) return null;
     /* تعريف لكل كاليبريشن على حدة — مفيش تعريف بيتفتح على كاليبريشن تانية. */
     var _x=null,_n='',_how='',_src='';
-    if(sk.cal==='ca662001'){ _x=DTX_SIMK_XDF; _n=DTX_SIMK_DEF_NAME;
-      _src='تعريف مشتق من OpenGK (Apache-2.0) — مش من المصنّع';
-      _how='تعريف مشتق: مطابقة بايت مع صورة ca662001 المرجعية'; }
-    else if(sk.cal==='ca663056'){
+    if(sk.cal==='ca663056'){
       if(state.bytes.length!==524288||!state.orig||DTX_SIMK_663056_REFS.indexOf(sha256hex(state.orig))<0) return null;
       _x=DTX_SIMK_663056_XDF; _n='Siemens SIMK43 ca663056 — OpenGK (Apache-2.0)';
       _src='OpenGK (Apache-2.0)'; _how='تطابق بصمة الصورة مع واحدة من قرايتين مرجعيتين للتعريف';
@@ -2342,9 +2339,9 @@ function dtxLockNote(html){
 }
 function dtxCalNeedsReview(){
   var sk=dtxSimkIdentity(state.orig||state.bytes);
-  return !!(sk&&sk.cal==='ca663045');
+  return sk&&(sk.cal==='ca663045'||sk.cal==='ca662001')?sk.cal:false;
 }
-function dtxReviewMessage(){ return 'ca663045 للقراءة بس: توافق عناوين الخرائط مع نسخة السوفتوير دي لسه مش متحقق. الحفظ والتصدير مقفولين.'; }
+function dtxReviewMessage(){ return dtxCalNeedsReview()+' للقراءة بس: توافق عناوين الخرائط مع نسخة السوفتوير دي لسه مش متحقق. الحفظ والتصدير مقفولين.'; }
 function dtxWriteBlocked(){
   try{
     if(dtxCalNeedsReview()) return true;
@@ -5489,7 +5486,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.17-dev';
+var APP_VERSION='3.21.18-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
