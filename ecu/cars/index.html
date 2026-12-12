@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>العربيات المدعومة — ENG:Datrix</title>
+<meta name="description" content="قياسات على ملفات ECU حقيقية: العائلات والكاليبريشنات اللي التطبيق بيفتحها، وعدد الخرائط المسمّاة وحالة الحفظ. قياسات على الملفات، مش وعد بنتيجة على العربية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf8f4;--card:#fff;--ink:#17140f;--ink2:#544c42;--muted:#7b7268;--line:#e7e0d5;--accent:#a83a12;--green:#2f6b46;--green-soft:#eaf5ec;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.65;
+ background-image:radial-gradient(circle at 1px 1px, rgba(23,20,15,.045) 1px, transparent 0);background-size:22px 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:#fff}
+header.top .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 20px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2px}
+.brand span{color:var(--accent)}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;margin-inline-start:14px}
+nav a:hover{color:var(--accent)}
+h1{font-size:30px;margin:26px 0 6px;font-weight:800}
+.lead{color:var(--ink2);max-width:760px;margin:0 0 8px}
+.ver{display:inline-block;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:8px}
+h2{font-size:21px;margin:34px 0 4px;font-weight:800}
+h2 .cnt{font-size:14px;color:var(--muted);font-weight:600;margin-inline-start:8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f7f4ee;font-weight:700;font-size:13px;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;direction:ltr;text-align:right}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--muted);font-weight:700}
+.note{background:#fff;border:1px solid var(--line);border-right:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin:22px 0;font-size:14px;color:var(--ink2)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 40px;color:var(--muted);font-size:13px}
+footer a{color:var(--accent);text-decoration:none}
+@media(max-width:640px){table{font-size:13px}th,td{padding:8px 8px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">ENG:<span>Datrix</span></div>
+  <nav><a href="../">التطبيق</a><a href="../send/">افحص ملفك</a><a href="../families.html">العائلات</a></nav>
+</div></header>
+<div class="wrap">
+<h1>العربيات المدعومة</h1>
+<p class="lead">دي قياسات على ملفات ECU حقيقية فتحناها في التطبيق: العائلة، الكاليبريشن، مقاس الملف، عدد الخرائط المسمّاة، وهل زر الحفظ متاح. القياس على الملف، مش وعد بنتيجة على عربيتك.</p>
+<span class="ver">القياس اتعمل على نسخة 3.21.14-dev</span>
+
+<h2>١ · تعديل بالاسم متاح <span class="cnt">7 عينة</span></h2>
+<p class="sub">تعريف فيه خرائط مسمّاة، وزر الحفظ متاح على العينة.</p>
+<div class="card"><table><thead><tr><th>الماركة / الموديل</th><th>العائلة والكاليبريشن</th><th>المقاس</th><th>الخرائط بالاسم</th><th>الحفظ</th></tr></thead><tbody>
+<tr><td>رينو / داسيا لوجان أو سانديرو 1.6 K7M</td><td class="mono">EMS3132 · كاليبريشن 8200488276 · نسخة S110140011A</td><td>256 كيلو</td><td class="num">45</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>— (العينة مش مربوطة بموديل)</td><td class="mono">ME7.5 · كاليبريشن 0001 · نسخة 06A906032HN</td><td>1024 كيلو</td><td class="num">66</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>BMW الفئة الثالثة E46 M52TUB28</td><td class="mono">Siemens MS42 · كاليبريشن 01100C6</td><td>512 كيلو</td><td class="num">1002</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>BMW الفئة الثالثة E46 M54B30</td><td class="mono">Siemens MS43 · كاليبريشن 430069</td><td>512 كيلو</td><td class="num">1469</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>هيونداي إلنترا 1.6</td><td class="mono">Siemens SIMK43 · كاليبريشن ca662001 · قطعة 5WY4390B</td><td>512 كيلو</td><td class="num">40</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>هيونداي توسان JM 2.0</td><td class="mono">Siemens SIMK43 · كاليبريشن ca663045 · فيـرم‌وير M5TCMN6A · قطعة 5WY1959B</td><td>512 كيلو</td><td class="num">274</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>كيا سبورتاج KM 2.0</td><td class="mono">Siemens SIMK43 · كاليبريشن ca663045 · قطعة 5WY1986A</td><td>512 كيلو</td><td class="num">274</td><td><span class="ok">متاح</span></td></tr>
+</tbody></table></div>
+
+<h2>٢ · بصمة وحفظ متاح من غير خرائط مسمّاة <span class="cnt">2 عينة</span></h2>
+<p class="sub">التطبيق بيتعرّف على العائلة ويحسب البصمة/الـchecksum، لكن مفيش خرائط مسمّاة — يعني <b>فحص بصمة فقط</b>، مفيش تعديل بالاسم.</p>
+<div class="card"><table><thead><tr><th>الماركة / الموديل</th><th>العائلة والكاليبريشن</th><th>المقاس</th><th>الخرائط بالاسم</th><th>الحفظ</th></tr></thead><tbody>
+<tr><td>هيونداي ماتريكس FC 1.8</td><td class="mono">Siemens SIMK43 · كاليبريشن ca660078 · فيـرم‌وير F6H8SJ4A</td><td>256 كيلو</td><td class="num">0 — فحص بصمة فقط</td><td><span class="ok">متاح</span></td></tr>
+<tr><td>هيونداي سوناتا EF 2.0</td><td class="mono">Siemens SIMK43 · كاليبريشن ca661016 · فيـرم‌وير E8H0SA5A</td><td>512 كيلو</td><td class="num">0 — فحص بصمة فقط</td><td><span class="ok">متاح</span></td></tr>
+</tbody></table></div>
+
+<h2>٣ · اتعرفت لكن مفيش تعديل <span class="cnt">2 عينة</span></h2>
+<p class="sub">العائلة اتحددت من الملف، بس مفيش تعريف خرائط ليها، والحفظ مقفول.</p>
+<div class="card"><table><thead><tr><th>الماركة / الموديل</th><th>العائلة والكاليبريشن</th><th>المقاس</th><th>الخرائط بالاسم</th><th>الحفظ</th></tr></thead><tbody>
+<tr><td>فيات بونتو 1.2 8V</td><td class="mono">Magneti Marelli IAW 59F · كاليبريشن 3804ML4 · نسخة HW023</td><td>256 كيلو</td><td class="num">0</td><td><span class="no">مقفول</span></td></tr>
+<tr><td>فيات جراند بونتو 1.4 8V</td><td class="mono">Magneti Marelli IAW 5SF8 · كاليبريشن 3217MCV · نسخة HW403</td><td>832 كيلو</td><td class="num">0</td><td><span class="no">مقفول</span></td></tr>
+</tbody></table></div>
+
+<div class="note">عدد الخرائط المسماة في تعريف العينة، مش عدد الصفوف اللي الواجهة بتعرضها مرة واحدة. كون زر الحفظ متاح معناه إن الزر شغال على العينة دي بس — مش دليل إن أي تعديل هينجح، ولا إن الملف مناسب للفلاش. لو مفيش خرائط مسماة، مفيش تعديل بالاسم حتى لو زر الحفظ متاح. النتائج تخص القرايات والمقاسات الموجودة هنا بس.</div>
+
+<footer>
+  <div>النسخة المقيسة: 3.21.14-dev · الصفحة دي بتتحسب من نفس بيانات القياس، وأي صف جديد بيتأكد على اللايف قبل ما يظهر.</div>
+  <div style="margin-top:6px"><a href="../">رجوع للتطبيق</a> · <a href="../send/">افحص ملفك وابعث تفاصيله</a> · <a href="../families.html">كتالوج العائلات</a></div>
+</footer>
+</div>
+</body>
+</html>
