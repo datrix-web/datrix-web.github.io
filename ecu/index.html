@@ -784,6 +784,10 @@ body.clientmode #clientBar{display:flex!important}
       <h2>نتيجة الحفظ</h2>
       <pre class="log" id="saveLog"></pre>
     </div>
+    <div class="card" id="emsCksCard" style="display:none">
+      <h2>بصمة EMS3132</h2>
+      <div id="emsCksBody" class="note" style="margin-top:0"></div>
+    </div>
     <div class="card" id="mgPackCard" style="display:none">
       <h2>باكات MG1 / B48-B58 — اختيار من رقم السوفتوير</h2>
       <div class="note" style="margin-top:0">الباك مش بيتختار تلقائي ومش بيتخمّن. اختار رقم السوفتوير اللي عندك، والأداة بتتحقق من عائلة الوحدة في الملف، ومن المقاس، ومن كل عنوان قبل ما تفتح أي خريطة. لو أي فحص فشل، الباك مش هيفتح.</div>
@@ -4185,6 +4189,7 @@ setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
    وإلا كارت العربية يفضل يقول «لسه مش متعرّف» والهيدر يقول Siemens MS43. */
 function refreshIdentitySurfaces(){
   try{ dtxAxNote(); }catch(e){}
+  try{ renderEmsCks(); }catch(e){}
   try{ updateH1Sub(); }catch(e){}
   try{ renderHome(); }catch(e){}
   try{ if(typeof renderJob==='function') renderJob(); }catch(e){}
@@ -5037,7 +5042,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.70-dev';
+var APP_VERSION='3.19.71-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -10539,6 +10544,73 @@ function certWire(){
 }
 certWire();
 
+/* ===== بصمة EMS3132 (E2): CRC-16/ARC على ثلاث مناطق =====
+   الوقائع من توثيق هندسة عكسية مفتوح لمشروع k7m (بدون ترخيص): crc16_a001 = CRC-16/ARC (متعدد 0xA001 معكوس)،
+   وثلاث مناطق بختم وكلمة بداية لكل واحدة. التنفيذ مكتوب هنا من الصفر.
+   اللي اتأكد على 4 ملفات E2 حقيقية: program وboot مطابقين بالحرف (0x2FBA و0x2716).
+   cal: نفس الدالة، بس الختم في كل النسخ اللي عندنا 0xFFFF (ممسوح) — الحساب مش مثبت على قراية سليمة،
+   فالحفظ مقفول على EMS3132 وده مكتوب على الشاشة. */
+var EMS3132CKS=(function(){
+  function crc(b,s,e,init){
+    var c=init;
+    for(var i=s;i<e;i++){
+      c^=b[i];
+      for(var k=0;k<8;k++) c=(c&1)?((c>>1)^0xA001):(c>>1);
+    }
+    return c&0xFFFF;
+  }
+  function w(b,o){ return b[o]|(b[o+1]<<8); }
+  var AREAS={
+    boot:{start:0x0000,end:0x36BE,stampAt:0x3EF4,initFix:0x3041},
+    prog:{seg:[[0x10210,0x20000],[0x20000,0x30000],[0x30000,0x40000]],stampAt:0x10010,initAt:0x10070},
+    cal:{start:0x805E,end:0xFFD0,stampAt:0x7FE0,initAt:0x005A}
+  };
+  function compute(b){
+    if(!b||b.length!==0x40000) return null;
+    var out={};
+    ['boot','prog','cal'].forEach(function(k){
+      var a=AREAS[k], init=(a.initAt!=null)?w(b,a.initAt):a.initFix, c=init;
+      if(a.seg){ for(var i=0;i<a.seg.length;i++) c=crc(b,a.seg[i][0],a.seg[i][1],c); }
+      else c=crc(b,a.start,a.end,init);
+      var st=w(b,a.stampAt);
+      out[k]={init:init,stamp:st,calc:c,ok:(st===c),blank:(st===0xFFFF||st===0x0000)};
+    });
+    return out;
+  }
+  /* إعادة حساب ختم المعايرة وكتابته — مش مربوطة بمسار الحفظ دلوقتي (الحفظ مقفول) */
+  function fixCal(b){
+    var r=compute(b); if(!r) return null;
+    var out=Uint8Array.from(b);
+    out[AREAS.cal.stampAt]=r.cal.calc&0xFF;
+    out[AREAS.cal.stampAt+1]=(r.cal.calc>>8)&0xFF;
+    return {bytes:out,before:r.cal.stamp,after:r.cal.calc};
+  }
+  return {compute:compute,fixCal:fixCal,areas:AREAS};
+})();
+function renderEmsCks(){
+  var el=document.getElementById('emsCksCard'); if(!el) return;
+  try{
+    var im=state.defImg, b=state.bytes;
+    var isEms=!!(im&&String(im.key||'').indexOf('ems3132:')===0);
+    if(!isEms||!b||b.length!==0x40000){ el.style.display='none'; return; }
+    var r=EMS3132CKS.compute(b);
+    el.style.display='';
+    var body=document.getElementById('emsCksBody'); if(!body) return;
+    if(!r){ body.innerHTML='مقاس الملف مش 256 كيلو — البصمة دي متعرفة على صورة E2 الكاملة بس.'; return; }
+    var H=function(hexv){ return '0x'+('0000'+hexv.toString(16).toUpperCase()).slice(-4); };
+    var row=function(name,o,note){
+      var tag=o.ok?'<span class="badge ok">مطابق</span>':(o.blank?'<span class="badge y">الختم ممسوح</span>':'<span class="badge bad">مش مطابق</span>');
+      return '<div class="kv"><span>'+name+'</span><b>'+tag+' المخزّن '+H(o.stamp)+' · المحسوب '+H(o.calc)+(note?(' — '+note):'')+'</b></div>';
+    };
+    var h='';
+    h+=row('البرنامج (program)',r.prog,'0x10010 مقابل الكلمة عند 0x10070 — مطابق على 5 قراءات E2');
+    h+=row('البوت (boot)',r.boot,'0x3EF4 ببداية 0x3041 على 0x0000-0x36BD — مطابق على 5 قراءات E2');
+    h+=row('المعايرة (cal)',r.cal,'الحساب على 0x805E-0xFFCF ببداية من 0x005A — مش مثبت');
+    h+='<div class="note" style="margin-top:8px;color:#d29922">الحفظ على EMS3132 مقفول: منطقة المعايرة هي اللي بتتعدل، وبصمتها مش مثبتة. السجل عند 0xFFE0 فيه 0xF5FF ومدى 0x805E-0xFFCF، بس الـCRC المحسوب على المدى ده بـ0xE905 — يعني الختم اللي الوحدة بتتحقق منه مش هو ده، ومش هخمّنه. الكتابة على العربية من غير بصمة معايرة صح = الوحدة بتسجل عطل وتفشل فحص الذاكرة.</div>';
+    body.innerHTML=h;
+  }catch(e){ el.style.display='none'; }
+}
+try{ window.__dtxCks=EMS3132CKS; }catch(e){}
 /* ===== مطابقة محاور التعريف بالملف: مقياس نسبي قبل أي تعديل =====
    الفكرة: محاور التعريف (X/Y) عندها عنوان وطول. بنقراها من الملف اللي مفتوح:
    محور رتيب ومتزايد = المحور ده موجود في المكان ده فعلاً. النسبة = المحاور السليمة ÷ المحاور اللي فيها بيانات.
