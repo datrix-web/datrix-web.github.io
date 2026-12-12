@@ -5413,7 +5413,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.2-dev';
+var APP_VERSION='3.21.3-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9825,6 +9825,12 @@ window.ME7Sum=(function(){
    var fam=(id&&id.family)||'';
    var checks=stages.map(function(s){ return {name:s.name, at:(s.off!=null?s.off:null), stored:(s.stored!=null?s.stored:null), computed:(s.calc!=null?s.calc:null), ok:(s.ok===true)}; });
    var real=checks.filter(function(c){ return c.stored!=null&&c.computed!=null; }).length;
+   /* فحص البلوكات المتعددة (multipoint) بيفحص كل بلوك بمجموعه المخزون، لكن مالهوش قيمة واحدة
+      تتعرض — فبيتحسب فحص حقيقي بعدد البلوكات، مش UNK. */
+   checks.forEach(function(c){
+     var m=/\((\d+)\)/.exec(String(c.name||''));
+     if(m && parseInt(m[1],10)>0 && /multipoint/i.test(String(c.name||''))) real++;
+   });
    if(!real) return {ok:false, checks:checks, why:'مفيش فحص بصمة حقيقي على الملف ده — قراءة بس', label:(id&&id.epk)||'', family:fam, realChecks:0};
    var bad=(v.badChecks!=null?v.badChecks:v.bad)||0;
    return {ok:(bad===0), checks:checks, why:'', label:(id&&id.epk)||'', family:fam, realChecks:real};
@@ -10081,6 +10087,24 @@ function partRows(id){
   }
   return rows;
 }
+/* هوية من التوكنات اللي جوّا الملف نفسه: عائلة ME7.x + رقم قطعة Bosch (0261xxxxxx).
+   شرط مزدوج عشان ما نسمّيش ملف بالغلط: لازم الاتنين موجودين. ده اسم قراءة بس —
+   مش ادعاء إن فيه محرك بصمة، والعائلة اللي مالهاش محرك بيفضل الحفظ مقفول عليها. */
+function dtxBoschTokenIdentity(b){
+  try{
+    if(!b||!b.length) return null;
+    var lim=Math.min(b.length,0x40000), txt='';
+    for(var i=0;i<lim;i++){ var c=b[i]; txt+=(c>=32&&c<127)?String.fromCharCode(c):'\u0001'; }
+    var fm=txt.match(/ME7\.[0-9](?:\.[0-9])?[A-Z0-9]{0,2}/);
+    var pt=txt.match(/0261[0-9]{6}/);
+    if(!fm||!pt) return null;
+    /* العائلة لازم تكون كلمة كاملة مش جزء من كلمة أطول */
+    var at=fm.index, before=txt.charAt(at-1), after=txt.charAt(at+fm[0].length);
+    if(/[A-Z0-9]/.test(before)) return null;
+    if(/[A-Z]/.test(after) && !/^[A-Z0-9]{1,2}$/.test(fm[0].slice(fm[0].indexOf('.',3)+1))) return null;
+    return {fam:fm[0], part:pt[0], at:at};
+  }catch(e){ return null; }
+}
 function ecuIdentity(){
   var id={kind:'none'};
   try{
@@ -10111,6 +10135,9 @@ function ecuIdentity(){
       if(sk) return {kind:'simk43', sw:sk.cal+(sk.part?(' · '+sk.part):''), part:sk.part, code:sk.code, size:state.bytes.length,
                      fam:{fam:'Siemens SIMK43',tok:sk.cal}}; }
     if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
+    if(state.bytes){ var bt=null; try{ bt=dtxBoschTokenIdentity(state.bytes); }catch(e0t){ bt=null; }
+      if(bt) return {kind:'bosch', sw:'', part:bt.part, size:state.bytes.length,
+                     fam:{fam:'Bosch '+bt.fam,tok:bt.part}, readOnly:true, how:'من توكنات جوه الملف (مش من EPK)'}; }
     if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
   }catch(e){}
   return id;
@@ -10153,7 +10180,7 @@ function famIdentity(){
     if(f&&f.ambiguous&&f.cands&&f.cands.length){
       amb=true; cands=f.cands.slice();
       part=((typeof LANG!=='undefined'&&LANG==='en')?'more than one family: ':'أكتر من عائلة: ')+cands.join(' · ');
-    }else if(f&&f.fam) part=String(f.fam);   /* العائلة من الملف نفسه — من غير بادئة مصنّع مخمّنة */
+    }else if(f&&f.fam) part=String(f.fam)+((id&&id.part)?(' · '+id.part):'');   /* العائلة من الملف نفسه — من غير بادئة مصنّع مخمّنة */
   }
   if(!sw&&id&&id.sw) sw=String(id.sw);
   if(!part){
