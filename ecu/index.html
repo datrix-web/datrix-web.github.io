@@ -2059,6 +2059,37 @@ function cardNote(t){
    الكشف: عدد المتتابعات الرتيبة (8 بايت) في 0x10000-0x19800 — المفكوك بيطلع بالمئات، المشفّر 0-2.
    بنفك قبل أي تحليل، وبنشيل الـVIN في نفس الخطوة (تصفير في المكان، ومش بيتخزن ولا بيتعرض). */
 var DTX_BITINV=[6,4,2,0,9,11,13,15,7,5,3,1,8,10,12,14];
+/* الاتجاه التاني لنفس الوصلات: الخريطة العكسية بالحرف. مستخدمة في إعادة تشفير الملف قبل التنزيل. */
+var DTX_BITFWD=[3,11,2,10,1,9,0,8,12,4,13,5,14,6,15,7];
+var DTX_SCRTAB=null;
+function dtxScrTable(){
+  if(DTX_SCRTAB) return DTX_SCRTAB;
+  var t=new Uint16Array(65536);
+  for(var v=0;v<65536;v++){
+    var w=0;
+    for(var b=0;b<16;b++){ if(v&(1<<b)) w|=1<<DTX_BITFWD[b]; }
+    t[v]=w;
+  }
+  DTX_SCRTAB=t; return t;
+}
+/* إعادة تشفير صورة مفكوكة: نفس وصلات الخطوط بالعكس. مستخدمة قبل تنزيل ملف من عربية ملفها مشفّر. */
+function dtxScramble(buf){
+  var t=dtxScrTable(), out=new Uint8Array(buf.length), n=buf.length;
+  for(var i=0;i+1<n;i+=2){
+    var w=t[(buf[i]<<8)|buf[i+1]];
+    out[i]=(w>>8)&0xFF; out[i+1]=w&0xFF;
+  }
+  if(n%2) out[n-1]=buf[n-1];
+  return out;
+}
+/* هل الصورة المفكوكة دي محرك بصمة SIMK43 بيفهمها؟ لو أيوه، إعادة التشفير آمنة ومقيسة. */
+function dtxSimkWritable(){
+  try{
+    if(!state.descrambled||!state.bytes) return false;
+    var r=SIMK43CKS.compute(state.bytes);
+    return !!(r&&r.ok);
+  }catch(e){ return false; }
+}
 var DTX_DESCTAB=null;
 function dtxDescTable(){
   if(DTX_DESCTAB) return DTX_DESCTAB;
@@ -2285,7 +2316,7 @@ function dtxStripVin(b,record){
    الحماية على مستوى الضغط نفسه، مش على زرار واحد، عشان مفيش مسار حفظ يفلت. */
 document.addEventListener('click',function(e){
   try{
-    if(!state.descrambled) return;
+    if(!dtxWriteBlocked()) return;   /* مقفول فعلاً: مفكوك ومفيش محرك بصمة بيتحقق منه */
     var t=e.target&&e.target.closest?e.target.closest('#btnSave,#btnExport,#btnSaveHome,#btnSaveTop,#btnTuneSave,#btnJobSave,#btnProjSave'):null;
     if(!t) return;
     e.preventDefault(); e.stopPropagation();
@@ -2300,7 +2331,14 @@ function dtxLockNote(html){
   if(!html){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display=''; el.innerHTML=html;
 }
-function dtxWriteBlocked(){ try{ return !!state.descrambled; }catch(e){ return false; } }
+function dtxWriteBlocked(){
+  try{
+    if(!state.descrambled) return false;
+    /* الملف المفكوك بيتفتح للكتابة لما محرك بصمة SIMK43 يتحقق من الصورة المفكوكة كلها،
+       والتنزيل بيرجع يشفّرها بنفس الوصلات. غير كده يفضل مقفول زي ما هو. */
+    return !dtxSimkWritable();
+  }catch(e){ return true; }
+}
 function dtxBlockNote(){
   try{ dtxLockNote('<b>الحفظ مقفول على الملف ده.</b> كان مشفّر واتفك للعرض والتحليل — الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي. مش هينزل أي ملف من بايتات الصورة.'); }catch(e){}
   try{ cardNote('الحفظ مقفول على الملف المفكوك — الكتابة على العربية محتاجة إعادة تشفير ومراجعة.'); }catch(e){}
@@ -2331,11 +2369,15 @@ function dtxUnscrambleIfNeeded(){
       state.descrambled=true;
       var vins=dtxStripVin(state.bytes,true); try{ dtxStripVin(state.orig); }catch(e){}
       state.vinStripped=vins;
-      dtxLockNote('<b>الملف كان مشفّر واتفك للعرض والتحليل</b>'+(vins?(' — وشيلنا '+vins+' VIN من النسخة الشغّالة'):'')+'. الحفظ مقفول: الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي.');
-      /* الحفظ مقفول على الملف المفكوك: إعادة التشفير خطوة لازمة قبل أي كتابة على العربية */
-      ['btnSave','btnSaveHome','btnExport','btnSaveTop','btnTuneSave','btnJobSave','btnProjSave'].forEach(function(id){
-        var el=document.getElementById(id); if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
-      });
+      var _wr=dtxSimkWritable();
+      dtxLockNote(_wr
+        ? '<b>الملف كان مشفّر واتفك.</b>'+(vins?(' وشيلنا '+vins+' VIN من النسخة الشغّالة'):'')+' بصمة SIMK43 متحققة على الصورة المفكوكة، فالحفظ متاح: الملف اللي هينزل بيرجع يتشفّر بنفس وصلات الخطوط زي ما العربية بتقراه.'
+        : '<b>الملف كان مشفّر واتفك للعرض والتحليل</b>'+(vins?(' — وشيلنا '+vins+' VIN من النسخة الشغّالة'):'')+'. الحفظ مقفول: مفيش محرك بصمة بيتحقق من الصورة دي، وإعادة التشفير من غير تحقق مخاطرة.');
+      if(!_wr){
+        ['btnSave','btnSaveHome','btnExport','btnSaveTop','btnTuneSave','btnJobSave','btnProjSave'].forEach(function(id){
+          var el=document.getElementById(id); if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
+        });
+      }
       return {scrambled:true,raw:r1,dec:r2,vins:vins};
     }
     var vins2=dtxStripVin(b,true); if(vins2){ try{ dtxStripVin(state.orig); }catch(e){} state.vinStripped=vins2; }
@@ -2865,8 +2907,27 @@ $('#btnSave').onclick=function(){
       return;
     }
     vsk.regions.forEach(function(x){ skl.push((x.skip?'SKIP ':(x.ok?'OK   ':'BAD  '))+x.name+(x.skip?'':' @'+simkCksH(x.stored))); });
+    /* الفرق بيتقاس على الصورة المفكوكة قبل ما نرجّعها مشفّرة، وإلا المقارنة تبقى بلا معنى. */
+    var _dlsk=diffLine(work);
+    var _scrsk=false;
+    if(state.descrambled){
+      /* الملف ده اتقرا من العربية مشفّر: بنرجّعه مشفّر بنفس وصلات الخطوط، وبنفكّه تاني ونتحقق
+         إن البصمة لسه مطابقة على الصورة اللي العربية هتقراها. لو التحقق فشل، مفيش تنزيل. */
+      var _enc=dtxScramble(work), _chk=null;
+      try{ _chk=SIMK43CKS.compute(dtxDescramble(_enc)); }catch(e0chk){ _chk=null; }
+      if(!_chk||!_chk.ok){
+        skl.push('');
+        skl.push('مش هينزل ملف: إعادة التشفير مانتجتش صورة بصمتها مطابقة.');
+        $('#saveLog').textContent=skl.join('\n');
+        $('#saveCard').style.display='';
+        $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — إعادة التشفير مش متحققة.</span>';
+        return;
+      }
+      work=_enc; _scrsk=true;
+      skl.push('الملف نزل مشفّر بنفس وصلات الخطوط اللي العربية بتقراها (اتفك تاني واتأكد إن البصمة مطابقة).');
+    }
     skl.push('');
-    skl.push(diffLine(work)); var _swsk=swWarnLine(); if(_swsk) skl.push(_swsk);
+    skl.push(_dlsk); var _swsk=swWarnLine(); if(_swsk) skl.push(_swsk);
     var nsk=state.name.replace(/\.(bin|ori|hex)$/i,'');
     var osk=nsk+'_bench-review.bin';
     var ask=document.createElement('a');
@@ -2879,6 +2940,7 @@ $('#btnSave').onclick=function(){
     $('#saveCard').style.display='';
     $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(osk)+'</span> — '+
       (fxsk?('ختم الكاليبريشن اتصلح من '+simkCksH(fxsk.before)+' لـ'+simkCksH(fxsk.after)+'، '):'')+
+      (_scrsk?'والملف رجع مشفّر زي ما اتقرا من العربية، ':'')+
       'والبوت والبرنامج زي ما هما. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
     updateDirty();
     try{ renderSimkCks(); }catch(e){}
@@ -5351,7 +5413,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.1-dev';
+var APP_VERSION='3.21.2-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
