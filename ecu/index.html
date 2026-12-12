@@ -2169,16 +2169,24 @@ function dtxMarelliScan(buf){
 }
 function dtxSimkIdentity(buf){
   try{
-    if(!buf||buf.length<0x10000+0x100) return null;
-    var head='';
-    for(var i=0x10000;i<0x10000+0x100 && i<buf.length;i++){ var c=buf[i]; head+=(c>=32&&c<127)?String.fromCharCode(c):'.'; }
-    var m=head.match(/ca(\d{6})\.DAT/);
-    if(!m) return null;
-    var code=head.slice(0,8).replace(/[^0-9A-Z]/g,'');
-    var part='';
-    for(var j=0x3F80;j<0x3F80+0x20 && j<buf.length;j++){ var d2=buf[j]; if(d2>=32&&d2<127) part+=String.fromCharCode(d2); else break; }
-    var pm=part.match(/5WY[0-9A-Z]{5}/);
-    return {cal:'ca'+m[1], code:code, part:pm?pm[0]:''};
+    if(!buf||buf.length<0x8200) return null;
+    /* تخطيطين حقيقيين لسلسلة الهوية: 0x10000 (إلنترا/توسان/سبورتاج) و 0x8000 (ماتريكس FC · سوناتا EF).
+       الشرط واحد في الاتنين: السلسلة نفسها لازم تحمل "ca" + 6 أرقام + ".DAT" — مش تخمين على طول الملف. */
+    var bases=[0x10000,0x8000];
+    for(var bi=0;bi<bases.length;bi++){
+      var base=bases[bi];
+      if(buf.length<base+0x100) continue;
+      var head='';
+      for(var i=base;i<base+0x100 && i<buf.length;i++){ var c=buf[i]; head+=(c>=32&&c<127)?String.fromCharCode(c):'.'; }
+      var m=head.match(/ca(\d{6})\.DAT/);
+      if(!m) continue;
+      var code=head.slice(0,8).replace(/[^0-9A-Z]/g,'');
+      var part='';
+      for(var j=0x3F80;j<0x3F80+0x20 && j<buf.length;j++){ var d2=buf[j]; if(d2>=32&&d2<127) part+=String.fromCharCode(d2); else break; }
+      var pm=part.match(/5WY[0-9A-Z]{5}/);
+      return {cal:'ca'+m[1], code:code, part:pm?pm[0]:'', base:base};
+    }
+    return null;
   }catch(e){ return null; }
 }
 function dtxDescramble(buf){
@@ -4279,9 +4287,19 @@ function mgUnitLine(){
   var sel=$('#mgPackSel'), p=ps.length?ps[parseInt(sel&&sel.value,10)||0]:null;
   if(!state.bytes){ el.innerHTML='<span class="dim">افتح ملف، وساعتها هقرا توكن العيلة اللي جواه وأعرضه جنب عائلة الباك المختار.</span>'; return; }
   var units=mgUnits(state.bytes);
-  el.innerHTML='عائلة الملف من جوه الملف: '+(units.length?('<b>'+esc(units.join(' / '))+'</b>'):'<b>مفيش توكن عائلة مقروء في الملف</b>')+
-    ' · الباك المختار معلن: <b>'+esc(p?((p.unit||[]).join(' / ')):'—')+'</b>'+
-    (units.length?'':' — مش هخمّن عائلة من غير توكن');
+  /* لو العيلة اتحددت بأي مسار تاني (نصوص الهوية في الملف)، التاب ماينفيهاش:
+     «مفيش توكن» جملة عن التوكن، مش عن العيلة — والفرق ده كان بيبان كتناقض على نفس الملف. */
+  var _kn=''; try{ var _fi=famIdentity(); _kn=(_fi&&_fi.fam)?String(_fi.fam):''; }catch(eM){}
+  if(units.length){
+    el.innerHTML='عائلة الملف من جوه الملف: <b>'+esc(units.join(' / '))+'</b>'+
+      ' · الباك المختار معلن: <b>'+esc(p?((p.unit||[]).join(' / ')):'—')+'</b>';
+  }else if(_kn){
+    el.innerHTML='عائلة الملف اتحددت من الملف نفسه: <b>'+esc(_kn)+'</b> — المسار: نصوص الهوية المكتوبة جوه الملف (مش توكن الباك)'+
+      ' · التعريف/الباك لسه ناقص · الباك المختار معلن: <b>'+esc(p?((p.unit||[]).join(' / ')):'—')+'</b>';
+  }else{
+    el.innerHTML='عائلة الملف من جوه الملف: <b>مفيش توكن عائلة مقروء في الملف</b>'+
+      ' · الباك المختار معلن: <b>'+esc(p?((p.unit||[]).join(' / ')):'—')+'</b> — مش هخمّن عائلة من غير توكن';
+  }
 }
 function mgOpenPack(){
   var sel=$('#mgPackSel'), msg=$('#mgPackMsg');
@@ -5189,7 +5207,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.80-dev';
+var APP_VERSION='3.19.82-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9309,7 +9327,15 @@ function famTokenLine(){
       /* لو الهوية معروفة من الملف نفسه، السطر ده بيتكلم عن التعريف مش عن العائلة.
          قبل كده كان بيقول «مش بنسمّي عائلة» جنب كارت بيسمّي العائلة — تناقض على نفس الشاشة. */
       var _known=''; try{ var _fi=famIdentity(); _known=(_fi&&_fi.fam)?String(_fi.fam):''; }catch(eK){}
-      if(_known) return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">مفيش تعريف خرائط للعائلة دي ('+esc(_known)+') — الهوية معروفة من الملف نفسه، والناقص التعريف</div>';
+      if(_known){
+        var _ids='';
+        try{ var _fi2=famIdentity();
+          if(_fi2&&_fi2.sw) _ids+=' · SW '+esc(String(_fi2.sw));
+          var _p2=(_fi2&&_fi2.raw&&_fi2.raw.part)?String(_fi2.raw.part):'';
+          if(_p2) _ids+=' · قطعة '+esc(_p2);
+        }catch(eS2){}
+        return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">مفيش تعريف خرائط للعائلة دي ('+esc(_known)+_ids+') — الهوية معروفة من الملف نفسه، والناقص التعريف</div>';
+      }
       var why=(r.why==='size')?(' · مقاس الملف مش مقاس فلاش معروف ('+(state.bytes.length/1024)+' كيلو) فمش بنسمّي عائلة'):'';
       return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">مفيش علامة عائلة في الملف'+why+'</div>';
     }
