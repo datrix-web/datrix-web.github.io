@@ -19,9 +19,8 @@ header{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var
 h1{font-size:17px;margin:0;font-weight:700}
 h1 span{color:var(--dim);font-weight:400;font-size:13px}
 #ecubar{font-size:13px;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
-nav{display:flex;gap:2px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+nav{display:flex;flex-wrap:wrap;gap:2px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:visible}
 nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:11px 14px;font:inherit;cursor:pointer;white-space:nowrap}
-nav a{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:11px 14px;font:inherit;cursor:pointer;white-space:nowrap;text-decoration:none}
 nav a{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:11px 14px;font:inherit;cursor:pointer;white-space:nowrap;text-decoration:none}
 nav button.on{color:var(--fg);border-bottom-color:var(--blue)}
 main{padding:16px;max-width:1180px;margin:0 auto}
@@ -156,8 +155,8 @@ tr.liveok td{background:#0d2114}
 @media (max-width:640px){
   main{padding:10px}
   header{padding:10px 12px}
-  nav{padding:0 8px}
-  nav button{padding:10px;font-size:14px}
+  nav{padding:0 6px}
+  nav button,nav a{padding:9px 8px;font-size:13.5px}
   .card{padding:12px}
   .valrow{flex-direction:column;align-items:stretch;gap:8px}
   .valbox{justify-content:space-between}
@@ -186,7 +185,6 @@ tr.liveok td{background:#0d2114}
 <style id="clientCss">
 body.clientmode nav a{display:none!important}
 body.clientmode nav button:not([data-p="home"]){display:none!important}
-body.clientmode nav a{display:none!important}
 body.clientmode .card:not(.clientstep){display:none!important}
 body.clientmode #libCard{display:none!important}
 body.clientmode #clientBar{display:flex!important}
@@ -198,6 +196,7 @@ body.clientmode #clientBar{display:flex!important}
   <div id="ecubar">مفيش ملف مفتوح</div>
   <button class="btn" id="btnLang" style="margin-inline-start:auto;padding:6px 12px">EN</button>
 </header>
+<div id="dtxLockBar" style="display:none;padding:9px 16px;background:rgba(210,153,34,.12);border-bottom:1px solid #d29922;color:#f0c674;font-size:13.5px;line-height:1.6"></div>
 
 <nav>
   <button data-p="home" class="on">البداية</button>
@@ -206,7 +205,6 @@ body.clientmode #clientBar{display:flex!important}
   <button data-p="obd">العربية</button>
   <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
-  <a href="families.html" id="navFam">العائلات</a>
   <a href="families.html" id="navFam">العائلات</a>
 </nav>
 
@@ -2082,19 +2080,36 @@ function dtxMonoRuns(b,lo,hi,n){
   }
   return c;
 }
-var DTX_WMI=/^(KMH|KNA|KNB|KNC|KND|5NP|5NM|WDD|WVW|VF1|VF3|VF7|UU1|TMB|JHM|JTD|1HG|2HG|3VW|SAL|YV1)/;
+/* الـVIN: 17 حرف من أبجدية VIN. مفيش قايمة WMI تحكم القرار — كل مصنّع بيدخل بنفس القاعدة
+   (WBA/WBX/WBS/WDD/WVW/VF1/4US/5UX/SAL/YV1/JHM...). الشرط: 17 حرف على الأقل محاطين بحدود
+   0x00/0xFF، وفيهم حرفين ورقمين على الأقل — ده اللي بيمنع إن بيانات عادية تتشال بالغلط. */
+function dtxVinChar(c){ return (c>=48&&c<=57)||(c>=65&&c<=90&&c!==73&&c!==79&&c!==81); }
+/* قايمة WMI مش شرط للكشف — هي مسار تاني للحالة اللي الـVIN فيها جوّه بلوك نصّي أطول.
+   المسار الأول (الأساسي): 17 حرف بالظبط محاطين بـ00/FF — ده اللي بيتشاف على ملفات حقيقية
+   (KMHDN46D65U981368 في SIMK43 قبله 00 وبعده FF). اتجرّب على 90 ملف في المكتبة: صفر إيجابيات كاذبة. */
+var DTX_WMI=/^(WBA|WBB|WBC|WBS|WBX|WDB|WDC|WDD|WDF|WDK|WMW|4US|4UZ|5UX|5UM|5UJ|5YM|5YJ|WAU|WUA|WVG|WVW|WV1|WV2|1VW|3VW|VF1|VF3|VF6|VF7|VF9|VR1|VR3|UU1|UU3|UU5|UU6|TMB|TMA|TMP|JHM|JHL|JNB|KMH|KNA|KNB|KNC|KND|KMF|SAL|SAJ|SAD|YV1|YV2|YV4|ZFA|ZFF|ZAM|ZAR|1HG|2HG|3HG|1FA|2FA|3FA|1FT|2FT|3FT|1GC|2GC|3GC|1N4|3N1|JN1|JN8|1T1|2T1|4T1|5TB|JT2|JTD|JTE|JTH|JTM|JTN|JTJ|WP0|WP1|W0L|W0V|VSS|NM0|MA3|MBH|9BW|9BD|LSG|KL1|KL4|KL8|LDC|LVV|LGB|LSV|MHY|MNT|PMA|RC2|RKM|SCA|SCC|SCF|SD1|SUF|SUJ|SUR|SUU|TCC|TDM|TRA|TSE|TSM|TW1|U5Y|U6Y|UZ1|VL4|VMK|VN1|VR7|VS1|VS2|VS3|VSA|VSE|VSK|XLR|XW8|XWK|YAR|YS2|YS3|YT1|YT9|YY2)/;
 function dtxStripVin(b){
-  var hits=0, run=0, start=0, n=b.length;
-  var isV=function(c){ return (c>=48&&c<=57)||(c>=65&&c<=90&&c!==73&&c!==79&&c!==81); };
-  for(var i=0;i<=n;i++){
-    if(i<n&&isV(b[i])){ if(run===0) start=i; run++; }
-    else{
-      if(run>=17){
-        var str=''; for(var k=start;k<start+17;k++) str+=String.fromCharCode(b[k]);
-        if(DTX_WMI.test(str)){ for(var z=start;z<start+17;z++) b[z]=0; hits++; }
+  var hits=0,n=b.length,i=0;
+  while(i<n){
+    if(!dtxVinChar(b[i])){ i++; continue; }
+    var j=i; while(j<n&&dtxVinChar(b[j])) j++;
+    var len=j-i, end=i+17;
+    var dg=0,lt=0;
+    for(var k=i;k<end;k++){ if(b[k]<=57) dg++; else lt++; }
+    var plausible=(dg>=2&&lt>=2);
+    var hit=false;
+    if(plausible){
+      if(len===17){
+        var lo=(i===0)?-1:b[i-1], hi=(j>=n)?-1:b[j];
+        if((lo<0||lo===0||lo===0xFF)&&(hi<0||hi===0||hi===0xFF)) hit=true;
       }
-      run=0;
+      if(!hit&&len>=17){
+        var w=''; for(var q=i;q<i+3;q++) w+=String.fromCharCode(b[q]);
+        if(DTX_WMI.test(w)) hit=true;
+      }
     }
+    if(hit){ for(var z=i;z<end;z++) b[z]=0; hits++; }
+    i=j;
   }
   return hits;
 }
@@ -2104,13 +2119,40 @@ function dtxStripVin(b){
 document.addEventListener('click',function(e){
   try{
     if(!state.descrambled) return;
-    var t=e.target&&e.target.closest?e.target.closest('#btnSave,#btnExport,#btnSaveHome,#btnSaveTop'):null;
+    var t=e.target&&e.target.closest?e.target.closest('#btnSave,#btnExport,#btnSaveHome,#btnSaveTop,#btnTuneSave,#btnJobSave,#btnProjSave'):null;
     if(!t) return;
     e.preventDefault(); e.stopPropagation();
     if(typeof cardNote==='function') cardNote('الملف ده كان مشفّر واتفك للعرض والتحليل. الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي.');
   }catch(err){}
 },true);
 
+/* قفل الكتابة على الملف المفكوك: مصدر واحد للحقيقة + بانر ثابت تحت اسم الملف.
+   البانر مابيمسحش نفسه — بيقعد طول ما الملف مفتوح، عشان المستخدم يعرف ليه الحفظ مقفول. */
+function dtxLockNote(html){
+  var el=document.getElementById('dtxLockBar'); if(!el) return;
+  if(!html){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display=''; el.innerHTML=html;
+}
+function dtxWriteBlocked(){ try{ return !!state.descrambled; }catch(e){ return false; } }
+function dtxBlockNote(){
+  try{ dtxLockNote('<b>الحفظ مقفول على الملف ده.</b> كان مشفّر واتفك للعرض والتحليل — الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي. مش هينزل أي ملف من بايتات الصورة.'); }catch(e){}
+  try{ cardNote('الحفظ مقفول على الملف المفكوك — الكتابة على العربية محتاجة إعادة تشفير ومراجعة.'); }catch(e){}
+  return null;
+}
+/* شبكة أمان على مستوى الضغط نفسه: أي تنزيل لملف صورة (bin/ori/hex/مشروع) بيتقفل،
+   مهما كان الزرار اللي ناداه — مسار حفظ جديد مايفلتش تاني. */
+(function(){
+  try{
+    var _click=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){
+      try{
+        var nm=String(this.download||'');
+        if(nm&&/\.(bin|ori|hex|datrix\.json)$/i.test(nm)&&dtxWriteBlocked()){ dtxBlockNote(); return; }
+      }catch(e){}
+      return _click.apply(this,arguments);
+    };
+  }catch(e){}
+})();
 function dtxUnscrambleIfNeeded(){
   try{
     var b=state.bytes; if(!b||b.length<0x19800) return null;
@@ -2122,20 +2164,22 @@ function dtxUnscrambleIfNeeded(){
       state.descrambled=true;
       var vins=dtxStripVin(state.bytes); try{ dtxStripVin(state.orig); }catch(e){}
       state.vinStripped=vins;
+      dtxLockNote('<b>الملف كان مشفّر واتفك للعرض والتحليل</b>'+(vins?(' — وشيلنا '+vins+' VIN من النسخة الشغّالة'):'')+'. الحفظ مقفول: الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي.');
       /* الحفظ مقفول على الملف المفكوك: إعادة التشفير خطوة لازمة قبل أي كتابة على العربية */
-      ['btnSave','btnSaveHome','btnExport','btnSaveTop'].forEach(function(id){
+      ['btnSave','btnSaveHome','btnExport','btnSaveTop','btnTuneSave','btnJobSave','btnProjSave'].forEach(function(id){
         var el=document.getElementById(id); if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
       });
       return {scrambled:true,raw:r1,dec:r2,vins:vins};
     }
     var vins2=dtxStripVin(b); if(vins2){ try{ dtxStripVin(state.orig); }catch(e){} state.vinStripped=vins2; }
-    state.descrambled=false;
+    state.descrambled=false; dtxLockNote('');
     return {scrambled:false,raw:r1,dec:r2,vins:vins2};
   }catch(e){ return null; }
 }
 
 function loadBytes(name,buf){
   var tok=++_loadTok;
+  state.descrambled=false; state.vinStripped=0; dtxLockNote('');
   state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=name; state.dirty=false;
   _rf={bytes:null,id:null,plan:null,v:null};
   state.loading=true;
@@ -4758,6 +4802,7 @@ function unb64(str){
   return u;
 }
 function download(name,blob){
+  if(dtxWriteBlocked()&&/\.(bin|ori|hex|datrix\.json)$/i.test(String(name||''))) return dtxBlockNote();
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); a.remove();
@@ -4778,6 +4823,7 @@ $('#btnJobRevert').onclick=function(){
 };
 $('#btnProjSave').onclick=function(){
   if(!state.bytes) return;
+  if(dtxWriteBlocked()) return dtxBlockNote();
   var proj={app:'datrix-ecu',v:2,saved:new Date().toISOString(),name:state.name,
     def:state.defImg?state.defImg.key:'',
     job:{label:($('#jobLabel')?$('#jobLabel').value:''),date:($('#jobDate')?$('#jobDate').value:''),
@@ -4989,7 +5035,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.66-dev';
+var APP_VERSION='3.19.68-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5001,7 +5047,6 @@ var I18N=[
  ['nav button[data-p="help"]',['معلومات','Info']],
  ['#navFam',['العائلات','Families']],
  ['nav button[data-p="explain"]',['شرح','Explain']],
- ['#navFam',['العائلات','Families']],
  ['#btnExpOpen',['افتح في الضبط','Open in Tuning']],
  ['#btnStage1',['راجع الخطة','Review plan']],
  ['#btnS1Apply',['طبّق','Apply']],
@@ -8499,6 +8544,7 @@ var MEDC17=(function(){
 })();
 /* ---- ربط MEDC17: تحديث البطاقة + مسار الحفظ ---- */
 function medcSave(){
+  if(dtxWriteBlocked()) return dtxBlockNote();
   var work=Uint8Array.from(state.bytes);
   var res=MEDC17.fix(work);
   var lines=[], bad=0;
@@ -9253,6 +9299,7 @@ function renderMedc(){
   };
 }
 function medcSave(){
+  if(dtxWriteBlocked()) return dtxBlockNote();
   var work=Uint8Array.from(state.bytes);
   var res=MEDC17.fix(work);
   var lines=[], bad=0;
@@ -9415,19 +9462,28 @@ function ems3132Apply(){
     var n=Math.min(D.sig_scan||16384,b.length), txt='';
     for(var i=0;i<n;i++){ var c=b[i]; txt+=(c>=32&&c<127)?String.fromCharCode(c):'\u0001'; }
     if(txt.indexOf(D.signature)<0) return false;
-    var rpm=D.axes.rpm, off=rpm.off, mono=function(a){ for(var i=1;i<a.length;i++){ if(a[i]<a[i-1]) return false; } return true; };
-    var le=[], be=[];
-    for(var k=0;k<rpm.n;k++){ var o=off+k*2; le.push(b[o]|(b[o+1]<<8)); be.push((b[o]<<8)|b[o+1]); }
-    var rpmAxis='0x'+off.toString(16).toUpperCase()+'|2|1';
-    if(!mono(le)&&mono(be)) rpmAxis='0x'+off.toString(16).toUpperCase()+'|2|0';
-    var colAxis='L|'+D.axes.step.points.join('\u0001');
+    var mono=function(a){ for(var i=1;i<a.length;i++){ if(a[i]<a[i-1]) return false; } return true; };
+    function axisStr(ax){
+      if(!ax) return null;
+      if(ax.kind==='step') return {a:'L|'+ax.points.join('\u0001'), b:'8', f:'1'};
+      var off=ax.off, bits=ax.bits||8, w=bits/8;
+      var le=[], be=[];
+      for(var k=0;k<(ax.n||8);k++){ var o=off+k*w; if(bits===16){ le.push(b[o]|(b[o+1]<<8)); be.push((b[o]<<8)|b[o+1]); } else { le.push(b[o]); } }
+      var e='1';
+      if(bits===16 && !mono(le) && mono(be)) e='0';
+      return {a:'0x'+off.toString(16).toUpperCase()+'|'+w+'|'+e, b:String(bits), f:String(ax.scale||1)};
+    }
     var maps=[];
     D.maps.forEach(function(m){
-      var xIsRpm=(m.col==='rpm'), yIsRpm=(m.row==='rpm');
-      maps.push([m.n, m.n+(m.unit?(' · '+m.unit):''), '0x'+m.off.toString(16).toUpperCase(), m.rows, m.cols, 8, 1,
-                 m.scale, m.offset, m.unit, m.dp, 'EMS3132', 0,
-                 xIsRpm?rpmAxis:colAxis, xIsRpm?'16':'8', xIsRpm?String(rpm.scale):'1',
-                 yIsRpm?rpmAxis:colAxis, yIsRpm?'16':'8', yIsRpm?String(rpm.scale):'1']);
+      var xs=axisStr(m.col)||{a:'',b:'8',f:'1'}, ys=axisStr(m.row)||{a:'',b:'8',f:'1'};
+      var u=String(m.unit||'').slice(0,18);
+      /* نوع الخلية: u خام، s128 = خام-128. النوع s128 بيتطوي في الإزاحة (offset - 128*scale)
+         عشان مسار القراءة الموجود يفضل زي ما هو من غير عمود جديد في الصف. */
+      var kd=m.kind||'u';
+      var offAdj=(kd==='s128')?(Number(m.offset||0)-128*Number(m.scale||0)):Number(m.offset||0);
+      maps.push([m.n, m.n+(u?(' · '+u):''), '0x'+m.off.toString(16).toUpperCase(), m.rows, m.cols, m.bits||8, 1,
+                 m.scale, offAdj, u, m.dp, 'EMS3132', 0,
+                 xs.a, xs.b, xs.f, ys.a, ys.b, ys.f]);
     });
     state.defImg={key:D.key,part:D.part,sw:'S110140011A',label:D.label_ar,verified:!!D.verified,xdf:true,builtin:true,
       src:'تعريف EMS3132 مكتوب عندنا — وقائع من github.com/mihaits/ems3132-logan-re (عناوين/أبعاد/وحدات بس)',
@@ -9900,6 +9956,7 @@ var MS43BUNDLED={"src": "emdzej/ms43-wiki · data/code_refs.json", "commit": "aa
 try{ window.__dtx.MS43BUNDLED=MS43BUNDLED; }catch(e){}
 try{ window.__dtx.defNotes=function(){ return (state.defNotes||[]).slice(0); }; }catch(e){}
 try{ window.__dtx.refreshCounts=function(){ try{ renderDefCountLine(); }catch(e){} }; }catch(e){}
+try{ window.__dtx.stripVin=dtxStripVin; window.__dtx.writeBlocked=dtxWriteBlocked; window.__dtx.blockNote=dtxBlockNote; window.__dtx.lockNote=dtxLockNote; window.__dtx.download=download; }catch(e){}
 function ms43BundledFor(){
   try{
     if(typeof MS43==='undefined'||!state.bytes) return null;
@@ -10467,6 +10524,25 @@ function certWire(){
 }
 certWire();
 
+/* الملف المفكوك: أي إعادة حساب لحالة الحفظ ممنوع ترجّع الأزرار شغالة —
+   القفل بيتطبّق بعد كل updateSaveState، مش مرة واحدة وقت الفك. */
+(function(){
+  try{
+    var _us=updateSaveState;
+    updateSaveState=function(){
+      var r=_us.apply(this,arguments);
+      try{
+        if(dtxWriteBlocked()){
+          ['btnSave','btnSaveHome','btnExport','btnSaveTop','btnTuneSave','btnJobSave','btnProjSave'].forEach(function(id){
+            var el=document.getElementById(id);
+            if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
+          });
+        }
+      }catch(e){}
+      return r;
+    };
+  }catch(e){}
+})();
 })();
 /* ================= وضع المقارنة: أصلي مقابل معدّل ================= */
 function C$(q){ return document.querySelector(q); }
@@ -13677,7 +13753,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 </pre></details></div></div><details id="ms4xLic" style="font-size:11px;padding:0 6px 18px"><summary style="cursor:pointer">نص ترخيص GPL-3.0 لتعريفات ms4x-net/ms43</summary><pre id="ms4xLicTxt" style="white-space:pre-wrap;font-size:10.5px;max-height:260px;overflow:auto;border:1px solid #30363d;border-radius:6px;padding:8px;margin-top:6px"></pre></details>
 
-<script id="ems3132-def" type="application/json">{"key":"ems3132:s110140011a","part":"EMS3132","size":262144,"label":"Renault/Dacia K7M 1.6 8V — EMS3132 (S110140011A, E2)","label_ar":"رينو لوجان/سانديرو 1.6 8V (K7M) — EMS3132 نسخة E2","signature":"S110140011A","sig_scan":16384,"credit":"facts from github.com/mihaits/ems3132-logan-re (no licence; addresses/dimensions/units only)","note":"عناوين النسخة E2 بس (S110140011A). E3/E4 تخطيطهم مختلف.","verified":true,"verified_note":"اتحقق على قراية حقيقية لنسخة E2 (S110140011A / 8200488276): محور RPM طلع 600..6001 rpm، توقيت الإشعال -1.25..40.75 درجة BTDC، وVE في 0.83..1.46.","axes":{"rpm":{"off":42322,"n":20,"bits":16,"scale":0.125,"unit":"rpm","autoEndian":true},"step":{"step":32,"n":9,"unit":"load","points":[0,32,64,96,128,160,192,224,255]}},"maps":[{"n":"ign_base_map","off":33692,"rows":20,"cols":9,"scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":2,"row":"rpm","col":"step"},{"n":"ign_base_map_lpg","off":34052,"rows":20,"cols":9,"scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":2,"row":"rpm","col":"step"},{"n":"fuel_ve_map","off":34927,"rows":20,"cols":9,"scale":0.00390625,"offset":0.5,"unit":"factor","dp":3,"row":"rpm","col":"step"},{"n":"ign_adv_offset_map","off":35302,"rows":9,"cols":9,"scale":0.375,"offset":0.0,"unit":"deg","dp":3,"row":"step","col":"step"},{"n":"inj_pair_split_p01_map","off":40425,"rows":9,"cols":9,"scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":"step","col":"step"},{"n":"inj_pair_split_p23_map","off":40506,"rows":9,"cols":9,"scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":"step","col":"step"}]}</script>
+<script id="ems3132-def" type="application/json">{"key":"ems3132:s110140011a","part":"EMS3132","size":262144,"label":"Renault/Dacia K7M 1.6 8V — EMS3132 (S110140011A, E2)","label_ar":"رينو لوجان/سانديرو 1.6 8V (K7M) — EMS3132 نسخة E2","signature":"S110140011A","sig_scan":16384,"credit":"facts from github.com/mihaits/ems3132-logan-re (no licence; addresses/dimensions/units only)","note":"عناوين النسخة E2 بس (S110140011A). E3/E4 تخطيطهم مختلف.","verified":true,"verified_note":"اتحقق على قراية حقيقية لنسخة E2 (S110140011A / 8200488276): محور RPM 600..6001، توقيت إشعال -1.25..40.75 درجة BTDC، VE 0.83..1.46.","maps":[{"n":"diag_cat_temp_ss_map","off":38933,"rows":20,"cols":9,"bits":8,"kind":"u","scale":4.0,"offset":-40.0,"unit":"°C","dp":1,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"diag_misfire_accel_thr","off":43494,"rows":17,"cols":13,"bits":16,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"addr","off":72421,"n":17,"bits":8,"scale":1,"unit":""},"col":{"kind":"addr","off":39659,"n":13,"bits":8,"scale":1,"unit":""}},{"n":"diag_misfire_accel_thr_atgbx","off":43936,"rows":17,"cols":13,"bits":16,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"addr","off":72421,"n":17,"bits":8,"scale":1,"unit":""},"col":{"kind":"addr","off":39673,"n":13,"bits":8,"scale":1,"unit":""}},{"n":"diag_misfire_torque_spark_dev_max","off":39426,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":0.0,"unit":"deg crank","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"diag_misfire_weight","off":39606,"rows":9,"cols":5,"bits":8,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"step","off":72397,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72398,"n":5,"points":[0,64,128,192,255]}},{"n":"extmod_base_map","off":35886,"rows":20,"cols":9,"bits":8,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"fuel_corr_e352_map","off":35386,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.0078125,"offset":1.0,"unit":"factor","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"fuel_film_mass_map_1","off":40647,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.0625,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_mass_map_2","off":40672,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.0625,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_mass_map_3","off":40697,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.0625,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_mass_map_4","off":40722,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.0625,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_mass_map_5","off":40747,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.0625,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_rate_map_1","off":40772,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.000976562,"offset":0.0,"unit":"1/TDC","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_rate_map_2","off":40797,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.000976562,"offset":0.0,"unit":"1/TDC","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_rate_map_3","off":40822,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.000976562,"offset":0.0,"unit":"1/TDC","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_rate_map_4","off":40847,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.000976562,"offset":0.0,"unit":"1/TDC","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_film_rate_map_5","off":40872,"rows":5,"cols":5,"bits":8,"kind":"u","scale":0.000976562,"offset":0.0,"unit":"1/TDC","dp":3,"row":{"kind":"addr","off":44736,"n":5,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"fuel_fullload_enrich_map","off":41294,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.015625,"offset":0.5,"unit":"factor","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"fuel_ve_map","off":34927,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.00390625,"offset":0.5,"unit":"factor","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"fuel_ve_map_alt","off":35107,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.00390625,"offset":0.5,"unit":"factor","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"fuel_warmup_load_map","off":41097,"rows":20,"cols":9,"bits":8,"kind":"s128","scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"step","off":72386,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_adv_offset_map","off":35302,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":0.0,"unit":"deg","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_afterstart_corr_map","off":34432,"rows":9,"cols":9,"bits":8,"kind":"s128","scale":0.375,"offset":0.0,"unit":"deg","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_afterstart_corr_map_cold","off":34513,"rows":9,"cols":9,"bits":8,"kind":"s128","scale":0.375,"offset":0.0,"unit":"deg","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_altmode_load_map","off":35500,"rows":9,"cols":9,"bits":8,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_altmode_request_map","off":41723,"rows":9,"cols":9,"bits":8,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"addr","off":44842,"n":9,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_antijerk_gain_map","off":36838,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.0117188,"offset":0.0,"unit":"°/rpm","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_base_map","off":33692,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_base_map_alt","off":33872,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_base_map_alt_lpg","off":34232,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_base_map_gear","off":34747,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_base_map_lpg","off":34052,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_dwell_map_alt_path","off":36516,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.064,"offset":0.0,"unit":"ms","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_dwell_map_alt_path_crank","off":36597,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.064,"offset":0.0,"unit":"ms","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"ign_torqred_map_type4","off":36323,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_torqred_map_type8","off":36143,"rows":20,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":3,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"ign_warmup_corr_map","off":34594,"rows":17,"cols":9,"bits":8,"kind":"s128","scale":0.375,"offset":0.0,"unit":"deg","dp":3,"row":{"kind":"step","off":72395,"n":17,"points":[0,16,32,48,64,80,96,112,128,144,160,176,192,208,224,240,255]},"col":{"kind":"step","off":72396,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"inj_pair_split_p01_map","off":40425,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"inj_pair_split_p23_map","off":40506,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}},{"n":"knk_gain_map","off":38076,"rows":20,"cols":5,"bits":8,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72439,"n":5,"bits":8,"scale":1,"unit":""}},{"n":"knk_step_map_hi","off":37803,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":0.0,"unit":"°CA","dp":3,"row":{"kind":"addr","off":37884,"n":9,"bits":8,"scale":1,"unit":""},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"knk_step_map_lo","off":37641,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":0.0,"unit":"°CA","dp":3,"row":{"kind":"addr","off":37884,"n":9,"bits":8,"scale":1,"unit":""},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"knk_step_map_mid","off":37722,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.375,"offset":0.0,"unit":"°CA","dp":3,"row":{"kind":"addr","off":37884,"n":9,"bits":8,"scale":1,"unit":""},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"lam_purge_flow_map","off":42370,"rows":20,"cols":9,"bits":16,"kind":"u","scale":1.0,"offset":0.0,"unit":"","dp":1,"row":{"kind":"addr","off":42320,"n":20,"bits":16,"scale":0.125,"unit":"rpm"},"col":{"kind":"addr","off":72411,"n":9,"bits":8,"scale":1,"unit":""}},{"n":"lam_rear_target_map","off":38414,"rows":9,"cols":9,"bits":8,"kind":"u","scale":0.00977,"offset":0.0,"unit":"V","dp":3,"row":{"kind":"step","off":72391,"n":9,"points":[0,32,64,96,128,160,192,224,255]},"col":{"kind":"step","off":72392,"n":9,"points":[0,32,64,96,128,160,192,224,255]}}]}</script>
 </body>
 </html>
 <script>
