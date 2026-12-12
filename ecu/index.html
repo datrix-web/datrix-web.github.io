@@ -5179,7 +5179,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.77-dev';
+var APP_VERSION='3.19.78-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9641,6 +9641,7 @@ function ems3132Apply(){
                  m.scale, offAdj, u, m.dp, 'EMS3132', 0,
                  xs.a, xs.b, xs.f, ys.a, ys.b, ys.f]);
     });
+    state.defStamp=state.bytes;   /* مصدر واحد للحقيقة: الاسم والخرائط يقرأوا من defAttached() */
     state.defImg={key:D.key,part:D.part,sw:'S110140011A',label:D.label_ar,verified:!!D.verified,verified_note:D.verified_note||'',xdf:true,builtin:true,
       src:'تعريف EMS3132 مكتوب عندنا — وقائع من github.com/mihaits/ems3132-logan-re (عناوين/أبعاد/وحدات بس)',
       maps:maps};
@@ -9786,7 +9787,8 @@ function ecuIdentity(){
     if(state.bytes){ var m43=null; try{ m43=(typeof MS43!=='undefined')?MS43.identify(state.bytes):null; }catch(e0){}
       if(m43) return {kind:'ms43', sw:m43.sw, calOnly:m43.calOnly, size:m43.size}; }
     if(state.bytes){ var b46=null; try{ b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0b){}
-      if(b46) return {kind:'bms46', sw:b46.sw, variant:b46.variant, size:b46.size}; }
+      if(b46) return {kind:'bms46', sw:b46.sw, variant:b46.variant, size:b46.size,
+                      fam:{fam:'Bosch BMS46',tok:String(b46.variant||'')}}; }
     if(state.bytes){ var mm=null; try{ mm=dtxMarelliIdentity(state.bytes); }catch(e0m){}
       if(mm) return {kind:'mmiaw', sw:(mm.sw||'')+(mm.hw?(' · HW'+mm.hw):''), part:mm.part||'', code:mm.tag||'',
                      size:state.bytes.length, fam:{fam:mm.fam,tok:mm.tag||''}}; }
