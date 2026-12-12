@@ -376,6 +376,10 @@ body.clientmode #clientBar{display:flex!important}
 
   <!-- ============ TUNING ============ -->
   <section class="pane" id="p-tune">
+    <div class="card" id="tuneUserCard" style="display:none;border-color:#a33;background:#2a1414">
+      <b style="color:#ffb3b3">تعريف مستخدم — مش متحقق</b>
+      <p class="note" style="margin:6px 0 0">الخرائط دي جاية من تعريف انت رفعته (XDF أو A2L). إحنا مش متحققين من عناوينها ولا من معادلاتها، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</p>
+    </div>
     <div class="card" id="tuneEmpty">
       <h2>Tuning</h2>
       <p class="note" style="margin:0 0 10px">افتح ملف ECU الأول.</p>
@@ -2701,7 +2705,7 @@ function renderHome(){
       var _fk=dtxFamKnown();
       $('#noDefMsg').innerHTML=(_fk
         ? ('العائلة اتحددت: <b>'+esc(_fk)+'</b> — مفيش خرائط ليها. لو عندك تعريف XDF للملف ده ارفعه، ومش هخمّن أرقام.')
-        : ('الملف مش متعرّف عليه ('+sizeTxt(d.length)+') — مفيش خرائط مفتوحة للصورة دي، ومش هخمّن أرقام.'));
+        : ('<b>العائلة مش معروفة من البصمة</b> — الملف مش متعرّف عليه ('+sizeTxt(d.length)+')، مفيش خرائط مفتوحة للصورة دي، ومش هخمّن أرقام.'));
     }
   }
   $('#valList').querySelectorAll('input[data-hot]').forEach(function(inp){
@@ -3743,6 +3747,7 @@ function xdfApply(text,name){
   try{ (r.notes||[]).forEach(function(x){ if(/3D|اتقرا أول/.test(x)) msg+=' · '+x; }); }catch(e){}
   if(r.sizeNote) msg='⚠ '+r.sizeNote+' · '+msg;
   msg+=defSwWarn(name);
+  msg+=' · تعريف مستخدم — مش متحقق';
   if($('#xdfStatus')) $('#xdfStatus').textContent=msg;
   try{ defSaveNow(); }catch(e){}
   return r;
@@ -3972,6 +3977,7 @@ function a2lApply(text,name){
             ((r.bad-(r.oor||0))>0?(' · '+(r.bad-r.oor)+' اتخطّت لأسباب تانية — '+r.notes.slice(0,2).join(' | ')):'')+
             (inv?(' · '+inv+' بمعادلة مش خطية (عرض بس)'):'');
   msg+=defSwWarn(name);
+  msg+=' · تعريف مستخدم — مش متحقق';
   if($('#a2lStatus')) $('#a2lStatus').textContent=msg;
   if($('#xdfStatus')) $('#xdfStatus').textContent='';
   try{ defSaveNow(); }catch(e){}
@@ -4036,7 +4042,7 @@ function defSaveNow(){
            verified:false,maps:im.maps};
   return defPut(rec).then(function(ok){
     if($('#btnDefDel')) $('#btnDefDel').style.display='';
-    if($('#a2lStatus')) $('#a2lStatus').textContent=(im.a2l?'تعريف A2L':'تعريف XDF')+' اتحفظ مع الملف ده على الجهاز.';
+    if($('#a2lStatus')) $('#a2lStatus').textContent=(im.a2l?'تعريف A2L':'تعريف XDF')+' اتحفظ مع الملف ده على الجهاز · تعريف مستخدم — مش متحقق';
     return ok;
   }).catch(function(e){
     if($('#a2lStatus')) $('#a2lStatus').textContent='التعريف اشتغل بس مش اتخزن ('+e.message+') — هيفضل في الجلسة دي بس.';
@@ -4967,6 +4973,7 @@ function renderDefs(){
   matchDefs();
   defPaint();
   try{ var b=$('#userDefBadge'); if(b) b.style.display=(state.defImg&&state.defImg.user===true)?'':'none'; }catch(e){}
+  try{ var tc=$('#tuneUserCard'); if(tc) tc.style.display=(state.defImg&&state.defImg.user===true)?'':'none'; }catch(e){}
 }
 function defPaint(){
   var st=$('#defState'), tw=$('#defTools'), lw=$('#defListWrap'), nd=$('#defNoDef');
@@ -5411,7 +5418,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.20-dev';
+var APP_VERSION='3.21.21-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -8511,7 +8518,7 @@ function clientMode(on){
                 ? '<b style="color:#d9a3a3">'+esc(_bb||'تعريف مستورد')+'</b><p class="note" style="margin:6px 0 0">التعريف ده مستورد من ملف XDF/A2L، ومش متحقق من بصمة الملف — العناوين جاية من الملف المستورد. راجع القيمة قبل أي فلاش، وأي ملف ناتج للمراجعة على البنش بس.</p>'
                 : (mode==='unv'
                   ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
-                  : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش خرائط مفتوحة للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>')));
+                  : '<b style="color:#ff9b9b">العائلة مش معروفة من البصمة</b><p class="note" style="margin:6px 0 0">الملف ده مش متعرّف عليه — مفيش خرائط مفتوحة للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>')));
         }
       }
     }
