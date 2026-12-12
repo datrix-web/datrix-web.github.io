@@ -2392,6 +2392,7 @@ function loadBytes(name,buf){
   state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=name; state.dirty=false;
   _rf={bytes:null,id:null,plan:null,v:null};
   state.loading=true;
+  dtxBeginDef();
   clearIdentitySurfaces();
   try{ var _xs=document.getElementById('xdfStatus'); if(_xs) _xs.textContent=''; }catch(eX){}
   var _dc=dtxUnscrambleIfNeeded();
@@ -2408,8 +2409,7 @@ async function _loadGo(tok){
     var v=ECU.verify(b,plan);
     await uiYield(); if(tok!==_loadTok||state.bytes!==b) return;
     _rf={bytes:b,id:id,plan:plan,v:v};
-    setTimeout(function(){ try{ dtxTrySimkDef(); }catch(eS){} },0);   /* بره مسار التحميل — مايأخّرش الرسم */
-    renderFile();
+    renderFile(true);
     setTimeout(function(){ state.loading=false; try{ cardNote(''); }catch(e){} },0);
   }catch(e){ try{ cardNote('حصل خطأ وأنا بفتح الملف: '+((e&&e.message)||e)); }catch(_){} return; }
   /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
@@ -2439,8 +2439,9 @@ function clearIdentitySurfaces(){
     if($('#ckSummary')) $('#ckSummary').innerHTML='';
   }catch(e){}
 }
-function renderFile(){
+function renderFile(started){
   var d=state.bytes;
+  if(!started) dtxBeginDef();
   var id, v;
   if(_rf&&_rf.bytes===d&&_rf.id){ id=_rf.id; state.plan=_rf.plan; v=_rf.v; _rf={bytes:null,id:null,plan:null,v:null}; }
   else { id=ECU.identify(d); state.plan=ECU.discover(d); v=ECU.verify(d,state.plan); }
@@ -2531,34 +2532,8 @@ function renderFile(){
   try{ var _mg=$('#mapGrid'); if(_mg) _mg.innerHTML=''; }catch(e1){}
   try{ if(typeof curMap!=='undefined') curMap=null; }catch(e2){}
   try{ var _mc=$('#mapEditCard'); if(_mc) _mc.style.display='none'; }catch(e3){}
-  /* «مستني تعريف» حالة حقيقية من أول لحظة الفتح: أي سطح بيسأل عن التعريف قبل ما القرار
-     يوصل لازم يعرف إن القرار لسه جاي — مش يستنتج «مفيش تعريف». */
-  /* حالة التعريف: pending من أول لحظة، وبتتحول done لما قرار المطابقة يخلص فعلاً —
-     مش بمؤقت أعمى. قبل كده كان المؤقت بيقفل الحالة بعد 2.5 ثانية سواء الباندل وصل ولا لأ،
-     فمرة يلاقي التعريف ومرة لأ (سباق توقيت) — نفس الملف يفتح مرة بخرائط ومرة من غيرها. */
-  state.defPending=true;
-  /* الحالة بتتقفل على قرار حقيقي بس (تعريف اتعلّق، أو المكتبة اتقرت ومفيش مرشح، أو المكتبة
-     فشلت بعد كل المحاولات). المؤقت مش بيقول «مفيش خرائط» لوحده — كان بيعمل كده بعد 2.5 ثانية
-     فمرة يلحق الباندل ومرة لأ، ونفس الملف يفتح مرة بخرائط ومرة من غيرها. */
-  (function(){
-    /* التوكن رقم فتح مش مرجع مصفوفة: مرجع البايتس بيتبدّل مع إعادة التحقق، فالمقارنة
-       بالمرجع كانت بتوقف الحلقة وتسيب الحالة معلّقة على ملف مالوش قرار. */
-    state.openSeq=(state.openSeq||0)+1;
-    var tok=state.openSeq, tries=0;
-    var tick=function(){
-      if(!state.defPending || state.openSeq!==tok) return;
-      tries++;
-      try{ if(typeof dtxTrySimkDef==='function') dtxTrySimkDef(); }catch(e){}
-      try{ if(typeof ms4xTryAttach==='function') ms4xTryAttach(); }catch(e){}
-      if(!state.defPending || state.openSeq!==tok) return;
-      if(tries<12){ setTimeout(tick, 700); return; }
-      /* آخر المحاولات خلصت: نقول الحقيقة — مكتبة التعريفات ما وصلتش، مش «مفيش خرائط». */
-      state.defPending=false; state.defLibUnreachable=true;
-      try{ renderDefs(); }catch(e){} try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){}
-    };
-    setTimeout(tick, 700);
-  })();
-  _step(function(){ try{ defRestore(); }catch(e){} });          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
+  /* الحل بيتبع وصول الفهرس والباك، مش الوقت اللي عدى من فتح الملف. */
+  ms4xTryAttach();
   if(state.loading){
     /* فتح ملف: الأسطح التقيلة في وقت فراغ، مش في وش الفتح */
     _idleChain([renderDefs, renderHome, updateSaveState, renderDiff, syncUndo,
@@ -2653,7 +2628,7 @@ function updateSaveState(){
   var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
   /* سبب واحد بس لرسالة الحفظ: نفس المتغيرات اللي بتحدد canSave، فالشاشة بتقول اللي البناء بيعمله. */
   var _why='';
-  if(canSave){ if(_ro&&_ro.parentNode) _ro.parentNode.removeChild(_ro); }
+  if(canSave||dtxDefWaiting()||dtxDefFailed()){ if(_ro&&_ro.parentNode) _ro.parentNode.removeChild(_ro); }
   else if(!state.allowUnknown){
     if(_ms42&&!_ms42.ok){
       _why='الملف MS42، بس '+esc((_ms42.bad||[]).join(' · '))+' مش مطابقة على البايتات اللي في الملف — يعني الملف اتعدّل من غير تصحيح بصمة. الحفظ مقفول عليه.';
@@ -2753,7 +2728,7 @@ function renderHome(){
   /* النوع هنا من نفس المصدر الواحد (identName/ecuIdentity) اللي كارت الرأس والكارت الفني
      والتقرير بياخدوا منه — عشان مايحصلش إن الكارت يقول «لسه مش متعرّف» والهيدر يقول Siemens MS43 · SW 430069. */
   var _nm=null; try{ _nm=identName(); }catch(e){ _nm=null; }
-  var fam=_nm?_nm.name:'نوع لسه مش متعرّف';
+  var fam=_nm?_nm.name:'—';
   var h='';
   h+='<div class="kv"><span>النوع</span><b>'+esc(fam)+'</b></div>';
   h+='<div class="kv"><span>حجم الملف</span><b>'+sizeTxt(d.length)+'</b></div>';
@@ -2761,6 +2736,11 @@ function renderHome(){
   $('#carInfo').innerHTML=h;
   $('#carCard').style.display='';
 
+  if(dtxDefWaiting()||dtxDefFailed()){
+    $('#valList').textContent=''; $('#noDefCard').style.display=dtxDefWaiting()?'':'none';
+    $('#noDefMsg').textContent=dtxDefWaiting()?dtxDefMessage():'';
+    return;
+  }
   var any=false, html='';
   HOT.forEach(function(it,i){
     var m=findMap(it.id);
@@ -4121,7 +4101,9 @@ function defSaveNow(){
 function defRestore(){
   var k=defKeyNow();
   if(!k) return Promise.resolve(false);
+  var seq=state.openSeq;
   return defGet(k).then(function(rec){
+    if(seq!==state.openSeq||!state.bytes) return false;
     if(!rec||!rec.maps||!rec.maps.length) return false;
     if(state.defImg) return false;                 /* تعريف مدمج/تلقائي موجود = مش هنغطّي عليه */
     state.defStamp=state.bytes; state.defImg={key:'stored:'+rec.name,part:(rec.kind==='a2l'?'A2L':'XDF'),sw:'',label:rec.name,
@@ -4244,17 +4226,28 @@ function verifyHtml(){
     '<div style="'+(v.codeDiff?'color:#a33':'opacity:.75')+'">'+esc(v.code)+'</div>'+
     '<div style="'+(v.calDiff?'color:#c62828;font-weight:700':'opacity:.75')+'">'+esc(v.cal)+'</div></div>';
 }
-/* قرار التعريف اتقفل: تعريف اتربط فعلاً — الحالة تتحول done والواجهات ترسم مرة واحدة. */
-function dtxDefSettled(){
-  try{
-    if(!state.defPending) return;
-    state.defPending=false;
-    try{ renderDefs(); }catch(e){}
-    try{ refreshIdentitySurfaces(); }catch(e){}
-    try{ updateSaveState(); }catch(e){}
-    try{ renderMedc(); }catch(e){}
-    try{ tuneState(); }catch(e){}
-  }catch(e){}
+function dtxDefMessage(){ return t('بيقرأ التعريف…','Reading definition…'); }
+function dtxDefWaiting(){ return state.defPending===true&&!defAttached(); }
+function dtxDefFailed(){ return state.defLibUnreachable===true&&!defAttached(); }
+function dtxBeginDef(){
+  state.openSeq=(state.openSeq||0)+1;
+  state.defPending=true; state.defLibUnreachable=false; state.defTask=null;
+  state.defImg=null; state.defStamp=null; state.defHow='';
+  try{ mfShow(); }catch(e){}
+  try{ defPaint(); }catch(e){}
+  try{ renderHome(); }catch(e){}
+  try{ tuneState(); }catch(e){}
+  try{ var el=$('#medcCard'); if(el){ el.style.display='none'; el.textContent=''; } }catch(e){}
+  try{ var el=$('#clientWarn'); if(el) el.style.display='none'; }catch(e){}
+  try{ var el=$('#saveReadOnly'); if(el) el.remove(); }catch(e){}
+}
+function dtxDefSettled(failed){
+  state.defPending=false; state.defLibUnreachable=!!failed;
+  try{ _nmMemo={ref:null,val:null}; }catch(e){}
+  try{ renderDefs(); }catch(e){}
+  try{ refreshIdentitySurfaces(); }catch(e){}
+  try{ tuneState(); }catch(e){}
+  try{ renderMedc(); }catch(e){}
 }
 function matchDefs(){
   /* تعريف مستورد (XDF أو A2L) أو مدمج بيفضل مربوط — المطابقة بالبصمة للحالة اللي مفيش فيها تعريف */
@@ -4269,7 +4262,6 @@ function matchDefs(){
     if(DEFS[i].fp===fp){ state.defStamp=state.bytes; state.defImg=DEFS[i]; state.defHow='بصمة منطقة الكود'; return; }
   }
   /* محاولة تحميل المكتبة المرخّصة مرة واحدة لكل ملف: النداء المتكرر بيرجع يعيد المحاولة فيلف على نفسه */
-  if(_ms4xTriedFor!==state.bytes){ _ms4xTriedFor=state.bytes; ms4xTryAttach(); }
   var partOnly=null;
   for(var j=0;j<DEFS.length;j++){
     /* تعريفات ms4x عناوينها خاصة بنسخة السوفتوير: ممنوع تتربط برقم القطعة بس أو بـ«قريب» */
@@ -4307,8 +4299,8 @@ function renderSup(){
      بنشيل الكارت بالكامل، مش القايمة اللي تحته. */
   var _fk=''; try{ _fk=dtxFamKnown(); }catch(e){ _fk=''; }
   var _card=document.getElementById('supCard');
-  if(_card) _card.style.display=_fk?'none':'';
-  if(_fk) return;
+  if(_card) _card.style.display=(_fk||dtxDefWaiting()||dtxDefFailed())?'none':'';
+  if(_fk||dtxDefWaiting()||dtxDefFailed()) return;
   var h='<tr><th>رقم القطعة</th><th>العربية</th><th>خرائط</th><th>مقاس</th><th>الحالة</th></tr>';
   allDefs().forEach(function(im){
     h+='<tr><td class="mono">'+esc(defName(im)+' '+im.sw)+'</td><td>'+esc(im.label)+'</td><td class="dim">'+((im.maps&&im.maps.length)||im.mapCount||0)+'</td>'+
@@ -4397,8 +4389,6 @@ function ms4xEnsure(){
       MS4XDEF.state='error'; MS4XDEF.err=String(e&&e.message||e); MS4XDEF.pending=null;
       /* فهرس التعريفات نفسه ما وصلش: بنسمّيه وبنقول السبب ونعرض إعادة — مش بنسكت وبننزل على المدمج */
       MS4XDEF.fail={key:'index',label:'فهرس التعريفات (defs/index.json.gz)',url:MS4XDEF.url,err:MS4XDEF.err};
-      try{ if(typeof renderPackFail==='function') renderPackFail(); }catch(x){}
-      try{ if(typeof renderDefs==='function') renderDefs(); }catch(x){}
       throw e;
     }
   })();
@@ -4438,14 +4428,15 @@ function ms4xLoadPack(d){
   return _pr;
 }
 function renderPackFail(){
-  var box=document.getElementById('defStatus'); if(!box) return;
-  var f=MS4XDEF.fail; if(!f) return;
-  var fb='';
-  try{ if(state.defImg && state.defImg.key!==f.key) fb='<br>اللي مفتوح دلوقتي: <b>'+esc(String(state.defImg.label||state.defImg.key||''))+'</b> — مش الباكدج اللي فشل.'; }catch(e){}
-  box.innerHTML='<div class="warn" style="margin-top:6px">الباكدج «'+esc(f.label)+'» ما وصلش — السبب: '+esc(f.err)+
-    fb+'<br><button class="btn" id="packRetry" style="margin-top:6px">إعادة المحاولة</button></div>';
+  var box=document.getElementById('defStatus'); if(!box||!dtxDefFailed()) return;
+  var f=MS4XDEF.fail;
+  box.innerHTML='<div class="note">'+t('تحميل التعريف ما كملش.','The definition did not finish loading.')+
+    ' <button class="btn" id="packRetry" type="button">'+t('إعادة المحاولة','Retry')+'</button></div>';
   var b=document.getElementById('packRetry');
-  if(b) b.onclick=function(){ MS4XDEF.fail=null; MS4XDEF.err=null; if(MS4XDEF.state==='error') MS4XDEF.state='idle'; try{ ms4xTryAttach(); }catch(e){} };
+  if(b) b.onclick=function(){
+    MS4XDEF.fail=null; state.defLibUnreachable=false; state.defPending=true;
+    renderDefs(); renderHome(); tuneState(); ms4xTryAttach();
+  };
 }
 function fileHasAscii(bytes,str){
   try{ if(typeof state!=='undefined'&&state.bytes&&bytes===state.bytes&&str) return fileText().indexOf(str); }catch(e){}
@@ -4526,6 +4517,7 @@ function mgUnitLine(){
   var ps=(window.__mgPacks&&window.__mgPacks.length)?window.__mgPacks:mgPacks();
   var sel=$('#mgPackSel'), p=ps.length?ps[parseInt(sel&&sel.value,10)||0]:null;
   if(!state.bytes){ el.innerHTML='<span class="dim">افتح ملف، وساعتها هقرا توكن العيلة اللي جواه وأعرضه جنب عائلة الباك المختار.</span>'; return; }
+  if(dtxDefWaiting()||dtxDefFailed()||defAttached()){ el.textContent=''; return; }
   var units=mgUnits(state.bytes);
   /* لو العيلة اتحددت بأي مسار تاني (نصوص الهوية في الملف)، التاب ماينفيهاش:
      «مفيش توكن» جملة عن التوكن، مش عن العيلة — والفرق ده كان بيبان كتناقض على نفس الملف. */
@@ -4588,7 +4580,6 @@ try{ if($('#mgPackSel')) $('#mgPackSel').onchange=mgUnitLine; }catch(e){}
 try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e.detail);}catch(x){} try{ if(window.__dtxSup) window.__dtxSup(); else renderSup(); }catch(x){}
   /* الباندل وصل والملف مفتوح من غير تعريف: قرار التعريف بيتحسب تاني للملف الحالي — من غير كده
      الملف اللي اتفتح قبل وصول الباندل بيفضل «مفيش خرائط» نهائي. */
-  try{ if(state.bytes && !defAttached()) ms4xTryAttach(); }catch(x){}
 }); }catch(e){}
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},1200);
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},4000);
@@ -4632,41 +4623,36 @@ try{ document.addEventListener('dtx-def-attached',function(){
   try{ refreshIdentitySurfaces(); }catch(e){}
 }); }catch(e){}
 function ms4xTryAttach(){
-  if(!state.bytes) return;
-  if(MS4XDEF.state==='ready'){
-    try{ mgFillPacks(); }catch(e){}
-    var hit=ms4xPick(MS4XDEF.list);
-    if(hit && hit.lazy){
-      ms4xLoadPack(hit).then(function(){ try{ ms4xTryAttach(); }catch(e){} })
-        .catch(function(){ try{ renderDefs(); }catch(e){} try{ renderPackFail(); }catch(e){} });
-      return;
-    }
-    if(hit && (!state.defImg || state.defImg.bundled || !state.defImg.xdf || state.defImg.ms4x)){
-      state.defStamp=state.bytes; state.defImg=hit;
-      try{ if(typeof dtxDefSettled==='function') dtxDefSettled(); }catch(e){}
-      try{ refreshIdentitySurfaces(); }catch(e){}
-      state.defHow=(hit.ms4x
-        ? 'رقم النسخة في الملف + حجم الصورة — تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)'
-        : (hit.refHit
-          ? 'رقم النسخة نصاً في الملف + المقاس + البصمة مطابقة لمرجع معروف — '+defSourceName(hit)
-          : 'رقم النسخة نصاً في الملف + حجم الصورة — '+defSourceName(hit)));
-      try{ renderDefs(); }catch(e){} try{ tuneState(); }catch(e){} try{ renderTuneList(); }catch(e){}
-      try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
+  if(!state.bytes||state.defTask) return;
+  var seq=state.openSeq;
+  var current=function(){ return seq===state.openSeq&&!!state.bytes; };
+  state.defTask=Promise.resolve().then(async function(){
+    if(!current()) return;
+    matchDefs();
+    dtxTrySimkDef();
+    await defRestore();
+    if(!current()) return;
+    var existing=defAttached();
+    if(existing&&!existing.bundled&&!existing.partOnly){ dtxDefSettled(false); return; }
+    try{
+      var defs=await ms4xEnsure();
+      if(!current()) return;
+      var hit=ms4xPick(defs);
+      if(hit&&hit.lazy){
+        await ms4xLoadPack(hit);
+        if(!current()) return;
+        hit=ms4xPick(defs);
+        if(!hit||hit.lazy) throw new Error('Definition not available after pack load');
+      }
+      existing=defAttached();
+      if(hit&&(!existing||existing.bundled||existing.partOnly||(!existing.xdf&&!existing.a2l&&!existing.manual))){
+        state.defStamp=state.bytes; state.defImg=hit;
+        state.defHow=(hit.refHit?'رقم النسخة والمقاس وبصمة المرجع — ':'رقم النسخة والمقاس — ')+defSourceName(hit);
+      }
+      dtxDefSettled(false);
       try{ refreshChecksumOnly(); }catch(e){}
-      try{ updateH1Sub(); }catch(e){}
-      state.defPending=false;
-      try{ renderMedc(); }catch(e){}
-    }
-    return;
-  }
-  if(MS4XDEF.state==='idle'||MS4XDEF.state==='error'){
-    if(MS4XDEF.state==='error'){ MS4XDEF.state='idle'; }
-    ms4xEnsure().then(function(){ try{ ms4xTryAttach(); }catch(e){} })
-      .catch(function(){ try{ renderDefs(); }catch(e){} });
-  }
-  /* الباندل اتقرا ومفيش مرشح: القرار خلص — «مفيش تعريف» حالة نهائية تتقال فورًا،
-     مش تفضل معلّقة لحد مهلة الأمان. */
-  if(MS4XDEF.state==='ready'){ state.defPending=false; try{ renderDefs(); }catch(e){} try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){} }
+    }catch(e){ if(current()) dtxDefSettled(true); }
+  }).catch(function(){ if(current()) dtxDefSettled(true); }).finally(function(){ if(current()) state.defTask=null; });
 }
 /* تعريف مربوط بملف تاني = مش موجود. الحفظ بالمرجع مش بالترتيب الزمني:
    لو الملف اتغيّر، التعريف القديم بيتشاف غلط حتى لو لسه في الذاكرة. */
@@ -4764,8 +4750,9 @@ function mfFamilyKey(){
 function mfNum(id,def){ var v=parseInt(String($(id).value||'').replace(/^0x/i,''),id==='#mfAddr'?16:10); return isNaN(v)?def:v; }
 function mfShow(){
   var c=$('#mfCard'); if(!c) return;
-  c.style.display=state.bytes?'':'none';
-  if(!state.bytes) return;
+  c.style.display=(state.bytes&&!dtxDefWaiting()&&!dtxDefFailed())?'':'none';
+  if(!state.bytes||dtxDefWaiting()||dtxDefFailed()) return;
+  var why=$('#mfWhy'); if(why) why.style.display=defAttached()?'none':'';
   var k=mfFamilyKey(), p=k?MF_PRIORS[k]:null;
   $('#mfPriorRow').style.display=p?'':'none';
   if(p){
@@ -5044,6 +5031,13 @@ function defPaint(){
   }
   if(!state.bytes){
     st.textContent='افتح ملف الأول.'; tw.style.display='none'; lw.style.display='none'; nd.style.display='none';
+    return;
+  }
+  var ds=$('#defStatus'); if(ds) ds.textContent='';
+  if(dtxDefWaiting()||dtxDefFailed()){
+    st.textContent=dtxDefWaiting()?dtxDefMessage():'';
+    tw.style.display='none'; lw.style.display='none'; nd.style.display='none';
+    if(dtxDefFailed()) renderPackFail();
     return;
   }
   if(!defAttached()){
@@ -5469,7 +5463,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.13-dev';
+var APP_VERSION='3.21.14-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5825,12 +5819,12 @@ function tuneState(){
   $('#tuneBar').style.display=has?'flex':'none';
   $('#tuneListWrap').style.display=known?'':'none';
   $('#tuneSearch').style.display=known?'':'none';
-  $('#tuneManual').style.display=known?'none':'flex';
+  $('#tuneManual').style.display=(known||dtxDefWaiting())?'none':'flex';
   if(known){var _x=state.defImg.xdf||{};
     if(_x.counts){var _c=_x.counts;
       $('#tunePickInfo').textContent=(state.defImg.maps.length.toLocaleString('en-US')+' عنصر · '+(_c['map-real']+_c['map-flat']+_c['map-empty']+_c['map-32bit']).toLocaleString('en-US')+' خريطة · '+(_c['const-real']+_c['const-empty']+_c['const-32bit']).toLocaleString('en-US')+' ثابت · '+'محاور متحققة '+(_x.lv2||0).toLocaleString('en-US')+' · بلا محاور '+(_x.lv1||0).toLocaleString('en-US')+' · فاضي/ثابت/32بت '+(_x.lv0||0).toLocaleString('en-US'));
     } else $('#tunePickInfo').textContent=state.defImg.maps.length+' خريطة بالاسم';
-  } else $('#tunePickInfo').textContent='الملف مش متعرّف — افتح جدول بعنوان';
+  } else $('#tunePickInfo').textContent=dtxDefWaiting()?dtxDefMessage():(dtxDefFailed()?'':'مفيش خرائط بالاسم');
   $('#stage1Card').style.display=(has&&known&&state.defImg.verified)?'':'none';
   if(!state.undo.length) $('#stage1Check').style.display='none';
   if(!curMap) $('#mapEditCard').style.display='none';
@@ -6004,7 +5998,7 @@ function tunePaint(){
 function renderTuneList(){
   var el=$('#tuneList'); if(!el) return;
   renderTuneGroups();
-  if(!state.defImg){ el.innerHTML=''; $('#tuneCount').textContent='مفيش خرائط بالاسم'; return; }
+  if(!state.defImg){ el.innerHTML=''; $('#tuneCount').textContent=(dtxDefWaiting()||dtxDefFailed())?'':'مفيش خرائط بالاسم'; return; }
   renderTuneQuick();
   var q=($('#tuneSearch').value||'').trim().toLowerCase(), rows=[];
   tuneListRows().forEach(function(m){
@@ -8595,7 +8589,7 @@ function clientMode(on){
     var w=$('#clientWarn');
     if(w){
       var st=window.__dtx&&window.__dtx.state;
-      var on=!!(st&&st.bytes&&(!st.defImg||!st.defImg.verified));
+      var on=!!(st&&st.bytes&&!dtxDefWaiting()&&!dtxDefFailed()&&(!st.defImg||!st.defImg.verified));
       w.style.display=on?'block':'none';
       var wt=$('#clientWarnT');
       if(on&&wt){
@@ -8617,7 +8611,7 @@ function clientMode(on){
                 ? '<b style="color:#d9a3a3">'+esc(_bb||'تعريف مستورد')+'</b><p class="note" style="margin:6px 0 0">التعريف ده مستورد من ملف XDF/A2L، ومش متحقق من بصمة الملف — العناوين جاية من الملف المستورد. راجع القيمة قبل أي فلاش، وأي ملف ناتج للمراجعة على البنش بس.</p>'
                 : (mode==='unv'
                   ? '<b style="color:#ff9b9b">الملف ده مش مدعوم بالكامل</b><p class="note" style="margin:6px 0 0">تعريف الخرائط على الملف ده «كشف تلقائي» ومش متحقق، يعني مكان الخلية ممكن يكون غلط. في الوضع العادي بيبقى للقراءة بس. لو عايز تكمل، لازم تفتح الوضع الكامل وتعلّم «اسمح بتعديل ملف مش متحقق» وتاخد بالك إن أي ملف ناتج للمراجعة على البنش بس.</p>'
-                  : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش تعريف مفتوح للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>')));
+                  : '<b style="color:#ff9b9b">الملف ده مش متعرّف عليه</b><p class="note" style="margin:6px 0 0">مفيش خرائط مفتوحة للصورة دي، ومش هخمّن عناوين. الجداول تفتح بالعنوان اليدوي بس، ومفيش قيم مسماة ولا Stage 1. أي ملف ناتج للمراجعة على البنش بس.</p>')));
         }
       }
     }
@@ -9619,9 +9613,7 @@ function renderMedc(){
        - ملف هويته مش معروفة (مفيش عائلة مقروءة): مفيش تعريف ممكن ينطبق → السطر يظهر فورًا.
        - ملف عيلته معروفة: ممكن تعريف يوصل، فبنستنى القرار المحلول وبعدها نعرض أو نختفي.
        كده مفيش نافذة انتظار على الملفات المجهولة، ومفيش محتوى ملف قديم في أي حالة. */
-    var _known=false;
-    try{ var _ii=ecuIdentity(); _known=!!(_ii && _ii.kind && _ii.kind!=='unknown'); }catch(eK){ _known=false; }
-    if(_known && state.defPending===true){ card.style.display='none'; card.innerHTML=''; return; }
+    if(dtxDefWaiting()||dtxDefFailed()){ card.style.display='none'; card.innerHTML=''; return; }
     /* مفيش حاوية MEDC17، بس ممكن التوكن يقول لنا العائلة — بنعرضها قراءة فقط */
     var tl=famTokenLine();
     /* ملف بتعريف مفتوح: الحاوية مش شرط، والسطرين «مفيش حاوية» + «مفيش علامة عائلة»
@@ -10268,7 +10260,7 @@ function famIdentity(){
       }
     }
   }catch(e5){}
-  var name=part?(part+(sw?(' · SW '+sw):'')):((typeof LANG!=='undefined'&&LANG==='en')?'file not identified':'الملف مش متعرّف عليه');
+  var name=part?(part+(sw?(' · SW '+sw):'')):((dtxDefWaiting()||dtxDefFailed())?'—':t('الملف مش متعرّف عليه','file not identified'));
   /* رقم القطعة اللي في الصورة نفسها (SIMK43) — الورشة بتدوّر على الرقم ده مش على رقم الكاليبريشن. */
   return {kind:(id&&id.kind)||'none',name:name,fam:fam,sw:sw,lic:lic,source:srcName,how:how,ambiguous:amb,cands:cands,raw:id};
 }
