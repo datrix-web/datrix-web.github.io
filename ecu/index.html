@@ -183,8 +183,8 @@ tr.liveok td{background:#0d2114}
 #stockList{overflow-x:auto;-webkit-overflow-scrolling:touch}
 </style>
 <style id="clientCss">
-body.clientmode nav button:not([data-p="home"]){display:none!important}
 body.clientmode nav a{display:none!important}
+body.clientmode nav button:not([data-p="home"]){display:none!important}
 body.clientmode .card:not(.clientstep){display:none!important}
 body.clientmode #libCard{display:none!important}
 body.clientmode #clientBar{display:flex!important}
@@ -2043,13 +2043,102 @@ function cardNote(t){
   if(!t){ el.style.display='none'; el.textContent=''; return; }
   el.style.display=''; el.style.color='#8cf'; el.textContent=t;
 }
+
+/* ===== SIMK41/43: الملفات بتيجي مشفّرة (خطوط EEPROM متقاطعة) =====
+   الوقائع: كل word (16-بت big-endian) بيوصل وبتاته مقلوبة حسب خطوط الهاردوير؛ الفك بيطبّق العكس.
+   الكشف: عدد المتتابعات الرتيبة (8 بايت) في 0x10000-0x19800 — المفكوك بيطلع بالمئات، المشفّر 0-2.
+   بنفك قبل أي تحليل، وبنشيل الـVIN في نفس الخطوة (تصفير في المكان، ومش بيتخزن ولا بيتعرض). */
+var DTX_BITINV=[6,4,2,0,9,11,13,15,7,5,3,1,8,10,12,14];
+var DTX_DESCTAB=null;
+function dtxDescTable(){
+  if(DTX_DESCTAB) return DTX_DESCTAB;
+  var t=new Uint16Array(65536);
+  for(var v=0;v<65536;v++){
+    var w=0;
+    for(var b=0;b<16;b++){ if(v&(1<<b)) w|=1<<DTX_BITINV[b]; }
+    t[v]=w;
+  }
+  DTX_DESCTAB=t; return t;
+}
+function dtxDescramble(buf){
+  var t=dtxDescTable(), out=new Uint8Array(buf.length), n=buf.length;
+  for(var i=0;i+1<n;i+=2){
+    var w=t[(buf[i]<<8)|buf[i+1]];
+    out[i]=(w>>8)&0xFF; out[i+1]=w&0xFF;
+  }
+  if(n%2) out[n-1]=buf[n-1];
+  return out;
+}
+function dtxMonoRuns(b,lo,hi,n){
+  n=n||8; lo=lo||0x10000; hi=Math.min(hi||0x19800,b.length);
+  var c=0;
+  for(var i=lo;i+n<=hi;i++){
+    var up=true, dn=true, prev=b[i];
+    for(var k=1;k<n;k++){ var cur=b[i+k]; if(!(cur>prev)) up=false; if(!(cur<prev)) dn=false; prev=cur; if(!up&&!dn) break; }
+    if(up||dn) c++;
+  }
+  return c;
+}
+var DTX_WMI=/^(KMH|KNA|KNB|KNC|KND|5NP|5NM|WDD|WVW|VF1|VF3|VF7|UU1|TMB|JHM|JTD|1HG|2HG|3VW|SAL|YV1)/;
+function dtxStripVin(b){
+  var hits=0, run=0, start=0, n=b.length;
+  var isV=function(c){ return (c>=48&&c<=57)||(c>=65&&c<=90&&c!==73&&c!==79&&c!==81); };
+  for(var i=0;i<=n;i++){
+    if(i<n&&isV(b[i])){ if(run===0) start=i; run++; }
+    else{
+      if(run>=17){
+        var str=''; for(var k=start;k<start+17;k++) str+=String.fromCharCode(b[k]);
+        if(DTX_WMI.test(str)){ for(var z=start;z<start+17;z++) b[z]=0; hits++; }
+      }
+      run=0;
+    }
+  }
+  return hits;
+}
+
+/* الملف اللي اتفك من التشفير ممنوع يتصدّر زي ما هو: الكتابة على العربية محتاجة إعادة تشفير ومراجعة.
+   الحماية على مستوى الضغط نفسه، مش على زرار واحد، عشان مفيش مسار حفظ يفلت. */
+document.addEventListener('click',function(e){
+  try{
+    if(!state.descrambled) return;
+    var t=e.target&&e.target.closest?e.target.closest('#btnSave,#btnExport,#btnSaveHome,#btnSaveTop'):null;
+    if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    if(typeof cardNote==='function') cardNote('الملف ده كان مشفّر واتفك للعرض والتحليل. الكتابة على العربية محتاجة إعادة تشفير ومراجعة، ومش متاحة في النسخة دي.');
+  }catch(err){}
+},true);
+
+function dtxUnscrambleIfNeeded(){
+  try{
+    var b=state.bytes; if(!b||b.length<0x19800) return null;
+    var r1=dtxMonoRuns(b);
+    var dec=dtxDescramble(b);
+    var r2=dtxMonoRuns(dec);
+    if(r2>Math.max(50,5*r1)){
+      state.bytes=dec; state.orig=Uint8Array.from(dec);
+      state.descrambled=true;
+      var vins=dtxStripVin(state.bytes); try{ dtxStripVin(state.orig); }catch(e){}
+      state.vinStripped=vins;
+      /* الحفظ مقفول على الملف المفكوك: إعادة التشفير خطوة لازمة قبل أي كتابة على العربية */
+      ['btnSave','btnSaveHome','btnExport','btnSaveTop'].forEach(function(id){
+        var el=document.getElementById(id); if(el){ el.disabled=true; el.title='الملف اتفك من التشفير — الكتابة محتاجة إعادة تشفير ومراجعة'; }
+      });
+      return {scrambled:true,raw:r1,dec:r2,vins:vins};
+    }
+    var vins2=dtxStripVin(b); if(vins2){ try{ dtxStripVin(state.orig); }catch(e){} state.vinStripped=vins2; }
+    state.descrambled=false;
+    return {scrambled:false,raw:r1,dec:r2,vins:vins2};
+  }catch(e){ return null; }
+}
+
 function loadBytes(name,buf){
   var tok=++_loadTok;
   state.bytes=buf; state.orig=Uint8Array.from(buf); state.name=name; state.dirty=false;
   _rf={bytes:null,id:null,plan:null,v:null};
   state.loading=true;
   clearIdentitySurfaces();
-  cardNote('بيقرا الملف… '+Math.round(buf.length/1024)+' كيلو');
+  var _dc=dtxUnscrambleIfNeeded();
+  cardNote(_dc&&_dc.scrambled?('الملف كان مشفّر (خطوط EEPROM متقاطعة) — اتفك قبل التحليل'+( _dc.vins?(' وشيلنا '+_dc.vins+' VIN'):'' )+'. الحفظ مقفول: الكتابة على العربية محتاجة إعادة تشفير · بيقرا الملف… '+Math.round(buf.length/1024)+' كيلو'):('بيقرا الملف… '+Math.round(buf.length/1024)+' كيلو'));
   setTimeout(function(){ _loadGo(tok); },0);
 }
 async function _loadGo(tok){
@@ -2067,6 +2156,7 @@ async function _loadGo(tok){
   }catch(e){ try{ cardNote('حصل خطأ وأنا بفتح الملف: '+((e&&e.message)||e)); }catch(_){} return; }
   /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
      وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
+  try{ if(typeof ems3132Apply==='function') ems3132Apply(); }catch(e){}
   setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },350);
   setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },1600);
   try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
@@ -3124,7 +3214,7 @@ function xdfImport(text,name){
     if(inP){ usedPlus=true; return plus; }
     return NaN;
   }
-  function axisInfo(ax){
+  function axisInfo(ax,depth){
     if(!ax) return null;
     var e=ax.querySelector('EMBEDDEDDATA');
     /* محور من غير عنوان: التعريف نفسه شايل أسماء/قيم المحور في <LABEL value="...">.
@@ -3136,9 +3226,30 @@ function xdfImport(text,name){
       for(var i=0;i<ls.length;i++){ var v=ls[i].getAttribute('value'); out.push(String(v==null?ls[i].textContent:v)); }
       return 'L|'+out.join('\u0001');
     }
-    if(!e||e.getAttribute('mmedaddress')==null){ var L0=labelAxis(); return L0?{a:L0,b:'8',f:'1'}:null; }
+    /* محور مربوط بكائن تاني في نفس التعريف: <embedinfo type="3" linkobjid="0xFB"/>.
+       الهدف غالباً XDFTABLE/جدول فيه XDFAXIS بنفس id — بناخد تعريف المحور من هناك.
+       (قبل كده كنا بنرمي المحور ونقول «بأسماء من التعريف» وهو أصلاً معرّف في مكان تاني.) */
+    function linkedAxis(depth){
+      if(depth>2) return null;
+      var li=ax.querySelector('embedinfo'); if(!li) return null;
+      var lid=li.getAttribute('linkobjid'); if(!lid) return null;
+      var doc=ax.ownerDocument; if(!doc) return null;
+      var tgt=null;
+      try{ tgt=doc.querySelector('[uniqueid="'+lid+'"]'); }catch(e){ return null; }
+      if(!tgt||tgt===ax) return null;
+      /* بنتبع الروابط لكائن محور صريح بس. الربط لجدول (XDFTABLE) معناها محور جدول تاني،
+         وده مش بالضرورة محور الخريطة دي — اتبعت قبل كده وطلع محور مش متزايد على MS43،
+         فبقى مرفوض: محور غلط في الواجهة أسوأ من محور مش معروف. */
+      if(tgt.nodeName==='XDFAXIS') return axisInfo(tgt,depth+1);
+      return null;
+    }
+    if(!e||e.getAttribute('mmedaddress')==null){
+      var L0=labelAxis(); if(L0) return {a:L0,b:'8',f:'1'};
+      var lk=linkedAxis(depth||0); if(lk) return lk;
+      return null;
+    }
     var a=xdfAddr(e.getAttribute('mmedaddress'));
-    if(isNaN(a)){ var L1=labelAxis(); return L1?{a:L1,b:'8',f:'1'}:null; }
+    if(isNaN(a)){ var L1=labelAxis(); if(L1) return {a:L1,b:'8',f:'1'}; var lk2=linkedAxis(depth||0); return lk2||null; }
     var bits=xdfNum(e.getAttribute('mmedelementsizebits'))||8;
     /* خطوة المحور: mmedmajorstridebits بالبت. السالب معناه إن العنصر اللي بعده ورا (عناوين بتنزل)،
        وده شائع في تعريفات المجتمع (-32 = كل عنصر 4 بايت قبل اللي قبله). القديم كان بيفترض خطوة 1
@@ -4425,6 +4536,7 @@ function defSourceName(im){
   im=im||state.defImg; if(!im) return '';
   if(im.ms4x) return 'تعريف مرخّص من ms4x-net/ms43 (GPL-3.0)';
   if(im.lic) return 'تعريف مرخّص من '+String(im.src||'مصدر مرخّص').split(' · ')[0]+' ('+(im.lic||'')+')';
+  if(im.builtin) return (im.label||im.key||'تعريف')+' — تعريف مدمج مكتوب عندنا';
   if(im.xdf) return 'تعريف XDF مستورد: '+(im.label||im.key||'ملف');
   if(im.bundled) return 'تعريف MS43 المدمج (MIT)';
   return ((defName(im)?defName(im)+' ':'')+(im.label||im.key||'تعريف')).trim();
@@ -4874,7 +4986,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.62-dev';
+var APP_VERSION='3.19.66-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -4884,8 +4996,8 @@ var I18N=[
  ['nav button[data-p="obd"]',['العربية','Live data']],
  ['nav button[data-p="adv"]',['متقدم','Advanced']],
  ['nav button[data-p="help"]',['معلومات','Info']],
- ['nav button[data-p="explain"]',['شرح','Explain']],
  ['#navFam',['العائلات','Families']],
+ ['nav button[data-p="explain"]',['شرح','Explain']],
  ['#btnExpOpen',['افتح في الضبط','Open in Tuning']],
  ['#btnStage1',['راجع الخطة','Review plan']],
  ['#btnS1Apply',['طبّق','Apply']],
@@ -5434,6 +5546,7 @@ function renderTuneList(){
   var srcTag='';
   if(state.defImg){
     if(state.defImg.lic && !state.defImg.ms4x) srcTag=defSourceName(state.defImg)+' — القيم محسوبة من معادلة التعريف';
+    else if(state.defImg&&state.defImg.builtin) srcTag=defSourceName(state.defImg)+' — غير متحقق لحد ما يتطبق على قراية حقيقية';
     else if(xdImp) srcTag=defSourceName(state.defImg)+' — القيم خام';
     else if(state.defImg.bundled) srcTag=defSourceName(state.defImg)+' — بلا أسماء · القيم خلايا خام زي ما هي في الملف';
   }
@@ -9282,6 +9395,49 @@ function famCardHtml(k,live){
 }
 /* وصف غلط = خطأ عالي في التحميل، مش شاشة بتعرض كائن */
 (function(){ var _e=famDescValidateAll(); if(_e.length){ window.__FAMDESC_ERR=_e; throw new Error('FAMDESC غير صالح: '+_e.join(' | ')); } })();
+
+/* ===== تعريف EMS3132 (K7M 1.6 8V) — مكتوب عندنا من وقائع، مش منسوخ من أي ريبو =====
+   الوقائع: العناوين والأبعاد والمعاملات والوحدات. القيم نفسها بتتقرا من ملف العميل.
+   العناوين لنسخة S110140011A (E2) بس؛ E3/E4 تخطيطهم مختلف. */
+function ems3132Def(){
+  if(window.__EMS3132) return window.__EMS3132;
+  try{ var el=document.getElementById('ems3132-def'); if(el&&el.textContent) window.__EMS3132=JSON.parse(el.textContent); }catch(e){ window.__EMS3132=null; }
+  return window.__EMS3132;
+}
+function ems3132Apply(){
+  try{
+    var D=ems3132Def(); if(!D) return false;
+    var b=state.bytes; if(!b||b.length!==D.size) return false;
+    var n=Math.min(D.sig_scan||16384,b.length), txt='';
+    for(var i=0;i<n;i++){ var c=b[i]; txt+=(c>=32&&c<127)?String.fromCharCode(c):'\u0001'; }
+    if(txt.indexOf(D.signature)<0) return false;
+    var rpm=D.axes.rpm, off=rpm.off, mono=function(a){ for(var i=1;i<a.length;i++){ if(a[i]<a[i-1]) return false; } return true; };
+    var le=[], be=[];
+    for(var k=0;k<rpm.n;k++){ var o=off+k*2; le.push(b[o]|(b[o+1]<<8)); be.push((b[o]<<8)|b[o+1]); }
+    var rpmAxis='0x'+off.toString(16).toUpperCase()+'|2|1';
+    if(!mono(le)&&mono(be)) rpmAxis='0x'+off.toString(16).toUpperCase()+'|2|0';
+    var colAxis='L|'+D.axes.step.points.join('\u0001');
+    var maps=[];
+    D.maps.forEach(function(m){
+      var xIsRpm=(m.col==='rpm'), yIsRpm=(m.row==='rpm');
+      maps.push([m.n, m.n+(m.unit?(' · '+m.unit):''), '0x'+m.off.toString(16).toUpperCase(), m.rows, m.cols, 8, 1,
+                 m.scale, m.offset, m.unit, m.dp, 'EMS3132', 0,
+                 xIsRpm?rpmAxis:colAxis, xIsRpm?'16':'8', xIsRpm?String(rpm.scale):'1',
+                 yIsRpm?rpmAxis:colAxis, yIsRpm?'16':'8', yIsRpm?String(rpm.scale):'1']);
+    });
+    state.defImg={key:D.key,part:D.part,sw:'S110140011A',label:D.label_ar,verified:!!D.verified,xdf:true,builtin:true,
+      src:'تعريف EMS3132 مكتوب عندنا — وقائع من github.com/mihaits/ems3132-logan-re (عناوين/أبعاد/وحدات بس)',
+      maps:maps};
+    state.defHow=D.verified?'تعريف EMS3132 (E2) — متحقق على قراية حقيقية':'تعريف EMS3132 (E2) — غير متحقق';
+    try{ renderTuneList(); }catch(e){}
+    try{ renderDefs(); }catch(e){}
+    try{ tuneState(); }catch(e){}
+    try{ var st=document.getElementById('xdfStatus'); if(st) st.textContent=(D.verified?('تعريف متحقق — '+(D.verified_note||'')):D.note)+' · '+maps.length+' خريطة بالأسماء'; }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
+try{ window.__dtxEms=ems3132Apply; }catch(e){}
+
 window.__dtx={FAMDESC:FAMDESC, famLive:famLive, famDescOf:famDescOf, famStatusOf:famStatusOf, famCardHtml:famCardHtml, famSaveOk:famSaveOk, clearIdentitySurfaces:clearIdentitySurfaces, famDescValidate:famDescValidate, famDescValidateAll:famDescValidateAll, ms43AutoDefs:ms43AutoDefs, MS43BUNDLED:MS43BUNDLED, updateDirty:updateDirty, MEDC17:MEDC17, sha256hex:sha256hex, renderJob:renderJob, jobGet:jobGet,
   projAll:projAll, projSave:projSave, projOpenById:projOpenById, projDelete:projDelete, projRename:projRename,
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
@@ -13516,6 +13672,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 </pre></details></div></div><details id="ms4xLic" style="font-size:11px;padding:0 6px 18px"><summary style="cursor:pointer">نص ترخيص GPL-3.0 لتعريفات ms4x-net/ms43</summary><pre id="ms4xLicTxt" style="white-space:pre-wrap;font-size:10.5px;max-height:260px;overflow:auto;border:1px solid #30363d;border-radius:6px;padding:8px;margin-top:6px"></pre></details>
+
+<script id="ems3132-def" type="application/json">{"key":"ems3132:s110140011a","part":"EMS3132","size":262144,"label":"Renault/Dacia K7M 1.6 8V — EMS3132 (S110140011A, E2)","label_ar":"رينو لوجان/سانديرو 1.6 8V (K7M) — EMS3132 نسخة E2","signature":"S110140011A","sig_scan":16384,"credit":"facts from github.com/mihaits/ems3132-logan-re (no licence; addresses/dimensions/units only)","note":"عناوين النسخة E2 بس (S110140011A). E3/E4 تخطيطهم مختلف.","verified":true,"verified_note":"اتحقق على قراية حقيقية لنسخة E2 (S110140011A / 8200488276): محور RPM طلع 600..6001 rpm، توقيت الإشعال -1.25..40.75 درجة BTDC، وVE في 0.83..1.46.","axes":{"rpm":{"off":42322,"n":20,"bits":16,"scale":0.125,"unit":"rpm","autoEndian":true},"step":{"step":32,"n":9,"unit":"load","points":[0,32,64,96,128,160,192,224,255]}},"maps":[{"n":"ign_base_map","off":33692,"rows":20,"cols":9,"scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":2,"row":"rpm","col":"step"},{"n":"ign_base_map_lpg","off":34052,"rows":20,"cols":9,"scale":0.375,"offset":-23.0,"unit":"deg BTDC","dp":2,"row":"rpm","col":"step"},{"n":"fuel_ve_map","off":34927,"rows":20,"cols":9,"scale":0.00390625,"offset":0.5,"unit":"factor","dp":3,"row":"rpm","col":"step"},{"n":"ign_adv_offset_map","off":35302,"rows":9,"cols":9,"scale":0.375,"offset":0.0,"unit":"deg","dp":3,"row":"step","col":"step"},{"n":"inj_pair_split_p01_map","off":40425,"rows":9,"cols":9,"scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":"step","col":"step"},{"n":"inj_pair_split_p23_map","off":40506,"rows":9,"cols":9,"scale":0.0078125,"offset":0.0,"unit":"factor","dp":3,"row":"step","col":"step"}]}</script>
 </body>
 </html>
 <script>
