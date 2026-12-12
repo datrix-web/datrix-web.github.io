@@ -4782,7 +4782,7 @@ function mfShow(){
     });
   }else{ $('#mfPriorTxt').textContent=''; $('#mfChips').innerHTML=''; }
   try{ var e=MF_EVIDENCE.me7, e2=MF_EVIDENCE.ms43;
-    if($('#shapeEvid')) $('#shapeEvid').textContent='القياس على ملفين حقيقيين: '+e.onMap+' من '+e.cands+' مرشح طلع على خريطة مسمّاة في '+e.file+'، و'+e2.onMap+' من '+e2.cands+' في '+e2.file+'.';
+    if($('#shapeEvid')) $('#shapeEvid').textContent='القياس على ملفين حقيقيين من عيلتين مختلفتين: '+e.onMap+' من '+e.cands+' مرشح طلع على خريطة مسمّاة في الأول ('+String(e.file).split(' · ').pop()+')، و'+e2.onMap+' من '+e2.cands+' في التاني ('+String(e2.file).split(' · ').pop()+').';
   }catch(e3){}
 }
 /* بيقرا محورين قبل البلوك: الأعمدة آخر «cols» قيمة قبل العنوان، والصفوف اللي قبلهم.
