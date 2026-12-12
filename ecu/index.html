@@ -2776,7 +2776,10 @@ function renderHome(){
     }else if(_nd){
       $('#noDefMsg').innerHTML='التعريف متعلّق: <b>'+esc(defName(_nd)+' '+String(_nd.sw||''))+'</b> — التعريف ده مفيهوش قيم مسماة (مناطق بلا أسماء)، فمفيش قيم سريعة تتعرض.';
     }else{
-      $('#noDefMsg').innerHTML='الملف اتعرف عليه ('+esc(fam)+'، '+sizeTxt(d.length)+') بس القيم المسماة مش متاحة ليه — مفيش تعريف مفتوح للصورة دي، ومش هخمّن أرقام.';
+      var _fk=dtxFamKnown();
+      $('#noDefMsg').innerHTML=(_fk
+        ? ('العائلة اتحددت: <b>'+esc(_fk)+'</b> — بس مفيش خرائط مفتوحة للصورة دي، ومش هخمّن أرقام.')
+        : ('الملف مش متعرّف عليه ('+sizeTxt(d.length)+') — مفيش تعريف خرائط مفتوح للصورة دي، ومش هخمّن أرقام.'));
     }
   }
   $('#valList').querySelectorAll('input[data-hot]').forEach(function(inp){
@@ -4284,7 +4287,9 @@ function sizeMismatchHint(b){
      يعني الحالة اللي محتاجة تفسير رفض بالمقاس. مابنطلبوش لكل ملف. */
   var _fam=null,_toks=['MSS52','MS41','MS42','MS43','MG1CS003','MG1CS024','MG1CS049','MG1CS201','MEVD17','MED17'];
   for(i=0;i<_toks.length&&!_fam;i++){ if(s.indexOf(_toks[i])>=0) _fam=_toks[i]; }
-  var _noFam=!_fam;
+  /* لو العيلة اتحددت من توكنات الملف (زي ME7.3H4 + رقم قطعة بوش)، ممنوع السطر يقول
+     «مش هقدر أقول العيلة» — الكارت فوقه بيقول العيلة بالاسم. */
+  var _noFam=(!_fam)&&!dtxFamKnown();
   var _pool=[];
   try{ _pool=_pool.concat(DEFS||[]); }catch(e){}
   try{ var _b=window.__dtxBundle; if(_b&&_b.length) _pool=_pool.concat(_b); else if(_b&&_b.defs) _pool=_pool.concat(_b.defs); }catch(e){}
@@ -4997,11 +5002,14 @@ function defPaint(){
   }
   if(!defAttached()){
     var _hint=''; try{ _hint=sizeMismatchHint(state.bytes); }catch(e){}
-    st.innerHTML='<span class="warn">مفيش تعريف مفتوح للصورة دي</span> <span class="dim">('+(state.bytes.length/1024)+'KB)</span>'+
+    var _fk2=dtxFamKnown();
+    st.innerHTML=(_fk2
+        ? ('<span class="warn">العائلة اتحددت: <b>'+esc(_fk2)+'</b> — بس مفيش خرائط مفتوحة للصورة دي</span>')
+        : ('<span class="warn">مفيش تعريف مفتوح للصورة دي</span>'))+' <span class="dim">('+(state.bytes.length/1024)+'KB)</span>'+
       (_hint?('<div class="note" style="margin-top:6px">'+_hint+'</div>'):'');
     tw.style.display='none'; lw.style.display='none'; nd.style.display='';
     if($('#shapeWrap')) $('#shapeWrap').style.display='';
-    $('#defNoDefTxt').innerHTML='مفيش تعريف مفتوح موثوق للصورة دي، ومش هخمّن عناوين. '+
+    $('#defNoDefTxt').innerHTML=(_fk2?('العائلة اتحددت: <b>'+esc(_fk2)+'</b> — بس مفيش خرائط مفتوحة موثوقة للصورة دي، ومش هخمّن عناوين. '):'مفيش تعريف مفتوح موثوق للصورة دي، ومش هخمّن عناوين. ')+
       'التعريفات المتاحة: '+DEFS.map(function(x){return '<b class="mono">'+x.part+'</b> '+x.label}).join(' · ')+
       '.<br>افتح ملف من دول، أو استخدم العنوان اليدوي أو البحث عن قيمة تحت.';
     return;
@@ -5413,7 +5421,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.3-dev';
+var APP_VERSION='3.21.4-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -10105,6 +10113,16 @@ function dtxBoschTokenIdentity(b){
     return {fam:fm[0], part:pt[0], at:at};
   }catch(e){ return null; }
 }
+/* عائلة اتحددت + مفيش تعريف خرائط: الكلام لازم يقول الاتنين. «مش عارف العيلة» غلط لما العيلة معروفة. */
+function dtxFamKnown(){
+  try{
+    var fi=famIdentity();
+    var fam=String((fi&&fi.fam)||'').trim();
+    if(!fam) return '';
+    if(/^(unknown|none|)$/i.test(fam)) return '';
+    return fam;
+  }catch(e){ return ''; }
+}
 function ecuIdentity(){
   var id={kind:'none'};
   try{
@@ -10180,7 +10198,7 @@ function famIdentity(){
     if(f&&f.ambiguous&&f.cands&&f.cands.length){
       amb=true; cands=f.cands.slice();
       part=((typeof LANG!=='undefined'&&LANG==='en')?'more than one family: ':'أكتر من عائلة: ')+cands.join(' · ');
-    }else if(f&&f.fam) part=String(f.fam)+((id&&id.part)?(' · '+id.part):'');   /* العائلة من الملف نفسه — من غير بادئة مصنّع مخمّنة */
+    }else if(f&&f.fam) part=String(f.fam)+((id&&id.part&&id.kind==='bosch')?(' · '+id.part):'');   /* العائلة من الملف نفسه — من غير بادئة مصنّع مخمّنة */
   }
   if(!sw&&id&&id.sw) sw=String(id.sw);
   if(!part){
