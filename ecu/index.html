@@ -2529,6 +2529,20 @@ function updateSaveState(){
   var canSave=(_m43||_b46||_ms42ok||_ems||_simk||_me7)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   /* التصدير بدون بصمة: مسار منفصل تمامًا عن الحفظ، ومحتاج السماح الصريح، ومالوش علاقة بزر الحفظ */
+  /* ترتيب البايت: أي تعريف بنوزّعه فيه خريطة أكبر من 8-بت وترتيب بايته مش متحقق من ملف حقيقي
+     يبقى الحفظ مقفول عليه (نفس قاعدة ca663045). التعريفات اللي اتأكدنا منها من القرايتين:
+     EMS3132 (3 خرائط 16-بت، LE، نعومة 46/2383 مقابل 12288/19717) وca663056 (39 خريطة 16-بت، LE). */
+  var boUnverified=false;
+  try{
+    var _d=state.defImg;
+    if(_d && !_d.user){
+      var _wide=false, _ms=_d.maps||[];
+      for(var _i=0;_i<_ms.length;_i++){ if((_ms[_i][5]||8)>8){ _wide=true; break; } }
+      var _v=(String(_d.key||'').indexOf('ems3132:')===0)||(_d.sw==='ca663056'&&_d.refHit===true);
+      if(_wide && !_v) boUnverified=true;
+    }
+  }catch(e){}
+  if(boUnverified) canSave=false;
   var review=dtxCalNeedsReview(); if(review) canSave=false;
   var canExport=!!(state.bytes&&state.allowUnknown&&!canSave&&!review);
   if($('#exportCard')) $('#exportCard').style.display=canExport?'':'none';
@@ -2564,6 +2578,7 @@ function updateSaveState(){
       _why='الملف ده مش متعرّف عليه بقيم مسمّاة، ومفيش محرّك بصمة متحقق عليه — للقراءة بس. لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b>.';
     }
   }
+  if(boUnverified) _why='الحفظ مقفول: التعريف ده فيه خرائط أكبر من 8-بت وترتيب البايت فيه مش متحقق من قراية حقيقية — عرض وقراءة بس.';
   if(review) _why=dtxReviewMessage();
   if(_why) $('#saveMsg').innerHTML='<span class="warn" id="saveReadOnly">'+_why+'</span>';
 }
@@ -5419,7 +5434,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.22-dev';
+var APP_VERSION='3.21.23-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
