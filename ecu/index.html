@@ -4711,8 +4711,12 @@ var MF_PRIORS={
 };
 var MF={ok:false, axisW:0, le:false, row:[], col:[], addr:0, rows:0, cols:0, cellW:16};
 function mfFamilyKey(){
+  /* المصدر الأول: نفس الهوية اللي بتسمّي العيلة في الهيدر والكارت. الإطار اليدوي كان بيدوّر
+     في مسار تاني (تعريف معلّق / توكن / MEDC17)، فملف ME7.5 من غير تعريف خرائط كان بيرجّع فاضي
+     والشرائح تفضل صفر — والهيدر مكتوب فيه ME7.5. مصدر واحد للحقيقة. */
   var s='';
-  try{ if(state.defImg){ s=String(state.defImg.part||'')+' '+String(state.defImg.key||'')+' '+String(state.defImg.label||''); } }catch(e){}
+  try{ var _fi=famIdentity(); if(_fi&&_fi.name) s=String(_fi.name); }catch(e){}
+  try{ if(state.defImg){ s+=' '+String(state.defImg.part||'')+' '+String(state.defImg.key||'')+' '+String(state.defImg.label||''); } }catch(e){}
   if(!s){ try{ var t=famTokenScan(state.bytes); if(t&&t.found) s+=String(t.name||''); }catch(e){} }
   if(!s){ try{ if(MEDC17.scan(state.bytes).blocks.length) s+='MEDC17'; }catch(e){} }
   s=s.toUpperCase();
@@ -5433,7 +5437,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.8-dev';
+var APP_VERSION='3.21.9-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
