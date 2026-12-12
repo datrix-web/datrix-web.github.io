@@ -35,8 +35,15 @@ label.file input{display:none}
   <div class="card">
     <h1>ابعت ملف قراءة الـECU بتاعك</h1>
     <p>اختار الملف اللي طلعته من العربية. الصفحة بتقراه <b>جوه متصفحك</b> — الملف <b>مش بيترفع لأي سيرفر</b> ومش بيتحفظ عندنا.</p>
+    <p class="note"><b>مهم:</b> إحنا مش بنوعد بسرية مش قادرين عليها. قراية الـECU ممكن يكون جواها بيانات الوحدة. اللي بيتبعت في الطلب هو البصمة والعيلة وحالة البصمة بس — <b>من غير اسم الملف</b> — وإرسال الملف الخام اختياري وبشرط موافقة صاحب العربية.</p>
     <p class="note">بنحتاج ملف قراءة كامل (flash read) من نفس العربية. لو معاك ملف تعديل جاهز، ده مش المطلوب هنا.</p>
     <label class="file">اختار ملف الـECU<input type="file" id="sendFile" accept=".bin,.ori,.hex,.BIN,.ORI"></label>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <input id="carBrand" placeholder="الماركة (اختياري)" style="flex:1;min-width:140px">
+      <input id="carModel" placeholder="الموديل (اختياري)" style="flex:1;min-width:140px">
+      <input id="carYear" placeholder="السنة (اختياري)" style="flex:1;min-width:100px">
+    </div>
+    <label class="note" style="display:block;margin-top:10px"><input type="checkbox" id="ownerOk"> صاحب العربية موافق على إرسال قراءة الـECU لو احتجناها</label>
     <div id="msg" class="note" style="margin-top:8px"></div>
   </div>
 
@@ -44,6 +51,7 @@ label.file input{display:none}
     <h2>نتيجة القراءة</h2>
     <div id="rows"></div>
     <div id="verdict" style="margin-top:12px"></div>
+    <div class="note" style="margin-top:12px;color:#d29922"><b>الزرار بيفتح مسودة إيميل في برنامجك — مفيش أي حاجة بتتبعت لوحدها.</b> انت اللي بتراجع الرسالة وتبعتها، والملف مش بيترفع من الصفحة دي.</div>
     <div id="action" style="margin-top:12px"></div>
   </div>
 
@@ -82,6 +90,27 @@ function findAscii(d,str){
   return -1;
 }
 function sha256hex(bytes){ return null; }  /* مش مستخدم هنا: البصمة اللي بنطابقها هي md5 + رقم القطعة */
+/* حالة البصمة: بنحسبها بس للعيلة اللي محركها عندنا (EMS3132 E2، 256 كيلو). غير كده بنقول الحقيقة: مش متحسب. */
+function crcA001(data,init){
+  var c=init;
+  var parts=Array.isArray(data)?data:[data];
+  for(var p=0;p<parts.length;p++){ var d=parts[p]; for(var i=0;i<d.length;i++){ c^=d[i]; for(var k=0;k<8;k++) c=(c&1)?((c>>1)^0xA001):(c>>1); } }
+  return c&0xFFFF;
+}
+function wAt(b,o){ return b[o]|(b[o+1]<<8); }
+function cksState(b){
+  try{
+    if(b.length!==0x40000) return 'مش متحسب في المتصفح (مقاس مش 256 كيلو)';
+    var sig='S110140011A', at=findAscii(b,sig);
+    if(at<0||at>16384) return 'مش متحسب في المتصفح (عيلة مش معروفة عندنا)';
+    var seed=wAt(b,0x10070);
+    var cal=wAt(b,0xFFE0), calC=crcA001(b.subarray(0x805E,0xFFD0),seed);
+    var prg=wAt(b,0x10010), prgC=crcA001([b.subarray(0x10210,0x20000),b.subarray(0x20000,0x30000),b.subarray(0x30000,0x40000)],seed);
+    var bo=wAt(b,0x3EF4), boC=crcA001(b.subarray(0,0x36BE),0x3041);
+    var okCal=(cal===calC), okPrg=(prg===prgC), okBo=(bo===boC);
+    return 'EMS3132 E2 · المعايرة '+(okCal?'مطابقة':'مش مطابقة')+' · البرنامج '+(okPrg?'مطابق':'مش مطابق')+' · البوت '+(okBo?'مطابق':'مش مطابق');
+  }catch(e){ return 'مش متحسب في المتصفح'; }
+}
 function matchFamily(bytes){
   for(var i=0;i<SEND_DEFS.length;i++){
     var p=SEND_DEFS[i][0];
@@ -90,6 +119,8 @@ function matchFamily(bytes){
   }
   return null;
 }
+/* عيلة إضافية بنعرفها من ملفنا: EMS3132 (E2) — رينو/داسيا K7M. رقم السوفتوير ده هو اللي في القراية. */
+try{ if(typeof SEND_DEFS!=='undefined'&&SEND_DEFS.push) SEND_DEFS.push(['S110140011A','','EMS3132 (E2) — رينو/داسيا K7M']); }catch(e){}
 var qs=new URLSearchParams(location.search);
 function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function run(file){
@@ -101,33 +132,53 @@ function run(file){
       var b=new Uint8Array(r.result);
       var md5=md5hex(b);
       var hit=matchFamily(b);
+      var cks=cksState(b);
       var rows='';
-      rows+='<div class="kv"><span>الملف</span><b class="mono">'+esc(file.name)+'</b></div>';
       rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+'</b></div>';
       rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
       rows+='<div class="kv"><span>العائلة</span><b>'+(hit?esc(hit[2]):'<span class="dim">مش معروفة من البصمة</span>')+'</b></div>';
+      if(hit) rows+='<div class="kv"><span>رقم القطعة</span><b class="mono">'+esc(hit[0])+'</b></div>';
+      rows+='<div class="kv"><span>حالة البصمة</span><b>'+esc(cks)+'</b></div>';
       document.getElementById('rows').innerHTML=rows;
       var v='', act='';
+      /* نص واحد للطلب: تقني بس — مفيش اسم ملف، ومفيش وعد بسرية. */
+      function reviewText(kind){
+        var g=function(id){ var e=document.getElementById(id); return e?String(e.value||'').trim():''; };
+        var car=[g('carBrand'),g('carModel'),g('carYear')].filter(function(x){return x;}).join(' / ');
+        var own=document.getElementById('ownerOk');
+        var L=['ENG:Datrix — '+kind,
+               'الحجم: '+sizeTxt(b.length),
+               'md5: '+md5,
+               'العائلة: '+(hit?hit[2]:'مش معروفة من البصمة'),
+               'رقم القطعة: '+(hit?hit[0]:'—'),
+               'حالة البصمة: '+cks,
+               'الماركة/الموديل/السنة: '+(car||'—'),
+               'صاحب العربية موافق على إرسال القراءة لو احتجناها: '+((own&&own.checked)?'نعم':'لا'),
+               'مفيش ملف مرفق: لو احتجنا القراءة هنحدد طريقة النقل الأول.'];
+        return L.join('\n');
+      }
       if(hit){
-        v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>. <b>ابعت الملف ونتأكد إن كاليبريشنك مدعوم</b> — الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
-        var subj='طلب تعديل ECU — '+file.name;
-        var body='ENG:Datrix — طلب تعديل\nالملف: '+file.name+'\nالحجم: '+sizeTxt(b.length)+'\nmd5: '+md5+'\nالعائلة: '+hit[2]+'\nرقم القطعة: '+hit[0]+'\n\n(هرفق ملف القراءة في نفس الرسالة)';
-        act='<a class="btn" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)+'">ابعت الملف على الإيميل</a> ';
+        v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>. الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
+        var subj='طلب مراجعة ECU — '+hit[2];
+        var body=reviewText('طلب مراجعة');
+        act='<a class="btn" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)+'">افتح مسودة طلب مراجعة</a> ';
         act+='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/257361-%D8%A3%D8%B9%D8%AF-%D9%84%D9%83-%D9%85%D9%84%D9%81-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-ecu-%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%A7%D8%A1%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D8%A3%D8%B5%D9%84%D9%8A%D8%A9">اطلب من كفيل</a> ';
         act+='<button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
       } else {
         v='<span class="badge y">مش قادرين نأكد العائلة من المتصفح</span><p>ده مش معناه إن عربيتك مش مدعومة — معناه إن الفحص السريع في المتصفح مالقاش علامة عائلة معروفة. ابعت البصمة وهنقولك بالظبط. <b>ولو عائلتك مش عندنا تعريف، مش هناخد منك فلوس.</b></p>';
-        var subj2='استفسار عائلة ECU — '+file.name;
-        var body2='ENG:Datrix — استفسار\nالملف: '+file.name+'\nالحجم: '+sizeTxt(b.length)+'\nmd5: '+md5+'\n\nممكن تأكدوا لو العائلة دي عندكم؟';
-        act='<a class="btn sec" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj2)+'&body='+encodeURIComponent(body2)+'">ابعت البصمة على الإيميل</a>';
+        var subj2='استفسار عائلة ECU';
+        var body2=reviewText('استفسار عائلة');
+        act='<a class="btn sec" href="mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subj2)+'&body='+encodeURIComponent(body2)+'">افتح مسودة استفسار</a> <button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
       }
+      /* الملف الخام اختياري وبعد اتفاق — مفيش تعليمات لتعديل الملف */
+      v+='<p class="note" style="margin-top:8px">الملف الخام <b>اختياري</b> ومش بيتبعت من الصفحة دي. لو احتجناه هنكلمك الأول على طريقة النقل، وبس لو صاحب العربية موافق. ومتعدّلش أي حاجة في الملف عشان تشيل بيانات — لو مش مرتاح تبعت الملف، ابعت البصمة وبس.</p>';
       document.getElementById('verdict').innerHTML=v;
       document.getElementById('action').innerHTML=act;
       document.getElementById('out').style.display='block';
       msg.textContent='الملف اتقرا على جهازك — مفيش حاجة اترفعت.';
       var cp=document.getElementById('btnCopy');
-      if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText('md5: '+md5+' | '+file.name+' | '+(hit?hit[2]:'')); cp.textContent='اتنسخ'; }catch(e){} };
-      window.__sendResult={name:file.name,size:b.length,md5:md5,part:hit?hit[0]:null,family:hit?hit[2]:null};
+      if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(reviewText(hit?'طلب مراجعة':'استفسار عائلة')); cp.textContent='اتنسخ'; }catch(e){} };
+      window.__sendResult={size:b.length,md5:md5,part:hit?hit[0]:null,family:hit?hit[2]:null,cks:cks};
     }catch(e){
       msg.textContent='حصل خطأ وأنا بقرا الملف: '+(e&&e.message||e);
     }
