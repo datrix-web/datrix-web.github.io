@@ -2133,6 +2133,16 @@ function dtxMarelliScan(buf){
         return {fam:'Magneti Marelli IAW 5SF'+num, hw:hw5, sw:sw5, tag:tag5, part:part5, layout:'5SF'};
       }
     }
+    /* 4SF (باليو/سينا): بلوك زي 5SF بس بمكان مختلف — الـSW 16 حرف قبل الـIAW بـ0x7B،
+       والقطعة 8 أرقام قبله بـ0x0B، والعلامة 5 حروف بعده بـ0x17. اتأكدنا على قراية باليو حقيقية. */
+    var at4=dtxFindAscii(buf,'IAW4SFHW',0x3000,0x9000);
+    if(at4>=0){
+      var hw4=dtxAsciiAt(buf,at4+8,3).trim();
+      var sw4=dtxAsciiAt(buf,at4-0x7B,16).trim(), part4=dtxAsciiAt(buf,at4-0x0B,8).trim();
+      var tag4=dtxAsciiAt(buf,at4+0x17,5).trim();
+      if(/^\d{3}$/.test(hw4)&&/^[A-Z0-9]{8,16}$/.test(sw4)&&/^\d{7,8}$/.test(part4))
+        return {fam:'Magneti Marelli IAW 4SF', hw:hw4, sw:sw4, tag:tag4, part:part4, layout:'4SF'};
+    }
     /* 59F — تخطيطين حقيقيين عندنا لكل واحد ملف فعلي:
        A) بلوك الهوية 0x40 بايت قبل آخر الملف: النسخة قبله بـ0x22، والقطعة قبله بـ0x14، والعلامة بعده بـ0x10.
        B) بلوك في وسط الملف: النسخة بعده بـ0x0C، والقطعة قبله بـ0x0B، والعلامة بعده بـ0x19.
@@ -5179,7 +5189,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.78-dev';
+var APP_VERSION='3.19.80-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9296,6 +9306,10 @@ function famTokenLine(){
     if(!state.bytes) return '';
     var r=famTokenScan(state.bytes);
     if(!r.found){
+      /* لو الهوية معروفة من الملف نفسه، السطر ده بيتكلم عن التعريف مش عن العائلة.
+         قبل كده كان بيقول «مش بنسمّي عائلة» جنب كارت بيسمّي العائلة — تناقض على نفس الشاشة. */
+      var _known=''; try{ var _fi=famIdentity(); _known=(_fi&&_fi.fam)?String(_fi.fam):''; }catch(eK){}
+      if(_known) return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">مفيش تعريف خرائط للعائلة دي ('+esc(_known)+') — الهوية معروفة من الملف نفسه، والناقص التعريف</div>';
       var why=(r.why==='size')?(' · مقاس الملف مش مقاس فلاش معروف ('+(state.bytes.length/1024)+' كيلو) فمش بنسمّي عائلة'):'';
       return '<div class="dim" id="famTok" style="font-size:12px;margin-top:2px">مفيش علامة عائلة في الملف'+why+'</div>';
     }
