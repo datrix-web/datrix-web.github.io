@@ -5421,7 +5421,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.4-dev';
+var APP_VERSION='3.21.5-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -11079,8 +11079,21 @@ var EMS3132CKS=(function(){
        زي ما كان مكتوب في التوثيق. اتأكد على 5 قراءات E2 بمعايرتين مختلفتين (0xF5FF و0x64DB). */
     cal:{start:0x805E,end:0xFFD0,stampAt:0xFFE0,initAt:0x10070}
   };
+  /* بوابة عائلة: أي ملف 256 كيلو كان بيتحسب كأنه EMS3132، وده غلط — الملفات التانية بنفس
+     المقاس (MSS52، IAW 59F) كانت بتطلع نتايج بصمة ليها معنى وهي مش من العيلة.
+     شرط: التوقيع S11014 (بداية رقم سوفتوير EMS3132) لازم يكون جوه أول 16 كيلو. */
+  function isEms(b){
+    try{
+      var n=Math.min(b.length,16384);
+      for(var i=0;i+6<=n;i++){
+        if(b[i]===0x53&&b[i+1]===0x31&&b[i+2]===0x31&&b[i+3]===0x30&&b[i+4]===0x31&&b[i+5]===0x34) return true;
+      }
+    }catch(e){}
+    return false;
+  }
   function compute(b){
     if(!b||b.length!==0x40000) return null;
+    if(!isEms(b)) return null;
     var out={};
     ['boot','prog','cal'].forEach(function(k){
       var a=AREAS[k], init=(a.initAt!=null)?w(b,a.initAt):a.initFix, c=init;
