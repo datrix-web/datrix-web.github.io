@@ -100,9 +100,9 @@ function crcA001(data,init){
 function wAt(b,o){ return b[o]|(b[o+1]<<8); }
 function cksState(b){
   try{
-    if(b.length!==0x40000) return 'مش متحسب في المتصفح (مقاس مش 256 كيلو)';
     var sig='S110140011A', at=findAscii(b,sig);
-    if(at<0||at>16384) return 'مش متحسب في المتصفح (عيلة مش معروفة عندنا)';
+    if(at<0||at>16384) return 'محرك بصمة العيلة دي مش في صفحة الإرسال';
+    if(b.length!==0x40000) return 'فحص EMS3132 E2 في صفحة الإرسال محتاج قراءة كاملة 256 كيلو';
     var seed=wAt(b,0x10070);
     var cal=wAt(b,0xFFE0), calC=crcA001(b.subarray(0x805E,0xFFD0),seed);
     var prg=wAt(b,0x10010), prgC=crcA001([b.subarray(0x10210,0x20000),b.subarray(0x20000,0x30000),b.subarray(0x30000,0x40000)],seed);
