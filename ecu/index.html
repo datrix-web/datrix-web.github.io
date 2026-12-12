@@ -3648,9 +3648,28 @@ function xdfImport(text,name){
     if(inP){ usedPlus=true; return plus; }
     return NaN;
   }
-  function axisInfo(ax,depth){
-    if(!ax) return null;
+  var xdfIdLookup=Object.create(null);
+  root.querySelectorAll('[uniqueid]').forEach(function(node){
+    var k=node.getAttribute('uniqueid');
+    xdfIdLookup[k]=Object.prototype.hasOwnProperty.call(xdfIdLookup,k)?null:node;
+  });
+  function axisInfo(ax,depth,expected){
+    if(!ax||(depth||0)>2) return null;
     var e=ax.querySelector('EMBEDDEDDATA');
+    var link=ax.querySelector('embedinfo[type="3"][linkobjid]');
+    if(link){
+      var id=link.getAttribute('linkobjid');
+      var target=xdfIdLookup[id], z;
+      if(!target||target===ax) return null;
+      if(target.nodeName==='XDFAXIS') return axisInfo(target,(depth||0)+1,expected);
+      if(target.nodeName!=='XDFTABLE') return null;
+      z=target.querySelector('XDFAXIS[id="z"]');
+      var ze=z&&z.querySelector('EMBEDDEDDATA');
+      if(!ze||ze.getAttribute('mmedaddress')==null) return null;
+      var zr=xdfNum(ze.getAttribute('mmedrowcount'))||1, zc=xdfNum(ze.getAttribute('mmedcolcount'))||1;
+      if(!(expected>1)||Math.min(zr,zc)!==1||zr*zc!==expected) return null;
+      ax=z; e=ze;
+    }
     /* محور من غير عنوان: التعريف نفسه شايل أسماء/قيم المحور في <LABEL value="...">.
        قبل كده كنا بنقول «بأسماء من التعريف» ونرمي القيم دي؛ دلوقتي بنستخدمها كقيم محور. */
     function labelAxis(){
@@ -3660,47 +3679,32 @@ function xdfImport(text,name){
       for(var i=0;i<ls.length;i++){ var v=ls[i].getAttribute('value'); out.push(String(v==null?ls[i].textContent:v)); }
       return 'L|'+out.join('\u0001');
     }
-    /* محور مربوط بكائن تاني في نفس التعريف: <embedinfo type="3" linkobjid="0xFB"/>.
-       الهدف غالباً XDFTABLE/جدول فيه XDFAXIS بنفس id — بناخد تعريف المحور من هناك.
-       (قبل كده كنا بنرمي المحور ونقول «بأسماء من التعريف» وهو أصلاً معرّف في مكان تاني.) */
-    function linkedAxis(depth){
-      if(depth>2) return null;
-      var li=ax.querySelector('embedinfo'); if(!li) return null;
-      var lid=li.getAttribute('linkobjid'); if(!lid) return null;
-      var doc=ax.ownerDocument; if(!doc) return null;
-      var tgt=null;
-      try{ tgt=doc.querySelector('[uniqueid="'+lid+'"]'); }catch(e){ return null; }
-      if(!tgt||tgt===ax) return null;
-      /* بنتبع الروابط لكائن محور صريح بس. الربط لجدول (XDFTABLE) معناها محور جدول تاني،
-         وده مش بالضرورة محور الخريطة دي — اتبعت قبل كده وطلع محور مش متزايد على MS43،
-         فبقى مرفوض: محور غلط في الواجهة أسوأ من محور مش معروف. */
-      if(tgt.nodeName==='XDFAXIS') return axisInfo(tgt,depth+1);
-      return null;
-    }
     if(!e||e.getAttribute('mmedaddress')==null){
-      var L0=labelAxis(); if(L0) return {a:L0,b:'8',f:'1'};
-      var lk=linkedAxis(depth||0); if(lk) return lk;
-      return null;
+      var L0=labelAxis(); return L0?{a:L0,b:'8',f:'1'}:null;
     }
     var a=xdfAddr(e.getAttribute('mmedaddress'));
-    if(isNaN(a)){ var L1=labelAxis(); if(L1) return {a:L1,b:'8',f:'1'}; var lk2=linkedAxis(depth||0); return lk2||null; }
+    if(isNaN(a)) return null;
     var bits=xdfNum(e.getAttribute('mmedelementsizebits'))||8;
     /* خطوة المحور: mmedmajorstridebits بالبت. السالب معناه إن العنصر اللي بعده ورا (عناوين بتنزل)،
        وده شائع في تعريفات المجتمع (-32 = كل عنصر 4 بايت قبل اللي قبله). القديم كان بيفترض خطوة 1
        فكان بيقرا 4 عناصر متتالية بدل ما يقرا عنصر كل 4 بايت في الاتجاه العكسي. */
     var sb=xdfNum(e.getAttribute('mmedmajorstridebits'));
-    var step=1;
-    if(isFinite(sb)&&sb!==0){ step=sb/8; if(!isFinite(step)||step===0) step=1; }
+    if(bits!==8&&bits!==16) return null;
+    var step=bits/8;
+    if(isFinite(sb)&&sb!==0){ step=sb/8; if(!Number.isInteger(step)||Math.abs(step)<bits/8) return null; }
+    var last=a+Math.max(0,(expected||1)-1)*step;
+    if(Math.min(a,last)<0||Math.max(a,last)+bits/8>LEN) return null;
     /* ترتيب البايت للمحور: mmedtypeflags بت 0x01 = LSB first. بنحفظه مع العنوان عشان القراية
        تفك 16-بت صح (قبل كده axisVals كانت بترجع null لأي محور غير 8-بت، فالمحاور 16-بت مكانت
        بتتقرا من الملف خالص). */
     var tf=xdfNum(e.getAttribute('mmedtypeflags'));
     var le=(isNaN(tf)?1:((tf&0x01)?1:0));
     var m=ax.querySelector('MATH'), l=xdfLinear(m?m.getAttribute('equation'):'X');
-    if(!l) return null;
+    if(!l||!Number.isFinite(l.f)||!Number.isFinite(l.o)||!l.f) return null;
     var av='0x'+a.toString(16).toUpperCase();
-    if(step!==1||bits!==8) av+='|'+step;
-    if(bits!==8) av+='|'+le;
+    if(step!==1||bits!==8||l.o) av+='|'+step;
+    if(bits!==8||l.o) av+='|'+le;
+    if(l.o) av+='|'+l.o;
     return {a:av,b:String(bits),f:String(l.f)};
   }
   [].forEach.call(root.getElementsByTagName('XDFTABLE'),function(t){
@@ -3728,7 +3732,7 @@ function xdfImport(text,name){
     if(!id) id='XDF'+t.getAttribute('uniqueid');
     var xa='',xb='1',xf='1',ya='',yb='1',yf='1';
     var ax=t.querySelector('XDFAXIS[id="x"]'), ay=t.querySelector('XDFAXIS[id="y"]');
-    var xi=axisInfo(ax), yi=axisInfo(ay);
+    var xi=axisInfo(ax,0,cols), yi=axisInfo(ay,0,rows);
     if(xi){ xa=xi.a; xb=xi.b; xf=xi.f; } else if(ax&&cols>1){ notes.push(id+': محور X بأسماء من الـXDF مش من الملف'); }
     if(yi){ ya=yi.a; yb=yi.b; yf=yi.f; } else if(ay&&rows>1){ notes.push(id+': محور Y بأسماء من الـXDF مش من الملف'); }
     if(!lin){ notes.push(id+': معادلة مش خطية ('+eq+') — بتتعرض خام'); }
@@ -5485,7 +5489,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.16-dev';
+var APP_VERSION='3.21.17-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -6504,14 +6508,14 @@ function axisVals(a,n,bits,f){
   var nb=parseInt(bits,10);
   if(nb!==8&&nb!==16) return null;
   var w=nb/8, out=[], B=state.bytes;
-  var sc=isNaN(f)?1:f;
+  var sc=isNaN(f)?1:f, add=Number(sp[3]||0);
   for(var i=0;i<n;i++){
     var o=off+i*step;
     if(o<0||o+w>B.length){ out.push(null); continue; }
     var v;
     if(nb===8) v=B[o];
     else v=le?(B[o]|(B[o+1]<<8)):((B[o]<<8)|B[o+1]);
-    out.push(String(Math.round(v*sc)));
+    out.push(String(Math.round((v*sc+add)*1000)/1000));
   }
   return out;
 }
