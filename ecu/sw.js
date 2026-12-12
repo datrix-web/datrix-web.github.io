@@ -3,7 +3,7 @@
    أصول ثابتة (أيقونات، manifest): cache-first
    اسم الكاش فيه رقم الإصدار، والكاشات القديمة بتتمسح في activate
    VERSION هنا لازم يساوي APP_VERSION في index.html — الاتنين بيتكتبوا من build2.py */
-const VERSION='3.21.23-dev';
+const VERSION='3.21.24-dev';
 const CACHE = 'eng-datrix-' + VERSION;
 const BASE = new URL('./', self.location).href;
 const SHELL = new URL('index.html', BASE).href;
@@ -63,5 +63,7 @@ self.addEventListener('fetch', (e) => {
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req)); return; }
+  /* أي طلب فيه ?ts= (فحص الإصدار) يروح للشبكة بس — مش بيتخزن في الكاش */
+  if (url.search) { e.respondWith(fetch(req, { cache: 'no-store' })); return; }
   e.respondWith(cacheFirst(req));
 });

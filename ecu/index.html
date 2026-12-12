@@ -191,6 +191,10 @@ body.clientmode #clientBar{display:flex!important}
 </style>
 </head>
 <body>
+<div id="updBanner" style="display:none;position:fixed;inset:0 0 auto 0;z-index:99999;background:#7a1f1f;color:#fff;padding:10px 14px;font-size:14px;text-align:center">
+  فيه إصدار أحدث من التطبيق — حدّث قبل أي شغل.
+  <button onclick="location.reload(true)" style="margin-inline-start:10px;padding:5px 12px;border-radius:6px;border:0;background:#fff;color:#7a1f1f;font-weight:700;cursor:pointer">حدّث</button>
+</div>
 <header>
   <h1>ENG:Datrix <span id="h1sub">محرر ملفات ECU + بصمات</span></h1>
   <div id="ecubar">مفيش ملف مفتوح</div>
@@ -1007,6 +1011,11 @@ body.clientmode #clientBar{display:flex!important}
     <div class="card">
       <h2>النسخة والتثبيت</h2>
       <p class="note" style="margin-top:0">الإصدار: <b id="verCard">3.19.34</b> · الاسم: <b>ENG:Datrix</b></p>
+      <div class="card" id="relNotice" style="border-color:#a33;background:#2a1414">
+        <h2 style="margin-top:0">تصحيح مهم في الإصدارات 3.21.19 إلى 3.21.21</h2>
+        <p class="note" style="margin:0 0 8px">14 خريطة 16-بت في توسان/سبورتاج ca663056 كانت بتعرض القيم بترتيب بايت غلط. لو حمّلت التطبيق أو صدّرت ملف في الفترة دي، اعمل تحديث وانت متصل بالإنترنت، وافتح الملف تاني وراجع القيم قبل أي فلاش. مفيش دليل إن حد استخدم النسخ دي.</p>
+        <p class="note" style="margin:0">الفحص الجديد بيتحقق من ترتيب البايت في التعريف الحالي — مش بيثبت حاجة عن أي ملف صدّرته قبل كده.</p>
+      </div>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
     </div>
@@ -5435,7 +5444,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.23-dev';
+var APP_VERSION='3.21.24-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -6436,8 +6445,43 @@ try{ window.__dtxStock={init:stockInit,pickBrand:stockPickBrand,pickFam:stockPic
 
 /* ---------- PWA ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
-  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(function(){});
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){
+    /* إشعار الإصدار: أي نسخة جديدة توصل للسيرفس وركر لازم تبان للمستخدم اللي فاتح نسخة قديمة */
+    try{
+      function watch(worker){
+        if(!worker) return;
+        worker.addEventListener('statechange',function(){
+          if(worker.state==='installed'&&navigator.serviceWorker.controller) dtxUpdateBanner();
+        });
+      }
+      if(reg.installing) watch(reg.installing);
+      reg.addEventListener('updatefound',function(){ watch(reg.installing); });
+      var kick=function(){ try{ reg.update(); }catch(e){} };
+      setInterval(kick,600000);
+      window.addEventListener('online',kick);
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) kick(); });
+    }catch(e){}
+  }).catch(function(){});
 }
+/* شبكة تانية: قارن رقم الإصدار المنشور باللي شغال — بتغطي حالة الكاش من غير سيرفس وركر */
+function dtxUpdateBanner(){
+  try{
+    var b=document.getElementById('updBanner'); if(b){ b.style.display=''; document.body.style.paddingTop='46px'; }
+  }catch(e){}
+}
+function dtxVersionCheck(){
+  try{
+    fetch('./index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+      var m=/APP_VERSION='([^']+)'/.exec(t||'');
+      if(m&&typeof APP_VERSION!=='undefined'&&m[1]!==APP_VERSION) dtxUpdateBanner();
+    }).catch(function(){});
+  }catch(e){}
+}
+try{
+  window.addEventListener('load',function(){ setTimeout(dtxVersionCheck,2500); });
+  window.addEventListener('online',function(){ setTimeout(dtxVersionCheck,800); });
+  setInterval(dtxVersionCheck,600000);
+}catch(e){}
 
 /* ---------- map table ---------- */
 function axisVals(a,n,bits,f){
