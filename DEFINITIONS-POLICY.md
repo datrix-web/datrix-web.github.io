@@ -49,3 +49,28 @@ Records that fail stay out. The app states the count that passed, not the count 
 * No derivation from a proprietary DAMOS, A2L or OEM tool file, and no "relocated by script"
   addresses without a real read backing them.
 * A reference read we are allowed to hold, so the verification rule above can actually run.
+
+## Why we do not build definitions by automated map detection (tested 2026-12-12)
+
+Tried and measured, with the published definitions as ground truth and a held-out calibration
+(built on ca663037 + ca663056, tested on ca663045):
+
+| Method | Result |
+| --- | --- |
+| Axis breakpoints: constant-step runs | 5.5% of axes recovered |
+| Axis breakpoints: near-constant step band | 18-28% |
+| Axis breakpoints: strictly monotone run, length >= 6 | **83.9-85.3% recovered** (1830 runs per image) |
+| Maps from smoothness only, every byte offset | 13.6% recall, 15.8% precision at top-100 per shape |
+| Maps from two calibrations, exact offset match | 1.3% recall (layouts shift ~0x20 bytes between calibrations) |
+| Maps from two calibrations, +-96 byte shift allowed | 77.6% recall but 1,174,634 candidates (precision 0.006%) |
+| Ranking those candidates by smoothness | precision@100 = 0%, @300 = 0%, @1000 = 0% |
+| One-shot logistic classifier (14 structural features, pool of local smoothness minima, trained on two calibrations, tested on the held-out third) | **precision@100 = 2.0%, precision@300 = 0.7%** |
+
+Conclusion: axis breakpoints are recoverable, but map blocks are not separable from the smooth
+calibration data that surrounds them with the signals tried so far. Building a definition from
+scratch by automated detection is **not realistic at the moment**. What remains viable: manual
+address work on a small number of high-value maps per calibration, or a definition source that is
+licensed for redistribution (see the accepted-sources table above).
+
+The 85 two-dimensional maps in the ca663045 definition set a ceiling of 85 for any detector on
+that calibration; we already ship 75 records there.

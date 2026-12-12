@@ -1,0 +1,14 @@
+ENG:Datrix includes a modified subset of OpenGK SIMK definitions for calibration ca662007.
+
+Source: https://github.com/OpenGK-org/opengk-simk
+Upstream revision: 1f3ea9119d777e8b5cf805fd8ad798e6ef2e5ccf (2026-08-29)
+Upstream definition: XDF/Beta-20/ca662007 2000.xdf
+Upstream documentation credits: Chase Hammargren and Kostas Anestopoulos.
+Licensed under Apache License, Version 2.0. License text: LICENCES/APACHE-2.0-opengk-simk.txt.
+
+Changes by Datrix: 10 of the 35 map records are retained. Every retained record was checked on
+the ONE reference read we hold: both axes read as ordered numbers from the image and no record is
+all-FF or all-zero. The byte order of the 2 sixteen-bit records has no second read behind it, so
+this definition is READ-ONLY in the app: saving and export stay locked until a second read of the same
+calibration arrives. Linked axis descriptors are resolved from their upstream definitions and the
+image length is set to 524288 bytes. No reference firmware images are included.
