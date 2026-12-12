@@ -2557,7 +2557,14 @@ function updateSaveState(){
     var _rS=SIMK43CKS.compute(state.bytes);
     _simk=!!(_rS&&!_rS.regions.some(function(x){return (!x.skip&&x.name!==SIMK43CKS.calName&&!x.ok);}));
   }catch(e0s){ _simk=false; }
-  var canSave=(_m43||_b46||_ms42ok||_ems||_simk)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
+  /* ME7 (VAG): المحرك بيغطي الملف لما فيه فحص حقيقي واحد على الأقل — الحالة اللي بعد تعديل
+     خريطة بتبقى بصمتها مكسورة، وده مش سبب لقفل الحفظ؛ الحفظ بيمر على التصحيح والتحقق. */
+  var _me7=false;
+  try{
+    var _r7=window.ME7Sum.verify(state.bytes);
+    _me7=!!(_r7&&_r7.realChecks>0&&/^ME7/.test(String(_r7.family||'')));
+  }catch(e0m7){ _me7=false; }
+  var canSave=(_m43||_b46||_ms42ok||_ems||_simk||_me7)?true:(_lic?true:(_e16?(known||!!state.allowUnknown):(noCkSave? false
     : (!!(id.supported && state.plan.crcBlocks.length && state.plan.mainProgram) && (known||state.allowUnknown)))));
   /* التصدير بدون بصمة: مسار منفصل تمامًا عن الحفظ، ومحتاج السماح الصريح، ومالوش علاقة بزر الحفظ */
   var canExport=!!(state.bytes&&state.allowUnknown&&!canSave);
@@ -2576,7 +2583,7 @@ function updateSaveState(){
      و«للقراءة بس» بتتقال بس لما مفيش تعريف خالص — مش لما التعريف شغّال ومفيش محرّك بصمة. */
   var _ro=$('#saveReadOnly');
   var _mfOpen=!!(curMap&&curMap.dm&&curMap.dm.mf);
-  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16||_ems||_simk);
+  var _eng=!!(_lic||_m43||_b46||_ms42ok||_e16||_ems||_simk||_me7);
   var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
   /* سبب واحد بس لرسالة الحفظ: نفس المتغيرات اللي بتحدد canSave، فالشاشة بتقول اللي البناء بيعمله. */
   var _why='';
@@ -2875,6 +2882,45 @@ $('#btnSave').onclick=function(){
       'والبوت والبرنامج زي ما هما. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
     updateDirty();
     try{ renderSimkCks(); }catch(e){}
+    return;
+  }
+  /* ME7 (سكودا/فولكس/أودي): تحقق حقيقي، وتصحيح لو البصمة مكسورة بتعديل، وتحقق تاني قبل التنزيل. */
+  var _m7v=null; try{ _m7v=window.ME7Sum.verify(work); }catch(e0m7v){ _m7v=null; }
+  if(_m7v && /^ME7/.test(String(_m7v.family||'')) && _m7v.realChecks>0){
+    var l7=['ME7 · '+(String(_m7v.family||'')+' '+( _m7v.label||'')).trim()+' · '+work.length+' بايت'];
+    function _m7lines(v){ (v.checks||[]).forEach(function(c){
+      l7.push((c.stored==null?'UNK  ':(c.ok?'OK   ':'BAD  '))+c.name+(c.at!=null?' @0x'+hex(c.at,5).toUpperCase():'')+
+        (c.stored==null?'  (مفيش قيمة مخزنة)':'  stored='+c.stored+' calc='+c.computed));
+    }); }
+    if(!_m7v.ok){
+      var fx7=null; try{ fx7=window.ME7Sum.fix(work); }catch(e0f7){ fx7=null; }
+      if(fx7&&fx7.bytes) work=Uint8Array.from(fx7.bytes);
+      _m7v=(fx7&&fx7.verify)?fx7.verify:window.ME7Sum.verify(work);
+      l7.push('التصحيح: '+(fx7?('اتغيّر '+(fx7.changed||0)+' ختم'):'فشل'));
+    }
+    _m7lines(_m7v);
+    if(!_m7v.ok){
+      l7.push('');
+      l7.push('مش هينزل ملف: البصمة مش مطابقة بعد التصحيح.');
+      $('#saveLog').textContent=l7.join('\n');
+      $('#saveCard').style.display='';
+      $('#saveMsg').innerHTML='<span class="bad">مش هينزل ملف — البصمة مش مطابقة.</span> التفاصيل في «متقدم».';
+      return;
+    }
+    l7.push('');
+    l7.push(diffLine(work)); var _sw7=swWarnLine(); if(_sw7) l7.push(_sw7);
+    var n7=state.name.replace(/\.(bin|ori|hex)$/i,'');
+    var o7=n7+'_bench-review.bin';
+    var a7=document.createElement('a');
+    a7.href=URL.createObjectURL(new Blob([work],{type:'application/octet-stream'})); a7.download=o7;
+    document.body.appendChild(a7); a7.click(); a7.remove();
+    setTimeout(function(){URL.revokeObjectURL(a7.href)},4000);
+    l7.push('نزل الملف: '+o7);
+    l7.push('افحصه بالفلاشر قبل ما تكتبه، واحتفظ بالأصلي.');
+    $('#saveLog').textContent=l7.join('\n');
+    $('#saveCard').style.display='';
+    $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(o7)+'</span> — '+(String(_m7v.realChecks))+' فحص بصمة حقيقي كلهم مطابقين. ده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
+    updateDirty();
     return;
   }
   var _m42s=null; try{ _m42s=(typeof MS42!=='undefined')?MS42.identify(state.bytes):null; }catch(e0m42s){ _m42s=null; }
@@ -5305,7 +5351,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.0-dev';
+var APP_VERSION='3.21.1-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9705,18 +9751,30 @@ var FAMDESC={
    من الخوارزمية، عشان مايبقاش عندنا محركين يختلفوا على نفس الملف.
    المساواة مع أداة ME7Sum الأصلية متحققة على قراية حقيقية + 16 تعديل بايت (تست me7parity). */
 window.ME7Sum=(function(){
+ /* قاعدة صارمة: «نجح» من غير فحص حقيقي واحد = مش مدعوم، مش نجاح.
+    المحرك كان بيرجّع ok على ملف فيات ME7.3H4 بعدد فحوصات صفر — يعني ملف مالوش فحص
+    كان هيعدّي على إنه متحقق. الفحص الحقيقي = له قيمة مخزنة وقيمة محسوبة. */
  function verify(b){
-   if(!b||!b.length) return {ok:false, checks:[], why:'مفيش ملف'};
+   if(!b||!b.length) return {ok:false, checks:[], why:'مفيش ملف', family:'', realChecks:0};
    var id=null, plan=null, v=null;
    try{ id=ECU.identify(b); plan=ECU.discover(b); v=ECU.verify(b,plan); }
-   catch(e){ return {ok:false, checks:[], why:'المحرك مقدرش يقرا الملف: '+(e&&e.message||e)}; }
+   catch(e){ return {ok:false, checks:[], why:'المحرك مقدرش يقرا الملف: '+(e&&e.message||e), family:'', realChecks:0}; }
    var stages=(v&&v.stages)||[];
-   if(!stages.length) return {ok:false, checks:[], why:'مفيش فحص بصمة اتعرف على الملف ده — قراءة بس'};
+   var fam=(id&&id.family)||'';
    var checks=stages.map(function(s){ return {name:s.name, at:(s.off!=null?s.off:null), stored:(s.stored!=null?s.stored:null), computed:(s.calc!=null?s.calc:null), ok:(s.ok===true)}; });
+   var real=checks.filter(function(c){ return c.stored!=null&&c.computed!=null; }).length;
+   if(!real) return {ok:false, checks:checks, why:'مفيش فحص بصمة حقيقي على الملف ده — قراءة بس', label:(id&&id.epk)||'', family:fam, realChecks:0};
    var bad=(v.badChecks!=null?v.badChecks:v.bad)||0;
-   return {ok:(bad===0), checks:checks, why:'', label:(id&&id.epk)||''};
+   return {ok:(bad===0), checks:checks, why:'', label:(id&&id.epk)||'', family:fam, realChecks:real};
  }
- return {verify:verify};
+ /* تصحيح البصمة على نسخة، وبعدها تحقق — مش بنقول «اتصلح» غير لما الفحص يعدّي */
+ function fix(b){
+   var out=Uint8Array.from(b), r=null;
+   try{ r=ECU.fix(out); }catch(e){ return {ok:false, why:'التصحيح فشل: '+(e&&e.message||e)}; }
+   var v2=verify(out);
+   return {bytes:out, verify:v2, changed:(r&&r.changed)||0, ok:!!v2.ok};
+ }
+ return {verify:verify, fix:fix};
 })();
 function famLive(key,bytes){
   var d=famDescOf(key); if(!d||!bytes) return null;
