@@ -5071,7 +5071,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.73-dev';
+var APP_VERSION='3.19.74-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9550,7 +9550,7 @@ window.__dtx={FAMDESC:FAMDESC, famLive:famLive, famDescOf:famDescOf, famStatusOf
   projAll:projAll, projSave:projSave, projOpenById:projOpenById, projDelete:projDelete, projRename:projRename,
   renderProjects:renderProjects, jobReportData:jobReportData, jobReportMd:jobReportMd, jobReportHtml:jobReportHtml, jobPrint:jobPrint, defStats:defStats, findMap:findMap, verifyLines:verifyLines, defBadge:defBadge, pidDecode:pidDecode, logAppend:logAppend, logCsvText:logCsvText, drawLog:drawLog,
               logChosen:logChosen, logRows:logRows, state:state, dtxDecodeText:dtxDecodeText, axisVals:axisVals,
-              ecuIdentity:ecuIdentity, identName:identName, famIdentity:famIdentity, jobFamily:jobFamily, jobReportData:jobReportData, famOf:famOf,
+              ecuIdentity:ecuIdentity, identName:identName, famIdentity:famIdentity, jobFamily:jobFamily, jobFamRaw:jobFamRaw, jobReportData:jobReportData, famOf:famOf,
               defKeyNow:defKeyNow, defGet:defGet, defRestore:defRestore, defSaveNow:defSaveNow, defDropNow:defDropNow, a2lParse:a2lParse,
               mapOpsVals:function(){ return curMap?mapOpsVals():null; },
               curMap:function(){ return curMap; }};
@@ -10031,10 +10031,15 @@ var JOBKEY='datrix.job';
 function jobGet(){ try{ return JSON.parse(window.localStorage.getItem(JOBKEY)||'null'); }catch(e){ return null; } }
 function jobSet(o){ try{ window.localStorage.setItem(JOBKEY,JSON.stringify(o)); }catch(e){} }
 function jobOrigSha(){ try{ return fileShaBuf(state.orig||state.bytes||new Uint8Array(0)).slice(0,16); }catch(e){ return ''; } }
+function jobFamRaw(){
+  /* العائلة زي ما الهوية رجّعتها بالحرف: فاضي = مفيش عائلة اتحددت. مفيش ليبل هنا. */
+  try{ var fi=famIdentity(); if(fi&&fi.fam) return String(fi.fam); }catch(e){}
+  return '';
+}
 function jobFamily(){
-  /* نفس مصدر الهوية — الاسم العائلي من غير رقم السوفتوير (الرقم له خانته في التقرير) */
-  try{ var fi=famIdentity(); if(fi&&fi.fam) return fi.fam; }catch(e){}
-  return 'مش متحددة';
+  /* نفس مصدر الهوية — الاسم العائلي من غير رقم السوفتوير (الرقم له خانته في التقرير).
+     الليبل «مش متحددة» للعرض بس؛ بيانات التقرير بتشيل القيمة الخام عشان السطحين ما يتناقضوش. */
+  return jobFamRaw()||'مش متحددة';
 }
 function jobVerifyOf(buf){
   try{
@@ -10113,7 +10118,7 @@ function renderJob(){
 /* ---- تقرير واحد للتصدير وللطباعة: نفس المحتوى من نفس الدالة ---- */
 function jobReportData(){
   var d={label:($('#jobLabel')?$('#jobLabel').value:''), date:($('#jobDate')?$('#jobDate').value:''),
-    family:jobFamily(), origName:state.name||'', origSha:jobOrigSha(),
+    family:jobFamRaw(), familyLabel:jobFamily(), origName:state.name||'', origSha:jobOrigSha(),
     size:(state.orig?state.orig.length:0), log:jobRows(),
     base:'', out:'', ok:false, detail:'', work:null};
   if(!state.bytes) return d;
@@ -10133,7 +10138,7 @@ function jobReportMd(d){
   L.push('');
   L.push('- العربية / العميل: '+(d.label||'—'));
   L.push('- التاريخ: '+(d.date||'—'));
-  L.push('- العائلة: '+d.family);
+  L.push('- العائلة: '+(d.family||d.familyLabel||'مش متحددة'));
   L.push('- الملف الأصلي: '+(d.origName||'—')+' · بصمة الأصل: '+(d.origSha||'—'));
   L.push('- الملف الناتج: '+(d.out||'—'));
   L.push('- حالة البصمات في الناتج: '+((d.ok?'متسقة · ':'مش متسقة · ')+d.detail));
@@ -10177,7 +10182,7 @@ function jobReportHtml(d){
   H.push('<div class="box">');
   H.push('<div><b>العربية / العميل:</b> '+esc(d.label||'—')+'</div>');
   H.push('<div><b>التاريخ:</b> '+esc(d.date||'—')+'</div>');
-  H.push('<div><b>العائلة:</b> '+esc(d.family)+'</div>');
+  H.push('<div><b>العائلة:</b> '+esc(d.family||d.familyLabel||'مش متحددة')+'</div>');
   H.push('<div><b>الملف الأصلي:</b> '+esc(d.origName||'—')+' · بصمة الأصل: <span class="mono">'+esc(d.origSha||'—')+'</span></div>');
   H.push('<div><b>الملف الناتج:</b> <span class="mono">'+esc(d.out||'—')+'</span>'+(d.size?(' · '+Math.round(d.size/1024)+' كيلو'):'')+'</div>');
   H.push('<div><b>حالة البصمات في الناتج:</b> '+esc(d.detail||'—')+'</div>');
