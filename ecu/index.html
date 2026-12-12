@@ -2455,6 +2455,12 @@ function renderFile(){
       '<td class="mono">'+(s.calc!==null?hex(s.calc):'-')+'</td>'+
       '<td>'+(s.ok?'<span class="ok">OK</span>':(erasedRow(s)?'<span class="warn">خانة البصمة ممسحة</span>':'<span class="bad">مش مطابق</span>'))+'</td></tr>';
   });
+  /* جدول CRC32 التالف حالة خاصة: التطبيق بيصحح البصمات على الملف الناتج، بس مش بيرجّع
+     الجدول القياسي (أداة ME7Sum بترجّعه). لازم المستخدم يعرف ده قبل ما يفلّش حاجة. */
+  try{
+    var _tblBad=(v.stages||[]).some(function(s){ return /CRC32 table/i.test(String(s.name||'')) && s.ok!==true; });
+    if(_tblBad) html+='<tr><td colspan="5"><span class="bad">جدول CRC32 في الملف نفسه تالف. التصحيح هنا بيعيد حساب البصمات، بس مش بيرجّع الجدول القياسي — فالملف ده يترمى ومتتفلّشش.</span></td></tr>';
+  }catch(eT){}
   $('#ckTable').innerHTML=html;
   $('#ckCard').style.display='';
 
@@ -2470,6 +2476,18 @@ function renderFile(){
   _step(function(){ hexRender(parseInt($('#hexAddr').value,16)||0x10000); });
   state.undo=[]; state.redo=[]; state.dtcs=[]; state.lastFixKey=''; curMap=null; $('#mapEditCard').style.display='none';
   state.defImg=null; state.defStamp=null; state.defHow='';   /* ملف جديد = تعريف جديد */
+  /* ليستة الخرائط والجريد بتوع الملف القديم بيتفضّوا فورًا. من غير ده، لو الملف الجديد
+     مالوش تعريف، الليستة القديمة تفضل ظاهرة وقابلة للضغط — أي تعديل على عناوين مش بتاعته. */
+  try{ var _tl=$('#tuneList'); if(_tl) _tl.innerHTML=''; }catch(e0){}
+  try{ var _mg=$('#mapGrid'); if(_mg) _mg.innerHTML=''; }catch(e1){}
+  try{ if(typeof curMap!=='undefined') curMap=null; }catch(e2){}
+  try{ var _mc=$('#mapEditCard'); if(_mc) _mc.style.display='none'; }catch(e3){}
+  /* «مستني تعريف» حالة حقيقية من أول لحظة الفتح: أي سطح بيسأل عن التعريف قبل ما القرار
+     يوصل لازم يعرف إن القرار لسه جاي — مش يستنتج «مفيش تعريف». */
+  state.defPending=true;
+  (function(){ var tok=state.bytes; setTimeout(function(){
+    if(state.defPending && state.bytes===tok){ state.defPending=false; try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){} }
+  }, 2500); })();
   _step(function(){ try{ defRestore(); }catch(e){} });          /* تعريف مستورد محفوظ لنفس الملف بيرجع تلقائي (ولسه مش متحقق) */
   if(state.loading){
     /* فتح ملف: الأسطح التقيلة في وقت فراغ، مش في وش الفتح */
@@ -4420,6 +4438,7 @@ function ms4xTryAttach(){
       try{ if(window.__dtxSave) window.__dtxSave(); }catch(e){}
       try{ refreshChecksumOnly(); }catch(e){}
       try{ updateH1Sub(); }catch(e){}
+      state.defPending=false;
       try{ renderMedc(); }catch(e){}
     }
     return;
@@ -4429,6 +4448,9 @@ function ms4xTryAttach(){
     ms4xEnsure().then(function(){ try{ ms4xTryAttach(); }catch(e){} })
       .catch(function(){ try{ renderDefs(); }catch(e){} });
   }
+  /* الباندل اتقرا ومفيش مرشح: القرار خلص — «مفيش تعريف» حالة نهائية تتقال فورًا،
+     مش تفضل معلّقة لحد مهلة الأمان. */
+  if(MS4XDEF.state==='ready'){ state.defPending=false; try{ renderMedc(); }catch(e){} try{ tuneState(); }catch(e){} }
 }
 /* تعريف مربوط بملف تاني = مش موجود. الحفظ بالمرجع مش بالترتيب الزمني:
    لو الملف اتغيّر، التعريف القديم بيتشاف غلط حتى لو لسه في الذاكرة. */
@@ -5222,7 +5244,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.83-dev';
+var APP_VERSION='3.20.2-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9362,17 +9384,33 @@ function famTokenLine(){
 var medcMsgOverride='';
 function renderMedc(){
   var card=$('#medcCard'); if(!card) return;
-  if(!state.bytes){ card.style.display='none'; return; }
+  if(!state.bytes){ card.style.display='none'; card.innerHTML=''; return; }
   var sc=medcScan();
   var noblk=!sc.blocks.length&&!sc.damaged.length&&!sc.reserved.length&&!(sc.data&&sc.data.length);
   if(noblk&&!sc.hits){
+    /* السطر اللي جاي بيعتمد على التعريف، فلو التعريف لسه بيتربط بنقول كده ونفضّي المحتوى —
+       كارت مايعرضش بيانات ملف غير الملف المفتوح، وميفضلش فيه محتوى ملف سابق. */
+    /* القرار من هوية الملف نفسه، مش من انتظار الباندل:
+       - ملف هويته مش معروفة (مفيش عائلة مقروءة): مفيش تعريف ممكن ينطبق → السطر يظهر فورًا.
+       - ملف عيلته معروفة: ممكن تعريف يوصل، فبنستنى القرار المحلول وبعدها نعرض أو نختفي.
+       كده مفيش نافذة انتظار على الملفات المجهولة، ومفيش محتوى ملف قديم في أي حالة. */
+    var _known=false;
+    try{ var _ii=ecuIdentity(); _known=!!(_ii && _ii.kind && _ii.kind!=='unknown'); }catch(eK){ _known=false; }
+    if(_known && state.defPending===true){ card.style.display='none'; card.innerHTML=''; return; }
     /* مفيش حاوية MEDC17، بس ممكن التوكن يقول لنا العائلة — بنعرضها قراءة فقط */
     var tl=famTokenLine();
     /* ملف بتعريف مفتوح: الحاوية مش شرط، والسطرين «مفيش حاوية» + «مفيش علامة عائلة»
        جنب تعريف فتح 1415 خريطة بيقروا كتناقض. بنقول اللي اتفحص وليه مش مهم هنا. */
     var _dim=null, _idk='';
     try{ _idk=(ecuIdentity()||{}).kind||''; }catch(e5){}
-    if((_idk==='me7'||_idk==='unknown')&&state.defImg&&state.defImg.lic&&!state.defImg.ms4x) _dim=state.defImg;
+    /* التعريف لازم يكون مربوط بالملف المفتوح دلوقتي — state.defStamp هو البايتس اللي التعريف
+     اتربط بيها وقت الفتح. من غير الشرط ده، تعريف ملف قديم بيفضل معلّق لحظة تغيير الملف،
+     فالكارت بيظهر على ملف مالوش علاقة (ده اللي كان بيخلي اختبار medc17 يهتز). */
+    if((_idk==='me7'||_idk==='unknown')&&state.defImg&&state.defImg.lic&&!state.defImg.ms4x&&state.defStamp===state.bytes
+       /* لو التعريف فاتح خرائط بالاسم، الخرائط نفسها هي السطح اللي بيحكي — كارت MEDC17
+          مايظهرش خالص. من غير الشرط ده الكارت كان بيظهر لحظة التحميل ويختفي بعديها
+          (وميض + سطحين بيقولوا حاجتين) وده اللي كان بيخلي اختبار medc17 يقلب. */
+       &&defAttached()&&!((state.defImg.maps||[]).length)) _dim=state.defImg;
     if(_dim){
       card.style.display='';
       card.innerHTML='<div><b>تعريف الملف</b>'+
@@ -9391,7 +9429,13 @@ function renderMedc(){
     }
     /* بنعرض السطر لو هو المعلومة الوحيدة اللي عندنا عن الملف: عائلة معروفة، تعارض،
        أو «مفيش علامة عائلة» لملف مفيهوش تعريف خرائط. ملف متعرّف عليه بتعريف مش محتاج السطر ده. */
-    if(tl && (!state.defImg || /عائلة معروفة|أكتر من عائلة/.test(tl))){
+    /* السطر ده للفايل اللي مفيش له تعريف مفتوح. لو فيه تعريف مربوط، الخرائط هي السطح اللي
+       بيحكي والكارت يختفي — قبل كده كان الشرط بيسمح بالعرض لما التعريف لسه مش مستقر،
+       فالكارت كان يومض ويقلب بين ظاهر ومخفي على نفس الملف. */
+    /* ولو التعريف لسه بيتربط (MS4XDEF.state==='loading') مانقولش «مفيش تعريف» — بنستنى
+       النتيجة المحلولة وبعدها نرسم. ده اللي بيمنع الكارت إنه يومض على ملف ليه تعريف. */
+    var _defPending=(state.defPending===true);
+    if(!state.defImg && !_defPending && tl){
       card.style.display='';
       card.innerHTML='<div><b>تعريف الملف</b><div class="dim" style="font-size:12px;margin-top:2px">'+fmtMB(state.bytes.length)+' · مفيش حاوية MEDC17 في الملف</div>'+tl+'</div>';
       return;
@@ -9574,10 +9618,45 @@ var FAMDESC={
   def:{src:'none'},
   cat:{minFiles:10},
   ev:{files:0,structs:0,wrong:0,src:'مفيش قراءة EDC16 حقيقية في إيدينا: 48 ملف محلي، صفر منهم EDC16'}
+ },
+ 'ME7':{
+  id:'ME7', display:'Bosch ME7.x', maker:'Bosch', engine:'ME7Sum', models:[],
+  ident:{tokens:['ME7'], sizes:[0x100000]},
+  cks:{impl:'ME7Sum', shape:{list:'checks', off:'at', calc:'computed'},
+       blocks:[{kind:'wordSumPair', pair:0xFFFE0, ranges:[[0,0xFBFF],[0x20000,0xFFFFF]]}],
+       verifyOn:'8D0907551M-0002'},
+  def:{src:'none'},
+  cat:{minFiles:10},
+  ev:{files:1,structs:0,wrong:0,src:'قراءة ورشة حقيقية واحدة — أودي 2.7T ME7.1 8D0907551M 1 ميجا، بصمة ME7Sum 0 أخطاء'}
  }
 };
 /* قراءة المحرك الحيّ بشكل موحّد: كل محرك بيرجّع شكل مختلف، والوصف بيقول الشكل.
    الكارت مايعرفش محرك بعينه — بيعرف {name,off,stored,calc,ok} وبس. */
+
+/* ===== Bosch ME7.x: بصمة محققة لكل كاليبريشن، مش لكل عائلة =====
+   الطريقة جاية من ME7Sum (nyetlabs، رخصة BSD) — قرينا الخوارزمية وكتبناها هنا:
+   مجموع كلمات 16 بت little-endian على مدى، مخزون كـ32 بت، وجنبه معكوسه (~v).
+   مفيش أي تخمين عناوين: كل كاليبريشن في PLANS اتأكدت على قراية حقيقية، وأي ملف
+   كاليبريشنه مش موجودة بترجع «قراءة بس» بدل ما تدّعي فحص. */
+/* ===== ME7: محرك واحد بس =====
+   محرك ME7Sum منقول في التطبيق من زمان (كائن ECU: identify/discover/verify/fix)، وهو اللي
+   كارت البصمة بيرسم منه. هنا بس نعمل واجهة موحّدة للعائلة فوق نفس المحرك — مفيش نسخة تانية
+   من الخوارزمية، عشان مايبقاش عندنا محركين يختلفوا على نفس الملف.
+   المساواة مع أداة ME7Sum الأصلية متحققة على قراية حقيقية + 16 تعديل بايت (تست me7parity). */
+window.ME7Sum=(function(){
+ function verify(b){
+   if(!b||!b.length) return {ok:false, checks:[], why:'مفيش ملف'};
+   var id=null, plan=null, v=null;
+   try{ id=ECU.identify(b); plan=ECU.discover(b); v=ECU.verify(b,plan); }
+   catch(e){ return {ok:false, checks:[], why:'المحرك مقدرش يقرا الملف: '+(e&&e.message||e)}; }
+   var stages=(v&&v.stages)||[];
+   if(!stages.length) return {ok:false, checks:[], why:'مفيش فحص بصمة اتعرف على الملف ده — قراءة بس'};
+   var checks=stages.map(function(s){ return {name:s.name, at:(s.off!=null?s.off:null), stored:(s.stored!=null?s.stored:null), computed:(s.calc!=null?s.calc:null), ok:(s.ok===true)}; });
+   var bad=(v.badChecks!=null?v.badChecks:v.bad)||0;
+   return {ok:(bad===0), checks:checks, why:'', label:(id&&id.epk)||''};
+ }
+ return {verify:verify};
+})();
 function famLive(key,bytes){
   var d=famDescOf(key); if(!d||!bytes) return null;
   var eng=null; try{ eng=window[d.engine]; }catch(e){ eng=null; }
@@ -11213,7 +11292,7 @@ function libVerdict(sha){
 }
 
 </script>
-<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px"><b>محرّك بصمات Siemens MS43</b> منقول من <a href="https://github.com/emdzej/ms43-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms43-wiki</a> — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. نص الرخصة كامل تحت.<div style="margin-top:10px"><b>محرّك بصمات Subaru FA20 DIT</b> منقول من <a href="https://github.com/Jengacat/subaru-dit-defs" target="_blank" rel="noopener noreferrer">Jengacat/subaru-dit-defs</a> (definitions/romraider/checksum/FA20Sum16.java) — رخصة GPL-2.0-or-later، والمستودع كله GPL-3.0 · حقوق النشر (C) 2026 Jengacat. نص الرخصة كامل تحت.</div><div style="margin-top:10px"><b>تعريف SIMK43 (إلنترا · كاليبريشن ca662001)</b> مشتق من <a href="https://github.com/opengk-org/opengk-simk" target="_blank" rel="noopener noreferrer">opengk-org/opengk-simk</a> — رخصة Apache-2.0 · حقوق النشر: OpenGK.org contributors (chase206, dmg210, dante, kylem, kostas). العناوين اتنقلت بمطابقة البايت على صورتنا المرجعية ca662001، والتعريف مش من المصنّع. نص الرخصة كامل في ملف <a href="LICENCES/APACHE-2.0-opengk-simk.txt" target="_blank" rel="noopener noreferrer">LICENCES/APACHE-2.0-opengk-simk.txt</a>.</div><div style="margin-top:12px"><b>مصادر التعريفات المرخّصة في الملف ده</b> — القايمة دي بتتولّد من الباندل نفسه، فأي تعريف جديد بيظهر هنا لوحده.</div><div class="credrow"><b><a href="https://github.com/ms4x-net/ms43" target="_blank" rel="noopener noreferrer">ms4x-net/ms43</a></b> — رخصة GPL-3.0 · حقوق النشر: ms4x.net contributors · <a class="mono credurl" href="https://github.com/ms4x-net/ms43" target="_blank" rel="noopener noreferrer">https://github.com/ms4x-net/ms43</a> · 14 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">                    GNU GENERAL PUBLIC LICENSE
+<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px"><b>محرّك بصمات Siemens MS43</b> منقول من <a href="https://github.com/emdzej/ms43-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms43-wiki</a> — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. نص الرخصة كامل تحت.<div style="margin-top:10px"><b>محرّك بصمات Subaru FA20 DIT</b> منقول من <a href="https://github.com/Jengacat/subaru-dit-defs" target="_blank" rel="noopener noreferrer">Jengacat/subaru-dit-defs</a> (definitions/romraider/checksum/FA20Sum16.java) — رخصة GPL-2.0-or-later، والمستودع كله GPL-3.0 · حقوق النشر (C) 2026 Jengacat. نص الرخصة كامل تحت.</div><div style="margin-top:10px"><b>تعريف SIMK43 (إلنترا · كاليبريشن ca662001)</b> مشتق من <a href="https://github.com/opengk-org/opengk-simk" target="_blank" rel="noopener noreferrer">opengk-org/opengk-simk</a> — رخصة Apache-2.0 · حقوق النشر: OpenGK.org contributors (chase206, dmg210, dante, kylem, kostas). تعريف ca663045 مأخوذ من مستودع OpenGK نفسه (XDF/Beta-20) وبيتفتح زي ما هو، وعناوين تعريف ca662001 اتنقلت بمطابقة البايت على صورتنا المرجعية. التعريفين مش من المصنّع. نص الرخصة كامل في ملف <a href="LICENCES/APACHE-2.0-opengk-simk.txt" target="_blank" rel="noopener noreferrer">LICENCES/APACHE-2.0-opengk-simk.txt</a>.</div><div style="margin-top:12px"><b>مصادر التعريفات المرخّصة في الملف ده</b> — القايمة دي بتتولّد من الباندل نفسه، فأي تعريف جديد بيظهر هنا لوحده.</div><div class="credrow"><b><a href="https://github.com/ms4x-net/ms43" target="_blank" rel="noopener noreferrer">ms4x-net/ms43</a></b> — رخصة GPL-3.0 · حقوق النشر: ms4x.net contributors · <a class="mono credurl" href="https://github.com/ms4x-net/ms43" target="_blank" rel="noopener noreferrer">https://github.com/ms4x-net/ms43</a> · 14 تعريف<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
  Copyright (C) 2007 Free Software Foundation, Inc. &lt;https://fsf.org/&gt;
