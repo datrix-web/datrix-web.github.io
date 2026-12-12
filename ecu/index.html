@@ -4360,7 +4360,6 @@ function sizeMismatchHint(b){
     var parts=[];
     order.forEach(function(k){ parts.push('<b>'+esc(k)+'</b> ('+Object.keys(fams[k].sz).sort(function(a,b){return a-b;}).join(' / ')+' كيلو)'); });
     return 'ملفك '+Math.round(b.length/1024)+' كيلو، ومفيش جواه توكن عيلة مكتوب بحروف إنجليزي أربطه بتعريف — يعني مش هقدر أقول العيلة من الملف نفسه. '+
-      'العائلات اللي عندي تعريفات ليها ومقاساتها المعلنة: '+(parts.length?parts.join(' · '):'مفيش')+'. '+
       'هات قراءة كاملة بنفس المقاس المعلن، أو اشتغل بالعنوان اليدوي أو باك يدوي، أو ابعتلي رقم السوفتوير اللي على الوحدة.';
   }
   return out.length?('التعريفات القريبة: '+out.join(' · ')):'';
