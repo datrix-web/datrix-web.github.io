@@ -210,6 +210,7 @@ body.clientmode #clientBar{display:flex!important}
   <button data-p="obd">العربية</button>
   <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
+  <button data-p="serv" id="navServ" style="background:#1f6feb;color:#fff;font-weight:800;border-radius:8px;padding:6px 12px">محتاج شغل على ملفك؟</button>
   <a href="families.html" id="navFam">العائلات</a>
 </nav>
 
@@ -963,6 +964,41 @@ body.clientmode #clientBar{display:flex!important}
   </section>
 
   <!-- ============ HELP ============ -->
+
+  <section class="pane" id="p-serv">
+    <div class="card">
+      <h2 id="servH">خدمات على ملفك — أسعار</h2>
+      <p class="note" id="servIntro" style="margin-top:0">التطبيق مجاني. الخدمات اللي تحت مدفوعة وبتتعمل على ملفك انت، والسعر النهائي بيتحدد حسب العربية والـECU. مفيش أي دفع على الموقع — بنتفق الأول، وبعدها بنبعت طرق الدفع.</p>
+      <div class="card" style="overflow-x:auto">
+        <table class="tbl"><thead><tr>
+          <th id="svcH1">الخدمة</th><th id="svcH2">السعر (دولار)</th><th id="svcH3">بتحصل على إيه</th>
+        </tr></thead><tbody>
+          <tr><td id="svc1n">فحص ملف ECU</td><td id="svc1p">10</td><td id="svc1d">تحديد العائلة والكاليبريشن من الملف، حالة الـchecksum، وهل الخرائط معروفة — تقرير مكتوب.</td></tr>
+          <tr><td id="svc2n">تصحيح checksum</td><td id="svc2p">15</td><td id="svc2d">لو الفلاشر رفض الملف أو البصمة مكسورة بعد تعديل — نرجّع الملف ببصمة سليمة.</td></tr>
+          <tr><td id="svc3n">بناء تعريف لعربيتك</td><td id="svc3p">50</td><td id="svc3d">خرائط مسمّاة على قراية ملفك انت، مع تقرير باللي اتقاس واللي لأ. المدة حسب العائلة.</td></tr>
+          <tr><td id="svc4n">مراجعة ملف قبل الحفظ</td><td id="svc4p">25</td><td id="svc4d">تعديلاتك تتراجع قبل ما تدخل العربية: القيم، الحدود، والبصمة.</td></tr>
+        </tbody></table>
+      </div>
+      <p class="note" id="servNote">الأسعار بالدولار ومبدئية. التسعير النهائي حسب العربية والـECU وحجم الشغل، وبنأكده قبل أي دفع.</p>
+    </div>
+    <div class="card">
+      <h2 id="reqH">اطلب عربيتك</h2>
+      <p class="note" id="reqIntro" style="margin-top:0">اكتب بياناتك، والزرار بيفتح برنامج الإيميل عندك ويرسل الطلب على <bdi dir="ltr">viewrsai1@gmail.com</bdi>. مفيش حاجة بتتبعت من غير ما تضغط إرسال في بريدك.</p>
+      <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label><span id="lblName">الاسم</span><br><input id="reqName" type="text" style="width:100%"></label>
+        <label><span id="lblCar">العربية / الموديل</span><br><input id="reqCar" type="text" style="width:100%"></label>
+        <label><span id="lblEcu">الـECU (لو معروف)</span><br><input id="reqEcu" type="text" style="width:100%"></label>
+        <label><span id="lblSvc">محتاج إيه</span><br><select id="reqSvc" style="width:100%"></select></label>
+        <label><span id="lblContact">إيميل أو تليفون للتواصل</span><br><input id="reqContact" type="text" style="width:100%"></label>
+        <label><span id="lblNotes">ملاحظات</span><br><input id="reqNotes" type="text" style="width:100%"></label>
+      </div>
+      <div class="row" style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn pri" type="button" id="reqSend">ابعت الطلب</button>
+        <button class="btn" type="button" id="reqCopy">انسخ نص الطلب</button>
+      </div>
+      <div class="note" id="reqMsg" style="margin-bottom:0">بنفتح برنامج الإيميل عندك — لو مافتحش، اضغط «انسخ نص الطلب» وابعته انت على viewrsai1@gmail.com.</div>
+    </div>
+  </section>
   <section class="pane" id="p-help">
     <div class="card">
       <h2>مصطلحات — كل كلمة إنجليزية ومعناها</h2>
@@ -5501,7 +5537,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.28-dev';
+var APP_VERSION='3.21.29-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5544,6 +5580,33 @@ var I18N=[
  ['#btnLogCsv',['نزّل CSV','Download CSV']],
  ['#btnLogClear',['امسح','Clear']]
 ];
+
+I18N.push(
+ ['#navServ',['محتاج شغل على ملفك؟','Need work on your file?']],
+ ['#servH',['خدمات على ملفك — أسعار','Services on your file — prices']],
+ ['#servIntro',['التطبيق مجاني. الخدمات اللي تحت مدفوعة وبتتعمل على ملفك انت، والسعر النهائي بيتحدد حسب العربية والـECU. مفيش أي دفع على الموقع — بنتفق الأول، وبعدها بنبعت طرق الدفع.','The app is free. The services below are paid and are done on your own file; the final price depends on the car and the ECU. Nothing is paid on the site — we agree first, then we send payment options.']],
+ ['#svcH1',['الخدمة','Service']],
+ ['#svcH2',['السعر (دولار)','Price (USD)']],
+ ['#svcH3',['بتحصل على إيه','What you get']],
+ ['#svc1n',['فحص ملف ECU','ECU file check']],
+ ['#svc1d',['تحديد العائلة والكاليبريشن من الملف، حالة الـchecksum، وهل الخرائط معروفة — تقرير مكتوب.','Family and calibration identified from the file, checksum state, and whether maps are known — a written report.']],
+ ['#svc2n',['تصحيح checksum','Checksum correction']],
+ ['#svc2d',['لو الفلاشر رفض الملف أو البصمة مكسورة بعد تعديل — نرجّع الملف ببصمة سليمة.','If a flasher rejected the file or the checksum broke after editing — the file comes back with a valid checksum.']],
+ ['#svc3n',['بناء تعريف لعربيتك','Build a definition for your car']],
+ ['#svc3d',['خرائط مسمّاة على قراية ملفك انت، مع تقرير باللي اتقاس واللي لأ. المدة حسب العائلة.','Named maps built on your own read, with a report of what was verified and what was not. Time depends on the family.']],
+ ['#svc4n',['مراجعة ملف قبل الحفظ','Review a file before flashing']],
+ ['#svc4d',['تعديلاتك تتراجع قبل ما تدخل العربية: القيم، الحدود، والبصمة.','Your edits are reviewed before they go into the car: values, limits and checksum.']],
+ ['#servNote',['الأسعار بالدولار ومبدئية. التسعير النهائي حسب العربية والـECU وحجم الشغل، وبنأكده قبل أي دفع.','Prices are in USD and indicative. The final price depends on the car, the ECU and the work involved, and we confirm it before any payment.']],
+ ['#reqH',['اطلب عربيتك','Request your car']],
+ ['#lblName',['الاسم','Name']],
+ ['#lblCar',['العربية / الموديل','Car / model']],
+ ['#lblEcu',['الـECU (لو معروف)','ECU (if known)']],
+ ['#lblSvc',['محتاج إيه','What you need']],
+ ['#lblContact',['إيميل أو تليفون للتواصل','Email or phone for contact']],
+ ['#lblNotes',['ملاحظات','Notes']],
+ ['#reqSend',['ابعت الطلب','Send the request']],
+ ['#reqCopy',['انسخ نص الطلب','Copy the request text']]
+);
 function t(ar,en){ return LANG==='en'?en:ar; }
 function applyLang(){
   var en = LANG==='en';
@@ -5554,6 +5617,7 @@ function applyLang(){
     if(el) el.textContent=pair[1][en?1:0];
   });
   $('#btnLang').textContent = en?'ع':'EN';
+  try{ if(window.__servLang) window.__servLang(); }catch(e){}
   updateH1Sub();
   advLabels();
   if(state.bytes) renderHome();
@@ -6499,6 +6563,78 @@ function stockOpen(key,btn){
 }
 
 try{ window.__dtxStock={init:stockInit,pickBrand:stockPickBrand,pickFam:stockPickFam,open:stockOpen,state:function(){return STOCK;},fmt:stockFmt}; }catch(e){}
+
+
+/* ---------- خدمات مدفوعة + طلب عربية ---------- */
+var SERV_MAIL='viewrsai1@gmail.com';
+var SERV_ITEMS=[
+ ['فحص ملف ECU — تحديد العائلة والكاليبريشن وحالة البصمة','ECU file check — family, calibration and checksum state','10'],
+ ['تصحيح checksum','Checksum correction','15'],
+ ['بناء تعريف لعربيتي من قراية ملفي','Build a definition for my car from my read','50'],
+ ['مراجعة ملف قبل الحفظ','Review a file before flashing','25'],
+ ['حاجة تانية','Something else','']
+];
+function servLang(){
+  var en=(typeof LANG!=='undefined'&&LANG==='en');
+  var intro=document.getElementById('reqIntro');
+  if(intro){
+    intro.innerHTML = en
+      ? 'Fill in your details; the button opens your mail app and sends the request to <bdi dir="ltr">'+SERV_MAIL+'</bdi>. Nothing is sent until you press send in your own mail app.'
+      : 'اكتب بياناتك، والزرار بيفتح برنامج الإيميل عندك ويرسل الطلب على <bdi dir="ltr">'+SERV_MAIL+'</bdi>. مفيش حاجة بتتبعت من غير ما تضغط إرسال في بريدك.';
+  }
+  var msg=document.getElementById('reqMsg');
+  if(msg){
+    var dAr='بنفتح برنامج الإيميل عندك — لو مافتحش، اضغط «انسخ نص الطلب» وابعته انت على '+SERV_MAIL+'.';
+    var dEn='Your mail app opens when you press send — if it does not, press "Copy the request text" and send it yourself to '+SERV_MAIL+'.';
+    var t=(msg.textContent||'').trim();
+    if(!t||t===dAr||t===dEn) msg.textContent = en?dEn:dAr;
+  }
+  var sel=document.getElementById('reqSvc'); if(!sel) return;
+  var keep=sel.value;
+  sel.innerHTML=SERV_ITEMS.map(function(it,i){
+    return '<option value="'+i+'">'+esc(en?it[1]:it[0])+(it[2]?(' — $'+it[2]):'')+'</option>';
+  }).join('');
+  if(keep) sel.value=keep;
+}
+window.__servLang=servLang;
+function servRequestText(){
+  var en=(typeof LANG!=='undefined'&&LANG==='en');
+  var g=function(id){ var e=document.getElementById(id); return e?String(e.value||'').trim():''; };
+  var sel=document.getElementById('reqSvc');
+  var item=SERV_ITEMS[parseInt(sel&&sel.value,10)||0]||SERV_ITEMS[0];
+  var L=en
+    ? ['Name','Car / model','ECU','Service','Contact','Notes']
+    : ['الاسم','العربية / الموديل','الـECU','الخدمة','التواصل','ملاحظات'];
+  var v=[g('reqName'),g('reqCar'),g('reqEcu'),(en?item[1]:item[0]),g('reqContact'),g('reqNotes')];
+  var head=en?'ENG:Datrix — service request':'ENG:Datrix — طلب خدمة';
+  var body=head+'\n\n'+L.map(function(k,i){ return k+': '+(v[i]||'—'); }).join('\n');
+  return {text:body, subject:head, name:v[0], car:v[1], contact:v[4]};
+}
+function servSend(){
+  var msg=document.getElementById('reqMsg');
+  var r=servRequestText();
+  if(!r.name||!r.car||!r.contact){
+    msg.innerHTML='<span class="warn">اكتب الاسم والعربية وحاجة للتواصل (إيميل أو تليفون) قبل الإرسال.</span>';
+    return;
+  }
+  var url='mailto:'+SERV_MAIL+'?subject='+encodeURIComponent(r.subject)+'&body='+encodeURIComponent(r.text);
+  msg.innerHTML='بنفتح برنامج الإيميل عندك — لو مافتحش، اضغط «انسخ نص الطلب» وابعته انت على <bdi dir="ltr">'+SERV_MAIL+'</bdi>.';
+  try{ location.href=url; }catch(e){}
+}
+function servCopy(){
+  var msg=document.getElementById('reqMsg');
+  var r=servRequestText();
+  var done=function(){ msg.innerHTML='اتنسخ. ابعته على <bdi dir="ltr">'+SERV_MAIL+'</bdi>.'; };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(r.text).then(done,function(){ msg.textContent=r.text; }); return; }
+  }catch(e){}
+  msg.textContent=r.text;
+}
+try{
+  servLang();
+  document.getElementById('reqSend').onclick=servSend;
+  document.getElementById('reqCopy').onclick=servCopy;
+}catch(e){}
 
 /* ---------- PWA ---------- */
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
