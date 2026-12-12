@@ -2066,6 +2066,23 @@ function dtxDescTable(){
   }
   DTX_DESCTAB=t; return t;
 }
+/* هوية SIMK43: السلسلة اللي عند 0x10000 فيها كود الكاليبريشن ورقم caXXXXXX.DAT.
+   الشرط ضيّق بالقصد: لازم السلسلة نفسها تحمل "ca" + 6 أرقام + ".DAT" — مش تخمين على طول الملف.
+   دي قراءة هوية بس: مفيش تعريف خرائط ومفيش محرك بصمة، فالحفظ بيفضل مقفول. */
+function dtxSimkIdentity(buf){
+  try{
+    if(!buf||buf.length<0x10000+0x100) return null;
+    var head='';
+    for(var i=0x10000;i<0x10000+0x100 && i<buf.length;i++){ var c=buf[i]; head+=(c>=32&&c<127)?String.fromCharCode(c):'.'; }
+    var m=head.match(/ca(\d{6})\.DAT/);
+    if(!m) return null;
+    var code=head.slice(0,8).replace(/[^0-9A-Z]/g,'');
+    var part='';
+    for(var j=0x3F80;j<0x3F80+0x20 && j<buf.length;j++){ var d2=buf[j]; if(d2>=32&&d2<127) part+=String.fromCharCode(d2); else break; }
+    var pm=part.match(/5WY[0-9A-Z]{5}/);
+    return {cal:'ca'+m[1], code:code, part:pm?pm[0]:''};
+  }catch(e){ return null; }
+}
 function dtxDescramble(buf){
   var t=dtxDescTable(), out=new Uint8Array(buf.length), n=buf.length;
   for(var i=0;i+1<n;i+=2){
@@ -5071,7 +5088,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.19.74-dev';
+var APP_VERSION='3.19.75-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -9679,6 +9696,9 @@ function ecuIdentity(){
       if(m43) return {kind:'ms43', sw:m43.sw, calOnly:m43.calOnly, size:m43.size}; }
     if(state.bytes){ var b46=null; try{ b46=(typeof BMS46!=='undefined')?BMS46.identify(state.bytes):null; }catch(e0b){}
       if(b46) return {kind:'bms46', sw:b46.sw, variant:b46.variant, size:b46.size}; }
+    if(state.bytes){ var sk=null; try{ sk=dtxSimkIdentity(state.bytes); }catch(e0c){}
+      if(sk) return {kind:'simk43', sw:sk.cal, part:sk.part, code:sk.code, size:state.bytes.length,
+                     fam:{fam:'Siemens SIMK43',tok:sk.cal}}; }
     if(state.defImg){ id={kind:'me7', part:state.defImg.part, sw:state.defImg.sw, label:state.defImg.label}; return id; }
     if(state.bytes){ id={kind:'unknown', size:state.bytes.length}; }
   }catch(e){}
