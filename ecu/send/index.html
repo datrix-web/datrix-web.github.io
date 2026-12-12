@@ -151,7 +151,7 @@ function run(file){
       rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+'</b></div>';
       rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
       rows+='<div class="kv"><span>العائلة</span><b>'+(hit?esc(hit[2]):'<span class="dim">مش معروفة من البصمة</span>')+'</b></div>';
-      if(hit) rows+='<div class="kv"><span>'+partLabel+'</span><b class="mono">'+esc(hit[0])+'</b></div>';
+      rows+='<div class="kv"><span>'+partLabel+'</span><b class="mono">'+(hit?esc(hit[0]):'—')+'</b></div>';
       rows+='<div class="kv"><span>حالة البصمة</span><b>'+esc(cks)+'</b></div>';
       document.getElementById('rows').innerHTML=rows;
       var v='', act='';

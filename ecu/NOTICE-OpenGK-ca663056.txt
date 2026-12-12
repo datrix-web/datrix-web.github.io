@@ -1,0 +1,7 @@
+ENG:Datrix includes a modified subset of OpenGK SIMK definitions for calibration ca663056.
+Source: https://github.com/opengk-org/opengk-simk
+Upstream revision: f100be2f0c45155b1af1adf6c24746f6e04fb688
+Upstream definition: XDF/Beta-20/ca663056 2000.xdf
+Upstream documentation credits: Chase Hammargren and Kostas Anestopoulos.
+Licensed under Apache License, Version 2.0. License text: LICENCES/APACHE-2.0-opengk-simk.txt.
+Changes by Datrix: retain two tested tables; resolve linked axes from their upstream descriptors; set the full image length to 524288 bytes; bind to the two tested reference fingerprints. No reference firmware images are included.
