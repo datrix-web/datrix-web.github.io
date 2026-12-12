@@ -4514,6 +4514,15 @@ function mgPacks(list){
   var out=[]; for(i=0;i<src.length;i++) if(src[i]&&src[i].manual) out.push(src[i]);
   return out;
 }
+var _mgKey=null;
+function mgSync(){
+  try{
+    var k=(state.bytes?state.bytes.length:0)+'|'+(state.defImg?('d'+(state.defImg.sw||'')):'n')+'|'+((state.defStamp===state.bytes)?'1':'0');
+    if(k===_mgKey) return;
+    _mgKey=k;
+    mgFillPacks();
+  }catch(e){}
+}
 function mgFillPacks(list){
   var sel=$('#mgPackSel'), card=$('#mgPackCard'); if(!sel||!card) return;
   /* البانل ده لباكات MG1 / B48-B58 (BMW) — بيتعرض بس لما مفيش تعريف مربوط بالملف.
@@ -4606,6 +4615,7 @@ try{ document.addEventListener('dtx-defs-ready',function(e){try{mgFillPacks(e&&e
 }); }catch(e){}
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},1200);
 setTimeout(function(){try{mgFillPacks();}catch(e){} try{ if(window.__dtxSup) window.__dtxSup(); }catch(e){}},4000);
+setInterval(function(){try{mgSync();}catch(e){}},700);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},1500);
 setTimeout(function(){try{mgUnitLine();}catch(e){}},4500);
 /* التعريف المرخّص بيتعلّق بعد فتح الملف (تحميل باك)، فكل واجهة بتعرض الهوية لازم تتحدث معاه —
@@ -5044,6 +5054,7 @@ function renderDefs(){
   try{ mfShow(); }catch(e){}
   matchDefs();
   defPaint();
+  try{ mgSync(); }catch(e){}
   try{ var b=$('#userDefBadge'); if(b) b.style.display=(state.defImg&&state.defImg.user===true)?'':'none'; }catch(e){}
   try{ var tc=$('#tuneUserCard'); if(tc) tc.style.display=(state.defImg&&state.defImg.user===true)?'':'none'; }catch(e){}
 }
@@ -5490,7 +5501,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.27-dev';
+var APP_VERSION='3.21.28-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
