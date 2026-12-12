@@ -191,6 +191,11 @@ footer .sig span{color:var(--accent)}
   .row .mn{min-width:90px}
   .cta a{margin-inline-start:0}
 }
+.topnav{display:flex; align-items:center; gap:12px; font-size:13px}
+.topnav a{color:var(--ink2); text-decoration:none; white-space:nowrap}
+.topnav a.on{color:var(--accent); font-weight:700}
+.topnav a.lang{border:1px solid var(--line); border-radius:999px; padding:2px 9px}
+@media(max-width:560px){.topnav{gap:9px; font-size:12px}}
 </style>
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:18px 0 8px}
@@ -218,6 +223,12 @@ footer .sig span{color:var(--accent)}
     <div class="brand" dir="ltr">Datrix<span>.</span></div>
     <div class="slash">/</div>
     <div class="crumb">العائلات اللي بنشتغل عليها</div>
+    <div class="topnav">
+      <a href="./">التطبيق</a>
+      <a href="coverage/">التغطية</a>
+      <a href="families.html" class="on">العائلات</a>
+      <a class="lang" href="families-en.html">EN</a>
+    </div>
     <div class="stamp"><span class="dot"></span>الصفحة محدَّثة <b id="stampdate"></b></div>
   </div>
 </div>

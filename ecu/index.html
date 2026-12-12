@@ -21,6 +21,7 @@ h1 span{color:var(--dim);font-weight:400;font-size:13px}
 #ecubar{font-size:13px;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
 nav{display:flex;gap:2px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
 nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:11px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+nav a{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:11px 14px;font:inherit;cursor:pointer;white-space:nowrap;text-decoration:none}
 nav button.on{color:var(--fg);border-bottom-color:var(--blue)}
 main{padding:16px;max-width:1180px;margin:0 auto}
 .pane{display:none}.pane.on{display:block}
@@ -183,6 +184,7 @@ tr.liveok td{background:#0d2114}
 </style>
 <style id="clientCss">
 body.clientmode nav button:not([data-p="home"]){display:none!important}
+body.clientmode nav a{display:none!important}
 body.clientmode .card:not(.clientstep){display:none!important}
 body.clientmode #libCard{display:none!important}
 body.clientmode #clientBar{display:flex!important}
@@ -202,6 +204,7 @@ body.clientmode #clientBar{display:flex!important}
   <button data-p="obd">العربية</button>
   <button data-p="adv">متقدم</button>
   <button data-p="help">معلومات</button>
+  <a href="families.html" id="navFam">العائلات</a>
 </nav>
 
 <main>
@@ -4882,6 +4885,7 @@ var I18N=[
  ['nav button[data-p="adv"]',['متقدم','Advanced']],
  ['nav button[data-p="help"]',['معلومات','Info']],
  ['nav button[data-p="explain"]',['شرح','Explain']],
+ ['#navFam',['العائلات','Families']],
  ['#btnExpOpen',['افتح في الضبط','Open in Tuning']],
  ['#btnStage1',['راجع الخطة','Review plan']],
  ['#btnS1Apply',['طبّق','Apply']],
