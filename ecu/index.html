@@ -2019,16 +2019,107 @@ $('#fileInput').onchange=function(e){
       if(bf) bf.onclick=function(){
         bf.disabled=true; cardNote('بحمّل الملف للتحليل الكامل…');
         var r2=new FileReader();
-        r2.onload=function(){ loadBytes(f.name, new Uint8Array(r2.result)); };
+        r2.onload=function(){ dtxReadAny(f.name, new Uint8Array(r2.result)); };
         r2.readAsArrayBuffer(f);
       };
     });
     return;
   }
   var r=new FileReader();
-  r.onload=function(){ loadBytes(f.name, new Uint8Array(r.result)); };
+  r.onload=function(){ dtxReadAny(f.name, new Uint8Array(r.result)); };
   r.readAsArrayBuffer(f);
 };
+
+/* ===== قراية Intel HEX =====
+   الكشف من المحتوى مش من الامتداد: أول بايت ':' وسجلات سليمة = HEX.
+   بنفك الأنواع 00 (بيانات) و01 (نهاية) و02 (عنوان قطاع) و04 (عنوان خطي ممتد)،
+   وأي سجل تاني (03/05) بيتخطى بأمان. الفراغات بتتعبأ 0xFF والعنوان بيبدأ من أقل عنوان. */
+function dtxHexLooksLike(u8){
+  if(!u8||u8.length<11) return false;
+  if(u8[0]!==0x3A) return false;              /* ':' */
+  /* أول سطر لازم يكون سجل سليم: طوله وحساب جمعه صح */
+  var i=1, sum=0, len=null;
+  for(; i<u8.length && i<600; i++){
+    var c=u8[i];
+    if(c===10||c===13) break;
+    var v=-1;
+    if(c>=48&&c<=57) v=c-48;
+    else if(c>=65&&c<=70) v=c-55;
+    else if(c>=97&&c<=102) v=c-87;
+    else return false;
+    if(len===null){ if(v<0) return false; len=v; }
+  }
+  if(len===null||len<0) return false;
+  var need=1+len*2+8;                          /* ':' + bytes + addr(4)+type(2)+ck(2) */
+  if(i-1<need-0) return false;
+  return true;
+}
+function dtxHexParse(u8){
+  var text='';
+  try{ text=new TextDecoder('latin1').decode(u8); }catch(e){ for(var q=0;q<u8.length;q++) text+=String.fromCharCode(u8[q]); }
+  var lines=text.split(/\r?\n/), base=0, chunks=[], minA=null, maxA=0, dataBytes=0;
+  for(var n=0;n<lines.length;n++){
+    var ln=lines[n].trim();
+    if(!ln) continue;
+    if(ln.charAt(0)!==':') return {ok:false,line:n+1,msg:'سطر مش سجل HEX (لازم يبدأ بـ«:»)'};
+    var body=ln.slice(1);
+    if(body.length%2) return {ok:false,line:n+1,msg:'طول السجل فردي'};
+    var bytes=[];
+    for(var i=0;i<body.length;i+=2){
+      var b=parseInt(body.substr(i,2),16);
+      if(isNaN(b)) return {ok:false,line:n+1,msg:'فيه حرف مش ست عشري'};
+      bytes.push(b);
+    }
+    if(bytes.length<5) return {ok:false,line:n+1,msg:'السجل أقصر من اللازم'};
+    var len=bytes[0];
+    if(bytes.length!==len+5) return {ok:false,line:n+1,msg:'عدد البايتات في السطر مش مطابق لطوله المعلن'};
+    var sum=0; for(var k=0;k<bytes.length;k++) sum=(sum+bytes[k])&0xFF;
+    if(sum!==0) return {ok:false,line:n+1,msg:'مجموع التحقق (checksum) غلط'};
+    var addr=(bytes[1]<<8)|bytes[2], type=bytes[3];
+    var data=bytes.slice(4,4+len);
+    if(type===0){
+      var a=base+addr;
+      if(minA===null||a<minA) minA=a;
+      if(a+len>maxA) maxA=a+len;
+      chunks.push([a,data]); dataBytes+=len;
+    } else if(type===1){ break; }
+    else if(type===2){
+      if(len!==2) return {ok:false,line:n+1,msg:'سجل عنوان القطاع لازم يكون بايتين'};
+      base=((data[0]<<8)|data[1])<<4;
+    } else if(type===4){
+      if(len!==2) return {ok:false,line:n+1,msg:'سجل العنوان الممتد لازم يكون بايتين'};
+      base=((data[0]<<8)|data[1])<<16;
+    } /* 03 و05 وخلافه: بيتخطى */
+  }
+  if(minA===null||maxA<=minA) return {ok:false,line:0,msg:'مفيش سجلات بيانات في الملف'};
+  var out=new Uint8Array(maxA-minA); out.fill(0xFF);
+  for(var c=0;c<chunks.length;c++){
+    var a0=chunks[c][0]-minA, d=chunks[c][1];
+    for(var j=0;j<d.length;j++) out[a0+j]=d[j];
+  }
+  return {ok:true,bytes:out,size:out.length,dataBytes:dataBytes,base:minA};
+}
+/* مسار القراية الموحّد: bin أو HEX، والكشف من المحتوى */
+function dtxReadAny(name,u8){
+  if(dtxHexLooksLike(u8)){
+    var r=dtxHexParse(u8);
+    if(!r.ok){
+      try{ cardNote('الملف ده شكله Intel HEX بس فيه مشكلة في السطر '+r.line+': '+r.msg+' — مش هفتحه عشان ما أعرّضش بيانات غلط. راجع الملف أو اقراه تاني من العربية.', 'bad'); }catch(e){}
+      try{ var le=document.getElementById('loadErr'); if(le){ le.style.display=''; le.style.color='#ff6b6b'; le.textContent='HEX بايظ — السطر '+r.line+': '+r.msg; } }catch(e){}
+      return false;
+    }
+    loadBytes(name, r.bytes);
+    try{ setTimeout(function(){
+      var le=document.getElementById('loadErr');
+      if(le){ le.style.display=''; le.style.color='#57d38c';
+        le.textContent='HEX اتحوّل — '+r.size.toLocaleString('en-US')+' بايت (من '+r.dataBytes.toLocaleString('en-US')+' بايت بيانات، وأقل عنوان 0x'+r.base.toString(16).toUpperCase()+').'; }
+    },300); }catch(e){}
+    return true;
+  }
+  loadBytes(name, u8);
+  return true;
+}
+
 /* مسار فتح واحد: الملف من الجهاز ومن المكتبة بيدخلوا من هنا، فكل قواعد التعريف والحفظ بتتطبق زي ما هي. */
 var _loadTok=0, _rf={bytes:null,id:null,plan:null,v:null};
 /* ملف تجريبي: بيتولّد في الذاكرة، مش متشحّن ولا بيتحمّل من أي مكان.
@@ -5823,7 +5914,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.15';
+var APP_VERSION='1.0.16';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
