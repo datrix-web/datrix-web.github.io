@@ -1,9 +1,9 @@
-/* ENG:Datrix service worker
+/* Datrix service worker
    navigation (فتح الصفحة): network-first — الكاش fallback للأوفلاين بس
    أصول ثابتة (أيقونات، manifest): cache-first
    اسم الكاش فيه رقم الإصدار، والكاشات القديمة بتتمسح في activate
    VERSION هنا لازم يساوي APP_VERSION في index.html — الاتنين بيتكتبوا من build2.py */
-const VERSION='3.21.33-dev';
+const VERSION='1.0.0';
 const CACHE = 'eng-datrix-' + VERSION;
 const BASE = new URL('./', self.location).href;
 const SHELL = new URL('index.html', BASE).href;
@@ -38,7 +38,7 @@ async function networkFirst(req) {
   } catch (err) {
     const hit = (await c.match(SHELL)) || (await c.match(ROOT));
     if (hit) return hit;
-    return new Response('<!doctype html><meta charset="utf-8"><h1>ENG:Datrix</h1><p>offline — الصفحة مش محفوظة على الجهاز</p>',
+    return new Response('<!doctype html><meta charset="utf-8"><h1>Datrix</h1><p>offline — الصفحة مش محفوظة على الجهاز</p>',
       { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
 }

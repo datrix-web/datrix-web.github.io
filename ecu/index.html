@@ -9,8 +9,8 @@
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ENG:Datrix">
-<title>ENG:Datrix</title>
+<meta name="apple-mobile-web-app-title" content="Datrix">
+<title>Datrix</title>
 <style>
 :root{--bg:#0e1116;--panel:#161b22;--panel2:#1c232c;--line:#2a333f;--fg:#e6edf3;--dim:#8b98a5;--acc:#3fb950;--bad:#f85149;--warn:#d29922;--blue:#58a6ff}
 *{box-sizing:border-box}
@@ -196,7 +196,7 @@ body.clientmode #clientBar{display:flex!important}
   <button onclick="location.reload(true)" style="margin-inline-start:10px;padding:5px 12px;border-radius:6px;border:0;background:#fff;color:#7a1f1f;font-weight:700;cursor:pointer">حدّث</button>
 </div>
 <header>
-  <h1>ENG:Datrix <span id="h1sub">محرر ملفات ECU + بصمات</span></h1>
+  <h1>Datrix <span id="h1sub">محرر ملفات ECU + بصمات</span></h1>
   <div id="ecubar">مفيش ملف مفتوح</div>
   <button class="btn" id="btnLang" style="margin-inline-start:auto;padding:6px 12px">EN</button>
 </header>
@@ -664,6 +664,15 @@ body.clientmode #clientBar{display:flex!important}
     <div class="row" style="margin-bottom:12px">
       <button class="btn" id="btnAdvAdv">متقدم ▾</button>
     </div>
+    <div class="card" id="offCard">
+      <h2>الشغل من غير نت (أوفلاين)</h2>
+      <div id="offState" style="margin-bottom:10px">بيفحص الكاش…</div>
+      <div class="row" style="margin-bottom:0">
+        <button class="btn pri" id="btnOffAll">حضّر التطبيق للأوفلاين</button>
+        <span class="dim" id="offMsg"></span>
+      </div>
+      <p class="note" style="margin:10px 0 0">بينزّل كل تعريفات SIMK مرة واحدة على الجهاز (حوالي 230 كيلو). بعدها الصفحة والتعريفات بتشتغل من غير إنترنت خالص — مفيد في ورشة مقطوعة النت. أي تعريف تفتحه بيتحفظ لوحده كمان.</p>
+    </div>
     <div class="card" id="supCard">
       <h2>الملفات المدعومة بالقيم المسماة</h2>
       <table id="supTable"></table>
@@ -1046,7 +1055,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b id="verCard">3.19.34</b> · الاسم: <b>ENG:Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b id="verCard">3.19.34</b> · الاسم: <b>Datrix</b></p>
       <div class="card" id="relNotice" style="border-color:#a33;background:#2a1414">
         <h2 style="margin-top:0">تصحيح مهم في الإصدارات 3.21.19 إلى 3.21.21</h2>
         <p class="note" style="margin:0 0 8px">14 خريطة 16-بت في توسان/سبورتاج ca663056 كانت بتعرض القيم بترتيب بايت غلط. لو حمّلت التطبيق أو صدّرت ملف في الفترة دي، اعمل تحديث وانت متصل بالإنترنت، وافتح الملف تاني وراجع القيم قبل أي فلاش. مفيش دليل إن حد استخدم النسخ دي.</p>
@@ -1755,7 +1764,7 @@ var ECU = (function () {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ECU;
 
-/* ENG:Datrix — مرشح الشكل (shape finder), v2.
+/* Datrix — مرشح الشكل (shape finder), v2.
    بيدوّر على بنية جدول محتملة جوه ملف مفيش له تعريف:
    محور صفوف (أرقام بخطوة شبه ثابتة) ومحور أعمدة بنفس الشكل قريب منه، وبعديهم خلايا البيانات.
    بيجرّب 16-بت (big/little) و8-بت.
@@ -2083,7 +2092,76 @@ function dtxSimkCalFallback(buf){
     return m?('ca'+m[1]):null;
   }catch(e){ return null; }
 }
-var DTX_SIMK_LAZY={ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{ro:'csum',f:'simk_ca663057.xdf.gz',n:181,d:61,r:9},ca663058:{u:1,ro:'part',f:'simk_ca663058.xdf.gz',n:181,d:61,r:9},ca663065:{u:1,ro:'part',f:'simk_ca663065.xdf.gz',n:180,d:62,r:9},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
+var DTX_SIMK_LAZY={ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{ro:'csum',f:'simk_ca663057.xdf.gz',n:181,d:61,r:9},ca663058:{u:1,ro:'part',f:'simk_ca663058.xdf.gz',n:181,d:61,r:9},ca663065:{u:1,ro:'part',f:'simk_ca663065.xdf.gz',n:180,d:62,r:9},ca655038:{u:1,ro:'noread',f:'simk_ca655038.xdf.gz',n:38,d:5,r:4},ca665045:{u:1,ro:'noread',f:'simk_ca665045.xdf.gz',n:83,d:27,r:9},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
+var DTX_OFF={busy:false};
+function dtxOffCacheName(){
+  return (typeof caches==='undefined')?Promise.resolve(null):caches.keys().then(function(ks){
+    for(var i=0;i<ks.length;i++){ if(String(ks[i]).indexOf('eng-datrix-')===0) return ks[i]; }
+    return null;
+  });
+}
+function dtxOffReady(){
+  if(!('serviceWorker' in navigator)) return Promise.reject(new Error('المتصفح ده مش بيدعم التشغيل أوفلاين'));
+  return navigator.serviceWorker.register('sw.js').then(function(){
+    return navigator.serviceWorker.ready;
+  }).then(function(){ return dtxOffCacheName(); });
+}
+function dtxOffUrls(){
+  var out=[];
+  for(var c in DTX_SIMK_LAZY){ out.push('defs/'+DTX_SIMK_LAZY[c].f); }
+  return out;
+}
+function dtxOffStatus(){
+  var el=document.getElementById('offState'); if(!el) return;
+  var urls=dtxOffUrls();
+  dtxOffReady().then(function(name){
+    if(!name){ el.innerHTML='<span class="warn">مش متسجل للأوفلاين لسه</span> — دوس «حضّر التطبيق للأوفلاين» تحت، وهو بيجهّز الكاش ويحمّل التعريفات.'; return; }
+    return caches.open(name).then(function(c){
+      return c.keys().then(function(reqs){
+        var have={}, n=0;
+        reqs.forEach(function(r){ var u=String(r.url||''); var m=u.match(/defs\/simk_[^\/?]+\.xdf\.gz/); if(m) have[m[0]]=1; });
+        urls.forEach(function(u){ if(have[u]) n++; });
+        var shell=reqs.some(function(r){ return /\/index\.html$|\/$/.test(String(r.url||'')); });
+        var ok=(n>=urls.length);
+        el.innerHTML=(ok?'<span class="ok">جاهز للأوفلاين</span> — ':'<span class="warn">مش جاهز للأوفلاين بعد</span> — ')
+          +'محفوظ على الجهاز <b>'+n+'</b> من <b>'+urls.length+'</b> تعريف'
+          +(shell?'، والصفحة نفسها محفوظة':'<span class="warn">، والصفحة نفسها مش محفوظة</span>')+'.';
+      });
+    });
+  }).catch(function(e){ el.textContent='مش عرفت أقرا الكاش: '+String(e&&e.message||e); });
+}
+function dtxOffAll(){
+  if(DTX_OFF.busy) return;
+  var msg=document.getElementById('offMsg'), btn=document.getElementById('btnOffAll');
+  var urls=dtxOffUrls();
+  DTX_OFF.busy=true; if(btn) btn.disabled=true;
+  dtxOffReady().then(function(name){
+    if(!name) throw new Error('مفيش كاش — المتصفح مش مسجل للتشغيل أوفلاين');
+    return caches.open(name).then(function(c){
+      var i=0, done=0, failed=[];
+      function step(){
+        if(i>=urls.length){
+          DTX_OFF.busy=false; if(btn) btn.disabled=false;
+          if(msg) msg.textContent = failed.length
+            ? ('خلص: '+done+' اتحفظوا، و'+failed.length+' فشلوا ('+failed.slice(0,3).join(', ')+')')
+            : ('خلص: '+done+' تعريف اتحفظوا على الجهاز');
+          dtxOffStatus();
+          return;
+        }
+        var u=urls[i++];
+        if(msg) msg.textContent='بيحمّل '+i+' من '+urls.length+'…';
+        fetch(u,{cache:'reload'}).then(function(r){
+          if(!r.ok) throw new Error('HTTP '+r.status);
+          return c.put(u, r.clone());
+        }).then(function(){ done++; }).catch(function(){ failed.push(u); }).then(function(){ setTimeout(step,60); });
+      }
+      step();
+    });
+  }).catch(function(e){
+    DTX_OFF.busy=false; if(btn) btn.disabled=false;
+    if(msg) msg.textContent='مش عرفت أحضّره: '+String(e&&e.message||e);
+  });
+}
 var DTX_SIMK_XC={}, DTX_SIMK_XP={};
 function dtxSimkXdfGet(cal){
   if(DTX_SIMK_XC[cal]) return DTX_SIMK_XC[cal];
@@ -2185,16 +2263,20 @@ function dtxAttachSimkDef(){
         state.defImg.part=(String(_lazyCal).indexOf('ca65')===0)?'Siemens SIMK 2.7 (Delta)':'Siemens SIMK43';
         state.defImg.sw=_lazyCal; state.defImg.lic='Apache-2.0'; state.defImg.src='OpenGK';
         state.defImg.user=false; state.defImg.size=state.bytes.length;
-        if(_le.ro){
-          state.defImg.roWhy=_le.ro;
-          state.defImg.refHit=false; state.defImg.verified=true;
-          state.defImg.verified_note=(_le.ro==='part')
-            ? 'ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس الملف صورة جزئية'
-            : 'ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس بصمة الملف مش مطابقة عند المحرّك';
-          state.defImg.limNote=(_le.ro==='part')
-            ? 'تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم. الملف اللي فتحته صورة جزئية — منطقة البوت (0 لـ0x8000) فاضية، فبصمة البوت مش ممكن تتحقق أصلاً. الخرائط وترتيب بايتها متحققين، بس الحفظ مقفول لأننا مش هنطلع ملف «محفوظ» من صورة ناقصة.'
-            : 'تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم بعد فلتر القياس. ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس محرّك بصمة SIMK43 رفض الملف ده (البصمة مش مطابقة)، فالحفظ مقفول عليه.';
+        if(_le.ro==='csum'){
+          state.defImg.roWhy='csum'; state.defImg.refHit=false; state.defImg.verified=true;
+          state.defImg.verified_note='ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس بصمة الملف مش مطابقة عند المحرّك';
+          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم بعد فلتر القياس. ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس محرّك بصمة SIMK43 رفض الملف ده (البصمة مش مطابقة)، فالحفظ مقفول عليه.';
+        } else if(_le.ro==='part'){
+          state.defImg.roWhy='part'; state.defImg.refHit=false; state.defImg.verified=true;
+          state.defImg.verified_note='ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس الملف صورة جزئية';
+          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم. الملف اللي فتحته صورة جزئية — منطقة البوت (0 لـ0x8000) فاضية، فبصمة البوت مش ممكن تتحقق أصلاً. الخرائط وترتيب بايتها متحققين، بس الحفظ مقفول لأننا مش هنطلع ملف «محفوظ» من صورة ناقصة.';
+        } else if(_le.ro==='noread'){
+          state.defImg.roWhy='noread'; state.defImg.refHit=false; state.defImg.verified=false;
+          state.defImg.verified_note='مفيش قراية لهذا الكاليبريشن عندنا — التعريف من OpenGK ومتحققش على صورة حقيقية';
+          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+' لأن ترتيب بايتهم مش مؤكد على '+_le.r+' قرايات من العيلة). مفيش قراية من الكاليبريشن ده عندنا أصلاً، فالتعريف للقراءة والمقارنة بس والحفظ مقفول لحد ما تيجي قراية منه.';
         } else {
+
 
         state.defImg.refHit=true; state.defImg.verified=true; state.defImg.boOk=true;
         state.defImg.verified_note='ترتيب البايت متحقق على '+_le.r+' قرايات من نفس العيلة، وكل خريطة 16-بت اتأكدت فيهم';
@@ -2221,6 +2303,12 @@ function dtxAttachSimkDef(){
   }catch(e){ return null; }
 }
 window.__dtxSimkAuto=true;
+try{
+  var _ob=document.getElementById('btnOffAll');
+  if(_ob) _ob.addEventListener('click',dtxOffAll);
+  setTimeout(dtxOffStatus,1200);
+}catch(e){}
+
 
 /* ===== Magneti Marelli IAW (فيات) — هوية من نصوص الملف نفسه =====
    عيلتين بتخطيطين مختلفين، وبنقرا كل واحدة من مكانها الحقيقي في الملف:
@@ -2750,6 +2838,8 @@ function updateSaveState(){
   }
   if(boUnverified) _why=(state.defImg&&state.defImg.roWhy==='csum')
     ? 'الحفظ مقفول: ترتيب البايت متحقق على قرايات العيلة، بس محرّك بصمة SIMK43 <b>رفض الملف ده</b> — البصمة مش مطابقة، يعني الملف نفسه مش سليم أو اتعدّل، وده مش عيب في التعريف.'
+    : (state.defImg&&state.defImg.roWhy==='noread')
+    ? 'الحفظ مقفول: مفيش قراية لهذا الكاليبريشن عندنا، فالتعريف للقراءة والمقارنة بس — مش هنفتح حفظ على تعريف متحققش على صورة حقيقية.'
     : (state.defImg&&state.defImg.roWhy==='part')
     ? 'الحفظ مقفول: الملف <b>صورة جزئية</b> — منطقة البوت (0 لـ0x8000) فاضية، فبصمة البوت مش ممكن تتحقق أصلاً. الخرائط وترتيب بايتها متحققين، بس مفيش حفظ على صورة ناقصة.'
     : 'الحفظ مقفول: التعريف ده فيه خرائط أكبر من 8-بت وترتيب البايت فيه مش متحقق من قراية حقيقية — عرض وقراءة بس.';
@@ -5534,13 +5624,13 @@ $('#btnReport').onclick=function(){
   var id=ECU.identify(state.bytes);
   var im=state.defImg;
   var when=fmtDateTime();
-  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ENG:Datrix — تقرير '+esc(state.name)+'</title>';
+  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>Datrix — تقرير '+esc(state.name)+'</title>';
   h+='<style>body{font:15px/1.7 system-ui,Tahoma,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#111}'+
      'h1{font-size:20px}h2{font-size:16px;margin-top:24px;border-bottom:1px solid #ccc;padding-bottom:4px}'+
      'table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid #ddd;padding:6px 8px;text-align:right}'+
      '.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left}'+
      '.warn{border:1px solid #a33;background:#fff4f4;padding:10px;border-radius:6px}</style>';
-  h+='<h1>ENG:Datrix — تقرير مراجعة ملف ECU</h1><p>التاريخ: '+esc(when)+'</p>';
+  h+='<h1>Datrix — تقرير مراجعة ملف ECU</h1><p>التاريخ: '+esc(when)+'</p>';
   h+='<h2>العربية</h2><table>'+
      '<tr><th class="medcType">النوع</th><td>'+esc((id.family&&id.family!=='unknown')?id.family:'—')+'</td></tr>'+
      '<tr><th>الملف</th><td class="mono">'+esc(state.name)+'</td></tr>'+
@@ -5630,7 +5720,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.33-dev';
+var APP_VERSION='1.0.0';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -5886,7 +5976,7 @@ function mapCsvText(){
   var xh=(dm&&dm.mfAxes&&dm.mfAxes.col)?dm.mfAxes.col.map(String):((dm&&m.cols>1)?axisVals(dm.xa,m.cols,dm.xb,dm.xf):null);
   var yh=(dm&&dm.mfAxes&&dm.mfAxes.row)?dm.mfAxes.row.map(String):((dm&&m.rows>1)?axisVals(dm.ya,m.rows,dm.yb,dm.yf):null);
   var L=[];
-  L.push(['#ENG:Datrix','id='+(dm?dm.id:'table'),'addr=0x'+hex(m.addr,5).toUpperCase(),
+  L.push(['#Datrix','id='+(dm?dm.id:'table'),'addr=0x'+hex(m.addr,5).toUpperCase(),
           'rows='+m.rows,'cols='+m.cols,'unit='+((dm&&dm.units)||'raw')].join(' '));
   var head=['axis'];
   for(var c=0;c<m.cols;c++) head.push(xh&&xh[c]!==null?xh[c]:String(c));
@@ -6699,7 +6789,7 @@ function servRequestText(){
     ? ['Name','Car / model','ECU','Service','Contact','Notes']
     : ['الاسم','العربية / الموديل','الـECU','الخدمة','التواصل','ملاحظات'];
   var v=[g('reqName'),g('reqCar'),g('reqEcu'),(en?item[1]:item[0]),g('reqContact'),g('reqNotes')];
-  var head=en?'ENG:Datrix — service request':'ENG:Datrix — طلب خدمة';
+  var head=en?'Datrix — service request':'Datrix — طلب خدمة';
   var body=head+'\n\n'+L.map(function(k,i){ return k+': '+(v[i]||'—'); }).join('\n');
   return {text:body, subject:head, name:v[0], car:v[1], contact:v[4]};
 }
@@ -8357,7 +8447,7 @@ function clientReportHtml(){
      '@media (max-width:480px){body{margin:12px auto;padding:0 12px;font-size:14px;line-height:1.7}'+
      'h1{font-size:19px}h2{font-size:15px;margin:20px 0 6px}.brand b{font-size:19px}.brand span{font-size:12px}'+
      'table{font-size:12px}td,th{padding:6px 7px}.box,.verdict{padding:10px}}</style></head><body>';
-  h+='<div class="brand"><b>ENG:Datrix</b><span>تقرير تعديل ملف ECU — نسخة للعميل</span></div>';
+  h+='<div class="brand"><b>Datrix</b><span>تقرير تعديل ملف ECU — نسخة للعميل</span></div>';
   h+='<p style="color:#555;margin:8px 0 0">التاريخ: '+esc(when)+' · رقم التقرير: <span class="mono">'+esc(repId)+'</span></p>';
   h+='<h2>حكم الفلاش</h2><div class="verdict '+(vcls==='ok'?'':vcls)+'"><b>'+esc(verdict)+'</b>'+esc(vwhy)+'</div>';
   h+='<p style="font-size:13px;color:#555;margin:8px 0 0">'+(vcls==='ok'?'الأداة بتضمن <b>حساب الملف</b>: البايتات اتكتبت صح والبصمة مطابقة. ':'الحكم فوق هو اللي يتبع، ومفيش ضمان حسابي للملف ده. ')+
@@ -8381,7 +8471,7 @@ function clientReportHtml(){
     if(_pi.hit){ var _p=String(PARTDB[_pi.hit.n]||'').split('|'); h+='<tr><th>جدول أرقام القطع</th><td>'+esc(_p[0]||'')+(_p[1]?' · '+esc(_p[1]):'')+(_p[2]?' · موتور '+esc(_p[2]):'')+' <span style="font-size:11px;color:#666">— من جدول ZedSuite (VAG بس)، والأداة ما تحققتش إن الرقم ده بتاع الملف ده.</span></td></tr>'; }
     else { h+='<tr><th>جدول أرقام القطع</th><td>الرقم اتقرأ من الملف، ومش موجود في جدول ZedSuite.</td></tr>'; } } }catch(e){}
   h+= im?('<tr><th>تعريف الخرائط</th><td>'+esc(im.label)+' — '+esc(defBadge().txt)+'</td></tr>'):'<tr><th>تعريف الخرائط</th><td>مفيش تعريف — الملف مقروء كخام بس</td></tr>';
-  h+='<tr><th>الأداة</th><td>ENG:Datrix '+esc(APP_VERSION)+'</td></tr>';
+  h+='<tr><th>الأداة</th><td>Datrix '+esc(APP_VERSION)+'</td></tr>';
   try{ if(window.__recUsed&&window.__recUsed.name){
     h+='<tr><th>وصفة مستخدمة</th><td>'+esc(window.__recUsed.name)+'<div style="color:#777;font-size:11px">اتطبقت '+window.__recUsed.applied+' خلية · أصلها شغلة على ملف <span class="mono">'+esc(window.__recUsed.from_file||'—')+'</span> · md5 <span class="mono">'+esc(window.__recUsed.from_md5||'—')+'</span></div></td></tr>';
   } }catch(e){}
@@ -8455,7 +8545,7 @@ function clientReportHtml(){
      '<li>راقب أي <b>أعراض</b>: طرقعة، تقطيع، لمبة أعطال، سحب متغيّر.</li>'+
      '<li>راقب <b>حرارة الموتور</b> في أول مشوارين.</li>'+
      '<li>احتفظ بنسخة من <b>الملف الأصلي</b> اللي اتقرا من العربية، وارجع له لو أي حاجة مش مظبوطة.</li></ul></div>';
-  h+='<p style="color:#888;font-size:12px;margin-top:22px">ENG:Datrix — النسخة '+esc(APP_VERSION)+' — تقرير مُولّد على الجهاز، من غير أي إرسال للنت. رقم التقرير <span class="mono">'+esc(repId)+'</span>.</p>';
+  h+='<p style="color:#888;font-size:12px;margin-top:22px">Datrix — النسخة '+esc(APP_VERSION)+' — تقرير مُولّد على الجهاز، من غير أي إرسال للنت. رقم التقرير <span class="mono">'+esc(repId)+'</span>.</p>';
   h+='</body></html>';
   return h;
 }
@@ -9362,7 +9452,7 @@ function wkRecord(){
   var e={date:(function(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n;}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); })(),
     shop:f.shop,cust:f.cust,plate:f.plate,car:f.car,km:f.km,price:f.price,note:f.note,
     fileIn:state.name,fileOut:state.name.replace(/\.(bin|ori|hex)$/i,'')+'_bench-review.bin',size:o.bytes.length,
-    md5In:md5hex(state.orig||state.bytes),md5Out:md5hex(o.bytes),edits:state.undo.length,tool:'ENG:Datrix '+APP_VERSION,
+    md5In:md5hex(state.orig||state.bytes),md5Out:md5hex(o.bytes),edits:state.undo.length,tool:'Datrix '+APP_VERSION,
     recipe:(window.__recUsed?(window.__recUsed.name||''):''),recipeFrom:(window.__recUsed?(window.__recUsed.from_md5||''):''),recipeCells:(window.__recUsed?(window.__recUsed.applied||0):0)};
   var a=wkLogGet(); a.push(e);
   if(!wkLogSet(a)){ var c=document.getElementById('wkCount'); if(c) c.textContent='⚠ ما قدرتش أحفظ السجل على الجهاز (المتصفح رفض)، صدّر اللي عندك.'; return; }
@@ -9389,7 +9479,7 @@ function recBuild(name){
   var mi='',mo='';
   try{ mi=md5hex(state.orig||state.bytes); }catch(e){}
   try{ if(o) mo=md5hex(o.bytes); }catch(e){}
-  return {datrix_recipe:1,name:String(name||''),created:new Date().toISOString(),tool:'ENG:Datrix '+APP_VERSION,
+  return {datrix_recipe:1,name:String(name||''),created:new Date().toISOString(),tool:'Datrix '+APP_VERSION,
     family:k.family,size:k.size,sw:k.sw,
     origin:{file:(state.name||''),md5_in:mi,md5_out:mo,
       job:{shop:f.shop,cust:f.cust,plate:f.plate,car:f.car,km:f.km,price:f.price,note:f.note}},
@@ -9408,7 +9498,7 @@ function recExport(){
 function recParse(txt){
   var r=null;
   try{ r=JSON.parse(String(txt||'')); }catch(e){ throw {refuse:'الملف مش JSON مقروء — الوصفة لازم تكون ملف JSON صادر من الأداة.'}; }
-  if(!r||r.datrix_recipe!==1) throw {refuse:'الملف ده مش وصفة ENG:Datrix (مفيش datrix_recipe:1).'};
+  if(!r||r.datrix_recipe!==1) throw {refuse:'الملف ده مش وصفة Datrix (مفيش datrix_recipe:1).'};
   if(!r.edits||!r.edits.length) throw {refuse:'الوصفة فيها صفر تعديلات.'};
   for(var i=0;i<r.edits.length;i++){ var e=r.edits[i];
     if(typeof e.off!=='number'||typeof e.old!=='number'||typeof e.new!=='number') throw {refuse:'الوصفة فيها خلية رقم '+(i+1)+' ناقصة أو مش صحيحة.'}; }
@@ -10906,7 +10996,7 @@ function jobReportData(){
 }
 function jobReportMd(d){
   var L=[];
-  L.push('# ENG:Datrix · تقرير تعديل ملف ECU');
+  L.push('# Datrix · تقرير تعديل ملف ECU');
   L.push('');
   L.push('- العربية / العميل: '+(d.label||'—'));
   L.push('- التاريخ: '+(d.date||'—'));
@@ -10930,7 +11020,7 @@ function jobReportHtml(d){
   var H=[];
   H.push('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">');
   H.push('<meta name="viewport" content="width=device-width,initial-scale=1">');
-  H.push('<title>ENG:Datrix · تقرير تعديل ملف ECU</title>');
+  H.push('<title>Datrix · تقرير تعديل ملف ECU</title>');
   H.push('<style>');
   H.push('body{font:14px/1.9 "Segoe UI",Tahoma,system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:22px;max-width:820px}');
   H.push('h1{font-size:19px;margin:0 0 2px}h2{font-size:15px;margin:18px 0 6px}');
@@ -10949,7 +11039,7 @@ function jobReportHtml(d){
   H.push('@media print{.noprint{display:none}body{padding:0;max-width:none}}');
   H.push('</style></head><body>');
   H.push('<div class="noprint"><button onclick="window.print()">اطبع أو احفظ PDF</button></div>');
-  H.push('<h1>ENG:Datrix · تقرير تعديل ملف ECU</h1>');
+  H.push('<h1>Datrix · تقرير تعديل ملف ECU</h1>');
   H.push('<div class="sub">تقرير بيتسلّم مع الملف للمراجعة على البنش</div>');
   H.push('<div class="box">');
   H.push('<div><b>العربية / العميل:</b> '+esc(d.label||'—')+'</div>');
@@ -10969,7 +11059,7 @@ function jobReportHtml(d){
   });
   H.push('</table>');
   H.push('<div class="box '+(d.ok?'ok':'warn')+'">اتساق البصمة يعني إن حسابات الملف مظبوطة · مش إن الملف آمن على العربية. الأصل محفوظ عندك زي ما هو.</div>');
-  H.push('<div class="foot">ENG:Datrix · إصدار '+esc(typeof APP_VERSION!=='undefined'?APP_VERSION:'')+' · اتحاد التقرير '+esc(new Date().toLocaleString('ar-EG'))+'</div>');
+  H.push('<div class="foot">Datrix · إصدار '+esc(typeof APP_VERSION!=='undefined'?APP_VERSION:'')+' · اتحاد التقرير '+esc(new Date().toLocaleString('ar-EG'))+'</div>');
   H.push('</body></html>');
   return H.join('\n');
 }
@@ -11295,7 +11385,7 @@ function certHtml(){
   H.push('table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #ccc;padding:3px 5px;vertical-align:top;word-break:break-word;font-size:10.5px}th{background:#f0f0f0;text-align:right}');
   H.push('.mono{font-family:ui-monospace,Consolas,monospace;font-size:9.5px}.ok{color:#0a6b2a;font-weight:700}.bad{color:#a01414;font-weight:700}.warn{color:#8a5a00;font-weight:700}');
   H.push('.claim{margin-top:10px;border:1px solid #999;background:#fafafa;padding:6px 8px;font-size:10px}.foot{margin-top:8px;color:#666;font-size:9.5px}</style></head><body>');
-  H.push('<h1>شهادة فحص ملف — bench review</h1><div class="sub">ENG:Datrix · إصدار '+e(ver)+' · اتولدت على الجهاز: '+e(when)+' · مفيش أي حاجة اترسلت للنت</div>');
+  H.push('<h1>شهادة فحص ملف — bench review</h1><div class="sub">Datrix · إصدار '+e(ver)+' · اتولدت على الجهاز: '+e(when)+' · مفيش أي حاجة اترسلت للنت</div>');
   H.push('<h2>الملف</h2><table><tr><th style="width:26%">الاسم</th><td>'+e(c.name)+'</td></tr>');
   H.push('<tr><th>الحجم</th><td class="mono">'+c.size+' بايت</td></tr>');
   H.push('<tr><th>sha256 (النسخة الحالية)</th><td class="mono" dir="ltr" style="text-align:left">'+e(c.sha)+'</td></tr>');
@@ -11321,7 +11411,7 @@ function certHtml(){
   if(!c.unk.length) H.push('<div>كل حاجة فوق اتحددت.</div>');
   else{ H.push('<ul style="margin:4px 0 0;padding-inline-start:18px">'); c.unk.forEach(function(u){ H.push('<li>'+e(u)+'</li>'); }); H.push('</ul>'); }
   H.push('<div class="claim"><b>الشهادة دي بتقول إيه وبتقول مش إيه:</b> بتقول إن البصمات اللي فوق اتحسبت على الملف ده بنفس الخوارزميات اللي في البرنامج، وبتقول تعريف الخرائط جه منين وفئته. <b>مش بتقول إن الملف آمن للفلاش</b>، ومش بتدعي أي قدرة أو عزم، ومفيهاش أي رأي في الانبعاثات. أي ملف بيتحفظ من البرنامج اسمه <span class="mono">&lt;الأصلي&gt;_bench-review.bin</span> ومحتاج مراجعة على بنش قبل أي استخدام على عربية.</div>');
-  H.push('<div class="foot">ENG:Datrix · '+e(ver)+' · الشهادة دي اتولدت على الجهاز من غير أي إرسال للنت. الحكم فوق اتحسب على نفس البصمة المكتوبة في الجدول.</div>');
+  H.push('<div class="foot">Datrix · '+e(ver)+' · الشهادة دي اتولدت على الجهاز من غير أي إرسال للنت. الحكم فوق اتحسب على نفس البصمة المكتوبة في الجدول.</div>');
   H.push('</body></html>');
   return H.join('');
 }
@@ -11867,9 +11957,9 @@ function cmpRun(){
 function cmpReportHtml(){
   var a=CMPM.a,b=CMPM.b,res=CMPM.res; if(!res||!a||!b) return '';
   var when=new Date().toLocaleString('ar-EG');
-  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>ENG:Datrix — تقرير مقارنة</title>';
+  var h='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>Datrix — تقرير مقارنة</title>';
   h+='<style>body{font:13px/1.6 system-ui,Segoe UI,Tahoma;margin:8px;color:#111}h1{font-size:17px;margin:0 0 4px}h2{font-size:14px;margin:14px 0 6px}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:11px}th,td{border:1px solid #bbb;padding:3px 4px;text-align:right;vertical-align:top;word-break:break-word;overflow-wrap:anywhere}th{background:#eee}.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed;font-size:10.5px}.dim{color:#666}</style>';
-  h+='<div><b>ENG:Datrix</b> <span class="dim">· تقرير مقارنة ملفين</span></div>';
+  h+='<div><b>Datrix</b> <span class="dim">· تقرير مقارنة ملفين</span></div>';
   h+='<h1>مقارنة أصلي مقابل معدّل</h1><div class="dim">'+cEsc(when)+'</div>';
   h+='<h2>الملفين</h2><table><tr><th>الملف</th><th>الحجم</th><th>sha256</th><th>في البصمات</th></tr>';
   var row=function(o,t){ var k=cmpKnown(o);
