@@ -222,6 +222,28 @@ body.clientmode #clientBar{display:flex!important}
       <button class="btn" id="btnExitClient">رجّع الوضع الكامل</button>
     </div>
 
+    <div class="card" id="first30" style="border-color:#2f6bff">
+      <h2 style="margin-top:0">أول 30 ثانية — 3 خطوات</h2>
+      <div class="row" style="gap:10px;flex-wrap:wrap;align-items:stretch">
+        <div style="flex:1;min-width:200px;border:1px solid #223;border-radius:8px;padding:10px">
+          <div style="font-weight:700;color:#9fb4ff">١ · افتح ملف من عربيتك</div>
+          <div class="note" style="margin:4px 0 0">أو اضغط «جرّب على ملف تجريبي» — مفيش أي حاجة بتترفع ولا بتتبعت.</div>
+        </div>
+        <div style="flex:1;min-width:200px;border:1px solid #223;border-radius:8px;padding:10px">
+          <div style="font-weight:700;color:#9fb4ff">٢ · شوف الخرائط بأسمائها</div>
+          <div class="note" style="margin:4px 0 0">التعريف بيتحدد من بصمة الملف نفسه، والكارت بيقول لك إيه اللي متحقق وإيه اللي مقفول وليه.</div>
+        </div>
+        <div style="flex:1;min-width:200px;border:1px solid #223;border-radius:8px;padding:10px">
+          <div style="font-weight:700;color:#9fb4ff">٣ · عدّل واحفظ نسخة</div>
+          <div class="note" style="margin:4px 0 0">البصمة بتتحسب تاني قبل الحفظ، والأصل مابيتلمسش خالص.</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="btnFirstDemo" type="button">افتح الملف التجريبي دلوقتي</button>
+        <a class="btn ghost" href="../coverage/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">التغطية — إيه المدعوم</a>
+      </div>
+    </div>
+
     <div class="card">
       <h2>١ · افتح ملف الـECU</h2>
       <div class="row">
@@ -1031,7 +1053,7 @@ body.clientmode #clientBar{display:flex!important}
     <div class="card" style="border-color:#a83a12">
       <h2>صفحة المنتج</h2>
       <p class="note" style="margin:0 0 10px">كل اللي البرنامج بيعمله، واللي مقفول وليه، والأرقام المقاسة — في صفحة واحدة تقدر تبعتها لعميل.</p>
-      <a class="btn" href="../product/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">افتح صفحة المنتج</a>
+      <a class="btn" href="../product/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">افتح صفحة المنتج</a> <a class="btn ghost" href="../coverage/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">التغطية والمطابقة</a>
     </div>
     <div class="card">
       <h2>مصطلحات — كل كلمة إنجليزية ومعناها</h2>
@@ -5776,7 +5798,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.5';
+var APP_VERSION='1.0.7';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -12425,6 +12447,10 @@ SOFTWARE.
 </body>
 </html>
 <script>
+(function(){
+  var fd=document.getElementById('btnFirstDemo'), dm=document.getElementById('btnDemoFile');
+  if(fd&&dm) fd.addEventListener('click',function(){ dm.click(); });
+})();
 (function(){
   var q=document.getElementById('tgtQ');
   if(!q) return;

@@ -3,476 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Datrix — تغطية ملفات الـECU</title>
-<meta name="description" content="كتالوج ملفات ECU لـ47 ماركة، بالموديلات وعدد الملفات لكل موديل، ومعلَّم على كل ماركة إيه اللي متحقق وإيه اللي لسه غير متحقق.">
+<title>Datrix — التغطية والمطابقة | Coverage</title>
+<meta name="description" content="Datrix: محرر ملفات ECU بيشتغل في المتصفح، بخرائط مسمّاة وتصحيح بصمة وحفظ متحقق. قياسات حقيقية وتغطية معلنة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --paper:#faf8f4; --paper2:#f4f1ea; --card:#ffffff;
-  --ink:#17140f; --ink2:#544c42; --muted:#7b7268;
-  --line:#e7e0d5; --line2:#d9d0c3;
-  --accent:#a83a12; --accent-soft:#fdeeec;
-  --green:#2f6b46; --green-soft:#eaf5ec;
-  --radius:14px;
-}
+:root{--paper:#faf8f4;--card:#fff;--ink:#17140f;--ink2:#544c42;--muted:#7b7268;--line:#e7e0d5;--accent:#a83a12;--green:#2f6b46;--green-soft:#eaf5ec;--amber:#8a5a00;--amber-soft:#fdf4e0;--radius:14px}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0; background:var(--paper); color:var(--ink);
-  display:flex; flex-direction:column; min-height:100vh;
-  font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
-  font-size:16px; line-height:1.6;
-  background-image:radial-gradient(circle at 1px 1px, rgba(23,20,15,.045) 1px, transparent 0);
-  background-size:22px 22px;
-}
-.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
-a{color:var(--accent); text-decoration:none}
-a:hover{text-decoration:underline}
-
-/* ---------- top bar ---------- */
-.top{border-bottom:1px solid var(--line); background:rgba(250,248,244,.88); backdrop-filter:blur(6px); position:sticky; top:0; z-index:20}
-.topin{display:flex; align-items:center; gap:14px; height:62px}
-.brand{font-weight:800; font-size:21px; letter-spacing:-.02em}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.65;
+ background-image:radial-gradient(circle at 1px 1px, rgba(23,20,15,.045) 1px, transparent 0);background-size:22px 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 20px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2px}
 .brand span{color:var(--accent)}
-.slash{color:var(--line2)}
-.crumb{font-size:14px; color:var(--ink2)}
-.stamp{margin-inline-start:auto; font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:7px}
-.dot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px var(--green-soft)}
-
-/* ---------- hero ---------- */
-.hero{padding:52px 0 34px}
-body.detailview .hero,body.detailview .topsec,body.detailview .offer{display:none}
-body.detailview .sec{margin-top:30px}
-.eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:var(--accent); background:var(--accent-soft); border:1px solid #f2c4bc; border-radius:999px; padding:5px 13px; margin:0 0 18px}
-h1{font-size:clamp(26px,4.3vw,42px); line-height:1.34; font-weight:800; letter-spacing:-.015em; margin:0 0 16px; max-width:26ch}
-h1 em{font-style:normal; color:var(--accent)}
-.lead{font-size:17px; color:var(--ink2); margin:0; max-width:62ch}
-
-/* ---------- stats ---------- */
-.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:34px 0 0}
-.stat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 16px 14px}
-.stat b{display:block; font-size:30px; font-weight:800; line-height:1.1; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
-.stat b i{font-style:normal; font-size:15px; font-weight:600; color:var(--muted); margin-inline-start:4px}
-.stat span{display:block; font-size:13px; color:var(--muted); margin-top:4px}
-.foot-note{font-size:13px; color:var(--muted); margin:14px 0 0; padding-inline-start:14px; border-inline-start:2px solid var(--line2)}
-
-/* ---------- how ---------- */
-.how{margin:46px 0 0; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px}
-.how h2{font-size:15px; font-weight:600; color:var(--muted); margin:0 0 18px; letter-spacing:.01em}
-.steps{display:grid; grid-template-columns:repeat(3,1fr); gap:22px}
-.step{position:relative; padding-top:30px}
-.step .n{position:absolute; top:0; inset-inline-start:0; width:23px; height:23px; border-radius:50%; background:var(--ink); color:var(--paper); font-size:12.5px; font-weight:600; display:flex; align-items:center; justify-content:center}
-.step h3{font-size:15.5px; font-weight:600; margin:0 0 5px}
-.step p{font-size:13.5px; color:var(--ink2); margin:0; line-height:1.65}
-
-/* ---------- section head ---------- */
-.sec{margin:52px 0 0}
-.sechead{display:flex; align-items:flex-end; gap:18px; flex-wrap:wrap; margin-bottom:18px}
-.sechead h2{font-size:26px; font-weight:800; letter-spacing:-.015em; margin:0}
-.sechead p{font-size:14px; color:var(--muted); margin:6px 0 0; width:100%}
-.searchwrap{margin-inline-start:auto; position:relative}
-.searchwrap input{
-  font:inherit; font-size:14.5px; width:230px; padding:10px 38px 10px 14px;
-  border:1px solid var(--line2); border-radius:11px; background:var(--card); color:var(--ink);
-}
-.searchwrap input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.searchwrap svg{position:absolute; inset-inline-end:12px; top:11px; color:var(--muted); pointer-events:none}
-
-/* ---------- brand grid ---------- */
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:13px}
-.bcard{
-  display:flex; flex-direction:column; text-align:start; gap:10px;
-  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-  padding:18px 18px 15px; cursor:pointer; font:inherit; color:inherit;
-  transition:border-color .16s, box-shadow .16s, transform .16s;
-  position:relative; overflow:hidden;
-}
-.bcard:before{content:""; position:absolute; inset-inline:0; top:0; height:3px; background:var(--accent); transform:scaleX(0); transform-origin:right; transition:transform .22s}
-.bcard:hover{border-color:var(--line2); box-shadow:0 8px 26px rgba(23,20,15,.07); transform:translateY(-2px)}
-.bcard:hover:before{transform:scaleX(1)}
-.bcard:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.brow{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
-.ben{font-size:17.5px; font-weight:800; letter-spacing:-.01em}
-.bar2{font-size:12.5px; color:var(--muted)}
-.tagm{font-size:10.5px; font-weight:600; color:var(--ink2); background:var(--paper2); border:1px solid var(--line); border-radius:6px; padding:1px 7px}
-.bcount{font-size:31px; font-weight:800; line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:6px}
-.bcount i{font-style:normal; font-size:12.5px; font-weight:600; color:var(--muted)}
-.chips{display:flex; flex-wrap:wrap; gap:5px; min-height:22px}
-.chip{font-size:11.5px; color:var(--ink2); background:var(--paper2); border:1px solid var(--line); border-radius:6px; padding:1px 7px; white-space:nowrap}
-.chip b{font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; margin-inline-start:3px}
-.chip.more{color:var(--muted); background:transparent; border-style:dashed}
-.chip b{color:var(--muted); font-weight:600; margin-inline-start:4px}
-.chip b:before{content:"·"; margin-inline-end:4px; opacity:.65}
-.cbar{display:flex; height:5px; border-radius:99px; overflow:hidden; background:var(--paper2); margin-top:2px}
-.cbar i{display:block; height:100%}
-.cbar .v{background:var(--ink2); opacity:.55}
-.cbar .u{background:var(--ink2);opacity:.22}
-  .cbar .r{background:var(--accent); opacity:.8}
-.cleg{display:flex; gap:12px; font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums}
-.cleg span{display:inline-flex; align-items:center; gap:4px}
-.cleg i{width:6px; height:6px; border-radius:2px; display:block}
-.chip.hit{background:var(--accent-soft); border-color:#f2c4bc; color:var(--accent)}
-.nomodels{font-size:12px; color:var(--muted); font-style:normal}
-.bfoot{margin-top:auto; padding-top:9px; border-top:1px solid var(--line); display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--accent); font-weight:600}
-.bfoot svg{transition:transform .16s}
-.bcard:hover .bfoot svg{transform:translateX(-3px)}
-
-/* ---------- results ---------- */
-.hits{display:grid; gap:8px}
-.hits:not(:empty){margin-bottom:16px}
-.hits h3{font-size:13px; font-weight:600; color:var(--muted); margin:0 0 2px}
-.hit{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; font:inherit; color:inherit; text-align:start}
-.hit:hover{border-color:var(--line2); background:var(--paper2)}
-.hit .hn{font-weight:600}
-.hit .hb{font-size:12.5px; color:var(--muted)}
-.hit .hc{margin-inline-start:auto; font-weight:600; font-variant-numeric:tabular-nums; color:var(--accent)}
-.empty{font-size:14px; color:var(--muted); padding:14px 0}
-
-/* ---------- detail ---------- */
-.back{display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; color:var(--ink2); background:var(--card); border:1px solid var(--line); border-radius:9px; padding:7px 13px; cursor:pointer; font-family:inherit; margin-bottom:20px}
-.back:hover{border-color:var(--line2); color:var(--ink); text-decoration:none}
-.dhead{display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:16px}
-.dhead h2{font-size:34px; font-weight:800; letter-spacing:-.02em; margin:0}
-.dhead .sub{font-size:14px; color:var(--muted); margin-bottom:5px}
-.dmeta{display:flex; gap:22px; margin-inline-start:auto; flex-wrap:wrap}
-.dmeta div{text-align:center}
-.dmeta b{display:block; font-size:21px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.2}
-.dmeta span{font-size:11.5px; color:var(--muted)}
-.mbar{display:flex; height:9px; border-radius:99px; overflow:hidden; margin:20px 0 4px; background:var(--paper2)}
-.mbar i{display:block; height:100%}
-.mlist{margin-top:18px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--card)}
-.mrow{display:flex; align-items:center; gap:12px; padding:8px 16px; border-bottom:1px solid var(--line)}
-.mrow:last-child{border-bottom:none}
-.mrow .mn{font-weight:600; font-size:15px; min-width:120px}
-.mrow .mtrack{flex:1; height:6px; background:var(--paper2); border-radius:99px; overflow:hidden}
-.mrow .mtrack i{display:block; height:100%; background:var(--accent); opacity:.75; border-radius:99px}
-.mrow .mc{font-weight:600; font-size:13.5px; color:var(--ink2); font-variant-numeric:tabular-nums; min-width:52px; text-align:end}
-.mrow.rest{background:var(--paper2)}
-.mrow.rest .mn{color:var(--ink2); font-weight:400; font-size:13.5px}
-.fams{margin-top:18px}
-.fams .flabel{font-size:12.5px; color:var(--muted); display:block; margin-bottom:7px}
-.offer{position:relative; overflow:hidden; margin:44px 0 0; background:var(--ink); color:#f6f1e8; border-radius:20px; padding:32px 34px 30px}
-.offer:before{content:""; position:absolute; inset-inline-end:-90px; top:-90px; width:320px; height:320px; border-radius:50%; background:radial-gradient(circle, rgba(168,58,18,.20), transparent 70%)}
-.offer .olabel{position:relative; font-size:12.5px; font-weight:600; color:#c9bfae; letter-spacing:.02em; display:inline-flex; align-items:center; gap:8px}
-.offer .olabel b{background:var(--accent); color:#fff; border-radius:6px; padding:1px 8px; font-size:11px}
-.offer .obig{position:relative; font-size:clamp(21px,3.1vw,31px); font-weight:800; line-height:1.45; letter-spacing:-.01em; margin:12px 0 0; color:#fff; max-width:30ch}
-.offer .obig em{font-style:normal; color:#f2a48b}
-.ocond{position:relative; display:flex; gap:26px; flex-wrap:wrap; margin:18px 0 0; padding:0; list-style:none}
-.ocond li{font-size:12.5px; color:#bdb2a2; display:flex; gap:8px; align-items:flex-start; max-width:36ch; line-height:1.7}
-.ocond li:before{content:""; width:5px; height:5px; border-radius:50%; background:var(--accent); margin-top:8px; flex:none}
-.obtn{position:relative; display:inline-flex; align-items:center; gap:8px; margin-top:24px; background:var(--accent); color:#fff; font-weight:600; font-size:14.5px; padding:12px 22px; border-radius:11px}
-.obtn:hover{text-decoration:none; filter:brightness(1.08)}
-.cta{margin:26px 0 0; background:var(--ink); color:var(--paper); border-radius:16px; padding:24px; display:flex; align-items:center; gap:20px; flex-wrap:wrap}
-.cta p{margin:0; font-size:15px; max-width:62ch; color:#efe9df; flex:1 1 400px}
-.cta b{color:#fff}
-.cta a{margin-inline-start:auto; background:var(--accent); color:#fff; font-weight:600; font-size:14px; padding:11px 20px; border-radius:10px; white-space:nowrap}
-.cta a:hover{text-decoration:none; filter:brightness(1.08)}
-
-/* ---------- footer ---------- */
-body > main{flex:1 0 auto}
-footer{margin:64px 0 0; border-top:1px solid var(--line); padding:26px 0 44px}
-footer .fin{display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start}
-footer p{font-size:12.5px; color:var(--muted); margin:0; max-width:74ch; line-height:1.75}
-footer .sig{margin-inline-start:auto; font-weight:800; font-size:15px}
-footer .sig span{color:var(--accent)}
-
-@media (max-width:820px){
-  .crumb,.slash{display:none}
-  .stamp{font-size:11px; white-space:nowrap}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .steps{grid-template-columns:1fr; gap:18px}
-  .hero{padding:34px 0 26px}
-  .searchwrap{margin-inline-start:0; width:100%}
-  .searchwrap input{width:100%}
-  .dhead h2{font-size:26px}
-  .dmeta{margin-inline-start:0; gap:16px}
-  .row .mn{min-width:90px}
-  .cta a{margin-inline-start:0}
-}
-.topnav{display:flex; align-items:center; gap:12px; font-size:13px}
-.topnav a{color:var(--ink2); text-decoration:none; white-space:nowrap}
-.topnav a.on{color:var(--accent); font-weight:700}
-.topnav a.lang{border:1px solid var(--line); border-radius:999px; padding:2px 9px}
-@media(max-width:560px){
-  .topin{height:auto; flex-wrap:wrap; padding-block:9px; row-gap:4px}
-  .topnav{order:3; width:100%; margin-inline-start:0; gap:12px; font-size:12px}
-}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;margin-inline-start:14px}
+nav a:hover{color:var(--accent)}
+h1{font-size:34px;margin:30px 0 8px;font-weight:800;line-height:1.25}
+h2{font-size:22px;margin:30px 0 10px;font-weight:800}
+h3{font-size:17px;margin:18px 0 6px}
+.lead{color:var(--ink2);max-width:780px;font-size:17px}
+.ver{display:inline-block;font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.ok{color:var(--green);font-weight:700}
+.no{color:#a33;font-weight:700}
+.dim{color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+ul{margin:8px 0;padding-inline-start:22px}
+li{margin:5px 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:34px;padding:18px 0 40px}
+.en{display:none}
+html[data-lang="en"] .ar{display:none}
+html[data-lang="en"] .en{display:block}
+html[data-lang="en"] body{direction:ltr}
+html:not([data-lang="en"]) .en{display:none!important}
+html[data-lang="en"] .ar{display:none!important}
+html[data-lang="en"] .en{display:inline!important}
+html[data-lang="en"] .en.blk{display:block!important}
+#btnLang{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2)}
 </style>
 </head>
 <body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span>Datrix</span></div>
+  <nav>
+    <a href="../"><span class="ar">التطبيق</span><span class="en">App</span></a>
+    <a href="../cars/"><span class="ar">العربيات</span><span class="en">Cars</span></a>
+    <a href="./"><span class="ar">التغطية</span><span class="en">Coverage</span></a>
+    <a href="../#p-serv"><span class="ar">تواصل</span><span class="en">Contact</span></a>
+    <button id="btnLang" type="button">EN</button>
+  </nav>
+</div></header>
+<style>.badge-no{display:inline-block;background:#fdf4e0;color:#8a5a00;border:1px solid #e8d5a8;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}.small{font-size:13px;color:var(--ink2)}.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tscroll table{min-width:0;width:100%;table-layout:auto}th,td{word-break:break-word}@media(max-width:760px){.tscroll table{font-size:13px}th,td{padding:6px 7px}}td code{font-size:13px}</style>
+<div class="wrap">
+<h1><span class="ar">التغطية والمطابقة</span><span class="en">Coverage and mapping</span></h1>
+<p class="lead"><span class="ar">إيه اللي مدعوم بالظبط، وإيه اللي مش مدعوم وعيلته إيه. الأرقام كلها مقاسة على ملفات حقيقية فتحناها في التطبيق — مش وعود.</span>
+<span class="en">What is supported exactly, and what is not supported and which ECU family it uses. Every number is measured on real files opened in the app — not a promise.</span></p>
 
-<div class="top">
-  <div class="wrap topin">
-    <div class="brand" dir="ltr">Datrix<span>.</span></div>
-    <div class="slash">/</div>
-    <div class="crumb">مكتبة ملفات الـECU</div>
-    <div class="topnav">
-      <a href="../">التطبيق</a>
-      <a href="./" class="on">التغطية</a>
-      <a href="../families.html">العائلات</a>
-      <a class="lang" href="en/">EN</a>
-    </div>
-    <div class="stamp"><span class="dot"></span>الكتالوج محدَّث <b id="stampdate">11 ديسمبر 2026</b></div>
+<div class="card">
+  <h2 style="margin-top:0"><span class="ar">١ · 18 كاليبريشن من OpenGK (هيونداي/كيا) — مدعومة بالخرائط المسمّاة</span><span class="en">1 · 18 OpenGK calibrations (Hyundai/Kia) — supported with named maps</span></h2>
+  <div class="tscroll"><table>
+    <thead><tr>
+      <th><span class="ar">الكاليبريشن</span><span class="en">Calibration</span></th>
+      <th><span class="ar">الماركة والموتور</span><span class="en">Make and engine</span></th>
+      <th><span class="ar">العائلة</span><span class="en">Family</span></th>
+      <th><span class="ar">المقاس</span><span class="en">Size</span></th>
+      <th><span class="ar">خرائط بالاسم</span><span class="en">Named maps</span></th>
+      <th><span class="ar">الحفظ</span><span class="en">Save</span></th>
+    </tr></thead>
+    <tbody><tr><td><code dir="ltr">ca660066</code></td><td>Hyundai 2.0L</td><td>SIMK43</td><td>256 كيلو</td><td class="num">1346</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca660079</code></td><td>Hyundai 2.0L</td><td>SIMK43</td><td>256 كيلو</td><td class="num">68</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca662007</code></td><td>Hyundai 2.0L</td><td>SIMK43</td><td>512 كيلو</td><td class="num">10</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca662008</code></td><td>Kia 2.0L</td><td>SIMK43</td><td>512 كيلو</td><td class="num">39</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca663032</code></td><td>Hyundai 2.0L · G4TCMD5B</td><td>SIMK43</td><td>512 كيلو</td><td class="num">125</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca663037</code></td><td>Hyundai 2.0L · G4NCMM3C</td><td>SIMK43</td><td>512 كيلو</td><td class="num">70</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca663045</code></td><td>Hyundai 2.0L · G5FCMN6C</td><td>SIMK43</td><td>512 كيلو</td><td class="num">75</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca663050</code></td><td>Hyundai 2.0L · G6NCSP2B</td><td>SIMK43</td><td>512 كيلو</td><td class="num">126</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca663056</code></td><td>Hyundai 2.0L · v5</td><td>SIMK43</td><td>512 كيلو</td><td class="num">79</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca663057</code></td><td>Hyundai 2.0L</td><td>SIMK43</td><td>512 كيلو</td><td class="num">126</td><td>مفتوح*</td></tr><tr><td><code dir="ltr">ca663058</code></td><td>Hyundai 2.0L</td><td>SIMK43</td><td>512 كيلو</td><td class="num">126</td><td>مفتوح*</td></tr><tr><td><code dir="ltr">ca663065</code></td><td>Hyundai 2.0L · G8NCSU1A</td><td>SIMK43</td><td>512 كيلو</td><td class="num">126</td><td>مفتوح*</td></tr><tr><td><code dir="ltr">ca665045</code></td><td>Hyundai 2.0L</td><td>SIMK43</td><td>512 كيلو</td><td class="num">0</td><td>قراءة فقط</td></tr><tr><td><code dir="ltr">ca652048</code></td><td>Hyundai 2.7L</td><td>SIMK 2.7</td><td>256 كيلو</td><td class="num">1284</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca654019</code></td><td>Hyundai 2.7L</td><td>SIMK 2.7</td><td>512 كيلو</td><td class="num">30</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca654021</code></td><td>Hyundai 2.7L</td><td>SIMK 2.7</td><td>512 كيلو</td><td class="num">31</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca655022</code></td><td>Hyundai 2.7L</td><td>SIMK 2.7</td><td>512 كيلو</td><td class="num">31</td><td>مفتوح</td></tr><tr><td><code dir="ltr">ca655038</code></td><td>Hyundai 2.7L</td><td>SIMK 2.7</td><td>512 كيلو</td><td class="num">0</td><td>قراءة فقط</td></tr></tbody>
+  </table></div>
+  <p class="small"><span class="ar">* <b>مفتوح*</b> = الحفظ مفتوح على المدى المتاح: الكاليبريشن والبرنامج مطابقين للبصمة المخزّنة، لكن القراية اتعملت بأداة بتقرا من 0x8000 وطالع، فمنطقة البوت مش في الملف. الملف الناتج من الحفظ مش فيه بوت — <b>متكتبوش بأداة بتكتب من 0</b>.</span>
+  <span class="en">* <b>Open*</b> = save open over the available range: calibration and program match the stored checksum, but the read was taken with a tool that starts at 0x8000, so the boot region is absent. The saved file has no boot region — <b>do not write it with a tool that writes from 0</b>.</span></p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0"><span class="ar">٢ · عربيات مشهورة في مصر — مش مدعومة بعد، وعيلتها إيه</span><span class="en">2 · Cars common in Egypt — not supported yet, and their family</span></h2>
+  <p class="small"><span class="ar">دي مش تخمين: كل عيلة جنبها مصدر مكتوب تقدر تراجعه. يعني عارفين العربية بتشتغل بأنهي ECU، بس <b>مفيش تعريف خرائط</b> ليه عندنا — وده الفرق بين «مش مدعوم» و«مش معروف».</span>
+  <span class="en">These are not guesses: each family has a written source you can check. It means we know which ECU the car runs, but we have <b>no map definition</b> for it — that is the difference between "not supported" and "unknown".</span></p>
+  <div class="tscroll"><table>
+    <thead><tr><th><span class="ar">الموديل</span><span class="en">Model</span></th><th><span class="ar">عيلة الـECU</span><span class="en">ECU family</span></th><th><span class="ar">الحالة</span><span class="en">Status</span></th></tr></thead>
+    <tbody><tr><td>لانوس / نوبيرا 1.5</td><td><bdi dir="ltr">Delphi-Delco Multec IEFI (KDAC) — والأحدث MR-140 / HV-240</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://www.b-parts.co.uk/auto-parts/electrical-and-electronic/engine-control-unit-ecu-daewoo-lanos-klat-1997-37643528" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>صني N16 1.6</td><td><bdi dir="ltr">Hitachi MECM (S16_86F0)</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://auto-remap.com/original-files/HITACHI/S16_86F0/S16_86F0" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>أوبترا 1.6</td><td><bdi dir="ltr">Delphi HV-240 (96491308)</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://mecatronicgarage.com/producto/ecu-chevrolet-optra-96491308-xagl-hv240" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>أوكتافيا 1.6 MPI</td><td><bdi dir="ltr">Siemens Simos 5WP40 (06A906033)</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://auto24parts.com/en_GB/p/ECU-ENGINE-CONTROLLER-SKODA-OCTAVIA-1.6-AVU-06A906033K%2C-06A-906-033-K%2C-SIEMENS-5WP40039-/14219" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>فابيا 1.4 MPI</td><td><bdi dir="ltr">Magneti Marelli IAW 4HV (03C906024)</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://originalecu.com/file/0xhhh0u-skoda-fabia-1-4-86hp-magneti-marelli-iaw-4hv-03c906024ce" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>كورولا 1.6 VVT-i (2003–2007)</td><td><bdi dir="ltr">Denso (89661-02E71 / 89663-02502)</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://auto-remap.com/original-files/DENSO/89661-02E71/89663-02502" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>أكسنت 1.6 (2012)</td><td><bdi dir="ltr">Kefico MEDG17.9.0 / MEG17.9.12</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://scanautoparts.com/products/used-2012-hyundai-accent-kefico-medg17-9-0-391102bae7-ecu-9003120158kb-ggrb-anu6qs02ca0-trb0z16na4" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>سيراتو 1.6</td><td><bdi dir="ltr">Kefico MG7.9 / MEG17.9.12</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://www.mastertuningfile.com/ecu/en/kia/ceratok3-16l-16v-flex-94kw126hp-meg17912-10536" target="_blank" rel="noopener">المصدر</a></td></tr><tr><td>بيجو 301 1.6 VTi</td><td><bdi dir="ltr">Valeo V46.xx (9804436280)</bdi></td><td><span class="badge-no">مش مدعوم بعد</span> <a href="https://stefanel-performance.com/pages/ori-peugeot-301-1-6vti-valeo-v46-xx-9804436280" target="_blank" rel="noopener">المصدر</a></td></tr></tbody>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0"><span class="ar">٣ · عيلة تانية مدعومة بالقياس: EMS3132 (رينو لوجان / سانديرو)</span><span class="en">3 · Another family supported by measurement: EMS3132 (Renault Logan / Sandero)</span></h2>
+  <p><span class="ar">رينو لوجان / سانديرو 1.6 8V (موتور K7M) بتشتغل بعيلة <b>EMS3132 نسخة E2</b>، وهي مدعومة بتعريف مكتوب عندنا: <b>45 خريطة بالاسم</b>، والملف اللي اتقاس عليه رقمه <bdi dir="ltr">S110140011A</bdi> وكاليبريشن <bdi dir="ltr">8200488276</bdi>، والحفظ كان <b>مفتوح</b> على الملف ده. التعريف مبني على وقائع من مستودع <bdi dir="ltr">github.com/mihaits/ems3132-logan-re</bdi> (عناوين وأبعاد ووحدات بس) — مش منسوخ منه. ده غير الـ18 كاليبريشن بتاعة هيونداي/كيا فوق؛ عيلة تانية خالص.
+  <br><span class="en">Renault Logan / Sandero 1.6 8V (K7M engine) runs the <b>EMS3132 E2</b> family, supported by our own written definition: <b>45 named maps</b>; the measured file is <bdi dir="ltr">S110140011A</bdi> / calibration <bdi dir="ltr">8200488276</bdi>, and save was <b>open</b> on that file. The definition is built from facts in <bdi dir="ltr">github.com/mihaits/ems3132-logan-re</bdi> (addresses, dimensions, units only) — not copied from it. This is separate from the 18 Hyundai/Kia calibrations above; a different family entirely.</span></p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0"><span class="ar">٤ · عربيتك مش في القايمة؟</span><span class="en">4 · Your car is not on the list?</span></h2>
+  <p><span class="ar">ابعتلنا قراية من عربيتك، وبنقولك عيلتها وحالتها، ولو الملف سليم بنبني تعريف بالخرائط المسمّاة. مفيش وعد بنتيجة على العربية — <b>متسق ≠ آمن</b>.</span>
+  <span class="en">Send us a read from your car: we tell you its family and state, and if the file is sound we build a named-map definition. No promise about results on the car — <b>consistent ≠ safe</b>.</span></p>
+  <div class="cta">
+    <a class="btn" href="../#p-serv"><span class="ar">ابعت قراية</span><span class="en">Send a read</span></a>
+    <a class="btn ghost" href="../pricing/"><span class="ar">الأسعار</span><span class="en">Prices</span></a>
+    <a class="btn ghost" href="../cars/"><span class="ar">صفحة القياسات</span><span class="en">Measurements page</span></a>
   </div>
 </div>
 
-<main class="wrap">
+<div class="foot">
+  <p><span class="ar">التعريفات المدمجة من OpenGK (Apache-2.0) مع نسبة الملكية في ملفات NOTICE. ملفات الـECU اللي اتقاس عليها التعريفات مش بتتوزع ومش بتنزل من الموقع.</span>
+  <span class="en">Bundled definitions are from OpenGK (Apache-2.0) with attribution in the NOTICE files. The ECU files used to verify them are never distributed or downloadable here.</span></p>
+  <p><span class="ar">Datrix · الإصدار <span class="verNo">1.0.7</span></span><span class="en">Datrix · version <span class="verNo">1.0.7</span></span></p>
+</div>
+</div>
 
-  <section class="hero">
-    <p class="eyebrow">تغطية المكتبة</p>
-    <h1>ملف عربيتك في الكتالوج<br><em>والتعديل بنجهّزه لعربيتك</em></h1>
-    <p class="lead">الكتالوج فيه صفوف ملفات لـ<span id="hbrands">—</span> ماركة، وكل ماركة معلَّم عليها إيه اللي أصلي متحقق وإيه اللي غير متحقق أو مرجع. افتح الماركة، شوف الموديلات وكام ملف لكل موديل، ولو عربيتك مش في القايمة ابعت رقمها أو ملفها الأصلي وإحنا نطابقه ونقولك بالظبط إيه اللي عندنا.</p>
-
-    <div class="stats">
-      <div class="stat"><b id="s-brands">—</b><span>ماركة</span></div>
-      <div class="stat"><b id="s-files">—</b><span>ملف في المكتبة</span></div>
-      <div class="stat"><b id="s-models">—</b><span>موديل باسمه</span></div>
-      <div class="stat"><b id="s-fams">—</b><span>عائلة ECU</span></div>
-    </div>
-    <p class="foot-note">الباقي ملفات لسه بصمتها مش متحققة، وبتتفحص واحدة واحدة قبل أي شغل. البرنامج بيرفض يحفظ ملف بصمته مش متوافقة.</p>
-  </section>
-
-  <section class="how topsec">
-    <h2>الشغل ماشي إزاي</h2>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><h3>تبعت الماركة والموديل</h3><p>أو ملف العربية الأصلي اللي سحبته من الضفيرة. الرقم لوحده كفاية في معظم الحالات.</p></div>
-      <div class="step"><div class="n">2</div><h3>بنطابق الملف مع المكتبة</h3><p>بنعرف إذا كان الملف ده عندنا، وإذا كان أصلي ولا اتعدّل قبل كده، وبنفحص بصمته.</p></div>
-      <div class="step"><div class="n">3</div><h3>بنجهّز التعديل لملفك</h3><p>التعديل بيتعمل على نسخة من ملف عربيتك، وبيتسلّم مع تقرير عربي باللي اتغيّر.</p></div>
-    </div>
-  </section>
-
-  <section class="offer" id="offer">
-    <span class="olabel"><b>عرض</b> لكل عربية مش في المكتبة</span>
-    <p class="obig">لو عندك عربية مش موجودة في الصورة، ابعتلي ملف الـECU بتاعها، <em>وخلال ساعتين هيكون ملف التيوننج بتاعك جاهز</em>.</p>
-    <ul class="ocond">
-      <li>الملف يكون قراية كاملة للـECU، مش شريحة معايرة جزئية.</li>
-      <li>ولو العربية طلعت بره اللي بنشتغل عليه، هنقولك قبل ما نبدأ مش بعد ساعتين.</li>
-    </ul>
-    <a class="obtn" href="https://datrix-web.github.io/#contact">ابعت الملف</a>
-  </section>
-
-  <section class="sec" id="brandsSec">
-    <div class="sechead">
-      <h2>الماركات والموديلات</h2>
-      <div class="searchwrap">
-        <input id="q" type="search" placeholder="دوّر على موديل…" autocomplete="off" aria-label="دوّر على موديل">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      </div>
-      <p>اضغط على أي ماركة تشوف الموديلات اللي عندنا وكام ملف لكل موديل. الأرقام دي من كتالوج البرنامج نفسه.<br>
-      الملفات اللي في المكتبة أصول ومراجع للفحص والمقارنة — مش ملفات معدّلة جاهزة. التعديل بيتجهّز لعربيتك على حدة.</p>
-    </div>
-    <div class="hits" id="hits"></div>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" hidden>مفيش موديل بالاسم ده في المكتبة. جرّب اسم الماركة، أو ابعتلنا رقم العربية ونطابقهولك.</div>
-  </section>
-
-  <section class="sec" id="detailSec" hidden>
-    <button class="back" id="back" type="button">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>
-      رجوع للماركات
-    </button>
-    <div id="detail"></div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="wrap fin">
-    <p id="disclaimer">الأرقام من كتالوج برنامج Datrix ECU. الملفات دي أصول ومراجع للفحص والمقارنة، والتعديل بيتجهّز لكل عربية على حدة. مفيش رقم قوة مضمون لأي عربية، والنتيجة بتختلف حسب العربية وحالتها.</p>
-    <div class="sig" dir="ltr">Datrix<span>.</span></div>
-  </div>
-</footer>
-
-<script id="coverage-data" type="application/json">{"generated_from":"https://datrix-web.github.io/ecu/stock/index.json","catalogue_built":"2026-12-11T22:40:00","label_date":"12 ديسمبر 2026","label_date_en":"12 December 2026","brand_count":47,"total_files":8494,"model_count":139,"named_files":1149,"cks_verified":68,"family_count":33,"brands":[{"slug":"fiat","name":"Fiat","name_ar":"فيات","files":1255,"named_files":141,"models":[{"name":"Punto","files":66},{"name":"Bravo","files":12},{"name":"Stilo","files":10},{"name":"Marea","files":8},{"name":"Multipla","files":7},{"name":"Panda","files":7},{"name":"Coupe","files":6},{"name":"Doblo","files":4},{"name":"Tipo","files":4},{"name":"Brava","files":3},{"name":"Scudo","files":3},{"name":"Croma","files":2},{"name":"Palio","files":2},{"name":"Siena","files":2},{"name":"Ulysse","files":2},{"name":"500","files":1},{"name":"Ducato","files":1},{"name":"Tempra","files":1}],"families":["IAW","EDC16","M2.7","M2.1","M1.5","ME7","LUCAS","M1.7","IAW/MD1","MD1","M3.3","ME7/MG1"],"cks_verified":2,"stock":50,"unverified":1108,"reference":97,"ambiguous":0,"tag":"","tag_en":""},{"slug":"renault","name":"Renault","name_ar":"رينو","files":1031,"named_files":131,"models":[{"name":"Clio","files":55},{"name":"Megane","files":25},{"name":"Laguna","files":20},{"name":"Safrane","files":9},{"name":"Espace","files":6},{"name":"Symbol","files":5},{"name":"Scenic","files":4},{"name":"Kangoo","files":3},{"name":"Trafic","files":2},{"name":"Fluence","files":1},{"name":"Laguna 2","files":1}],"families":["EDC16","LUCAS","M4.4","IAW","ME7"],"cks_verified":1,"stock":12,"unverified":959,"reference":60,"ambiguous":0,"tag":"","tag_en":""},{"slug":"peugeot","name":"Peugeot","name_ar":"بيجو","files":693,"named_files":141,"models":[{"name":"206","files":42},{"name":"406","files":19},{"name":"307","files":18},{"name":"306","files":17},{"name":"106","files":13},{"name":"607","files":9},{"name":"207","files":5},{"name":"605","files":5},{"name":"405","files":4},{"name":"806","files":3},{"name":"807","files":2},{"name":"309","files":1},{"name":"407","files":1},{"name":"Boxer","files":1},{"name":"Expert","files":1}],"families":["EDC16","M5.1","M5.2/M2.0","LUCAS","M1.3","MED17","MG1","IAW"],"cks_verified":7,"stock":28,"unverified":578,"reference":87,"ambiguous":0,"tag":"","tag_en":""},{"slug":"nissan","name":"Nissan","name_ar":"نيسان","files":652,"named_files":14,"models":[{"name":"300ZX","files":7},{"name":"Pathfinder","files":3},{"name":"Primera","files":3},{"name":"X-Trail","files":1}],"families":["EDC15","EMS","EDC16","M1.5","M1.7"],"cks_verified":2,"stock":4,"unverified":615,"reference":33,"ambiguous":0,"tag":"","tag_en":""},{"slug":"volkswagen","name":"Volkswagen","name_ar":"فولكس فاجن","files":581,"named_files":112,"models":[{"name":"Passat","files":29},{"name":"Golf","files":14},{"name":"Touran","files":13},{"name":"Golf 4","files":12},{"name":"Transporter","files":11},{"name":"Caddy","files":8},{"name":"Polo","files":7},{"name":"Golf 5","files":4},{"name":"Bora","files":3},{"name":"Beetle","files":2},{"name":"Crafter","files":2},{"name":"Tiguan","files":2},{"name":"Touareg","files":2},{"name":"Jetta","files":1},{"name":"LT","files":1},{"name":"Sharan","files":1}],"families":[],"cks_verified":34,"stock":98,"unverified":456,"reference":27,"ambiguous":0,"tag":"","tag_en":""},{"slug":"audi","name":"Audi","name_ar":"Audi","files":553,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":553,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"citroen","name":"Citroen","name_ar":"ستروين","files":496,"named_files":134,"models":[{"name":"C5","files":24},{"name":"Xantia","files":17},{"name":"Saxo","files":16},{"name":"Berlingo","files":13},{"name":"Xsara","files":12},{"name":"Picasso","files":9},{"name":"Jumpy","files":7},{"name":"C3","files":6},{"name":"ZX","files":6},{"name":"AX","files":5},{"name":"C2","files":5},{"name":"C4","files":4},{"name":"C8","files":3},{"name":"Jumper","files":2},{"name":"Xsara Picasso","files":2},{"name":"BX","files":1},{"name":"Evasion","files":1},{"name":"Nemo","files":1}],"families":["LUCAS","EDC16","M5.1","MJD","M1.3","ME7","EDC17","IAW","M3.7"],"cks_verified":3,"stock":16,"unverified":459,"reference":21,"ambiguous":0,"tag":"","tag_en":""},{"slug":"peugeot-citroen","name":"Peugeot/Citroen","name_ar":"بيجو / ستروين","files":419,"named_files":14,"models":[{"name":"307","files":5},{"name":"Berlingo","files":5},{"name":"806","files":3},{"name":"C5","files":1}],"families":["EDC16","IAW","MD1","ME7","MG1","LUCAS","IAW/MD1","IAW/MG1","MD1/IAW","MG1/IAW","MG1/MD1"],"cks_verified":0,"stock":0,"unverified":419,"reference":0,"ambiguous":0,"tag":"مشترك","tag_en":"shared"},{"slug":"bmw","name":"BMW","name_ar":"BMW","files":417,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":417,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"mercedes-benz","name":"Mercedes-Benz","name_ar":"Mercedes-Benz","files":379,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":379,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"alfa-romeo","name":"Alfa Romeo","name_ar":"Alfa Romeo","files":308,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":308,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"toyota","name":"Toyota","name_ar":"تويوتا","files":281,"named_files":271,"models":[{"name":"Prado","files":57},{"name":"Camry","files":49},{"name":"RAV4","files":38},{"name":"Tacoma","files":22},{"name":"Tundra","files":20},{"name":"Corolla","files":14},{"name":"Sequoia","files":14},{"name":"4Runner","files":9},{"name":"Yaris","files":8},{"name":"Avensis","files":7},{"name":"Land Cruiser","files":7},{"name":"Fortuner","files":5},{"name":"Matrix","files":5},{"name":"Hilux","files":4},{"name":"Prius","files":4},{"name":"FJ Cruiser","files":2},{"name":"Venza","files":2},{"name":"Avanza","files":1},{"name":"HiLux","files":1},{"name":"Highlander","files":1},{"name":"Solara","files":1}],"families":["DENSO"],"cks_verified":0,"stock":150,"unverified":131,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"opel","name":"Opel","name_ar":"أوبل","files":232,"named_files":44,"models":[{"name":"Astra","files":18},{"name":"Zafira","files":9},{"name":"Vectra","files":8},{"name":"Tigra","files":4},{"name":"Frontera","files":2},{"name":"Corsa","files":1},{"name":"Insignia","files":1},{"name":"Omega","files":1}],"families":[],"cks_verified":3,"stock":23,"unverified":183,"reference":26,"ambiguous":0,"tag":"","tag_en":""},{"slug":"seat","name":"Seat","name_ar":"سيات","files":178,"named_files":35,"models":[{"name":"Leon","files":14},{"name":"Ibiza","files":8},{"name":"Alhambra","files":6},{"name":"Altea","files":3},{"name":"Toledo","files":3},{"name":"Cordoba","files":1}],"families":[],"cks_verified":6,"stock":20,"unverified":143,"reference":15,"ambiguous":0,"tag":"","tag_en":""},{"slug":"volvo","name":"Volvo","name_ar":"Volvo","files":163,"named_files":0,"models":[],"families":["ME7.0","ME7.0.1"],"cks_verified":0,"stock":0,"unverified":163,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"honda","name":"Honda","name_ar":"هوندا","files":133,"named_files":11,"models":[{"name":"Accord","files":3},{"name":"Prelude","files":3},{"name":"CR-V","files":2},{"name":"Civic","files":2},{"name":"NSX","files":1}],"families":[],"cks_verified":0,"stock":0,"unverified":133,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"ford","name":"Ford","name_ar":"Ford","files":130,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":130,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"skoda","name":"Skoda","name_ar":"سكودا","files":129,"named_files":39,"models":[{"name":"Octavia","files":17},{"name":"Fabia","files":13},{"name":"Superb","files":6},{"name":"Octavia 2","files":2},{"name":"Felicia","files":1}],"families":[],"cks_verified":10,"stock":27,"unverified":89,"reference":13,"ambiguous":0,"tag":"","tag_en":""},{"slug":"volkswagen-group","name":"Volkswagen Group","name_ar":"Volkswagen Group","files":116,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":116,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"suzuki","name":"Suzuki","name_ar":"سوزوكي","files":51,"named_files":44,"models":[{"name":"Vitara","files":21},{"name":"Swift","files":16},{"name":"Liana","files":4},{"name":"Jimny","files":3}],"families":["DENSO"],"cks_verified":0,"stock":38,"unverified":13,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"hyundai","name":"Hyundai","name_ar":"Hyundai","files":43,"named_files":6,"models":[{"name":"Elantra","files":2},{"name":"Tucson","files":2},{"name":"Accent","files":1},{"name":"Santa Fe","files":1}],"families":["EDC16","EDC17","ME17"],"cks_verified":0,"stock":6,"unverified":37,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"smart","name":"Smart","name_ar":"Smart","files":42,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":42,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"lancia","name":"Lancia","name_ar":"Lancia","files":30,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":30,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"mini","name":"Mini","name_ar":"Mini","files":24,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":24,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"rover","name":"Rover","name_ar":"Rover","files":22,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":22,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"kia","name":"Kia","name_ar":"Kia","files":21,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":21,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"saab","name":"Saab","name_ar":"Saab","files":17,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":17,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"porsche","name":"Porsche","name_ar":"Porsche","files":15,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":15,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"chrysler","name":"Chrysler","name_ar":"Chrysler","files":12,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":12,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"mazda","name":"Mazda","name_ar":"Mazda","files":11,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":11,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"chevrolet","name":"Chevrolet","name_ar":"Chevrolet","files":8,"named_files":4,"models":[{"name":"Captiva","files":4}],"families":["ACDELCO","DELPHI"],"cks_verified":0,"stock":4,"unverified":4,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"iveco","name":"Iveco","name_ar":"Iveco","files":8,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":8,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"mitsubishi","name":"Mitsubishi","name_ar":"Mitsubishi","files":8,"named_files":1,"models":[{"name":"Eclipse","files":1}],"families":[],"cks_verified":0,"stock":1,"unverified":7,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"land-rover","name":"Land Rover","name_ar":"Land Rover","files":5,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":5,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"dacia","name":"Dacia","name_ar":"داسيا","files":4,"named_files":4,"models":[{"name":"Logan","files":4}],"families":[],"cks_verified":0,"stock":0,"unverified":4,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"ferrari","name":"Ferrari","name_ar":"Ferrari","files":4,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":4,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"various-makes","name":"Various makes","name_ar":"Various makes","files":4,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":4,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"jeep","name":"Jeep","name_ar":"Jeep","files":3,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":3,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"marine","name":"Marine","name_ar":"Marine","files":3,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":3,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"غير-معروف","name":"غير معروف","name_ar":"غير معروف","files":3,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":3,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"hummer","name":"Hummer","name_ar":"Hummer","files":2,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":2,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"lada","name":"Lada","name_ar":"لادا","files":2,"named_files":2,"models":[{"name":"Niva","files":2}],"families":[],"cks_verified":0,"stock":0,"unverified":2,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"mg","name":"MG","name_ar":"MG","files":2,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":2,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"dodge","name":"Dodge","name_ar":"Dodge","files":1,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":1,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"jaguar","name":"Jaguar","name_ar":"Jaguar","files":1,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":1,"reference":0,"ambiguous":0,"tag":"","tag_en":""},{"slug":"psa-group","name":"PSA Group","name_ar":"مجموعة PSA","files":1,"named_files":1,"models":[{"name":"407","files":1}],"families":[],"cks_verified":0,"stock":1,"unverified":0,"reference":0,"ambiguous":0,"tag":"مشترك","tag_en":"shared"},{"slug":"scania","name":"Scania","name_ar":"Scania","files":1,"named_files":0,"models":[],"families":[],"cks_verified":0,"stock":0,"unverified":1,"reference":0,"ambiguous":0,"tag":"","tag_en":""}],"disclaimer":"الأرقام من كتالوج برنامج Datrix ECU، محدَّث 12 ديسمبر 2026. الصفوف دي بيانات كتالوج: منها صفوف اتقرت بايتاتها واتأكدت (أصلي)، وصفوف لسه غير متحققة، ومراجع. مش ملفات للتنزيل، والتعديل بيتجهّز لكل عربية على حدة، ومفيش رقم قوة مضمون لأي عربية.","disclaimer_en":"Numbers come from the Datrix ECU catalogue, updated 12 December 2026. These rows are catalogue data: some are originals whose bytes we read and checked, some are still unverified, and some are references. They are not downloads. The tune is prepared per car, and no power figure is guaranteed for any car."}</script>
 <script>
 (function(){
-  var D = JSON.parse(document.getElementById('coverage-data').textContent);
-  var $ = function(s){ return document.querySelector(s); };
-  var nf = function(n){ return Number(n).toLocaleString('en-US'); };
-  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
-
-  /* header numbers */
-  $('#stampdate').textContent = D.label_date || '';
-  $('#hbrands').textContent = nf(D.brand_count);
-  $('#s-brands').textContent = nf(D.brand_count);
-  $('#s-files').textContent = nf(D.total_files);
-  $('#s-models').textContent = nf(D.model_count);
-  $('#s-fams').textContent = nf(D.family_count);
-  $('#disclaimer').textContent = D.disclaimer;
-
-  var MAXC = Math.max.apply(null, D.brands.map(function(b){ return b.files; }));
-
-  function chips(b, q){
-    var all = b.models || [];
-    var match = q ? all.filter(function(m){ return m.name.toLowerCase().indexOf(q) >= 0; }) : [];
-    var list = match.length ? match : all;
-    var isHit = match.length > 0;
-    if(!list.length) return '<span class="nomodels">التغطية بأرقام القطع والسوفتوير</span>';
-    if(!isHit && all.length < 3) return '<span class="nomodels">التغطية بأرقام القطع والسوفتوير</span>';
-    var show = list.slice(0, isHit ? 10 : 10);
-    var h = show.map(function(m){
-      return '<span class="chip'+(isHit?' hit':'')+'">'+esc(m.name)+'<b>'+nf(m.files)+'</b></span>';
-    }).join('');
-    var rest = list.length - show.length;
-    if(rest > 0) h += '<span class="chip more">+' + rest + ' موديل</span>';
-    return h;
+  var KEY='datrix.lang';
+  function apply(l){
+    document.documentElement.setAttribute('data-lang', l==='en'?'en':'ar');
+    document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
+    document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
+    var b=document.getElementById('btnLang'); if(b) b.textContent = l==='en'?'AR':'EN';
+    try{ localStorage.setItem(KEY,l); }catch(e){}
   }
-
-  function comp(b){
-    /* «أصلي» بيتقال بس على صفوف اتقرت بايتاتها واتأكدت هويتها.
-       الصفوف اللي جاية من فهرس مصدر من غير بايتات عندنا بتتقال «غير متحقق». */
-    var orig = b.stock || 0;
-    var unv = b.unverified || 0;
-    var ref = (b.reference || 0) + (b.ambiguous || 0);
-    var tot = orig + unv + ref || 1;
-    var h = '<div class="cbar">';
-    if(orig) h += '<i class="v" style="width:'+(orig/tot*100).toFixed(1)+'%"></i>';
-    if(unv) h += '<i class="u" style="width:'+(unv/tot*100).toFixed(1)+'%"></i>';
-    if(ref) h += '<i class="r" style="width:'+(ref/tot*100).toFixed(1)+'%"></i>';
-    h += '</div><div class="cleg">';
-    if(orig) h += '<span><i style="background:var(--ink2);opacity:.55"></i>أصلي '+nf(orig)+'</span>';
-    if(unv) h += '<span><i style="background:var(--ink2);opacity:.22"></i>غير متحقق '+nf(unv)+'</span>';
-    if(ref) h += '<span><i style="background:var(--accent);opacity:.8"></i>مرجع '+nf(ref)+'</span>';
-    h += '</div>';
-    return h;
-  }
-
-  function card(b, q){
-    var tag = b.tag ? '<span class="tagm">'+esc(b.tag)+'</span>' : '';
-    var foot = b.models.length >= 3
-      ? (b.models.length + ' موديل · افتح الماركة')
-      : 'افتح التغطية';
-    return '<button class="bcard" type="button" data-slug="'+esc(b.slug)+'">' +
-      '<div class="brow"><span class="ben">'+esc(b.name)+'</span><span class="bar2">'+esc(b.name_ar)+'</span>'+tag+'</div>' +
-      '<div class="bcount">'+nf(b.files)+'<i>ملف</i></div>' +
-      '<div class="chips">'+chips(b,q)+'</div>' +
-      comp(b) +
-      '<div class="bfoot">'+esc(foot)+
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 6l-6 6 6 6"/></svg>' +
-      '</div></button>';
-  }
-
-  function renderGrid(q){
-    var list = D.brands;
-    var hits = [];
-    if(q){
-      list = D.brands.filter(function(b){
-        var inName = b.name.toLowerCase().indexOf(q) >= 0 || b.name_ar.indexOf(q) >= 0;
-        var ms = b.models.filter(function(m){ return m.name.toLowerCase().indexOf(q) >= 0; });
-        ms.forEach(function(m){ hits.push({slug:b.slug, brand:b.name, brand_ar:b.name_ar, name:m.name, files:m.files}); });
-        return inName || ms.length;
-      });
-    }
-    $('#grid').innerHTML = list.map(function(b){ return card(b, q); }).join('');
-    $('#empty').hidden = list.length > 0;
-
-    var hh = '';
-    if(q && hits.length){
-      hits.sort(function(a,b){ return b.files - a.files; });
-      hh = '<h3>'+hits.length+' موديل مطابق</h3>' + hits.slice(0,12).map(function(h){
-        return '<button class="hit" type="button" data-slug="'+esc(h.slug)+'">'+
-          '<span class="hn">'+esc(h.name)+'</span>'+
-          '<span class="hb">'+esc(h.brand)+' · '+esc(h.brand_ar)+'</span>'+
-          '<span class="hc">'+nf(h.files)+' ملف</span></button>';
-      }).join('');
-    }
-    $('#hits').innerHTML = hh;
-
-    Array.prototype.forEach.call(document.querySelectorAll('.bcard,.hit'), function(el){
-      el.addEventListener('click', function(){ location.hash = el.dataset.slug; });
-    });
-  }
-
-  function bySlug(slug){
-    var b = null;
-    D.brands.forEach(function(x){ if(x.slug === slug) b = x; });
-    return b;
-  }
-
-  function open(slug){
-    var b = null;
-    D.brands.forEach(function(x){ if(x.slug === slug) b = x; });
-    if(!b) return;
-    var named = b.models.reduce(function(s,m){ return s + m.files; }, 0);
-    var rest = b.files - named;
-
-    var h = '<div class="dhead">' +
-      '<h2>'+esc(b.name)+'</h2><div class="sub">'+esc(b.name_ar)+(b.tag?' · '+esc(b.tag):'')+'</div>' +
-      '<div class="dmeta">' +
-        '<div><b>'+nf(b.files)+'</b><span>ملف</span></div>' +
-        (b.models.length ? '<div><b>'+nf(b.models.length)+'</b><span>موديل باسمه</span></div>' : '') +
-        (b.families.length ? '<div><b>'+nf(b.families.length)+'</b><span>عائلة ECU</span></div>' : '') +
-      '</div></div>';
-
-    if(b.models.length){
-      var max = b.models[0].files;
-      h += '<div class="mlist">' + b.models.map(function(m){
-        return '<div class="mrow"><span class="mn">'+esc(m.name)+'</span>' +
-          '<span class="mtrack"><i style="width:'+Math.max(4,(m.files/max*100)).toFixed(1)+'%"></i></span>' +
-          '<span class="mc">'+nf(m.files)+'</span></div>';
-      }).join('');
-      if(rest > 0){
-        h += '<div class="mrow rest"><span class="mn">من غير موديل باسمه</span>' +
-             '<span class="mtrack"></span><span class="mc">'+nf(rest)+'</span></div>';
-      }
-      h += '</div>';
-    } else {
-      h += '<div class="mlist"><div class="mrow rest"><span class="mn">ملفات الماركة متسجلة بأرقام القطع والسوفتوير بدل اسم الموديل — ابعت رقم عربيتك أو ملفها الأصلي وإحنا نطابقه.</span></div></div>' +
-        '<div class="how" style="margin-top:18px"><h2>بنعمل إيه مع ملف عربيتك</h2><div class="steps">' +
-        '<div class="step"><div class="n">1</div><h3>بنطابق الرقم</h3><p>رقم القطعة أو السوفتوير أو الملف نفسه — بنشوفه في المكتبة ولا لأ.</p></div>' +
-        '<div class="step"><div class="n">2</div><h3>بنفحص الملف</h3><p>أصلي ولا معدّل قبل كده، وبصمته متوافقة ولا في حاجة اتغيّرت.</p></div>' +
-        '<div class="step"><div class="n">3</div><h3>بنجهّز التعديل</h3><p>على نسخة من ملفك، وبيتسلّم مع تقرير عربي باللي اتغيّر.</p></div>' +
-        '</div></div>';
-    }
-
-    if(b.families.length){
-      var fs = b.families.slice(0, 8).map(function(f){ return '<span class="chip">'+esc(f)+'</span>'; }).join('');
-      var fr = b.families.length - 8;
-      if(fr > 0) fs += '<span class="chip more">+' + fr + '</span>';
-      h += '<div class="fams"><span class="flabel">عائلات ECU اللي منها ملفات للماركة:</span><div class="chips">'+fs+'</div></div>';
-    }
-
-    h += '<div class="cta"><p><b>عربيتك من '+esc(b.name_ar)+' ومش في القايمة؟</b> ابعتلي ملف الـECU بتاعها، وخلال ساعتين هيكون ملف التيوننج بتاعك جاهز. الملف لازم يكون قراية كاملة للـECU، ولو العربية بره اللي بنشتغل عليه هنقولك قبل ما نبدأ.</p>' +
-         '<a href="https://datrix-web.github.io/#contact">ابعت الملف</a></div>';
-
-    $('#detail').innerHTML = h;
-    document.body.classList.add('detailview');
-    $('#brandsSec').hidden = true;
-    $('#detailSec').hidden = false;
-    window.scrollTo({top:0, behavior:'smooth'});
-    document.title = b.name + ' — تغطية ملفات ECU | Datrix';
-  }
-
-  function close(){
-    document.body.classList.remove('detailview');
-    $('#detailSec').hidden = true;
-    $('#brandsSec').hidden = false;
-    document.title = 'Datrix — تغطية ملفات الـECU';
-    window.scrollTo({top:0, behavior:'smooth'});
-  }
-
-  $('#back').addEventListener('click', function(){
-    if(location.hash) location.hash = ''; else close();
+  var saved='ar'; try{ saved=localStorage.getItem(KEY)||'ar'; }catch(e){}
+  apply(saved);
+  var btn=document.getElementById('btnLang');
+  if(btn) btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-lang')==='en'?'en':'ar';
+    apply(cur==='en'?'ar':'en');
   });
-
-  function route(){
-    var s = decodeURIComponent(location.hash.replace(/^#\/?/, '')).trim();
-    if(s && bySlug(s)) open(s); else close();
-  }
-  window.addEventListener('hashchange', route);
-
-  var t = null;
-  $('#q').addEventListener('input', function(e){
-    clearTimeout(t);
-    var v = e.target.value.trim().toLowerCase();
-    t = setTimeout(function(){ renderGrid(v); }, 90);
-  });
-
-  renderGrid('');
-  route();
 })();
 </script>
+<script>var DTX_VER='1.0.7';(function(){function f(){var n=document.querySelectorAll(".verNo");for(var i=0;i<n.length;i++)n[i].textContent=DTX_VER;}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script>
 </body>
 </html>
