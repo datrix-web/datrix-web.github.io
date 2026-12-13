@@ -2083,7 +2083,7 @@ function dtxSimkCalFallback(buf){
     return m?('ca'+m[1]):null;
   }catch(e){ return null; }
 }
-var DTX_SIMK_LAZY={ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{f:'simk_ca663057.xdf.gz',n:181,d:61,r:7},ca663058:{u:1,f:'simk_ca663058.xdf.gz',n:181,d:61,r:7},ca663065:{u:1,f:'simk_ca663065.xdf.gz',n:180,d:62,r:7},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
+var DTX_SIMK_LAZY={ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{ro:'csum',f:'simk_ca663057.xdf.gz',n:181,d:61,r:9},ca663058:{u:1,ro:'part',f:'simk_ca663058.xdf.gz',n:181,d:61,r:9},ca663065:{u:1,ro:'part',f:'simk_ca663065.xdf.gz',n:180,d:62,r:9},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
 var DTX_SIMK_XC={}, DTX_SIMK_XP={};
 function dtxSimkXdfGet(cal){
   if(DTX_SIMK_XC[cal]) return DTX_SIMK_XC[cal];
@@ -2115,23 +2115,6 @@ function dtxSimkXdfGet(cal){
   return null;
 }
 var DTX_SIMK_WANT={};
-function dtxSimkPrefetch(){
-  var cals=Object.keys(DTX_SIMK_LAZY), i=0;
-  function step(){
-    if(i>=cals.length) return;
-    var c=cals[i++];
-    if(DTX_SIMK_XC[c]){ step(); return; }
-    try{ fetch('defs/'+DTX_SIMK_LAZY[c].f,{cache:'default'}).then(function(r){ return r.ok?r.arrayBuffer():null; }).then(function(b){
-      if(!b) return;
-      var u=new Uint8Array(b);
-      if(typeof DecompressionStream!=='undefined'){
-        return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function(x){ DTX_SIMK_XC[c]=new TextDecoder().decode(new Uint8Array(x)); });
-      }
-      DTX_SIMK_XC[c]=new TextDecoder().decode(u);
-    }).catch(function(){}).then(function(){ setTimeout(step,120); }); }catch(e){ setTimeout(step,120); }
-  }
-  setTimeout(step,1500);
-}
 function dtxAttachSimkDef(){
   try{
     if(!state.bytes||!window.__dtxSimkAuto) return null;
@@ -2202,11 +2185,16 @@ function dtxAttachSimkDef(){
         state.defImg.part=(String(_lazyCal).indexOf('ca65')===0)?'Siemens SIMK 2.7 (Delta)':'Siemens SIMK43';
         state.defImg.sw=_lazyCal; state.defImg.lic='Apache-2.0'; state.defImg.src='OpenGK';
         state.defImg.user=false; state.defImg.size=state.bytes.length;
-        if(_le.u){
-          state.defImg.refHit=false; state.defImg.verified=false;
-          state.defImg.verified_note='مفيش قراية لهذا الكاليبريشن عندنا — التعريف من OpenGK ومتحققش على صورة حقيقية';
-          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل. مفيش قراية من الكاليبريشن ده عندنا، فالتعريف للقراءة والمقارنة بس والحفظ مقفول لحد ما تيجي قراية منه.';
+        if(_le.ro){
+          state.defImg.refHit=false; state.defImg.verified=true;
+          state.defImg.verified_note=(_le.ro==='part')
+            ? 'ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس الملف صورة جزئية'
+            : 'ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس بصمة الملف مش مطابقة عند المحرّك';
+          state.defImg.limNote=(_le.ro==='part')
+            ? 'تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل. الملف اللي فتحته صورة جزئية — منطقة البوت (0 لـ0x8000) فاضية، فبصمة البوت مش ممكن تتحقق أصلاً. الخرائط وترتيب بايتها متحققين، بس الحفظ مقفول لأننا مش هنطلع ملف «محفوظ» من صورة ناقصة.'
+            : 'تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل. ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس محرّك بصمة SIMK43 رفض الملف ده (البصمة مش مطابقة)، فالحفظ مقفول عليه.';
         } else {
+
         state.defImg.refHit=true; state.defImg.verified=true; state.defImg.boOk=true;
         state.defImg.verified_note='ترتيب البايت متحقق على '+_le.r+' قرايات من نفس العيلة، وكل خريطة 16-بت اتأكدت فيهم';
         state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل من أصل '+(_le.n+_le.d)+'. اتشالوا '+_le.d+' سجل لأن ترتيب بايتهم مش مؤكد على القرايات المتاحة من نفس العيلة. الحفظ مفتوح على السجلات الباقية.';
@@ -2232,7 +2220,7 @@ function dtxAttachSimkDef(){
   }catch(e){ return null; }
 }
 window.__dtxSimkAuto=true;
-try{ if(document.readyState!=="loading") dtxSimkPrefetch(); else document.addEventListener("DOMContentLoaded",dtxSimkPrefetch); }catch(e){}
+
 /* ===== Magneti Marelli IAW (فيات) — هوية من نصوص الملف نفسه =====
    عيلتين بتخطيطين مختلفين، وبنقرا كل واحدة من مكانها الحقيقي في الملف:
    - IAW 59F (256 كيلو): بلوك الهوية 0x40 بايت قبل آخر الملف: "IAW59FHW023" + علامة "59FM3"،
@@ -5637,7 +5625,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='3.21.31-dev';
+var APP_VERSION='3.21.32-dev';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
