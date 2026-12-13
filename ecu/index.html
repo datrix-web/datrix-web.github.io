@@ -2290,11 +2290,11 @@ function dtxAttachSimkDef(){
         if(_le.ro==='csum'){
           state.defImg.roWhy='csum'; state.defImg.refHit=false; state.defImg.verified=true;
           state.defImg.verified_note='ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس بصمة الملف مش مطابقة عند المحرّك';
-          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم بعد فلتر القياس. ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس محرّك بصمة SIMK43 رفض الملف ده (البصمة مش مطابقة)، فالحفظ مقفول عليه.';
+          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم بعد فلتر القياس. ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس محرّك بصمة SIMK43 رفض الملف ده (البصمة مش مطابقة)، '+_tailSave+'.';
         } else if(_le.ro==='part'){
           state.defImg.roWhy='part'; state.defImg.refHit=false; state.defImg.verified=true;
           state.defImg.verified_note='ترتيب البايت متحقق على '+_le.r+' قرايات من العيلة، بس الملف صورة جزئية';
-          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم. الملف اللي فتحته صورة جزئية — منطقة البوت (0 لـ0x8000) فاضية، فبصمة البوت مش ممكن تتحقق أصلاً. الخرائط وترتيب بايتها متحققين، بس الحفظ مقفول لأننا مش هنطلع ملف «محفوظ» من صورة ناقصة.';
+          state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+')، والتطبيق بيعرض منهم '+(state.defImg.maps?state.defImg.maps.length:0)+' خريطة بالاسم. الملف اللي فتحته صورة جزئية — منطقة البوت (0 لـ0x8000) فاضية، فبصمة البوت مش ممكن تتحقق أصلاً. الخرائط وترتيب بايتها متحققين، '+(_okq?'والحفظ مفتوح على المدى المتاح (كاليبريشن + برنامج)':'بس الحفظ مقفول لأننا مش هنطلع ملف «محفوظ» من صورة ناقصة')+'.';
         } else if(_le.ro==='noread'){
           state.defImg.roWhy='noread'; state.defImg.refHit=false; state.defImg.verified=false;
           state.defImg.verified_note='مفيش قراية لهذا الكاليبريشن عندنا — التعريف من OpenGK ومتحققش على صورة حقيقية';
@@ -2317,7 +2317,10 @@ function dtxAttachSimkDef(){
       if(sk.cal==='ca663056'||sk.cal==='ca663045'){
         state.defImg.sw=sk.cal; state.defImg.lic='Apache-2.0'; state.defImg.src='OpenGK';
         state.defImg.user=false;
-        state.defImg.size=state.bytes.length; state.defImg.refHit=true; state.defImg.verified=true;
+        state.defImg.size=state.bytes.length;
+        var _okq=false;
+        try{ var _rq=SIMK43CKS.compute(state.bytes); _okq=!!(_rq&&_rq.ok&&_rq.bootNoRead); }catch(e0q){ _okq=false; }
+        var _tailSave=_okq?'والحفظ مفتوح على المدى المتاح (كاليبريشن + برنامج)':'فالحفظ مقفول عليه'; state.defImg.refHit=true; state.defImg.verified=true;
         state.defImg.limNote='جزء من تعريف OpenGK: '+(state.defImg.maps?state.defImg.maps.length:0)+' سجل اتقاسوا على القرايتين المرجعيتين. مش تعريف كامل.';
       }
       state.defHow=_how;
@@ -2799,6 +2802,32 @@ function updateSaveState(){
   try{
     var _rS=SIMK43CKS.compute(state.bytes);
     _simk=!!(_rS&&!_rS.regions.some(function(x){return (!x.skip&&x.name!==SIMK43CKS.calName&&!x.ok);}));
+    try{
+      if(_rS&&_rS.bootNoRead&&state.defImg){
+        state.defImg.bootNoRead=true;
+        var _bw='منطقة البوت مش موجودة في القراية (قراية GKFlasher) — الحفظ بيغطي الكاليبريشن والبرنامج بس.';
+        state.defImg.limNote=String(state.defImg.limNote||'')
+          .replace(/بس الحفظ مقفول[^.]+\./g,'والحفظ مفتوح على المدى المتاح (كاليبريشن + برنامج).')
+          .replace(/فالحفظ مقفول عليه\./g,'والحفظ مفتوح على المدى المتاح (كاليبريشن + برنامج).');
+        if(String(state.defImg.limNote||'').indexOf(_bw)<0){
+          state.defImg.limNote=(state.defImg.limNote?state.defImg.limNote+' ':'')+_bw;
+        }
+        state.defImg.bootWarn=_bw;
+        if(_rS.ok){
+          state.defImg.engineOk=true;
+          /* نص الكارت لازم يوافق الحالة: أي جملة قديمة بتقول «مقفول» تتشال بعد الرسم. */
+          setTimeout(function(){
+            try{
+              var c=document.getElementById('defCard'); if(!c) return;
+              var t=c.innerHTML;
+              var t2=t.replace(/بس الحفظ مقفول[^.]+\./g,'والحفظ مفتوح على المدى المتاح (كاليبريشن + برنامج).')
+                      .replace(/فالحفظ مقفول عليه\./g,'والحفظ مفتوح على المدى المتاح (كاليبريشن + برنامج).');
+              if(t2!==t) c.innerHTML=t2;
+            }catch(e0dc){}
+          },0);
+        }
+      }
+    }catch(e0bw){}
   }catch(e0s){ _simk=false; }
   /* ME7 (VAG): المحرك بيغطي الملف لما فيه فحص حقيقي واحد على الأقل — الحالة اللي بعد تعديل
      خريطة بتبقى بصمتها مكسورة، وده مش سبب لقفل الحفظ؛ الحفظ بيمر على التصحيح والتحقق. */
@@ -2820,7 +2849,7 @@ function updateSaveState(){
     if(_d && !_d.user){
       var _wide=false, _ms=_d.maps||[];
       for(var _i=0;_i<_ms.length;_i++){ if((_ms[_i][5]||8)>8){ _wide=true; break; } }
-      var _v=(String(_d.key||'').indexOf('ems3132:')===0)||((_d.sw==='ca663056'||_d.sw==='ca663045'||_d.sw==='ca663037'||_d.sw==='ca662007'||_d.sw==='ca662008')&&_d.refHit===true)||_d.boOk===true;
+      var _v=(String(_d.key||'').indexOf('ems3132:')===0)||((_d.sw==='ca663056'||_d.sw==='ca663045'||_d.sw==='ca663037'||_d.sw==='ca662007'||_d.sw==='ca662008')&&_d.refHit===true)||_d.boOk===true||(_d.engineOk===true&&_d.bootNoRead===true&&(_d.roWhy==='csum'||_d.roWhy==='part'));
       if(_wide && !_v) boUnverified=true;
     }
   }catch(e){}
@@ -2859,6 +2888,9 @@ function updateSaveState(){
     }else{
       _why='الملف ده مش متعرّف عليه بقيم مسمّاة، ومفيش محرّك بصمة متحقق عليه — للقراءة بس. لو عارف اللي بتعمله، فعّل «اسمح بتعديل وحفظ ملف مش متعرّف عليه» في تاب متقدم، وساعتها بيتاح لك <b>«تصدير الملف بدون تصحيح بصمة»</b>.';
     }
+  }
+  if(canSave&&state.defImg&&state.defImg.bootNoRead&&state.defImg.engineOk){
+    _why='الحفظ مفتوح: الكاليبريشن والبرنامج مطابقين للبصمة المخزّنة. منطقة البوت مش موجودة في القراية (قراية GKFlasher) — الحفظ بيغطي الكاليبريشن والبرنامج بس، والملف الناتج مش فيه بوت، فمتكتبوش بأداة بتكتب من 0.';
   }
   if(boUnverified) _why=(state.defImg&&state.defImg.roWhy==='csum')
     ? 'الحفظ مقفول: ترتيب البايت متحقق على قرايات العيلة، بس محرّك بصمة SIMK43 <b>رفض الملف ده</b> — البصمة مش مطابقة، يعني الملف نفسه مش سليم أو اتعدّل، وده مش عيب في التعريف.'
@@ -5744,7 +5776,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.4';
+var APP_VERSION='1.0.5';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -11561,7 +11593,7 @@ var SIMK43CKS=(function(){
   function rd2(b,o){ return (b[o]|(b[o+1]<<8))&0xFFFF; }
   function rd3(b,o){ return (b[o]|(b[o+1]<<8)|(b[o+2]<<16))>>>0; }
   function sw(v){ return ((v&0xFF)<<8)|((v>>8)&0xFF); }
-  var CAL='الكاليبريشن';
+  var CAL='الكاليبريشن', BOOT='البوت';
   var TYPES=[
     {name:'2mbit',flag:0xFEFE,regions:[
       {name:'البوت',init:0x3FE4,cks:0x3EF4,off:0},
@@ -11611,11 +11643,20 @@ var SIMK43CKS=(function(){
   }
   function walk(b,r){
     var zones=b[r.cks+2];
-    if(zones===0||zones===0xFF) return {skip:true,zones:zones};
+    if(zones===0||zones===0xFF){
+      /* منطقة البوت فاضية/مش موجودة في القراية: قراية GKFlasher بتقرا من 0x8000 وطالع. */
+      if(r.name===BOOT) return {skip:true,noRead:true,zones:zones};
+      return {skip:true,zones:zones};
+    }
     var za=r.cks, prev=null, ranges=[];
     for(var i=0;i<zones;i++){
       var st=rd3(b,za+4)+r.off, sp=rd3(b,za+8)+r.off+1;
-      if(!(st>=0&&sp>st&&sp<=b.length)) return {badRange:true,zones:zones};
+      if(!(st>=0&&sp>st&&sp<=b.length)){
+        /* نطاق مش مقروء: قراية GKFlasher بتسيب منطقة البوت/UIF (0–0x8000) برة الملف.
+           البوت بس هو اللي بيتخطى، وبشرط إنه مايتحسبش أصلاً — أي منطقة تانية بتقفل الحفظ زي الأول. */
+        if(r.name===BOOT) return {skip:true,noRead:true,zones:zones};
+        return {badRange:true,zones:zones};
+      }
       var init=(i===0)?rd2(b,r.init):prev;
       prev=crc(b,st,sp,init); za+=8; ranges.push([st,sp]);
     }
@@ -11629,7 +11670,10 @@ var SIMK43CKS=(function(){
       var w=walk(b,r);
       var rec={name:r.name,zones:w.zones,stored:(b[r.cks]<<8|b[r.cks+1]),calc:(w.calc==null?null:w.calc),
                skip:!!w.skip,badRange:!!w.badRange,ok:false,ranges:(w.ranges||null)};
-      if(rec.skip){ out.regions.push(rec); return; }
+      if(rec.skip){
+        if(w.noRead){ rec.noRead=true; rec.why='boot-noread'; out.bootNoRead=true; }
+        out.regions.push(rec); return;
+      }
       if(rec.badRange){ out.ok=false; out.regions.push(rec); return; }
       rec.ok=(rec.calc===rec.stored);
       if(!rec.ok) out.ok=false;
