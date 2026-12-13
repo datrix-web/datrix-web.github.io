@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datrix — الأسعار | Prices</title>
+<meta name="description" content="Datrix: محرر ملفات ECU بيشتغل في المتصفح، بخرائط مسمّاة وتصحيح بصمة وحفظ متحقق. قياسات حقيقية وتغطية معلنة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf8f4;--card:#fff;--ink:#17140f;--ink2:#544c42;--muted:#7b7268;--line:#e7e0d5;--accent:#a83a12;--green:#2f6b46;--green-soft:#eaf5ec;--amber:#8a5a00;--amber-soft:#fdf4e0;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.65;
+ background-image:radial-gradient(circle at 1px 1px, rgba(23,20,15,.045) 1px, transparent 0);background-size:22px 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 20px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2px}
+.brand span{color:var(--accent)}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;margin-inline-start:14px}
+nav a:hover{color:var(--accent)}
+h1{font-size:34px;margin:30px 0 8px;font-weight:800;line-height:1.25}
+h2{font-size:22px;margin:30px 0 10px;font-weight:800}
+h3{font-size:17px;margin:18px 0 6px}
+.lead{color:var(--ink2);max-width:780px;font-size:17px}
+.ver{display:inline-block;font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.ok{color:var(--green);font-weight:700}
+.no{color:#a33;font-weight:700}
+.dim{color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+ul{margin:8px 0;padding-inline-start:22px}
+li{margin:5px 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:34px;padding:18px 0 40px}
+.en{display:none}
+html[data-lang="en"] .ar{display:none}
+html[data-lang="en"] .en{display:block}
+html[data-lang="en"] body{direction:ltr}
+html:not([data-lang="en"]) .en{display:none!important}
+html[data-lang="en"] .ar{display:none!important}
+html[data-lang="en"] .en{display:inline!important}
+html[data-lang="en"] .en.blk{display:block!important}
+#btnLang{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span>Datrix</span></div>
+  <nav>
+    <a href="../"><span class="ar">التطبيق</span><span class="en">App</span></a>
+    <a href="../cars/"><span class="ar">العربيات</span><span class="en">Cars</span></a>
+    <a href="../#p-serv"><span class="ar">تواصل</span><span class="en">Contact</span></a>
+    <button id="btnLang" type="button">EN</button>
+  </nav>
+</div></header>
+<div class="wrap">
+<h1><span class="ar">الأسعار</span><span class="en">Prices</span></h1>
+<p class="lead"><span class="ar">تلات فئات، سعر واضح، ومن غير اشتراك شهري مخفي. الترخيص بيشتغل أوفلاين وبيتحمّل في التطبيق كملف موقّع.</span>
+<span class="en">Three plans, one clear price, no hidden monthly billing. The licence works offline and loads into the app as a signed file.</span></p>
+
+<div class="card">
+  <table>
+    <tr><th><span class="ar">الفئة</span><span class="en">Plan</span></th><th><span class="ar">السعر</span><span class="en">Price</span></th><th><span class="ar">إيه اللي فيها</span><span class="en">What you get</span></th></tr>
+    <tr><td><b><span class="ar">فردي</span><span class="en">Individual</span></b></td>
+        <td><bdi dir="ltr">$99</bdi> <span class="ar">في السنة</span><span class="en">per year</span></td>
+        <td><span class="ar">جهاز واحد · تحديثات طول السنة</span><span class="en">One device · updates all year</span></td></tr>
+    <tr><td><b><span class="ar">ورشة</span><span class="en">Workshop</span></b></td>
+        <td><bdi dir="ltr">$249</bdi> <span class="ar">في السنة</span><span class="en">per year</span></td>
+        <td><span class="ar">3 أجهزة · تحديثات + دعم أولوية</span><span class="en">Three devices · updates and priority support</span></td></tr>
+    <tr><td><b><span class="ar">مدى الحياة</span><span class="en">Lifetime</span></b></td>
+        <td><bdi dir="ltr">$349</bdi> <span class="ar">مرة واحدة</span><span class="en">one payment</span></td>
+        <td><span class="ar">جهاز واحد · تحديثات مجانية على طول · لأول 50 عميل بس</span><span class="en">One device · free updates for good · first 50 customers only</span></td></tr>
+  </table>
+</div>
+
+<h2><span class="ar">إزاي الترخيص بيشتغل</span><span class="en">How the licence works</span></h2>
+<div class="card">
+  <ol>
+    <li><span class="ar">افتح التطبيق واضغط «الترخيص» في تاب «معلومات». هيظهر لك كود جهاز بالشكل <bdi dir="ltr">DTX-XXXX-XXXX-XXXX</bdi>.</span>
+        <span class="en">Open the app, go to Info → Licence. It shows a device code like <bdi dir="ltr">DTX-XXXX-XXXX-XXXX</bdi>.</span></li>
+    <li><span class="ar">ابعت الكود مع الفئة اللي عايزها من قسم الخدمات.</span>
+        <span class="en">Send that code with the plan you want from the services section.</span></li>
+    <li><span class="ar">تستلم ملف ترخيص موقّع باسمك. حمّله في التطبيق مرة واحدة، وخلاص — مفيش إنترنت مطلوب بعد كده.</span>
+        <span class="en">You get a signed licence file in your name. Load it once — no internet needed after that.</span></li>
+  </ol>
+  <p><span class="ar">الترخيص مربوط بكود الجهاز، فلو نُسخ لجهاز تاني مش هيتفعّل عليه. وده اللي بيمنع التوزيع العشوائي.</span>
+  <span class="en">The licence is bound to that device code, so a copy will not activate on another machine. That is what stops casual copying.</span></p>
+</div>
+
+<h2><span class="ar">أسئلة بتتكرر</span><span class="en">Common questions</span></h2>
+<div class="card">
+  <h3><span class="ar">أجرّب قبل ما أدفع؟</span><span class="en">Can I try before paying?</span></h3>
+  <p><span class="ar">أيوه. التطبيق مفتوح، وفيه ملف تجريبي، والقراءة والفحص وشهادة الملف شغالين من غير ترخيص.</span>
+  <span class="en">Yes. The app is open, there is a sample file, and reading, checking and the file certificate work without a licence.</span></p>
+  <h3><span class="ar">لو غيّرت الجهاز؟</span><span class="en">What if I change machine?</span></h3>
+  <p><span class="ar">ابعت كود الجهاز الجديد وبنطلعلك ترخيص جديد على نفس الفئة، مرة واحدة في السنة مجانًا.</span>
+  <span class="en">Send the new device code and we issue a new licence on the same plan, once a year at no charge.</span></p>
+  <h3><span class="ar">فيه إلغاء DPF أو EGR أو AdBlue؟</span><span class="en">Is there DPF, EGR or AdBlue delete?</span></h3>
+  <p><span class="ar"><b>لأ.</b> مش موجود في البرنامج ومش بيتباع، ولا إيقاف إيموبيلايزر.</span>
+  <span class="en"><b>No.</b> Not in the app, not sold, and no immobiliser defeat either.</span></p>
+</div>
+
+<div class="card">
+  <div class="cta">
+    <a class="btn" href="../#p-serv"><span class="ar">اطلب ترخيص</span><span class="en">Request a licence</span></a>
+    <a class="btn ghost" href="../"><span class="ar">افتح التطبيق</span><span class="en">Open the app</span></a>
+    <a class="btn ghost" href="../cars/"><span class="ar">العربيات المدعومة</span><span class="en">Supported cars</span></a>
+  </div>
+</div>
+
+<div class="foot">
+  <p><span class="ar">التعريفات المدمجة من OpenGK (Apache-2.0) مع نسبة الملكية في ملفات NOTICE. ملفات الـECU اللي اتقاس عليها التعريفات مش بتتوزع ومش بتنزل من الموقع.</span>
+  <span class="en">Bundled definitions are from OpenGK (Apache-2.0) with attribution in the NOTICE files. The ECU files used to verify them are never distributed or downloadable here.</span></p>
+  <p><span class="ar">Datrix · الإصدار <span class="verNo">1.0.4</span></span><span class="en">Datrix · version <span class="verNo">1.0.4</span></span></p>
+</div>
+</div>
+
+<script>
+(function(){
+  var KEY='datrix.lang';
+  function apply(l){
+    document.documentElement.setAttribute('data-lang', l==='en'?'en':'ar');
+    document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
+    document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
+    var b=document.getElementById('btnLang'); if(b) b.textContent = l==='en'?'AR':'EN';
+    try{ localStorage.setItem(KEY,l); }catch(e){}
+  }
+  var saved='ar'; try{ saved=localStorage.getItem(KEY)||'ar'; }catch(e){}
+  apply(saved);
+  var btn=document.getElementById('btnLang');
+  if(btn) btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-lang')==='en'?'en':'ar';
+    apply(cur==='en'?'ar':'en');
+  });
+})();
+</script>
+<script>var DTX_VER='1.0.4';(function(){function f(){var n=document.querySelectorAll(".verNo");for(var i=0;i<n.length;i++)n[i].textContent=DTX_VER;}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f();})();</script>
+</body>
+</html>

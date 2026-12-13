@@ -1009,6 +1009,25 @@ body.clientmode #clientBar{display:flex!important}
     </div>
   </section>
   <section class="pane" id="p-help">
+    <div class="card" id="licCard" style="border-color:#2f6bff">
+      <h2>الترخيص</h2>
+      <p class="note" id="licState" style="margin:0 0 10px">بيتحمّل…</p>
+      <p class="note" style="margin:0 0 6px">كود الجهاز — ابعت الرقم ده مع الفئة اللي عايزها:</p>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <code id="licDev" dir="ltr" style="font-size:15px;letter-spacing:1px;padding:6px 10px;background:#0d1016;border:1px solid #2b3240;border-radius:8px">—</code>
+        <button class="btn ghost" id="licCopy" type="button">انسخ الكود</button>
+      </div>
+      <p class="note" style="margin:12px 0 4px">عندك ملف ترخيص؟ الصقه هنا أو اختار الملف:</p>
+      <textarea id="licIn" spellcheck="false" style="width:100%;min-height:64px;background:#0d1016;color:#e6e8ee;border:1px solid #2b3240;border-radius:8px;padding:8px;font:13px/1.4 ui-monospace,monospace" placeholder='{"v":1,"name":"…","device":"DTX-…","tier":"…","exp":"…","max":1,"sig":"…"}'></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn" id="licApply" type="button">فعّل الترخيص</button>
+        <button class="btn ghost" id="licPick" type="button">اختار ملف</button>
+        <button class="btn ghost" id="licClear" type="button">شيل الترخيص</button>
+        <a class="btn ghost" href="pricing/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">الأسعار</a>
+        <input type="file" id="licFile" accept=".dtxlic,.json,application/json" style="display:none">
+      </div>
+      <div id="licMsg" class="note" style="margin-top:10px"></div>
+    </div>
     <div class="card" style="border-color:#a83a12">
       <h2>صفحة المنتج</h2>
       <p class="note" style="margin:0 0 10px">كل اللي البرنامج بيعمله، واللي مقفول وليه، والأرقام المقاسة — في صفحة واحدة تقدر تبعتها لعميل.</p>
@@ -5725,7 +5744,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.3';
+var APP_VERSION='1.0.4';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -12370,5 +12389,91 @@ SOFTWARE.
     var rows=document.querySelectorAll('#tgtList .tgtrow');
     for(var i=0;i<rows.length;i++){ rows[i].style.display=(!v||rows[i].dataset.h.indexOf(v)>=0)?'':'none'; }
   });
+})();
+</script>
+
+<script>
+/* الترخيص — أوفلاين: مفتاح عام جوه الكود، وملف موقّع للعميل. مفيش سيرفر. */
+var DTX_LIC_PUB=null;          /* المفتاح العام بيتحط هنا وقت التصدير للعميل */
+var DTX_LIC_GATE=false;        /* true = الحفظ والتصدير لازم ترخيص. مقفول لحد ما التراخيص تبقى جاهزة */
+(function(){
+  var LSK='dtx_licence_v1', IDK='dtx_device_id_v1', DEV='—';
+  function unb64u(s){s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+  function canon(o){return JSON.stringify([o.v,o.name,o.device,o.tier,o.exp,o.max]);}
+  function hex(a){var s='';for(var i=0;i<a.length;i++)s+=('0'+a[i].toString(16)).slice(-2);return s;}
+  function code12(dig){
+    var A='0123456789ABCDEFGHJKMNPQRSTVWXYZ', out='';
+    for(var i=0;i<12;i++){ out+=A[dig[i]%32]; }
+    return 'DTX-'+out.slice(0,4)+'-'+out.slice(4,8)+'-'+out.slice(8,12);
+  }
+  function deviceId(){
+    var id=null;
+    try{ id=localStorage.getItem(IDK); }catch(e){}
+    if(!id){
+      var a=new Uint8Array(16);
+      try{ crypto.getRandomValues(a); }catch(e){ for(var i=0;i<16;i++) a[i]=Math.floor(Math.random()*256); }
+      id=hex(a);
+      try{ localStorage.setItem(IDK,id); }catch(e){}
+    }
+    return id;
+  }
+  function tierAr(t){ return t==='workshop'?'ورشة':(t==='lifetime'?'مدى الحياة':'فردي'); }
+  function $(id){ return document.getElementById(id); }
+  function setMsg(t,cls){ var m=$('licMsg'); if(!m) return; m.textContent=t||''; m.style.color=cls==='ok'?'#57d38c':(cls==='bad'?'#ff7d7d':'#8b93a7'); }
+  function render(state){
+    var el=$('licState'); if(!el) return;
+    if(!DTX_LIC_PUB){ el.textContent='مفيش ترخيص متفعّل على الجهاز ده. كود الجهاز تحت — ابعته مع الفئة اللي عايزها وانت هتستلم ملف الترخيص.'; el.style.color='#ffcf6b'; return; }
+    if(!state){ el.textContent='مفيش ترخيص متحمّل على الجهاز ده.'; el.style.color='#ffcf6b'; return; }
+    var exp=state.exp? ('ينتهي في '+state.exp) : 'مدى الحياة';
+    el.textContent='مرخّص لـ '+state.name+' · فئة '+tierAr(state.tier)+' · '+exp+' · أجهزة: '+state.max;
+    el.style.color='#57d38c';
+  }
+  async function verify(txt){
+    var j; try{ j=JSON.parse(txt); }catch(e){ return {ok:false,msg:'النص ده مش ملف ترخيص صالح.'}; }
+    if(!DTX_LIC_PUB) return {ok:false,msg:'النسخة دي مش فيها مفتاح ترخيص — التراخيص بتتفعّل في النسخة المنشورة.'};
+    if(!j||!j.sig||!j.device) return {ok:false,msg:'ملف الترخيص ناقص.'};
+    var key;
+    try{ key=await crypto.subtle.importKey('jwk',DTX_LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']); }
+    catch(e){ return {ok:false,msg:'مفتاح الترخيص في النسخة دي مش صالح.'}; }
+    var ok=false;
+    try{ ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,unb64u(j.sig),new TextEncoder().encode(canon(j))); }catch(e){ ok=false; }
+    if(!ok) return {ok:false,msg:'التوقيع مش سليم — الملف ده متعدّل أو مش من عندنا.'};
+    if(String(j.device).toUpperCase()!==DEV) return {ok:false,msg:'الترخيص ده لجهاز تاني ('+j.device+'). ابعت كود الجهاز اللي فوق.'};
+    if(j.exp){ var d=new Date(j.exp+'T23:59:59'); if(d.getTime()<Date.now()) return {ok:false,msg:'الترخيص انتهى في '+j.exp+'.'}; }
+    return {ok:true,j:j};
+  }
+  function stored(){ try{ return JSON.parse(localStorage.getItem(LSK)||'null'); }catch(e){ return null; } }
+  async function init(){
+    var id=deviceId();
+    try{
+      var dig=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('datrix|'+id)));
+      DEV=code12(dig);
+    }catch(e){ DEV='DTX-0000-0000-0000'; }
+    var d=$('licDev'); if(d) d.textContent=DEV;
+    var st=stored();
+    if(st){ var v=await verify(JSON.stringify(st)); if(!v.ok){ try{localStorage.removeItem(LSK);}catch(e){} st=null; } }
+    render(st);
+    var c=$('licCopy');
+    if(c) c.onclick=function(){ try{ navigator.clipboard.writeText(DEV); setMsg('اتنسخ: '+DEV,'ok'); }catch(e){ setMsg(DEV,''); } };
+    var pk=$('licPick'), fi=$('licFile');
+    if(pk&&fi){ pk.onclick=function(){ fi.click(); };
+      fi.onchange=function(){ var f=fi.files&&fi.files[0]; if(!f) return; var r=new FileReader();
+        r.onload=function(){ var t=$('licIn'); if(t) t.value=String(r.result||''); setMsg('الملف اتقرا — اضغط «فعّل الترخيص».',''); };
+        r.readAsText(f); };
+    }
+    var ap=$('licApply');
+    if(ap) ap.onclick=async function(){
+      var t=$('licIn'); var txt=(t&&t.value||'').trim();
+      if(!txt){ setMsg('الصق ملف الترخيص الأول.','bad'); return; }
+      var v=await verify(txt);
+      if(!v.ok){ setMsg(v.msg,'bad'); return; }
+      try{ localStorage.setItem(LSK,JSON.stringify(v.j)); }catch(e){ setMsg('المتصفح رافض يخزّن الترخيص.','bad'); return; }
+      render(v.j); setMsg('الترخيص اتفعّل على الجهاز ده.','ok');
+    };
+    var cl=$('licClear');
+    if(cl) cl.onclick=function(){ try{ localStorage.removeItem(LSK); }catch(e){} render(null); setMsg('الترخيص اتشال من الجهاز.',''); };
+    window.__dtxLic={ device:function(){return DEV;}, pub:function(){return DTX_LIC_PUB;}, verify:verify, state:stored };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
