@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datrix — محرر ملفات ECU | ECU file editor</title>
+<meta name="description" content="Datrix: محرر ملفات ECU بيشتغل في المتصفح، بخرائط مسمّاة وتصحيح بصمة وحفظ متحقق. قياسات حقيقية وتغطية معلنة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf8f4;--card:#fff;--ink:#17140f;--ink2:#544c42;--muted:#7b7268;--line:#e7e0d5;--accent:#a83a12;--green:#2f6b46;--green-soft:#eaf5ec;--amber:#8a5a00;--amber-soft:#fdf4e0;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px;line-height:1.65;
+ background-image:radial-gradient(circle at 1px 1px, rgba(23,20,15,.045) 1px, transparent 0);background-size:22px 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:14px 20px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.2px}
+.brand span{color:var(--accent)}
+nav a{color:var(--ink2);text-decoration:none;font-size:14px;margin-inline-start:14px}
+nav a:hover{color:var(--accent)}
+h1{font-size:34px;margin:30px 0 8px;font-weight:800;line-height:1.25}
+h2{font-size:22px;margin:30px 0 10px;font-weight:800}
+h3{font-size:17px;margin:18px 0 6px}
+.lead{color:var(--ink2);max-width:780px;font-size:17px}
+.ver{display:inline-block;font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.ok{color:var(--green);font-weight:700}
+.no{color:#a33;font-weight:700}
+.dim{color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+ul{margin:8px 0;padding-inline-start:22px}
+li{margin:5px 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.foot{color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:34px;padding:18px 0 40px}
+.en{display:none}
+html[data-lang="en"] .ar{display:none}
+html[data-lang="en"] .en{display:block}
+html[data-lang="en"] body{direction:ltr}
+#btnLang{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span>Datrix</span></div>
+  <nav>
+    <a href="../">التطبيق / App</a>
+    <a href="../cars/">العربيات / Cars</a>
+    <a href="../#p-serv">تواصل / Contact</a>
+    <button id="btnLang" type="button">EN</button>
+  </nav>
+</div></header>
+
+<div class="wrap">
+<h1><span class="ar">محرر ملفات ECU — بخرائط مسمّاة وحفظ متحقق</span><span class="en">An ECU file editor — named maps, verified save</span></h1>
+<p class="lead"><span class="ar">Datrix بيفتح ملف الـECU اللي قريته من العربية، بيعرض خرائطه بأسماء حقيقية، بتعدّل القيم، وبيحسب البصمة ويحفظ نسخة جديدة. بيشتغل في المتصفح على أي جهاز — مفيش تنزيل ولا تعريفات تتحمّل على الويندوز.</span>
+<span class="en">Datrix opens the ECU file you read from the car, shows its maps under real names, lets you edit values, recomputes the checksum and saves a new copy. It runs in the browser on any machine — nothing to install.</span></p>
+<span class="ver"><span class="ar">الإصدار <bdi dir="ltr">1.0.1</bdi></span><span class="en">Version <bdi dir="ltr">1.0.1</bdi></span></span>
+
+<div class="card">
+  <h2 style="margin-top:0"><span class="ar">اللي بيشتغل فعلاً — مقاس على ملفات حقيقية</span><span class="en">What actually works — measured on real files</span></h2>
+  <table>
+    <thead><tr>
+      <th><span class="ar">البند</span><span class="en">Item</span></th>
+      <th><span class="ar">الرقم</span><span class="en">Number</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td><span class="ar">تعريفات ECU مدمجة (OpenGK, Apache-2.0)</span><span class="en">Bundled ECU definitions (OpenGK, Apache-2.0)</span></td><td class="num ok">18</td></tr>
+      <tr><td><span class="ar">تعريف الحفظ مفتوح عليه</span><span class="en">Definitions with save enabled</span></td><td class="num ok">13</td></tr>
+      <tr><td><span class="ar">تعريف قراءة فقط (بسبب معلن)</span><span class="en">Read-only definitions (stated reason)</span></td><td class="num">5</td></tr>
+      <tr><td><span class="ar">أكبر عدد خرائط مسمّاة في تعريف واحد</span><span class="en">Most named maps in one definition</span></td><td class="num">1346</td></tr>
+      <tr><td><span class="ar">عائلة محرّكات فيها محرّك بصمة متحقق</span><span class="en">Families with a verified checksum engine</span></td><td class="num">SIMK43/41 · SIMK 2.7 · EMS3132 · ME7</td></tr>
+    </tbody>
+  </table>
+  <p class="dim" style="margin:10px 0 0"><span class="ar">الأرقام دي مقاسة بفتح كل ملف جوه التطبيق — مش مكتوبة بالإيد. صفحة <a href="../cars/">العربيات</a> فيها الصفوف كلها بالتفصيل.</span>
+  <span class="en">These numbers come from opening each file inside the app, not from a spec sheet. The <a href="../cars/">cars page</a> lists every row.</span></p>
+</div>
+
+<h2><span class="ar">إيه اللي بتعمله</span><span class="en">What it does</span></h2>
+<div class="grid">
+  <div class="card">
+    <h3><span class="ar">يفتح ملفك وانت مش محتاج نت</span><span class="en">Opens your file, online or off</span></h3>
+    <p class="dim"><span class="ar">بيفتح قراءة الـECU (bin) ويتعرّف على العائلة والكاليبريشن من الملف نفسه. تقدر تنزّل التعريفات مرة واحدة وتشتغل بعدها من غير إنترنت خالص.</span>
+    <span class="en">Opens the ECU binary and identifies the family and calibration from the file itself. You can download the definitions once and then work fully offline.</span></p>
+  </div>
+  <div class="card">
+    <h3><span class="ar">خرائط بأسماء ومحاور حقيقية</span><span class="en">Maps with real names and axes</span></h3>
+    <p class="dim"><span class="ar">الخرائط بتيجي من تعريف مرخّص (OpenGK) مع محاور RPM والحمل والتوقيت — بتعدّل القيمة وتشوف أثرها على الجدول.</span>
+    <span class="en">Maps come from a licensed definition (OpenGK) with RPM, load and timing axes — you edit a value and see it in the table.</span></p>
+  </div>
+  <div class="card">
+    <h3><span class="ar">بصمة بتتحسب مع كل تعديل</span><span class="en">Checksum recomputed on every edit</span></h3>
+    <p class="dim"><span class="ar">كل حفظ بيمر على محرّك البصمة بتاع العائلة، والبرنامج بيقولك إيه اللي اتصلح وإيه اللي اتساب زي ما هو.</span>
+    <span class="en">Every save goes through that family's checksum engine, and the app tells you exactly what was corrected and what was left untouched.</span></p>
+  </div>
+  <div class="card">
+    <h3><span class="ar">حفظ مقفول لما الدليل ناقص</span><span class="en">Save locked when the proof is missing</span></h3>
+    <p class="dim"><span class="ar">أي تعريف فيه خرائط 16-بت وترتيب بايتها مش متحقق من قرايات حقيقية، زر الحفظ بيتقفل عليه تلقائيًا وبيقولك السبب — بدل ما يطلعلك ملف غلط.</span>
+    <span class="en">Any definition with 16-bit maps whose byte order is not proven from real reads gets its save button locked, with the reason shown — instead of handing you a wrong file.</span></p>
+  </div>
+</div>
+
+<h2><span class="ar">إيه اللي مقفول — وليه</span><span class="en">What is locked — and why</span></h2>
+<div class="card">
+  <table>
+    <thead><tr><th><span class="ar">الحالة</span><span class="en">Case</span></th><th><span class="ar">السبب</span><span class="en">Reason</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="ar">تعريف متحققش على صورة حقيقية</span><span class="en">Definition never checked on a real image</span></td><td><span class="ar">مفيش قراية من الكاليبريشن ده عندنا — بيتعرض للقراءة والمقارنة بس.</span><span class="en">No read of that calibration exists here — shown for reading and comparison only.</span></td></tr>
+      <tr><td><span class="ar">ملف بصمته مش مطابقة</span><span class="en">File whose checksum does not match</span></td><td><span class="ar">محرّك البصمة بيرفض الملف — يعني الملف نفسه مش سليم أو اتعدّل قبل كده.</span><span class="en">The checksum engine rejects the file — the file itself is not intact.</span></td></tr>
+      <tr><td><span class="ar">صورة جزئية (البوت فاضي)</span><span class="en">Partial image (blank boot region)</span></td><td><span class="ar">بصمة البوت مش ممكن تتحقق، فمفيش حفظ على صورة ناقصة.</span><span class="en">The boot checksum cannot be verified, so no save on an incomplete image.</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2><span class="ar">اللي البرنامج مش بيعمله</span><span class="en">What it does not do</span></h2>
+<div class="card">
+  <ul>
+    <li><span class="ar"><b>مفيش إلغاء DPF ولا EGR ولا AdBlue، ومفيش إيقاف إيموبيلايزر.</b> مش موجود في البرنامج ومش بيتباع.</span><span class="en"><b>No DPF, EGR or AdBlue delete, and no immobiliser defeat.</b> Not in the app, not sold.</span></li>
+    <li><span class="ar">مش بيفلّش الـECU بنفسه — بيطلع ملف جاهز للفلاشر اللي انت بتستخدمه.</span><span class="en">It does not flash the ECU — it produces the file for the flasher you already use.</span></li>
+    <li><span class="ar">مش بيضمن إن التعديل آمن على العربية. <b>متسق ≠ آمن</b>: البصمة متسقة معناها الملف متماسك، مش إن الخريطة صح لعربيتك.</span><span class="en">It does not promise a tune is safe for the car. <b>Consistent ≠ safe</b>: a matching checksum means the file is coherent, not that the calibration suits your engine.</span></li>
+    <li><span class="ar">مفيش قياس على دينامومتر ولا على عربية حقيقية جوه البرنامج.</span><span class="en">No dyno or on-car measurement inside the app.</span></li>
+  </ul>
+</div>
+
+<h2><span class="ar">تحب تجربه أو تشتريه؟</span><span class="en">Want to try it or buy it?</span></h2>
+<div class="card">
+  <p><span class="ar">التطبيق شغال على المتصفح: افتحه وجرّب على ملف تجريبي من غير ما ترفع أي حاجة. ولو عندك ملف عربيتك وعايز رأي فيه أو تعريف مخصوص، ابعتلنا من قسم الخدمات.</span>
+  <span class="en">The app runs in the browser: open it and try the sample file without uploading anything. If you have your own read and want it reviewed or a definition built for it, use the services section.</span></p>
+  <div class="cta">
+    <a class="btn" href="../"><span class="ar">افتح التطبيق</span><span class="en">Open the app</span></a>
+    <a class="btn ghost" href="../#p-serv"><span class="ar">خدمات وأسعار</span><span class="en">Services and prices</span></a>
+    <a class="btn ghost" href="../cars/"><span class="ar">العربيات المدعومة</span><span class="en">Supported cars</span></a>
+  </div>
+</div>
+
+<div class="foot">
+  <p><span class="ar">التعريفات المدمجة من OpenGK (Apache-2.0) مع نسبة الملكية في ملفات NOTICE. ملفات الـECU اللي اتقاس عليها التعريفات مش بتتوزع ومش بتنزل من الموقع.</span>
+  <span class="en">Bundled definitions are from OpenGK (Apache-2.0) with attribution in the NOTICE files. The ECU files used to verify them are never distributed or downloadable here.</span></p>
+  <p><span class="ar">Datrix · الإصدار 1.0.1</span><span class="en">Datrix · version 1.0.1</span></p>
+</div>
+</div>
+
+<script>
+(function(){
+  var KEY='datrix.lang';
+  function apply(l){
+    document.documentElement.setAttribute('data-lang', l==='en'?'en':'ar');
+    document.documentElement.setAttribute('dir', l==='en'?'ltr':'rtl');
+    document.documentElement.setAttribute('lang', l==='en'?'en':'ar');
+    var b=document.getElementById('btnLang'); if(b) b.textContent = l==='en'?'AR':'EN';
+    try{ localStorage.setItem(KEY,l); }catch(e){}
+  }
+  var saved='ar'; try{ saved=localStorage.getItem(KEY)||'ar'; }catch(e){}
+  apply(saved);
+  var btn=document.getElementById('btnLang');
+  if(btn) btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-lang')==='en'?'en':'ar';
+    apply(cur==='en'?'ar':'en');
+  });
+})();
+</script>
+</body>
+</html>
