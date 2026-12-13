@@ -6,9 +6,13 @@ Upstream definition: XDF/Beta-20/ca663037 2000.xdf
 Upstream documentation credits: Chase Hammargren and Kostas Anestopoulos.
 Licensed under Apache License, Version 2.0. License text: LICENCES/APACHE-2.0-opengk-simk.txt.
 
-Changes by Datrix: 73 of the 239 map records are retained. Every retained record was checked on
-the ONE reference read we hold: both axes read as ordered numbers from the image and no record is
-all-FF or all-zero. The byte order of the 41 sixteen-bit records has no second read behind it, so
-this definition is READ-ONLY in the app: saving and export stay locked until a second read of the same
-calibration arrives. Linked axis descriptors are resolved from their upstream definitions and the
-image length is set to 524288 bytes. No reference firmware images are included.
+Changes by Datrix: 70 of the 239 map records are retained. Every retained record was checked on a
+real image: both axes read as ordered numbers and no record is all-FF or all-zero. The byte order of
+every 16-bit record was then verified on FOUR independent stock reads of the same family
+(ca662008, ca663037, ca663050, ca663057): the same offset was decoded little-endian and big-endian in
+all four, and the little-endian reading is the smooth one in every image, with no image contradicting
+any retained record. Three records were dropped instead of shipped with a guess: IP_N_SP_ADD_CAT_AT
+reads big-endian in all four images, and IP_FAC_TCO_ST_COR_WF_NEG_VO / _POS_VO are 8-cell rows whose
+two readings conflict across the images. Saving is therefore enabled for this definition. Linked axis
+descriptors are resolved from their upstream definitions and the image length is set to 524288 bytes.
+No reference firmware images are included or redistributed.

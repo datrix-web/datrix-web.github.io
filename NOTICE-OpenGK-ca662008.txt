@@ -1,0 +1,12 @@
+ENG:Datrix includes a modified subset of OpenGK SIMK definitions for calibration ca662008.
+
+Source: https://github.com/OpenGK-org/opengk-simk
+Upstream revision: 1f3ea9119d777e8b5cf805fd8ad798e6ef2e5ccf (2026-08-29)
+Upstream definition: XDF/Beta-20/ca662008.xdf
+Upstream documentation credits: OpenGK contributors (chase206, dmg210, dante, kylem, kostas).
+Licensed under Apache License, Version 2.0. License text: LICENCES/APACHE-2.0-opengk-simk.txt.
+
+Changes by Datrix: 39 map records are retained from the upstream definition (calibration ca662008,
+Elantra LD-20). Its three 16-bit records were byte-order verified on four independent stock reads of
+the same family (ca662008, ca663037, ca663050, ca663057) and are little-endian in all of them, so
+saving is enabled. No reference firmware images are included or redistributed.

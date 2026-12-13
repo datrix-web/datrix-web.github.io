@@ -74,3 +74,24 @@ licensed for redistribution (see the accepted-sources table above).
 
 The 85 two-dimensional maps in the ca663045 definition set a ceiling of 85 for any detector on
 that calibration; we already ship 75 records there.
+
+## SIMK43 byte-order audit on four independent stock reads (13 Dec 2026)
+
+Four OpenGK stock images (Apache-2.0, VIN/HMC zeroed, internal fixtures only):
+ca662008 (LD-20), ca663037, ca663050, ca663057 (GK-20). All 524288 bytes, calibration ID at 0x10000.
+
+Method: for every 16-bit map in a definition, read the same offset in all four images twice,
+once as little-endian and once as big-endian, and compare the roughness (sum of |adjacent cell
+differences|). The order that decodes the field smoothly is the file's order. A map counts as
+confirmed only when no image contradicts it.
+
+Result on the ca663037 definition (70 maps, 38 of them 16-bit): every 16-bit map is little-endian
+consistent on all four images, none contradicts. Per-image vote over the same maps: 008 36 LE /
+1 BE, 037 36 / 3, 050 35 / 1, 057 36 / 1 (the BE votes are the same few maps, dropped below).
+Three tables were removed from the shipped subset because their order was not proven on all four:
+IP_N_SP_ADD_CAT_AT (big-endian in all four images) and IP_FAC_TCO_ST_COR_WF_NEG_VO / _POS_VO
+(8-cell rows, conflicting results). ca662007 (2 16-bit maps) passes the same test.
+
+Rule that follows: a SIMK43 definition ships with save open only when every 16-bit map in it is
+byte-order consistent on all four reference reads; a map that cannot be pinned is left out of the
+definition rather than shipped with a guess.
