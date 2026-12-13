@@ -2217,10 +2217,18 @@ function dtxSimkXdfGet(cal){
   if(DTX_SIMK_XC[cal]) return DTX_SIMK_XC[cal];
   var e=DTX_SIMK_LAZY[cal]; if(!e) return null;
   if(!DTX_SIMK_XP[cal]){
-    DTX_SIMK_XP[cal]=fetch('defs/'+e.f,{cache:'default'}).then(function(r){
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.arrayBuffer();
-    }).then(function(b){
+    /* تحميل التعريف: محاولة تانية تلقائيًا لو الشبكة قطعت (شوفنا Failed to fetch عند أول تحميل).
+       محاولة 1: نفس الملف من الكاش، محاولة 2: من الشبكة مباشرة بعد 400 مللي، محاولة 3: من الشبكة بعد 1.2 ثانية. */
+    var _dtxFetchTry=function(url,i){
+      return fetch(url,{cache:(i===0?'default':'reload')}).then(function(r){
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        return r.arrayBuffer();
+      }).catch(function(err){
+        if(i>=2) throw err;
+        return new Promise(function(res){ setTimeout(res, i===0?400:1200); }).then(function(){ return _dtxFetchTry(url,i+1); });
+      });
+    };
+    DTX_SIMK_XP[cal]=_dtxFetchTry('defs/'+e.f,0).then(function(b){
       var u=new Uint8Array(b);
       if(typeof DecompressionStream!=='undefined'){
         return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -3243,7 +3251,9 @@ $('#btnSave').onclick=function(){
     $('#saveLog').textContent=skl.join('\n');
     $('#saveCard').style.display='';
     $('#saveMsg').innerHTML='<span class="ok">اتحفظ: '+esc(osk)+'</span> — '+
-      (fxsk?('ختم الكاليبريشن اتصلح من '+simkCksH(fxsk.before)+' لـ'+simkCksH(fxsk.after)+'، '):'')+
+      (fxsk?(fxsk.before===fxsk.after
+        ? ('ختم الكاليبريشن كان أصلاً مظبوط ('+simkCksH(fxsk.after)+') فماحتجش تصحيح، ')
+        : ('ختم الكاليبريشن اتصلح من '+simkCksH(fxsk.before)+' لـ'+simkCksH(fxsk.after)+'، ')):'')+
       (_scrsk?'والملف رجع مشفّر زي ما اتقرا من العربية، ':'')+
       'والبوت والبرنامج زي ما هما. البصمة متسقة، وده مش دليل إن الملف آمن على العربية. الأصل زي ما هو.';
     updateDirty();
@@ -5813,7 +5823,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.14';
+var APP_VERSION='1.0.15';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
