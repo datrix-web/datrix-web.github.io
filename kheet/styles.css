@@ -339,18 +339,20 @@ html,body{background-color:#EDEAE3!important}.catalog,.sec,.rack,.slots,.stage{b
   html.detail-open #dStage img.shot:not(.on){display:none!important}
 }
 
-/* v60: overlay arrows read like the reference: black ring, white face, thin arrow with a shaft */
+/* v61: overlay arrows measured off the reference at 390 and 430:
+   ring 1px #151513 on a 40px circle inside the 48px box, shaft 1px thick and 12.5px long,
+   chevron 4.5px with 1px strokes */
 @media (max-width:860px){
-  .detail .nav{width:48px!important;height:48px!important;border-radius:50%!important;
-    border:1.5px solid #151513!important;background:#fff!important;color:#151513!important;
-    display:block!important;position:absolute!important;box-shadow:none!important}
-  .detail .nav:hover{border-color:#151513!important;background:#fff!important;transform:none!important}
+  .detail .nav{width:48px!important;height:48px!important;border:0!important;border-radius:50%!important;
+    background:radial-gradient(circle at 50% 50%,#fff 0 19px,#151513 19px 20px,rgba(0,0,0,0) 20px)!important;
+    box-shadow:none!important;display:block!important;position:absolute!important;color:#151513!important}
+  .detail .nav:hover{background:radial-gradient(circle at 50% 50%,#fff 0 19px,#151513 19px 20px,rgba(0,0,0,0) 20px)!important;transform:none!important}
   .detail .nav::before{content:""!important;position:absolute!important;left:50%!important;top:50%!important;
-    width:12px!important;height:1.6px!important;background:#151513!important;border:0!important;
+    width:11px!important;height:1px!important;background:#151513!important;border:0!important;
     transform:translate(-50%,-50%)!important;font-size:0!important;line-height:0!important}
   .detail .nav::after{content:""!important;position:absolute!important;left:50%!important;top:50%!important;
-    width:5.5px!important;height:5.5px!important;background:none!important;border:0!important;
-    border-top:1.6px solid #151513!important;border-left:1.6px solid #151513!important;
-    transform:translate(calc(-50% - 3.2px),-50%) rotate(-45deg)!important}
-  .detail .nav.next::after{transform:translate(calc(-50% + 3.2px),-50%) rotate(135deg)!important}
+    width:4.5px!important;height:4.5px!important;background:none!important;border:0!important;
+    border-top:1px solid #151513!important;border-left:1px solid #151513!important;
+    transform:translate(calc(-50% - 3px),-50%) rotate(-45deg)!important}
+  .detail .nav.next::after{transform:translate(calc(-50% + 3px),-50%) rotate(135deg)!important}
 }
