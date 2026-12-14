@@ -72,8 +72,8 @@ label.file input{display:none}
     <p class="note">الصفحة دي بتقرا الملف على جهازك وبتطلع البصمة والعائلة. مفيش أي تعديل بيتحفظ على العربية من غير تأكيدك، وأي شغل بنعمله بيرجع لك كملف تفلّشه انت.</p>
   </div>
 </main>
-<script src="engines.js?v=1.0.22"></script>
-<script src="defs.js?v=1.0.22"></script>
+<script src="engines.js?v=1.0.23"></script>
+<script src="defs.js?v=1.0.23"></script>
 <script>
 function sizeTxt(n){ return (n<1048576)?(Math.round(n/1024)+' كيلو بايت'):((n/1048576).toFixed(2)+' ميجا بايت'); }
 function md5hex(bytes){
@@ -252,6 +252,7 @@ function run(file){
       rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
       rows+='<div class="kv"><span>العائلة</span><b>'+(hit?esc(hit[2]):'<span class="dim">مش معروفة من البصمة</span>')+'</b></div>';
       rows+='<div class="kv"><span>'+partLabel+'</span><b class="mono">'+(hit?esc(hit[0]):'—')+'</b></div>';
+      rows+='<div class="kv"><span>الخرائط</span><b>'+((hit&&hit[3])?(hit[3]+' خريطة بالأسماء'):'هنفحصه يدوياً ونرد عليك')+'</b></div>';
       rows+='<div class="kv"><span>حالة البصمة</span><b>'+esc(cks)+'</b></div>';
       document.getElementById('rows').innerHTML=rows;
       var v='', act='';
