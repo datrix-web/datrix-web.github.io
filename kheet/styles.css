@@ -642,3 +642,10 @@ html.detail-open .rail-nav{visibility:hidden!important;opacity:0!important;point
 .rack .slots .slot:first-child{margin-inline-start:calc((100% - (var(--rp) * 6 + var(--iw) * .92)) / 2)!important}
 .rack .slots .item{width:var(--iw)!important;margin-inline:0!important}
 .rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}
+
+/* ===== v72: side-view assets on the rail, pitch .338iw, band centred on the measured ink ===== */
+.rack .slots{--rp:calc(var(--iw) * .338);--ik:calc(var(--iw) * .345)}
+@media (max-width:860px){ .rack .slots{--ik:calc(var(--iw) * .286)} }
+.rack .slots .slot:first-child{margin-inline-start:calc((100% - (var(--rp) * 6 + var(--ik))) / 2)!important}
+@media (min-width:861px){ .rack .slots{--rp:calc(var(--iw) * .333)} }
+@media (max-width:860px){ .rack .slots{--rp:calc(var(--iw) * .316)} }
