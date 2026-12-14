@@ -69,3 +69,44 @@
 .item,.piece,.bw-chip,.look-card{position:relative}
 html:not(.touch) .item:hover .tilt-sheen,html:not(.touch) .piece:hover .tilt-sheen,html:not(.touch) .look-card:hover .tilt-sheen{opacity:.55}
 @media (prefers-reduced-motion:reduce){.tilt-sheen{display:none}}
+
+/* ---------- v3.5d: photos are now flat studio shots on the site background ---------- */
+.item img,.piece img,.fr-thumb img,.bw-chip img,.look-card img,.stage img,.zoom-stage img{filter:none !important}
+.piece,.item,.fr-thumb,.bw-chip,.look-card,.stage,.zoom-stage,.fr-stage2,.fr-picks,.fr-model{background-color:#E9E8E4 !important}
+.fr-stage2{background:#E9E8E4 !important}
+.zoom-stage{background:#E9E8E4 !important}
+.bw-chip span{background:transparent}
+
+/* flat paper so the studio photos sit on the exact same colour */
+.wall{background:#E9E8E4 !important}
+.wall::after{background:none !important}
+.piece,.item,.fr-thumb,.bw-chip,.look-card,.stage,.zoom-stage{background-color:transparent !important}
+.fr-stage2,.fr-picks{background:#E9E8E4 !important}
+.rack,.slots,.sec{background:#E9E8E4 !important}
+
+/* one continuous watermark over paper AND photos, so images never look pasted */
+.wall::before{opacity:0 !important}
+body::after{
+  content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='168' height='168' viewBox='0 0 168 168'><g transform='rotate(-15 84 84)'><rect x='24' y='60' width='120' height='46' rx='12' fill='none' stroke='%230E0E0E' stroke-width='4'/><text x='84' y='91' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='700' font-size='21' letter-spacing='1' fill='%230E0E0E'>KHEET</text></g></svg>");
+  background-size:236px 236px;background-repeat:repeat;opacity:.018;
+}
+
+/* v3.5e: photos are transparent again — the paper watermark shows through them */
+.wall::before{opacity:.022 !important}
+body::after{display:none !important}
+.rack,.slots,.sec,.piece,.item,.fr-thumb,.bw-chip,.look-card,.stage,.zoom-stage{background:transparent !important}
+.fr-stage2,.fr-picks{background:#F2F1ED !important}
+img.ph.ph-in{background-image:none !important}
+
+/* ---------- v3.5f: no green — black + cream identity ---------- */
+:root{--neon:#151513;--cream:#F2EFE7}
+.marquee{background:#151513 !important;color:#F2EFE7 !important;border-top:2px solid #151513 !important}
+.marquee i::after{color:#F2EFE7 !important}
+.fr-head::after{background:#151513 !important;color:#F2EFE7 !important;border-top:1.5px solid #151513 !important}
+.fr-live{background:#151513 !important;box-shadow:0 0 0 4px rgba(21,21,19,.14) !important}
+.fr-dress i{color:#F2EFE7 !important}
+.fr-dress .fr-spin{border-top-color:#F2EFE7 !important}
+.bw-chip.on{box-shadow:inset 0 0 0 2px #151513 !important}
+.build-cta:hover,.ghost:hover,.mini-btn:hover,.fr-dice:hover,.fr-reset:hover,.fr-cta:hover,.bw-btn:hover{background:#F2EFE7 !important;color:#151513 !important}
+.brand .brand-sticker{filter:drop-shadow(0 3px 0 rgba(14,14,14,.18))}

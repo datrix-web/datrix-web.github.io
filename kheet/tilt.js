@@ -28,11 +28,8 @@
     function apply() {
       raf = 0;
       var base = small ? 0.98 : 0.94;
-      img.style.transition = "transform .12s linear, filter .12s linear";
+      img.style.transition = "transform .12s linear";
       img.style.transform = "rotateX(" + tx.toFixed(2) + "deg) rotateY(" + ty.toFixed(2) + "deg) scale(" + base + ")";
-      var sx = (-ty * 0.9).toFixed(1), sy = (8 + Math.abs(tx) * 0.8).toFixed(1);
-      var blur = (7 + Math.abs(ty) * 0.55).toFixed(1);
-      img.style.filter = "drop-shadow(" + sx + "px " + sy + "px " + blur + "px rgba(20,20,18,.12))";
       if (sh) sh.style.backgroundPosition = (50 + ty * 4).toFixed(0) + "% " + (50 - tx * 4).toFixed(0) + "%";
     }
 
@@ -46,9 +43,8 @@
 
     host.addEventListener("pointerleave", function () {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
-      img.style.transition = "transform .3s ease-out, filter .3s ease-out";
+      img.style.transition = "transform .3s ease-out";
       img.style.transform = "rotateX(0deg) rotateY(0deg) scale(" + (small ? 0.98 : 0.94) + ")";
-      img.style.filter = "";
       if (sh) sh.style.backgroundPosition = "50% 50%";
     }, { passive: true });
   }
