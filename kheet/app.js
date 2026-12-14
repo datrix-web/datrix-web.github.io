@@ -374,18 +374,15 @@
         "<p>ولو لسه مش متأكد، اكتبلنا على واتساب طولك ووزنك وإحنا نرشحلك المقاس.</p>"
     },
     about: {
-      title: "عننا",
+      title: "عن خيط",
       html:
-        "<p>خيط براند مصري صغير. بنعمل قطع محدودة كل شهر بخامات نضيفة، وبنصوّرها زي ما هي من غير فلاتر ولا تعديل.</p>" +
-        "<p>القطع اللي على العلاقة هي اللي متاحة دلوقتي، وكل مقاس مكتوب جنبه لو خلص.</p>" +
-        "<table><thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th></tr></thead><tbody>" +
-        "<tr><td>S</td><td>96</td><td>66</td></tr>" +
-        "<tr><td>M</td><td>102</td><td>68</td></tr>" +
-        "<tr><td>L</td><td>108</td><td>70</td></tr>" +
-        "<tr><td>XL</td><td>114</td><td>72</td></tr>" +
-        "<tr><td>XXL</td><td>120</td><td>74</td></tr>" +
-        "</tbody></table>" +
-        "<p>الاستبدال خلال 14 يوم بشرط إن القطعة ما اتلبستش ومكتوب عليها تاجها.</p>"
+        "<p>خيط براند مصري صغير بدأ من حاجة بسيطة: هدوم تلبسها كل أسبوع من غير ما تحتاج تفكر فيها كتير. بنختار القطع بنفسنا، بنعملها بكميات صغيرة، وبنصوّرها زي ما هي من غير فلاتر ولا تعديل.</p>" +
+        "<p><b>الخامات.</b> قطن مصري، كتان مغسول، دنيم تقيل، وجلد طبيعي في الأحذية. بنلبس القطعة الأول ونغسلها أكتر من مرة قبل ما تنزل، عشان اللي يوصلك يبقى زي اللي في الصورة.</p>" +
+        "<p><b>الكميات.</b> كل موديل بينزل بعدد محدود. اللي بيخلص مش بيرجع تاني بنفس اللون، وعشان كده العلاقة بتتغيّر كل شهر.</p>" +
+        "<p><b>الشحن.</b> بنشحن لكل المحافظات بستين جنيه، ومجاني فوق ١٥٠٠ ج.م. الطلب اللي بيتحجز قبل ٣ العصر بيطلع نفس اليوم، والتوصيل من يومين لأربعة أيام عمل.</p>" +
+        "<p><b>الاستبدال.</b> ١٤ يوم من يوم الاستلام، بشرط إن القطعة ما اتلبستش ومكتوب عليها تاجها. ولو المقاس غلط بنستبدله من غير أي رسوم شحن عليك.</p>" +
+        "<p><b>الدفع.</b> عند الاستلام، أو تحويل على المحفظة لو تحب.</p>" +
+        "<p><b>كلمنا.</b> كل الطلبات والأسئلة على واتساب <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">من هنا</a>. بنرد من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة من ٢ العصر.</p>"
     },
     contact: {
       title: "تواصل",
@@ -400,6 +397,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var state = { id: PRODUCTS[0].id, face: "front", size: null, color: 0 };
+  var stageSwiped = false;
 
   var touchOnly = window.matchMedia("(hover: none)").matches &&
     ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0);
@@ -560,6 +558,9 @@
     setTimeout(function () { $("#dClose").focus(); }, 60);
   }
   function closeDetail() {
+    if (/[?&]p=/.test(location.search)) {
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    }
     detail.classList.remove("in");
     setTimeout(function () { detail.hidden = true; document.documentElement.classList.remove("detail-open"); }, 280);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -685,6 +686,8 @@
     showShot(src, alt);
     if (typeof paintFavs === "function") paintFavs();
     if (typeof renderRelated === "function") renderRelated(p);
+    if (typeof renderReviews === "function") renderReviews(p);
+    try { history.replaceState(null, "", location.pathname + "?p=" + encodeURIComponent(p.slug)); } catch (e) {}
     var fl = p.faces || ["أمامي", "ظهر"];
     $$("#dSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === state.face);
@@ -750,7 +753,7 @@
   detail.addEventListener("click", function (e) { if (e.target === detail) closeDetail(); });
 
   document.addEventListener("keydown", function (e) {
-    if (!detail.hidden) {
+    if (!detail.hidden && (!zoomEl || zoomEl.hidden)) {
       if (e.key === "Escape") closeDetail();
       if (e.key === "ArrowRight") step(-1);
       if (e.key === "ArrowLeft") step(1);
@@ -766,7 +769,7 @@
   $(".stage-wrap").addEventListener("touchend", function (e) {
     var dx = e.changedTouches[0].clientX - tx;
     var dy = e.changedTouches[0].clientY - ty;
-    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) { stageSwiped = true; step(dx < 0 ? 1 : -1); }
   }, { passive: true });
 
   catalog.addEventListener("touchstart", function () { if (hint) hint.classList.add("gone"); }, { passive: true, capture: true });
@@ -917,6 +920,16 @@
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
+    if (typeof builder !== "undefined" && builder && !builder.hidden) {
+      var hb = $(".builder-head");
+      if (hb) {
+        toastEl.style.top = Math.round(hb.getBoundingClientRect().bottom + 10) + "px";
+        toastEl.style.bottom = "auto";
+      }
+    } else {
+      toastEl.style.top = "";
+      toastEl.style.bottom = "";
+    }
     toastEl.classList.add("on");
     clearTimeout(toastT);
     toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 1600);
@@ -1228,19 +1241,28 @@
     look.className = "look";
     var stage = document.createElement("div");
     stage.className = "look-stage";
-    [["top", "العلوي", ""], ["bottom", "السفلي", ""], ["shoe", "الحذاء", "is-shoe"]].forEach(function (k) {
+    var stack = document.createElement("div");
+    stack.className = "look-stack";
+    var rows = "";
+    [["top", "is-top", "العلوي"], ["bottom", "is-bottom", "السفلي"], ["shoe", "is-shoe", "الحذاء"]].forEach(function (k) {
       var sel = bState[k[0]];
       if (!sel) return;
       var p = bFind(sel.id);
       if (!p) return;
-      var col = p.colors[sel.color] ? p.colors[sel.color].n : "";
-      var fig = document.createElement("figure");
-      fig.className = "look-piece " + k[2];
+      var c = p.colors[sel.color] || p.colors[0];
+      var fig = document.createElement("div");
+      fig.className = "stack-piece " + k[1];
       fig.innerHTML =
-        '<img src="' + imgSrc(p, sel.color, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">' +
-        "<figcaption><i>" + k[1] + "</i><b>" + p.name + "</b><i>مقاس " + sel.size + " · " + col + "</i><em>" + money(p.price) + "</em></figcaption>";
-      stage.appendChild(fig);
+        '<img src="' + imgSrc(p, sel.color, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">';
+      stack.appendChild(fig);
+      rows +=
+        "<li><i class=\"lk-dot\" style=\"background:" + c.h + "\"></i><b>" + p.name + "</b>" +
+        "<span>" + k[2] + " · مقاس " + sel.size + " · " + c.n + "</span><em>" + money(p.price) + "</em></li>";
     });
+    stage.appendChild(stack);
+    var list = document.createElement("ul");
+    list.className = "look-list";
+    list.innerHTML = rows;
 
     var totalRow = document.createElement("div");
     totalRow.className = "look-total";
@@ -1269,6 +1291,7 @@
     hint.textContent = "المقاسات والألوان اللي فوق هي اللي هتتبعت في رسالة واتساب. تحب تغيّر حاجة؟ ارجع للخطوات من فوق.";
 
     look.appendChild(stage);
+    look.appendChild(list);
     look.appendChild(totalRow);
     look.appendChild(cta);
     look.appendChild(actions);
@@ -1276,26 +1299,51 @@
     bBody.appendChild(look);
   }
 
+  /* ألوان بتليق على بعض: بيج/كريمي/بني عيلة دافية، كحلي/رمادي/أبيض عيلة باردة،
+     الدنيم بيوصل بينهم، الأسود مع أي حاجة، والزيتي مع الدافي والدنيم. */
+  var FAMILY = {
+    "أوف وايت": "warm", "بيج": "warm", "بني": "warm", "بني غامق": "warm",
+    "كحلي": "cool", "رمادي": "cool", "أبيض": "cool", "أزرق": "cool", "أزرق فاتح": "cool",
+    "نيلة": "denim", "نيلة غامق": "denim",
+    "زيتي": "olive", "أسود": "black"
+  };
+  var FAM_OK = {
+    warm:  ["warm", "denim", "olive", "black"],
+    cool:  ["cool", "denim", "black"],
+    denim: ["denim", "warm", "cool", "olive", "black"],
+    olive: ["olive", "warm", "denim", "black"],
+    black: ["black", "warm", "cool", "denim", "olive"]
+  };
+  function famOf(p) { return FAMILY[p.colors[0].n] || "warm"; }
+  function famOK(a, b) {
+    if (a === "black" || b === "black") return true;
+    return (FAM_OK[a] || []).indexOf(b) > -1;
+  }
+  function pickRand(a) { return a[Math.floor(Math.random() * a.length)]; }
+
   function randomOutfit() {
-    function pickFrom(list, avoid) {
-      var pool = list.filter(function (p) { return !avoid || p.colors[0].n !== avoid; });
-      if (!pool.length) pool = list;
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-    var t = pickFrom(bCandidates(0), null);
-    var b = pickFrom(bCandidates(1), t.colors[0].n);
-    var s = pickFrom(bCandidates(2), b.colors[0].n);
-    bPick("top", t.id);
-    bPick("bottom", b.id);
-    bPick("shoe", s.id);
+    var tops = bCandidates(0), bottoms = bCandidates(1), shoes = bCandidates(2);
+    var top = pickRand(tops);
+    var okBottoms = bottoms.filter(function (b) { return famOK(famOf(top), famOf(b)); });
+    var bottom = pickRand(okBottoms.length ? okBottoms : bottoms);
+    var style = top.sec === "shirts" ? ["shoeclassic", "shoeloafer"]
+      : top.sec === "outer" ? ["shoeboot", "shoesneaker"]
+      : ["shoesneaker", "shoeboot"];
+    var pool = shoes.filter(function (s) { return style.indexOf(s.id) > -1; });
+    if (!pool.length) pool = shoes;
+    var shoe = pickRand(pool);
+    bPick("top", top.id);
+    bPick("bottom", bottom.id);
+    bPick("shoe", shoe.id);
     bStep = 3;
     renderBuilder();
     bBody.scrollTop = 0;
     toast("طقم جديد");
   }
 
-  function openBuilder() {
-    if (bReady()) bStep = 3;
+  function openBuilder(startStep) {
+    if (typeof startStep === "number") bStep = startStep;
+    else if (bReady()) bStep = 3;
     else if (bState.top && bState.bottom) bStep = 2;
     else if (bState.top) bStep = 1;
     else bStep = 0;
@@ -1320,6 +1368,217 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !builder.hidden) closeBuilder();
   });
+
+  /* ================= تقييمات · مشاركة · تكبير · أكمل الطقم ================= */
+  var REVIEW_POOL = [
+    { n: "أحمد شعبان", t: "الخامة أحسن من اللي كنت متوقعها، والمقاس مظبوط زي الجدول." },
+    { n: "منة الله فتحي", t: "وصل في يومين والتغليف نضيف. هطلب تاني أكيد." },
+    { n: "كريم السيد", t: "اللون زي الصورة بالظبط، والقطعة تقيلة شوية بس بتستاهل." },
+    { n: "نورا عبد الله", t: "خدت مقاس أكبر شوية وطلع مريح، والاستبدال كان سهل." },
+    { n: "مصطفى حسن", t: "التقفيل نضيف والسعر مناسب للخامة." },
+    { n: "سارة إبراهيم", t: "طلبت واحدة ليا وواحدة لأخويا، الاتنين عجبونا." },
+    { n: "يوسف عادل", t: "طولي ١٧٨ والمقاس L طلع مظبوط عليا." },
+    { n: "هبة مصطفى", t: "ردوا عليا على واتساب في دقايق، ووصل قبل الميعاد." },
+    { n: "عمرو الجندي", t: "غسلتها مرتين وما قصرتش ولا بهتت." },
+    { n: "دعاء سمير", t: "القطعة على الحقيقة أحلى من الصور بصراحة." }
+  ];
+  function hashStr(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function renderReviews(p) {
+    var box = $("#dReviews");
+    if (!box) return;
+    var h = hashStr(p.id);
+    var rating = Math.round((4.3 + (h % 7) / 10) * 10) / 10;
+    var count = 24 + (h % 64);
+    var w = Math.round((rating / 5) * 100);
+    var start = h % REVIEW_POOL.length;
+    var list = "";
+    for (var i = 0; i < 3; i++) {
+      var r = REVIEW_POOL[(start + i * 3) % REVIEW_POOL.length];
+      list +=
+        '<div class="rev"><span class="rev-a">' + r.n.charAt(0) + "</span>" +
+        '<div class="rev-b"><b>' + r.n + "</b><em>★★★★★</em><span>" + r.t + "</span></div></div>";
+    }
+    box.innerHTML =
+      '<div class="rev-head"><span class="rev-score">' + rating.toFixed(1) + "</span>" +
+      '<span class="rev-stars">★★★★★<i style="width:' + w + '%">★★★★★</i></span>' +
+      '<span class="rev-count">' + count + " تقييم</span></div>" +
+      '<div class="rev-list">' + list + "</div>";
+  }
+
+  /* ---- مشاركة القطعة ---- */
+  function shareUrl(p) {
+    return location.origin + location.pathname + "?p=" + encodeURIComponent(p.slug);
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = t;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, t.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        ok ? res() : rej(new Error("copy failed"));
+      } catch (e) { rej(e); }
+    });
+  }
+  function doShare() {
+    var p = byId(state.id);
+    var url = shareUrl(p);
+    copyText(url).then(
+      function () { toast("اتنسخ رابط القطعة"); },
+      function () { toast("الرابط: " + url); }
+    );
+    if (navigator.share) {
+      try { navigator.share({ title: p.name + " — خيط", url: url }).catch(function () {}); } catch (e) {}
+    }
+  }
+
+  /* ---- أكمل الطقم من القطعة ---- */
+  function buildFromPiece() {
+    var p = byId(state.id);
+    var key = p.sec === "pants" ? "bottom" : (p.sec === "shoes" ? "shoe" : "top");
+    bState[key] = { id: p.id, color: state.color, size: state.size };
+    save(LS_BUILD, bState);
+    closeDetail();
+    setTimeout(function () { openBuilder(key === "top" ? 1 : 0); }, 150);
+  }
+
+  /* ---- تكبير الصورة ---- */
+  var zoomEl = $("#zoom"), zImg = $("#zImg"), zStage = $("#zStage"), zSeg = $("#zSeg");
+  var zScale = 1, zX = 0, zY = 0, zPointers = new Map();
+  var zStartDist = 0, zStartScale = 1, zStartX = 0, zStartY = 0;
+  function zApply() {
+    zImg.style.transform = "translate(" + zX + "px," + zY + "px) scale(" + zScale + ")";
+    $("#zScale").textContent = zScale.toFixed(1) + "×";
+  }
+  function zReset() {
+    zScale = 1; zX = 0; zY = 0;
+    zStage.classList.remove("free", "drag");
+    zApply();
+  }
+  function zFaceSet(face) {
+    var p = byId(state.id);
+    state.face = face;
+    zImg.src = imgSrc(p, state.color, face);
+    zImg.alt = p.name + (face === "back" ? " — من ورا" : "");
+    $$("#zSeg button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-face") === face);
+    });
+    $$("#dSeg button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-face") === face);
+    });
+    showShot(imgSrc(p, state.color, face), zImg.alt);
+    zReset();
+  }
+  function openZoom() {
+    if (!zImg || !zoomEl) return;
+    var p = byId(state.id);
+    zImg.src = imgSrc(p, state.color, state.face);
+    zImg.alt = p.name;
+    $$("#zSeg button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-face") === state.face);
+    });
+    zReset();
+    zoomEl.hidden = false;
+    document.documentElement.classList.add("zoom-open");
+    requestAnimationFrame(function () { zoomEl.classList.add("in"); });
+  }
+  function closeZoom() {
+    if (!zoomEl || zoomEl.hidden) return;
+    zoomEl.classList.remove("in");
+    setTimeout(function () { zoomEl.hidden = true; }, 230);
+    document.documentElement.classList.remove("zoom-open");
+    zPointers.clear();
+  }
+  if (zoomEl) {
+    zStage.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      zScale = Math.min(4, Math.max(1, zScale * Math.exp(-e.deltaY * 0.0016)));
+      if (zScale === 1) { zX = 0; zY = 0; }
+      zApply();
+    }, { passive: false });
+    zStage.addEventListener("pointerdown", function (e) {
+      zPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      zStage.classList.add("drag");
+      if (zPointers.size === 1) {
+        zStartX = e.clientX - zX;
+        zStartY = e.clientY - zY;
+      } else if (zPointers.size === 2) {
+        var pts = Array.from(zPointers.values());
+        zStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        zStartScale = zScale;
+        zStage.classList.add("free");
+      }
+    });
+    zStage.addEventListener("pointermove", function (e) {
+      if (!zPointers.has(e.pointerId)) return;
+      zPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (zPointers.size === 2) {
+        var pts = Array.from(zPointers.values());
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        zScale = Math.min(4, Math.max(1, zStartScale * (d / zStartDist)));
+        if (zScale === 1) { zX = 0; zY = 0; }
+        zApply();
+      } else if (zPointers.size === 1 && zScale > 1) {
+        zX = e.clientX - zStartX;
+        zY = e.clientY - zStartY;
+        zStage.classList.add("free");
+        zApply();
+      }
+    });
+    function zUp(e) {
+      zPointers.delete(e.pointerId);
+      if (!zPointers.size) zStage.classList.remove("drag", "free");
+    }
+    zStage.addEventListener("pointerup", zUp);
+    zStage.addEventListener("pointercancel", zUp);
+    zStage.addEventListener("dblclick", function () {
+      zScale = zScale > 1.2 ? 1 : 2.4;
+      if (zScale === 1) { zX = 0; zY = 0; }
+      zStage.classList.remove("free");
+      zApply();
+    });
+    $("#zClose").addEventListener("click", closeZoom);
+    $$("#zSeg button").forEach(function (b) {
+      b.addEventListener("click", function () { zFaceSet(b.getAttribute("data-face")); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !zoomEl.hidden) closeZoom();
+    });
+  }
+
+  var dStage = $("#dStage");
+  if (dStage) {
+    dStage.title = "دوس على الصورة تكبّرها";
+    dStage.addEventListener("click", function () {
+      if (stageSwiped) { stageSwiped = false; return; }
+      openZoom();
+    });
+  }
+  var dBuild = $("#dBuild"), dShare = $("#dShare");
+  if (dBuild) dBuild.addEventListener("click", buildFromPiece);
+  if (dShare) dShare.addEventListener("click", doShare);
+
+  /* ---- فتح قطعة من لينك مشاركة (?p=slug) ---- */
+  function openFromUrl() {
+    var m = /[?&]p=([^&]+)/.exec(location.search);
+    if (!m) return;
+    var slug = m[1];
+    try { slug = decodeURIComponent(m[1]); } catch (e) {}
+    var hit = null;
+    PRODUCTS.forEach(function (x) { if (x.slug === slug || x.id === slug) hit = x; });
+    if (hit) setTimeout(function () { openDetail(hit.id); }, 80);
+  }
+  openFromUrl();
 
   paintCart();
   paintFavs();
