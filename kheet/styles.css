@@ -356,3 +356,32 @@ html,body{background-color:#EDEAE3!important}.catalog,.sec,.rack,.slots,.stage{b
     transform:translate(calc(-50% - 3px),-50%) rotate(-45deg)!important}
   .detail .nav.next::after{transform:translate(calc(-50% + 3px),-50%) rotate(135deg)!important}
 }
+
+/* ---------- v64: the rail at phone width ---------- */
+/* 7 pieces, cluster scaled to 0.758 of v61: same aspect, same overlap ratio, ink row
+   landing on the reference's 190/211 span, centred on the rod. The pieces past the
+   seventh fade at the window edge exactly as the reference's row does. */
+@media (max-width:860px){
+  .rack .slots.slots{
+    width:calc(var(--iw) * .758 * (.33 * 6 + .872))!important;
+    left:calc(50% - var(--iw) * .758 * (.33 * 6 + .872) / 2)!important;
+    right:auto!important;margin:0!important;
+    padding-left:calc(var(--iw) * .2055)!important;
+    padding-right:calc(var(--iw) * .2055)!important;
+    height:calc(var(--iw) * .758 * 4 / 3 + var(--iw) * .16)!important;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)!important;
+    mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)!important;
+  }
+  .slots .slot{flex:0 0 calc(var(--iw) * .33 * .758)!important;width:calc(var(--iw) * .33 * .758)!important}
+  .slots .piece{width:calc(var(--iw) * .758)!important;height:calc(var(--iw) * .758 * 4 / 3)!important;
+    margin-inline:calc((var(--iw) * .33 * .758 - var(--iw) * .758) / 2)!important;margin-top:calc(var(--iw) * .16)!important}
+  .slots .piece img.f,.slots .piece img.b{
+    width:calc(var(--iw) * .758)!important;height:calc(var(--iw) * .758 * 4 / 3)!important;
+    max-width:none!important;max-height:none!important;object-fit:contain!important;
+  }
+}
+
+
+/* ---------- v64: only what the reference has, at every width ---------- */
+.detail #optSizes,.detail #optColors,.detail .detail-info .note,.detail .detail-info .ddesc,
+.detail .detail-actions,.detail .detail-actions2,.detail .detail-info .price{display:none!important}
