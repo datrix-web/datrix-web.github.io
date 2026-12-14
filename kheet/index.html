@@ -8,7 +8,7 @@
 <meta property="og:title" content="خيط — هدوم بحس">
 <meta property="og:description" content="قطع محدودة من خيط: قطن مصري وخامات نضيفة. اطلب على واتساب.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#f4f0e7">
+<meta name="theme-color" content="#0E0E10">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,30 +34,42 @@
 
 <main class="catalog" id="catalog">
   <div class="intro">
-    <p class="kicker"><span>مجموعة الشتاء</span><i aria-hidden="true">·</i><span>٥ مجموعات</span><i aria-hidden="true">·</i><span>٢٨ قطعة</span></p>
-    <h1 class="hero-title">هدوم بحس، بمقاسات مظبوطة</h1>
-    <p class="hero-sub">قطع محدودة من قطن مصري وخامات نضيفة، بنصوّرها زي ما هي من غير فلاتر. اطلب على واتساب والشحن لكل المحافظات.</p>
-    <button class="build-cta" id="btnBuild" type="button">
-      <span class="build-cta-txt"><b>كوّن طقم</b><i>علوي + سفلي + حذاء، وشوفهم مع بعض</i></span>
-      <em aria-hidden="true">←</em>
-    </button>
-    <div class="toolbar">
-      <input class="search" id="fSearch" type="search" placeholder="دوّر على قطعة…" aria-label="بحث">
-      <select id="fSize" aria-label="فلتر بالمقاس"><option value="">المقاس</option></select>
-      <select id="fColor" aria-label="فلتر باللون"><option value="">اللون</option></select>
-      <select id="fPrice" aria-label="فلتر بالسعر">
-        <option value="">السعر</option>
-        <option value="low">أقل من ٦٠٠</option>
-        <option value="mid">٦٠٠ – ١١٠٠</option>
-        <option value="high">أكتر من ١١٠٠</option>
-      </select>
-      <button class="clear-btn" id="fClear" type="button" hidden>مسح</button>
-      <span class="fcount" id="fCount" hidden></span>
+    <div class="hero-copy">
+      <p class="kicker"><span>مجموعة الشتاء</span><i aria-hidden="true">·</i><span>٥ مجموعات</span><i aria-hidden="true">·</i><span>٢٨ قطعة</span></p>
+      <h1 class="hero-title">هدوم بحس، بمقاسات مظبوطة</h1>
+      <p class="hero-sub">قطع محدودة من قطن مصري وخامات نضيفة، بنصوّرها زي ما هي من غير فلاتر. اطلب على واتساب والشحن لكل المحافظات.</p>
+      <button class="build-cta" id="btnBuild" type="button">
+        <span class="build-cta-txt"><b>ادخل غرفة القياس</b><i>اختار علوي + سفلي + حذاء، وشوف الطقم ملبوس</i></span>
+        <em aria-hidden="true">←</em>
+      </button>
+      <div class="toolbar">
+        <input class="search" id="fSearch" type="search" placeholder="دوّر على قطعة…" aria-label="بحث">
+        <select id="fSize" aria-label="فلتر بالمقاس"><option value="">المقاس</option></select>
+        <select id="fColor" aria-label="فلتر باللون"><option value="">اللون</option></select>
+        <select id="fPrice" aria-label="فلتر بالسعر">
+          <option value="">السعر</option>
+          <option value="low">أقل من ٦٠٠</option>
+          <option value="mid">٦٠٠ – ١١٠٠</option>
+          <option value="high">أكتر من ١١٠٠</option>
+        </select>
+        <button class="clear-btn" id="fClear" type="button" hidden>مسح</button>
+        <span class="fcount" id="fCount" hidden></span>
+      </div>
+      <p class="hint" id="hint">
+        <span class="hint-desk">حرّك الماوس على القطعة تشوف اسمها وسعرها، ودوس عليها تشوف المقاسات والألوان</span>
+        <span class="hint-touch">اسحب جوه أي مجموعة تشوف باقي القطع، ودوس على أي قطعة</span>
+      </p>
     </div>
-    <p class="hint" id="hint">
-      <span class="hint-desk">حرّك الماوس على القطعة تشوف اسمها وسعرها، ودوس عليها تشوف المقاسات والألوان</span>
-      <span class="hint-touch">اسحب جوه أي مجموعة تشوف باقي القطع، ودوس على أي قطعة</span>
-    </p>
+    <div class="hero-look" aria-hidden="true">
+      <span class="hl-glow"></span>
+      <div class="hl-stack">
+        <div class="hl-piece is-top"><div class="hl-clip" style="--inv:1.2022;--neg:-0.2022"><img src="assets/oxford-white-front.webp" alt="" width="900" height="1200"></div></div>
+        <div class="hl-piece is-bottom"><div class="hl-clip" style="--inv:1.0828;--neg:-0.0828"><img src="assets/chino-beige-front.webp" alt="" width="900" height="1200"></div></div>
+        <div class="hl-piece is-shoe"><div class="hl-clip" style="--inv:1.1364;--neg:-0.1364"><img src="assets/shoe-classic-brown-front.webp" alt="" width="900" height="1200"></div></div>
+      </div>
+      <span class="hl-floor"></span>
+      <p class="hl-note">لوك من المجموعة · قميص أوكسفورد + شينو بيج + كلاسيك جلد</p>
+    </div>
   </div>
 </main>
 
@@ -147,14 +159,20 @@
 </div>
 
 <div class="builder" id="builder" hidden>
-  <div class="builder-in">
-    <div class="builder-head">
-      <b id="bTitle">كوّن طقم</b>
-      <div class="bsteps" id="bSteps"></div>
-      <button class="close" id="bClose" type="button" aria-label="إغلاق"><em aria-hidden="true">✕</em></button>
+  <div class="builder-in" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+    <div class="fr-head">
+      <div class="fr-title">
+        <span class="fr-live" aria-hidden="true"></span>
+        <b id="bTitle">غرفة القياس</b>
+        <i>شوف الطقم ملبوس قبل ما تطلب</i>
+      </div>
+      <div class="fr-head-btns">
+        <button class="fr-dice" id="bDice" type="button">طقم عشوائي</button>
+        <button class="fr-close" id="bClose" type="button" aria-label="إغلاق"><em aria-hidden="true">✕</em></button>
+      </div>
     </div>
-    <div class="builder-body" id="bBody"></div>
-    <div class="builder-foot" id="bFoot"></div>
+    <div class="fr-body" id="bBody"></div>
+    <div class="fr-foot" id="bFoot"></div>
   </div>
 </div>
 

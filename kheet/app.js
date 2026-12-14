@@ -449,6 +449,22 @@
   }
 
   /* ---------- sections of rail ---------- */
+  var HANGER_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.6"/><path d="M12 8.6 3.6 15.2a1.4 1.4 0 0 0 .85 2.5h15.1a1.4 1.4 0 0 0 .85-2.5L12 8.6Z"/>' +
+    '</svg>';
+  var BAG_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' +
+    '</svg>';
+
+  function addPieceToRoom(p) {
+    var key = p.sec === "pants" ? "bottom" : (p.sec === "shoes" ? "shoe" : "top");
+    bState[key] = { id: p.id, color: 0, size: bDefSize(p) };
+    save(LS_BUILD, bState);
+    openBuilder(key === "top" ? 0 : (key === "bottom" ? 1 : 2));
+  }
+
   function buildSections() {
     SECTIONS.forEach(function (sec) {
       var items = PRODUCTS.filter(function (p) { return p.sec === sec.id; });
@@ -458,8 +474,8 @@
       el.innerHTML =
         '<header class="sec-head">' +
           '<h2 class="sec-title">' + sec.title + '</h2>' +
+          '<span class="sec-count">· ' + items.length + " قطع</span>" +
           '<span class="sec-note">' + sec.note + '</span>' +
-          '<span class="sec-count">' + items.length + " قطع</span>" +
         "</header>" +
         '<div class="rack">' +
           '<div class="rail" aria-hidden="true">' +
@@ -487,17 +503,23 @@
         item.className = "item";
         item.style.setProperty("--i", i);
         item.setAttribute("data-id", p.id);
+        var rt = ratingOf(p);
+        var pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
         item.innerHTML =
           '<div class="piece">' +
+            '<span class="piece-rate">★ ' + rt.r.toFixed(1) + "</span>" +
             '<button class="piece-fav" type="button" data-fav="' + p.id + '" aria-label="ضيف للمفضلة" aria-pressed="false">♡</button>' +
+            '<button class="piece-hang" type="button" aria-label="ضيف ' + p.name + ' لغرفة القياس">' + HANGER_SVG + "</button>" +
             '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
               'decoding="async" width="900" height="1200" ' +
               'loading="' + (sec.id === SECTIONS[0].id ? "eager" : "lazy") + '" ' +
               'fetchpriority="' + (sec.id === SECTIONS[0].id && i === 0 ? "high" : "auto") + '" ' +
               'tabindex="0" role="button" ' +
               'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
+            '<button class="piece-cart" type="button" aria-label="ضيف ' + p.name + ' للسلة">' + BAG_SVG + "</button>" +
           "</div>" +
-          '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) + "</span></div>";
+          '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) +
+            (pct ? '<i class="pct">-' + pct + "%</i>" : "") + "</span></div>";
 
         slot.appendChild(item);
         slots.appendChild(slot);
@@ -510,6 +532,16 @@
         img.addEventListener("mouseenter", function () { showPreview(pv, p); preloadPiece(p); });
         img.addEventListener("focus", function () { showPreview(pv, p); preloadPiece(p); });
         img.addEventListener("touchstart", function () { preloadPiece(p); }, { passive: true });
+
+        $(".piece-hang", item).addEventListener("click", function (e) {
+          e.stopPropagation();
+          addPieceToRoom(p);
+        });
+        $(".piece-cart", item).addEventListener("click", function (e) {
+          e.stopPropagation();
+          addToCart(p.id, bDefSize(p), 0);
+          toast("اتضافت للسلة");
+        });
       });
 
       $$(".piece-fav", el).forEach(function (b) {
@@ -1017,30 +1049,49 @@
   $("#dAdd").addEventListener("click", function () { addToCart(state.id, state.size, state.color); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !drawer.hidden) closeDrawer(); });
 
-  /* ================= كوّن طقم ================= */
+  /* ================= غرفة القياس (كوّن طقم) ================= */
   var LS_BUILD = "kheet.build.v1";
-  var BUILD_STEPS = [
-    { key: "top",    label: "١ العلوي", title: "اختار العلوي", secs: ["tees", "shirts", "outer"] },
-    { key: "bottom", label: "٢ السفلي", title: "اختار السفلي", secs: ["pants"] },
-    { key: "shoe",   label: "٣ الحذاء", title: "اختار الحذاء", secs: ["shoes"] },
-    { key: "look",   label: "٤ الطقم",  title: "طقمك",         secs: [] }
+  var SLOTS = [
+    { key: "top",    label: "العلوي", secs: ["tees", "shirts", "outer"] },
+    { key: "bottom", label: "السفلي", secs: ["pants"] },
+    { key: "shoe",   label: "الحذاء", secs: ["shoes"] }
   ];
-  var builder = $("#builder"), bBody = $("#bBody"), bFoot = $("#bFoot"), bSteps = $("#bSteps");
-  var bStep = 0, bLastFocus = null;
+  var builder = $("#builder"), bBody = $("#bBody"), bFoot = $("#bFoot");
+  var bSlot = 0, bLastFocus = null;
   var bState = load(LS_BUILD, { top: null, bottom: null, shoe: null });
+
+  var SIL_SVG =
+    '<svg viewBox="0 0 200 620" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="silG" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#7a746c" stop-opacity=".38"/>' +
+        '<stop offset=".62" stop-color="#7a746c" stop-opacity=".2"/>' +
+        '<stop offset="1" stop-color="#7a746c" stop-opacity=".06"/>' +
+      '</linearGradient></defs>' +
+      '<g fill="url(#silG)">' +
+        '<ellipse cx="100" cy="42" rx="23" ry="29"/>' +
+        '<rect x="91" y="64" width="18" height="26" rx="7"/>' +
+        '<path d="M64 94q36-13 72 0l-7 70q-2 14-6 22l4 54q-27 8-54 0l4-54q-4-8-6-22z"/>' +
+        '<rect x="49" y="100" width="17" height="194" rx="8.5"/>' +
+        '<rect x="134" y="100" width="17" height="194" rx="8.5"/>' +
+        '<rect x="77" y="246" width="20" height="306" rx="10"/>' +
+        '<rect x="103" y="246" width="20" height="306" rx="10"/>' +
+      '</g>' +
+    '</svg>';
+
+  var WA_ICON =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.55 3.75 1.5 5.29L2 22l4.99-1.65a9.8 9.8 0 0 0 5.05 1.39c5.44 0 9.84-4.4 9.84-9.84C21.88 6.4 17.48 2 12.04 2Zm0 17.9c-1.6 0-3.1-.44-4.4-1.24l-.32-.19-2.96.98.98-2.9-.2-.32a8.05 8.05 0 0 1-1.24-4.3c0-4.44 3.62-8.06 8.06-8.06 4.45 0 8.06 3.62 8.06 8.06 0 4.45-3.61 8.06-8.06 8.06Zm4.42-6.03c-.24-.12-1.44-.71-1.66-.79-.22-.08-.38-.12-.54.12-.16.24-.62.79-.76.95-.14.16-.28.18-.52.06-.24-.12-1.02-.38-1.94-1.2-.72-.64-1.2-1.43-1.34-1.67-.14-.24-.02-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.31-.74-1.79-.2-.47-.4-.4-.55-.41h-.47c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/></svg>';
 
   function bFind(id) {
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
     return null;
   }
   function bDefSize(p) { return p.sizes[Math.min(1, p.sizes.length - 1)] || p.sizes[0]; }
-  function bCandidates(step) {
-    var secs = BUILD_STEPS[step].secs;
+  function bCandidates(i) {
+    var secs = SLOTS[i].secs;
     return PRODUCTS.filter(function (p) { return secs.indexOf(p.sec) > -1; });
   }
   function bSanitize() {
-    BUILD_STEPS.forEach(function (s) {
-      if (s.key === "look") return;
+    SLOTS.forEach(function (s) {
       var sel = bState[s.key];
       if (!sel || !sel.id) { bState[s.key] = null; return; }
       var p = bFind(sel.id);
@@ -1057,117 +1108,276 @@
     bState[key] = { id: id, color: 0, size: bDefSize(p) };
     save(LS_BUILD, bState);
   }
+  function bUnpick(key) {
+    bState[key] = null;
+    save(LS_BUILD, bState);
+  }
   function bReady() { return !!(bState.top && bState.bottom && bState.shoe); }
+  function bCount() {
+    var n = 0;
+    SLOTS.forEach(function (s) { if (bState[s.key]) n++; });
+    return n;
+  }
+  function bCountTxt(n) {
+    if (n === 0) return "مفيش قطع لسه";
+    if (n === 1) return "قطعة واحدة";
+    if (n === 2) return "قطعتين";
+    return "٣ قطع";
+  }
   function bTotal() {
     var t = 0;
-    ["top", "bottom", "shoe"].forEach(function (k) {
-      var sel = bState[k];
+    SLOTS.forEach(function (s) {
+      var sel = bState[s.key];
       if (!sel) return;
       var p = bFind(sel.id);
       if (p) t += p.price;
     });
     return t;
   }
+  function ratingOf(p) {
+    var h = hashStr(p.id);
+    return { r: Math.round((4.3 + (h % 7) / 10) * 10) / 10, n: 24 + (h % 64) };
+  }
   function buildHref() {
     var lines = ["أهلاً خيط، عايز أطلب طقم:"];
-    [["top", "علوي"], ["bottom", "سفلي"], ["shoe", "حذاء"]].forEach(function (k) {
-      var sel = bState[k[0]];
+    SLOTS.forEach(function (s) {
+      var sel = bState[s.key];
       if (!sel) return;
       var p = bFind(sel.id);
       if (!p) return;
       var col = p.colors[sel.color] ? p.colors[sel.color].n : "";
-      lines.push("• " + k[1] + ": " + p.name + " — مقاس " + sel.size + " — لون " + col + " — " + money(p.price));
+      lines.push("• " + s.label + ": " + p.name + " — مقاس " + sel.size + " — لون " + col + " — " + money(p.price));
     });
     lines.push("المجموع: " + money(bTotal()));
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
+  var LOOK_CROP = {"bomber-black":0.1645,"bomber-olive":0.1709,"cardigan-beige":0.12,"cardigan-grey":0.1736,"cardiganfine-beige":0.1744,"cardiganfine-black":0.19,"cargo-beige":0.112,"cargo-olive":0.1275,"chambray-grey":0.1667,"chambray-indigo":0.1733,"chino-beige":0.0765,"chino-navy":0.0975,"denim-black":0.1782,"denim-indigo":0.1773,"dressshirt-lightblue":0.1456,"dressshirt-white":0.1544,"hoodie-grey":0.1764,"hoodie-navy":0.1764,"jeans-black":0.0993,"jeans-indigo":0.0929,"jogger-black":0.1509,"jogger-grey":0.1553,"oxford-lightblue":0.1627,"oxford-white":0.1682,"polo-black":0.1845,"polo-cream":0.1818,"polo-navy":0.1827,"shacket-beige":0.12,"shacket-olive":0.1811,"shirt-blue":0.1645,"shirt-cream":0.1691,"shirtss-beige":0.12,"shirtss-navy":0.12,"shirtstripe-blue":0.16,"shirtstripe-white":0.19,"shoe-boot-black":0.12,"shoe-boot-brown":0.12,"shoe-classic-black":0.12,"shoe-classic-brown":0.12,"shoe-loafer-black":0.12,"shoe-loafer-brown":0.1367,"shoe-sneaker-navy":0.12,"shoe-sneaker-white":0.12,"tee-black":0.19,"tee-cream":0.19,"teebasic-grey":0.19,"teebasic-navy":0.19,"teeheavy-black":0.1844,"teeheavy-cream":0.1722,"teepocket-beige":0.12,"teepocket-black":0.1767,"teestripe-grey":0.19,"teestripe-navy":0.1889,"trousers-black":0.122,"trousers-navy":0.0942,"turtleneck-grey":0.1578,"turtleneck-navy":0.1633};
+
   function renderBuilder() {
-    bSteps.innerHTML = "";
-    BUILD_STEPS.forEach(function (s, i) {
+    var title = $("#bTitle");
+    if (title) title.textContent = "غرفة القياس";
+    bBody.className = "fr-body";
+    bBody.innerHTML =
+      '<div class="fr-side">' +
+        '<div class="fr-stage">' +
+          '<div class="fr-glow"></div>' +
+          '<div class="fr-sil">' + SIL_SVG + '</div>' +
+          '<div class="look-stack" id="frStack"></div>' +
+          '<p class="fr-empty" id="frEmpty">اختار قطعة من تحت، وهتلبس هنا على طول.</p>' +
+          '<div class="fr-floor"></div>' +
+        '</div>' +
+        '<div class="fr-picks">' +
+          '<div class="fr-picks-head"><span>اختياراتك</span><em id="frCount"></em></div>' +
+          '<div class="fr-thumbs" id="frThumbs"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fr-shop">' +
+        '<div class="fr-tabs" id="frTabs"></div>' +
+        '<div class="fr-opts" id="frOpts"></div>' +
+        '<div class="fr-cards" id="frCards"></div>' +
+      '</div>';
+    bFoot.innerHTML =
+      '<div class="fr-sum"><span>مجموع الطقم</span><b id="frTotal"></b></div>' +
+      '<a class="fr-cta" id="frCta" target="_blank" rel="noopener">' + WA_ICON + '<span>اطلب الطقم على واتساب</span></a>' +
+      '<button class="fr-reset" id="frReset" type="button">ابدأ من جديد</button>';
+    $("#frReset").addEventListener("click", resetOutfit);
+    stageMap = {};
+    buildThumbs();
+    bWarmAll();
+    paintTabs(); paintStage(); paintThumbs(); paintOpts(); paintCards(); paintFoot();
+  }
+
+  function paintTabs() {
+    var box = $("#frTabs");
+    if (!box) return;
+    box.innerHTML = "";
+    SLOTS.forEach(function (s, i) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "bstep" + (i === bStep ? " on" : "") + (s.key !== "look" && bState[s.key] ? " done" : "");
-      b.textContent = s.label;
-      if (s.key === "look" && !bReady()) b.disabled = true;
+      b.className = "fr-tab" + (i === bSlot ? " on" : "") + (bState[s.key] ? " done" : "");
+      b.setAttribute("aria-pressed", i === bSlot ? "true" : "false");
+      b.innerHTML = "<i></i><span>" + s.label + "</span>";
       b.addEventListener("click", function () {
-        bStep = i;
-        renderBuilder();
-        bBody.scrollTop = 0;
+        if (bSlot === i) return;
+        bSlot = i;
+        paintTabs(); paintOpts(); paintCards();
+        var cards = $("#frCards");
+        if (cards) cards.scrollTop = 0;
       });
-      bSteps.appendChild(b);
+      box.appendChild(b);
     });
-    $("#bTitle").textContent = BUILD_STEPS[bStep].title;
-    bBody.innerHTML = "";
-    bFoot.innerHTML = "";
-    bBody.classList.toggle("is-look", bStep === 3);
-    if (bStep < 3) renderPickStep(); else renderLook();
   }
 
-  function renderPickStep() {
-    var step = BUILD_STEPS[bStep], key = step.key, sel = bState[key];
-    var wrap = document.createElement("div");
-    wrap.className = "bcards";
-    bCandidates(bStep).forEach(function (p) {
-      var on = !!(sel && sel.id === p.id);
-      var card = document.createElement("button");
-      card.type = "button";
-      card.className = "bcard" + (on ? " on" : "");
-      card.setAttribute("data-id", p.id);
-      card.setAttribute("aria-pressed", on ? "true" : "false");
-      card.innerHTML =
-        '<img src="' + imgSrc(p, on ? sel.color : 0, "front") + '" alt="" loading="lazy" width="900" height="1200">' +
-        "<b>" + p.name + "</b><span>" + money(p.price) + "</span>";
-      card.addEventListener("click", function () {
-        bPick(key, p.id);
-        $$(".bcard").forEach(function (c) {
-          var isOn = c.getAttribute("data-id") === p.id;
-          c.classList.toggle("on", isOn);
-          c.setAttribute("aria-pressed", isOn ? "true" : "false");
-          var im = c.querySelector("img");
-          if (im) {
-            var cp = bFind(c.getAttribute("data-id"));
-            if (cp) im.src = imgSrc(cp, isOn ? bState[key].color : 0, "front");
-          }
+  var stageMap = {};
+
+  /* الصور بتتغيّر على نفس عنصر <img> بدل ما نعيد بناء الطبقات،
+     وكل ألوان القطعة المختارة بتتحمّل مقدمًا عشان التقليب يبقى فوري. */
+  function bWarm(p) {
+    if (!p || !p.colors) return;
+    for (var i = 0; i < p.colors.length; i++) preload(imgSrc(p, i, "front"));
+  }
+  function bWarmAll() {
+    SLOTS.forEach(function (s) {
+      var sel = bState[s.key];
+      if (sel) bWarm(bFind(sel.id));
+    });
+  }
+
+  /* تبديل الصورة على طبقتين: الجديدة بتتحمّل وتتفحص الأول، وبعدها بتظهر
+     بدل القديمة في نفس الفريم — من غير فريم فاضي ولا سبينر. */
+  function setShot(entry, src, alt) {
+    var cur = entry.imgs[entry.on];
+    if (cur.getAttribute("src") === src) return false;
+    var next = entry.imgs[1 - entry.on];
+    var seq = ++entry.seq;
+    next.src = src;
+    next.alt = alt;
+    var swap = function () {
+      if (seq !== entry.seq) return;
+      next.classList.remove("off");
+      cur.classList.add("off");
+      entry.on = 1 - entry.on;
+    };
+    if (next.decode) next.decode().then(swap, swap);
+    else swap();
+    return true;
+  }
+
+  function paintStage() {
+    var stack = $("#frStack");
+    if (!stack) return;
+    var changed = false, any = false;
+    SLOTS.forEach(function (s) {
+      var sel = bState[s.key], entry = stageMap[s.key];
+      if (!sel) {
+        if (entry) { entry.fig.remove(); delete stageMap[s.key]; changed = true; }
+        return;
+      }
+      var p = bFind(sel.id);
+      if (!p) return;
+      any = true;
+      var c = p.colors[sel.color] || p.colors[0];
+      var crop = LOOK_CROP[p.slug + "-" + c.k] || 0;
+      if (!entry) {
+        var fig = document.createElement("div");
+        fig.className = "stack-piece is-" + s.key;
+        var clip = document.createElement("div");
+        clip.className = "stack-clip";
+        var a = document.createElement("img"), b = document.createElement("img");
+        [a, b].forEach(function (im) {
+          im.width = 900; im.height = 1200; im.decoding = "async";
+          im.className = "off";
+          clip.appendChild(im);
         });
-        renderFoot(key);
-      });
-      wrap.appendChild(card);
+        fig.appendChild(clip);
+        stack.appendChild(fig);
+        entry = stageMap[s.key] = { fig: fig, clip: clip, imgs: [a, b], on: 0, seq: 0 };
+        changed = true;
+      }
+      entry.clip.style.setProperty("--inv", (1 / (1 - crop)).toFixed(4));
+      entry.clip.style.setProperty("--neg", (-crop / (1 - crop)).toFixed(4));
+      if (setShot(entry, imgSrc(p, sel.color, "front"), p.name)) changed = true;
     });
-    bBody.appendChild(wrap);
-    renderFoot(key);
+    SLOTS.forEach(function (s) {
+      var e = stageMap[s.key];
+      if (e && stack.lastElementChild !== e.fig) stack.appendChild(e.fig);
+    });
+    var empty = $("#frEmpty");
+    if (empty) empty.hidden = any;
+    if (changed) {
+      stack.classList.remove("pop");
+      void stack.offsetWidth;
+      stack.classList.add("pop");
+    }
   }
 
-  function renderFoot(key) {
-    bFoot.innerHTML = "";
-    var sel = bState[key];
-    var opts = document.createElement("div");
-    opts.className = "bopts";
-    var btns = document.createElement("div");
-    btns.className = "bbtns";
+  function buildThumbs() {
+    var box = $("#frThumbs");
+    if (!box) return;
+    box.innerHTML = "";
+    SLOTS.forEach(function (s, i) {
+      var cell = document.createElement("div");
+      cell.className = "fr-thumb";
+      cell.setAttribute("data-slot", s.key);
+      cell.innerHTML =
+        '<img alt="" width="900" height="1200">' +
+        '<button class="x" type="button" aria-label="شيل القطعة من الطقم">✕</button>';
+      cell.querySelector("img").addEventListener("click", function () {
+        if (!bState[s.key]) return;
+        bSlot = i; paintTabs(); paintOpts(); paintCards();
+      });
+      cell.querySelector(".x").addEventListener("click", function (e) {
+        e.stopPropagation();
+        var sel = bState[s.key];
+        var p = sel ? bFind(sel.id) : null;
+        bUnpick(s.key);
+        paintStage(); paintThumbs(); paintTabs(); paintOpts(); paintCards(); paintFoot();
+        if (p) toast("شيلنا " + p.name);
+      });
+      cell.addEventListener("click", function () {
+        if (bState[s.key]) return;
+        bSlot = i; paintTabs(); paintOpts(); paintCards();
+        var cards = $("#frCards");
+        if (cards) cards.scrollTop = 0;
+      });
+      box.appendChild(cell);
+    });
+  }
 
-    if (bStep > 0) {
-      var back = document.createElement("button");
-      back.type = "button"; back.className = "bback"; back.textContent = "رجوع";
-      back.addEventListener("click", function () { bStep -= 1; renderBuilder(); bBody.scrollTop = 0; });
-      btns.appendChild(back);
-    }
+  function paintThumbs() {
+    var box = $("#frThumbs");
+    if (!box) return;
+    SLOTS.forEach(function (s, i) {
+      var cell = box.querySelector('[data-slot="' + s.key + '"]');
+      if (!cell) return;
+      var sel = bState[s.key];
+      var img = cell.querySelector("img");
+      var x = cell.querySelector(".x");
+      if (sel) {
+        var p = bFind(sel.id);
+        var src = imgSrc(p, sel.color, "front");
+        if (img.getAttribute("src") !== src) { img.src = src; img.alt = p.name; }
+        img.hidden = false;
+        x.hidden = false;
+        x.setAttribute("aria-label", "شيل " + p.name + " من الطقم");
+        cell.className = "fr-thumb" + (i === bSlot ? " on" : "");
+        cell.removeAttribute("role");
+        cell.tabIndex = -1;
+      } else {
+        img.hidden = true;
+        img.removeAttribute("src");
+        x.hidden = true;
+        cell.className = "fr-thumb add" + (i === bSlot ? " on" : "");
+        cell.setAttribute("role", "button");
+        cell.tabIndex = 0;
+        cell.title = "ضيف " + s.label;
+      }
+    });
+    var cnt = $("#frCount");
+    if (cnt) cnt.textContent = "· " + bCountTxt(bCount());
+  }
 
+  function paintOpts() {
+    var box = $("#frOpts");
+    if (!box) return;
+    box.innerHTML = "";
+    var s = SLOTS[bSlot], sel = bState[s.key];
     if (!sel) {
-      opts.innerHTML = '<p class="bnote">دوس على أي قطعة تختارها، وبعدها ظبّط لونها ومقاسها.</p>';
-      var dis = document.createElement("button");
-      dis.type = "button"; dis.className = "bnext"; dis.textContent = "التالي"; dis.disabled = true;
-      btns.appendChild(dis);
-      bFoot.appendChild(opts);
-      bFoot.appendChild(btns);
+      box.innerHTML = '<p class="fr-hint">دوس على أي قطعة تحت، وبعدها ظبّط لونها ومقاسها.</p>';
       return;
     }
-
     var p = bFind(sel.id);
-    var colBox = document.createElement("div");
-    colBox.className = "bopt";
-    colBox.innerHTML = '<span class="opt-label">اللون: <b></b></span>';
-    colBox.querySelector("b").textContent = p.colors[sel.color] ? p.colors[sel.color].n : "";
+    if (!p) return;
+
+    var name = document.createElement("b");
+    name.className = "oname";
+    name.textContent = p.name;
+    box.appendChild(name);
+
+    var colWrap = document.createElement("div");
+    colWrap.className = "fr-opt";
+    colWrap.innerHTML = '<span class="olabel">اللون</span>';
     var dots = document.createElement("div");
     dots.className = "dots";
     p.colors.forEach(function (c, ci) {
@@ -1185,116 +1395,104 @@
           x.classList.toggle("on", xi === ci);
           x.setAttribute("aria-pressed", xi === ci ? "true" : "false");
         });
-        colBox.querySelector("b").textContent = c.n;
-        var onCard = $(".bcard.on img");
+        paintStage(); paintThumbs();
+        var onCard = $(".fr-card.on img");
         if (onCard) onCard.src = imgSrc(p, ci, "front");
       });
       dots.appendChild(d);
     });
-    colBox.appendChild(dots);
+    colWrap.appendChild(dots);
+    box.appendChild(colWrap);
 
-    var sizeBox = document.createElement("div");
-    sizeBox.className = "bopt";
-    sizeBox.innerHTML = '<span class="opt-label">المقاس</span>';
+    var sizeWrap = document.createElement("div");
+    sizeWrap.className = "fr-opt";
+    sizeWrap.innerHTML = '<span class="olabel">المقاس</span>';
     var chips = document.createElement("div");
     chips.className = "chips";
-    p.sizes.forEach(function (s) {
+    p.sizes.forEach(function (sz) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "chip" + (s === sel.size ? " on" : "");
-      b.textContent = s;
+      b.className = "chip" + (sz === sel.size ? " on" : "");
+      b.textContent = sz;
       b.addEventListener("click", function () {
-        sel.size = s;
+        sel.size = sz;
         save(LS_BUILD, bState);
-        $$(".chip", chips).forEach(function (x) { x.classList.toggle("on", x.textContent === s); });
+        $$(".chip", chips).forEach(function (x) { x.classList.toggle("on", x.textContent === sz); });
       });
       chips.appendChild(b);
     });
-    sizeBox.appendChild(chips);
-
-    opts.appendChild(colBox);
-    opts.appendChild(sizeBox);
-
-    var next = document.createElement("button");
-    next.type = "button";
-    next.className = "bnext";
-    next.textContent = bStep === 2 ? "شوف الطقم" : "التالي";
-    next.addEventListener("click", function () { bStep += 1; renderBuilder(); bBody.scrollTop = 0; });
-    btns.appendChild(next);
-
-    bFoot.appendChild(opts);
-    bFoot.appendChild(btns);
+    sizeWrap.appendChild(chips);
+    box.appendChild(sizeWrap);
   }
 
-  var LOOK_CROP = {"bomber-black":0.1645,"bomber-olive":0.1709,"cardigan-beige":0.12,"cardigan-grey":0.1736,"cardiganfine-beige":0.1744,"cardiganfine-black":0.19,"cargo-beige":0.112,"cargo-olive":0.1275,"chambray-grey":0.1667,"chambray-indigo":0.1733,"chino-beige":0.0765,"chino-navy":0.0975,"denim-black":0.1782,"denim-indigo":0.1773,"dressshirt-lightblue":0.1456,"dressshirt-white":0.1544,"hoodie-grey":0.1764,"hoodie-navy":0.1764,"jeans-black":0.0993,"jeans-indigo":0.0929,"jogger-black":0.1509,"jogger-grey":0.1553,"oxford-lightblue":0.1627,"oxford-white":0.1682,"polo-black":0.1845,"polo-cream":0.1818,"polo-navy":0.1827,"shacket-beige":0.12,"shacket-olive":0.1811,"shirt-blue":0.1645,"shirt-cream":0.1691,"shirtss-beige":0.12,"shirtss-navy":0.12,"shirtstripe-blue":0.16,"shirtstripe-white":0.19,"shoe-boot-black":0.12,"shoe-boot-brown":0.12,"shoe-classic-black":0.12,"shoe-classic-brown":0.12,"shoe-loafer-black":0.12,"shoe-loafer-brown":0.1367,"shoe-sneaker-navy":0.12,"shoe-sneaker-white":0.12,"tee-black":0.19,"tee-cream":0.19,"teebasic-grey":0.19,"teebasic-navy":0.19,"teeheavy-black":0.1844,"teeheavy-cream":0.1722,"teepocket-beige":0.12,"teepocket-black":0.1767,"teestripe-grey":0.19,"teestripe-navy":0.1889,"trousers-black":0.122,"trousers-navy":0.0942,"turtleneck-grey":0.1578,"turtleneck-navy":0.1633};
+  function paintCards() {
+    var box = $("#frCards");
+    if (!box) return;
+    var key = SLOTS[bSlot].key;
+    var sel = bState[key];
+    box.innerHTML = "";
+    bCandidates(bSlot).forEach(function (p) {
+      var on = !!(sel && sel.id === p.id);
+      var rt = ratingOf(p);
+      var card = document.createElement("div");
+      card.className = "fr-card" + (on ? " on" : "");
+      card.setAttribute("data-id", p.id);
+      card.setAttribute("role", "button");
+      card.tabIndex = 0;
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+      card.innerHTML =
+        '<span class="rate">★ ' + rt.r.toFixed(1) + "</span>" +
+        '<button class="fav' + (isFav(p.id) ? " on" : "") + '" type="button" data-fav="' + p.id + '" aria-label="مفضلة">' +
+          (isFav(p.id) ? "♥" : "♡") + "</button>" +
+        '<img src="' + imgSrc(p, on ? sel.color : 0, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">' +
+        "<b>" + p.name + "</b>" +
+        '<span class="p">' + money(p.price) + "</span>";
 
-  function renderLook() {
-    var look = document.createElement("div");
-    look.className = "look";
-    var stage = document.createElement("div");
-    stage.className = "look-stage";
-    var stack = document.createElement("div");
-    stack.className = "look-stack";
-    var rows = "";
-    [["top", "is-top", "العلوي"], ["bottom", "is-bottom", "السفلي"], ["shoe", "is-shoe", "الحذاء"]].forEach(function (k) {
-      var sel = bState[k[0]];
-      if (!sel) return;
-      var p = bFind(sel.id);
-      if (!p) return;
-      var c = p.colors[sel.color] || p.colors[0];
-      var crop = LOOK_CROP[p.slug + "-" + c.k] || 0;
-      var fig = document.createElement("div");
-      fig.className = "stack-piece " + k[1];
-      var clip = document.createElement("div");
-      clip.className = "stack-clip";
-      clip.style.setProperty("--inv", (1 / (1 - crop)).toFixed(4));
-      clip.style.setProperty("--neg", (-crop / (1 - crop)).toFixed(4));
-      clip.innerHTML =
-        '<img src="' + imgSrc(p, sel.color, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">';
-      fig.appendChild(clip);
-      stack.appendChild(fig);
-      rows +=
-        "<li><i class=\"lk-dot\" style=\"background:" + c.h + "\"></i><b>" + p.name + "</b>" +
-        "<span>" + k[2] + " · مقاس " + sel.size + " · " + c.n + "</span><em>" + money(p.price) + "</em></li>";
+      function choose() {
+        if (bState[key] && bState[key].id === p.id) return;
+        bPick(key, p.id);
+        bWarm(p);
+        $$(".fr-card", box).forEach(function (c) {
+          var isOn = c.getAttribute("data-id") === p.id;
+          c.classList.toggle("on", isOn);
+          c.setAttribute("aria-pressed", isOn ? "true" : "false");
+          var im = c.querySelector("img");
+          if (im && isOn) im.src = imgSrc(p, bState[key].color, "front");
+        });
+        paintStage(); paintThumbs(); paintTabs(); paintOpts(); paintFoot();
+      }
+      card.addEventListener("click", choose);
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); }
+      });
+      card.querySelector(".fav").addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFav(p.id);
+        var f = e.currentTarget;
+        f.classList.toggle("on", isFav(p.id));
+        f.textContent = isFav(p.id) ? "♥" : "♡";
+      });
+      box.appendChild(card);
     });
-    stage.appendChild(stack);
-    var list = document.createElement("ul");
-    list.className = "look-list";
-    list.innerHTML = rows;
+  }
 
-    var totalRow = document.createElement("div");
-    totalRow.className = "look-total";
-    totalRow.innerHTML = "<span>مجموع الطقم</span><b>" + money(bTotal()) + "</b>";
+  function paintFoot() {
+    var tot = $("#frTotal"), cta = $("#frCta");
+    if (tot) tot.textContent = money(bTotal());
+    if (cta) {
+      cta.href = buildHref();
+      var ok = bCount() > 0;
+      cta.setAttribute("aria-disabled", ok ? "false" : "true");
+      cta.querySelector("span").textContent = ok ? "اطلب الطقم على واتساب" : "اختار قطعة الأول";
+    }
+  }
 
-    var cta = document.createElement("a");
-    cta.className = "cta";
-    cta.href = buildHref();
-    cta.target = "_blank";
-    cta.rel = "noopener";
-    cta.innerHTML = "<span>اطلب الطقم على واتساب</span>";
-
-    var actions = document.createElement("div");
-    actions.className = "look-actions";
-    var edit = document.createElement("button");
-    edit.type = "button"; edit.className = "bback"; edit.textContent = "غيّر القطع";
-    edit.addEventListener("click", function () { bStep = 0; renderBuilder(); bBody.scrollTop = 0; });
-    var again = document.createElement("button");
-    again.type = "button"; again.className = "bback"; again.textContent = "طقم عشوائي";
-    again.addEventListener("click", function () { randomOutfit(); });
-    actions.appendChild(edit);
-    actions.appendChild(again);
-
-    var hint = document.createElement("p");
-    hint.className = "look-hint";
-    hint.textContent = "المقاسات والألوان اللي فوق هي اللي هتتبعت في رسالة واتساب. تحب تغيّر حاجة؟ ارجع للخطوات من فوق.";
-
-    look.appendChild(stage);
-    look.appendChild(list);
-    look.appendChild(totalRow);
-    look.appendChild(cta);
-    look.appendChild(actions);
-    look.appendChild(hint);
-    bBody.appendChild(look);
+  function resetOutfit() {
+    bState = { top: null, bottom: null, shoe: null };
+    save(LS_BUILD, bState);
+    bSlot = 0;
+    renderBuilder();
+    toast("غرفة القياس فاضية");
   }
 
   /* ألوان بتليق على بعض: بيج/كريمي/بني عيلة دافية، كحلي/رمادي/أبيض عيلة باردة،
@@ -1333,18 +1531,17 @@
     bPick("top", top.id);
     bPick("bottom", bottom.id);
     bPick("shoe", shoe.id);
-    bStep = 3;
-    renderBuilder();
-    bBody.scrollTop = 0;
+    paintStage(); paintThumbs(); paintTabs(); paintOpts(); paintCards(); paintFoot();
     toast("طقم جديد");
   }
 
   function openBuilder(startStep) {
-    if (typeof startStep === "number") bStep = startStep;
-    else if (bReady()) bStep = 3;
-    else if (bState.top && bState.bottom) bStep = 2;
-    else if (bState.top) bStep = 1;
-    else bStep = 0;
+    if (typeof startStep === "number") bSlot = Math.max(0, Math.min(2, startStep));
+    else {
+      var firstEmpty = -1;
+      SLOTS.forEach(function (s, i) { if (firstEmpty < 0 && !bState[s.key]) firstEmpty = i; });
+      bSlot = firstEmpty < 0 ? 0 : firstEmpty;
+    }
     bLastFocus = document.activeElement;
     builder.hidden = false;
     document.documentElement.classList.add("build-open");
@@ -1359,8 +1556,9 @@
     if (bLastFocus && bLastFocus.focus) bLastFocus.focus();
   }
 
-  var btnBuild = $("#btnBuild");
+  var btnBuild = $("#btnBuild"), bDice = $("#bDice");
   if (btnBuild) btnBuild.addEventListener("click", openBuilder);
+  if (bDice) bDice.addEventListener("click", randomOutfit);
   $("#bClose").addEventListener("click", closeBuilder);
   builder.addEventListener("click", function (e) { if (e.target === builder) closeBuilder(); });
   document.addEventListener("keydown", function (e) {
@@ -1447,7 +1645,7 @@
     bState[key] = { id: p.id, color: state.color, size: state.size };
     save(LS_BUILD, bState);
     closeDetail();
-    setTimeout(function () { openBuilder(key === "top" ? 1 : 0); }, 150);
+    setTimeout(function () { openBuilder(key === "top" ? 0 : (key === "bottom" ? 1 : 2)); }, 150);
   }
 
   /* ---- تكبير الصورة ---- */
