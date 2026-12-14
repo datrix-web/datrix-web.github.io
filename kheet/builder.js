@@ -1,4 +1,4 @@
-/* Fitting room builder — rows of pieces, then a composed look. */
+/* Fitting room builder — rows of pieces, instant preview, then a composed look. */
 (function () {
   'use strict';
 
@@ -11,6 +11,8 @@
   var STEPS = ['Putting the top on…', 'Settling the trousers…', 'Lacing the shoes…', 'Checking the mirror…', 'Almost there…'];
   var MOUNT_WINDOW = 60000;
   var RETRY_EVERY = 150;
+  var FADE_MS = 200;
+  var PREFETCH_BUDGET = 40;
 
   var picks = freshPicks();
   var state = freshState();
@@ -19,23 +21,117 @@
   var retryTimer = null;
   var mountDeadline = 0;
   var fx = { timers: [], flyers: [], clock: null };
+  var layers = null;
+  var activeLayer = null;
+  var everShown = false;
+  var shownKey = null;
+  var queue = [];
+  var queueBusy = 0;
+  var budget = 0;
+  var hoverTimer = null;
 
   function $(id) { return document.getElementById(id); }
   function freshPicks() { return { top: null, bottom: null, shoes: null, outer: null }; }
   function freshState() { return { busy: false, error: '', url: '', cached: false }; }
   function panelOpen() { var p = $('builder'); return !!p && !p.hidden; }
+  function provider() { return window.LookProvider || null; }
 
-  function clearFx() {
-    for (var i = 0; i < fx.timers.length; i++) clearTimeout(fx.timers[i]);
-    fx.timers = [];
-    for (var j = 0; j < fx.flyers.length; j++) {
-      if (fx.flyers[j] && fx.flyers[j].parentNode) fx.flyers[j].parentNode.removeChild(fx.flyers[j]);
+  /* ---------- image layers: two stacked images, 200ms crossfade ---------- */
+
+  function ensureLayers() {
+    var a = $('frModel');
+    if (!a) return null;
+    if (!layers || !layers.a || !layers.a.isConnected) {
+      var b = $('frModel2');
+      if (!b) {
+        b = document.createElement('img');
+        b.id = 'frModel2';
+        b.className = 'fr-model fr-model-alt';
+        b.alt = '';
+        b.style.cssText = 'opacity:0;z-index:1;pointer-events:none;transition:opacity ' + FADE_MS + 'ms ease';
+        a.parentNode.insertBefore(b, a.nextSibling);
+      }
+      a.style.transition = 'opacity ' + FADE_MS + 'ms ease';
+      a.style.zIndex = '1';
+      layers = { a: a, b: b };
+      if (!activeLayer || !activeLayer.isConnected) activeLayer = null;
     }
-    fx.flyers = [];
-    if (fx.clock) { clearInterval(fx.clock); fx.clock = null; }
+    return layers;
+  }
+
+  function clearImage() {
+    var L = ensureLayers();
+    if (!L) return;
+    L.a.style.opacity = '0';
+    L.b.style.opacity = '0';
+    activeLayer = null;
+    shownKey = null;
+    state.url = '';
+  }
+
+  function paint(url, key) {
+    var L = ensureLayers();
+    if (!L || !url) return;
+    var current = activeLayer;
+    if (current && (current.getAttribute('src') || '') === url && current.style.opacity === '1') {
+      shownKey = key || shownKey;
+      return;
+    }
+    var next = current === L.a ? L.b : L.a;
+    var done = false;
+    var reveal = function () {
+      if (done) return;
+      done = true;
+      if (current) current.style.zIndex = '1';
+      next.style.zIndex = '2';
+      next.style.opacity = '1';
+      if (current) current.style.opacity = '0';
+      activeLayer = next;
+      shownKey = key || shownKey;
+      everShown = true;
+    };
+    next.src = url;
+    next.style.visibility = 'visible';
+    if (next.decode) {
+      next.decode().then(reveal, reveal);
+      setTimeout(reveal, 400);
+    } else {
+      reveal();
+    }
+  }
+
+  /* ---------- picking state ---------- */
+
+  function slugOf(kind) {
+    var list = (catalogue && catalogue[kind]) || [];
+    var id = picks[kind];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].slug;
+    return null;
+  }
+
+  function payload() {
+    return { topId: slugOf('top'), bottomId: slugOf('bottom'), shoesId: slugOf('shoes'), outerId: slugOf('outer') };
+  }
+
+  function same(a, b) {
+    return a && b && a.topId === b.topId && a.bottomId === b.bottomId && a.shoesId === b.shoesId && a.outerId === b.outerId;
+  }
+
+  function ready() { return !!(picks.top && picks.bottom && picks.shoes); }
+
+  function applyInstant(url, p) {
+    state.busy = false;
+    state.error = '';
+    state.url = url;
+    state.cached = true;
     var stage = $('frStage');
     if (stage) stage.classList.remove('is-busy');
+    stopClock();
+    render();
+    paint(url, provider() ? provider().keyFor(p) : null);
   }
+
+  /* ---------- render ---------- */
 
   function render() {
     var box = $('frLooks');
@@ -46,22 +142,21 @@
       chips[c].classList.toggle('on', picks[chips[c].getAttribute('data-g')] === chips[c].getAttribute('data-id'));
     }
 
-    var ready = !!(picks.top && picks.bottom && picks.shoes);
-
+    var ok = ready();
     var go = $('bwGo');
     if (go) {
-      go.disabled = !ready || !!state.busy;
+      go.disabled = !ok || !!state.busy;
       go.textContent = state.busy ? 'Making the photo…' : 'Show the model wearing it';
     }
     var note = $('bwNote');
-    if (note) note.textContent = state.error ? state.error : (ready ? '' : 'Pick a top, a bottom and shoes.');
+    if (note) note.textContent = state.error ? state.error : (ok ? '' : 'Pick a top, a bottom and shoes.');
 
     var cta = $('frCta');
     if (cta) {
       var label = cta.querySelector('span');
-      if (label) label.textContent = state.busy ? 'Making the photo…' : (ready ? 'Show the model wearing it' : 'Pick a top, bottom and shoes');
-      cta.classList.toggle('is-off', !ready || !!state.busy);
-      cta.onclick = function (ev) { ev.preventDefault(); if (ready && !state.busy) generate(); };
+      if (label) label.textContent = state.busy ? 'Making the photo…' : (ok ? 'Show the model wearing it' : 'Pick a top, bottom and shoes');
+      cta.classList.toggle('is-off', !ok || !!state.busy);
+      cta.onclick = function (ev) { ev.preventDefault(); if (ok && !state.busy) generate(); };
     }
 
     var picked = [], total = 0;
@@ -94,20 +189,8 @@
     var dress = $('frDress');
     if (dress) dress.hidden = !state.busy;
 
-    var model = $('frModel');
-    if (model) {
-      if (state.url) {
-        model.src = state.url;
-        model.style.visibility = 'visible';
-        model.style.opacity = '1';
-      } else {
-        model.style.visibility = 'hidden';
-        model.style.opacity = '0';
-        if (model.getAttribute('src')) model.removeAttribute('src');
-      }
-    }
     var stage = $('frStage');
-    if (stage) stage.classList.toggle('is-empty', !state.url && !state.busy);
+    if (stage) stage.classList.toggle('is-empty', !state.url && !state.busy && !everShown);
     var tip = $('frTip');
     if (tip) tip.style.display = 'none';
 
@@ -124,7 +207,8 @@
     if (cap) {
       cap.textContent = state.error ? state.error
         : state.busy ? 'Making your photo…'
-        : state.url ? (state.cached ? 'Saved combination — instant.' : 'Your model is wearing the picks.')
+        : state.url ? 'Your model is wearing it.'
+        : ok ? 'Getting the look ready…'
         : 'Pick a piece from each row and press the button.';
     }
 
@@ -139,6 +223,8 @@
     }
     if (!state.error && retry) retry.remove();
   }
+
+  /* ---------- catalogue ---------- */
 
   function readCatalogue() {
     var out = { top: [], bottom: [], shoes: [], outer: [] };
@@ -165,42 +251,89 @@
     return out;
   }
 
-  function build(box) {
-    catalogue = readCatalogue();
-    var html = '';
-    for (var g = 0; g < GROUPS.length; g++) {
-      var grp = GROUPS[g];
-      html += '<div class="bw-row"><div class="bw-head"><b>' + grp.label + '</b></div><div class="bw-strip">';
-      var list = catalogue[grp.k] || [];
-      for (var i = 0; i < list.length; i++) {
-        var it = list[i];
-        html += '<button type="button" class="bw-chip" data-g="' + grp.k + '" data-id="' + it.id + '" data-slug="' + it.slug + '" title="' + it.name + '">'
-          + '<img src="' + it.src + '" alt="" loading="lazy" decoding="async" width="120" height="160"><span>' + it.name + '</span></button>';
-      }
-      html += '</div></div>';
+  /* ---------- background prefetch ---------- */
+
+  function queueCombo(p) {
+    var L = provider();
+    if (!L || !L.peek || budget <= 0) return;
+    if (!p || !p.topId || !p.bottomId || !p.shoesId) return;
+    if (L.peek(p)) return;
+    var k = L.keyFor(p);
+    for (var i = 0; i < queue.length; i++) if (queue[i].k === k) return;
+    queue.push({ k: k, p: p });
+    pump();
+  }
+
+  function pump() {
+    while (queueBusy < 2 && queue.length) {
+      (function () {
+        var job = queue.shift();
+        if (!job) return;
+        queueBusy++;
+        budget--;
+        var pr;
+        try { pr = provider().renderLook(job.p); } catch (e) { pr = Promise.resolve(); }
+        var done = function () { queueBusy--; pump(); };
+        pr.then(done, done);
+      })();
     }
-    html += '<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button>'
-      + '<p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>';
+  }
 
-    box.className = 'fr-looks bw-wrap';
-    box.innerHTML = html;
+  function firstSlug(kind) {
+    var list = (catalogue && catalogue[kind]) || [];
+    return list.length ? list[0].slug : null;
+  }
 
-    if (!box.__bwBound) {
-      box.__bwBound = true;
-      box.addEventListener('click', function (ev) {
-        var chip = ev.target && ev.target.closest ? ev.target.closest('.bw-chip') : null;
-        if (chip) {
-          var g2 = chip.getAttribute('data-g'), id2 = chip.getAttribute('data-id');
-          picks[g2] = picks[g2] === id2 ? null : id2;
-          state.error = '';
-          render();
-          return;
+  function prefetchFor(kind, slug, full) {
+    if (!catalogue || !slug) return;
+    var shoes = firstSlug('shoes');
+    var top = kind === 'top' ? slug : slugOf('top');
+    var bottom = kind === 'bottom' ? slug : slugOf('bottom');
+    var shoe = kind === 'shoes' ? slug : shoes;
+    if (kind === 'top') {
+      if (full) {
+        var bottoms = catalogue.bottom || [];
+        for (var i = 0; i < bottoms.length && i < 8; i++) {
+          queueCombo({ topId: top, bottomId: bottoms[i].slug, shoesId: shoes, outerId: null });
         }
-        var t = ev.target;
-        if (t && (t.id === 'bwGo' || t.id === 'bwRetry')) generate();
-      });
+        return;
+      }
+      bottom = firstSlug('bottom');
     }
+    if (!top) top = firstSlug('top');
+    if (!bottom) bottom = firstSlug('bottom');
+    if (kind === 'shoes' && !shoe) shoe = firstSlug('shoes');
+    if (top && bottom && shoe) queueCombo({ topId: top, bottomId: bottom, shoesId: shoe, outerId: null });
+  }
+
+  /* ---------- instant preview ---------- */
+
+  function afterPicks() {
+    var p = payload();
+    var L = provider();
+    if (!(p.topId && p.bottomId && p.shoesId)) {
+      if (!state.busy) { clearImage(); render(); }
+      return;
+    }
+    var hit = L && L.peek ? L.peek(p) : null;
+    if (hit) { applyInstant(hit, p); return; }
+    if (state.busy) return;
+    clearImage();
+    state.error = '';
     render();
+    var myGen = gen;
+    if (!L) return;
+    L.renderLook(p).then(function (res) {
+      if (myGen !== gen || state.busy) return;
+      if (!same(p, payload())) return;
+      applyInstant(res.url, p);
+    }).catch(function () {});
+  }
+
+  /* ---------- flying pieces + clock ---------- */
+
+  function stopClock() {
+    if (fx.clock) { clearInterval(fx.clock); fx.clock = null; }
   }
 
   function flyIn() {
@@ -236,6 +369,7 @@
       var b = dress.querySelector('b'), i = dress.querySelector('i'), t0 = Date.now();
       if (b) b.textContent = STEPS[0];
       if (i) i.textContent = '0s';
+      stopClock();
       fx.clock = setInterval(function () {
         var secs = Math.round((Date.now() - t0) / 1000);
         if (i) i.textContent = secs + 's';
@@ -244,12 +378,31 @@
     }
   }
 
+  function clearFx() {
+    for (var i = 0; i < fx.timers.length; i++) clearTimeout(fx.timers[i]);
+    fx.timers = [];
+    for (var j = 0; j < fx.flyers.length; j++) {
+      if (fx.flyers[j] && fx.flyers[j].parentNode) fx.flyers[j].parentNode.removeChild(fx.flyers[j]);
+    }
+    fx.flyers = [];
+    stopClock();
+    var stage = $('frStage');
+    if (stage) stage.classList.remove('is-busy');
+  }
+
+  /* ---------- generation ---------- */
+
   function generate() {
-    if (state.busy || !(picks.top && picks.bottom && picks.shoes)) return;
-    var myGen = gen, started = Date.now();
+    if (state.busy || !ready()) return;
+    var p = payload();
+    var L = provider();
+    if (!L) return;
+    var hit = L.peek ? L.peek(p) : null;
+    if (hit) { applyInstant(hit, p); return; }
+
+    var myGen = gen;
     state.busy = true;
     state.error = '';
-    state.url = '';
     render();
     var stage = $('frStage');
     if (stage) stage.classList.add('is-busy');
@@ -264,42 +417,14 @@
     }, 45000);
     fx.timers.push(guard);
 
-    var slugs = {};
-    if (catalogue) {
-      for (var g = 0; g < GROUPS.length; g++) {
-        var list = catalogue[GROUPS[g].k] || [];
-        for (var i = 0; i < list.length; i++) slugs[list[i].id] = list[i].slug;
-      }
-    }
-
-    window.LookProvider.renderLook({
-      topId: slugs[picks.top] || null,
-      bottomId: slugs[picks.bottom] || null,
-      shoesId: slugs[picks.shoes] || null,
-      outerId: (picks.outer && slugs[picks.outer]) || null
-    }).then(function (res) {
+    L.renderLook(p).then(function (res) {
       if (myGen !== gen) return;
       clearTimeout(guard);
-      state.busy = false;
-      state.url = res.url;
-      state.cached = res.cached;
-      window.__bwMs = Date.now() - started;
-      render();
-      var model = $('frModel');
-      if (model) {
-        model.style.transition = 'none';
-        model.style.opacity = '0';
-        model.style.transform = 'scale(1.02)';
-        requestAnimationFrame(function () {
-          model.style.transition = 'opacity .3s ease, transform .3s ease';
-          model.style.opacity = '1';
-          model.style.transform = 'scale(1)';
-        });
-      }
-      for (var f = 0; f < fx.flyers.length; f++) fx.flyers[f].style.opacity = '0';
       var st = $('frStage');
       if (st) st.classList.remove('is-busy');
-      if (fx.clock) { clearInterval(fx.clock); fx.clock = null; }
+      for (var f = 0; f < fx.flyers.length; f++) fx.flyers[f].style.opacity = '0';
+      window.__bwMs = Date.now() - (window.__bwStart || Date.now());
+      applyInstant(res.url, p);
       fx.timers.push(setTimeout(function () { if (myGen === gen) clearFx(); }, 700));
     }).catch(function (err) {
       if (myGen !== gen) return;
@@ -309,6 +434,62 @@
       clearFx();
       render();
     });
+  }
+
+  /* ---------- build + mount ---------- */
+
+  function build(box) {
+    catalogue = readCatalogue();
+    var html = '';
+    for (var g = 0; g < GROUPS.length; g++) {
+      var grp = GROUPS[g];
+      html += '<div class="bw-row"><div class="bw-head"><b>' + grp.label + '</b></div><div class="bw-strip">';
+      var list = catalogue[grp.k] || [];
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        html += '<button type="button" class="bw-chip" data-g="' + grp.k + '" data-id="' + it.id + '" data-slug="' + it.slug + '" title="' + it.name + '">'
+          + '<img src="' + it.src + '" alt="" loading="lazy" decoding="async" width="120" height="160"><span>' + it.name + '</span></button>';
+      }
+      html += '</div></div>';
+    }
+    html += '<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button>'
+      + '<p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>';
+
+    box.className = 'fr-looks bw-wrap';
+    box.innerHTML = html;
+
+    if (!box.__bwBound) {
+      box.__bwBound = true;
+
+      box.addEventListener('click', function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest('.bw-chip') : null;
+        if (chip) {
+          var g2 = chip.getAttribute('data-g'), id2 = chip.getAttribute('data-id');
+          picks[g2] = picks[g2] === id2 ? null : id2;
+          state.error = '';
+          render();
+          if (g2 === 'top' && picks.top) prefetchFor('top', chip.getAttribute('data-slug'), true);
+          afterPicks();
+          return;
+        }
+        var t = ev.target;
+        if (t && (t.id === 'bwGo' || t.id === 'bwRetry')) {
+          window.__bwStart = Date.now();
+          generate();
+        }
+      });
+
+      var onHover = function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest('.bw-chip') : null;
+        if (!chip) return;
+        var kind = chip.getAttribute('data-g'), slug = chip.getAttribute('data-slug');
+        if (hoverTimer) clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () { prefetchFor(kind, slug, false); }, 180);
+      };
+      box.addEventListener('pointerover', onHover);
+      box.addEventListener('focusin', onHover);
+    }
+    render();
   }
 
   function attempt() {
@@ -325,7 +506,13 @@
     picks = freshPicks();
     state = freshState();
     catalogue = null;
+    queue = [];
+    queueBusy = 0;
+    budget = PREFETCH_BUDGET;
+    everShown = false;
     clearFx();
+    clearImage();
+    if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
     if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
     mountDeadline = Date.now() + MOUNT_WINDOW;
     attempt();

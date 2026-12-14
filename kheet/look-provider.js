@@ -1,1 +1,127 @@
-!function(){var t="https://kheet-fit.viewrsai1.workers.dev/fit";function e(t){for(var e=[t.topId||"-",t.bottomId||"-",t.shoesId||"-",t.outerId||"-"].join("|"),r=5381,o=0;o<e.length;o++)r=(33*r^e.charCodeAt(o))>>>0;return"kheet.look.http-v1."+r.toString(36)+"."+e.replace(/\|/g,"_")}window.LookProvider={name:"http-v1",renderLook:function(r){var o=e(r),n=null;try{n=localStorage.getItem(o)}catch(t){}return n?Promise.resolve({url:n,cached:!0,key:o}):(t?function(e){return fetch(t,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"look-05",top:e.topId||null,bottom:e.bottomId||null,shoes:e.shoesId||null,outer:e.outerId||null,refs:(function(){var B="https://datrix-web.github.io/kheet/assets/";var f=function(s){return s?B+s+"-front-512.jpg":null};return {top:f(e.topId),bottom:f(e.bottomId),shoes:f(e.shoesId),outer:e.outerId?f(e.outerId):null}})()})}).then(function(t){if(!t.ok)throw new Error("provider "+t.status);return t.json()}).then(function(t){if(t&&t.error){var e="rate_limited"===t.error?"The photo service is busy. Try again in a minute.":"daily_budget_spent"===t.error?"Today's photo budget is used up. Try again tomorrow.":"Couldn't make the photo. Try again.";throw new Error(e)}if(!t||!t.url)throw new Error("Couldn't make the photo. Try again.");return t.url})}(r):function(t){var e=768,r=[t.outerId,t.topId,t.bottomId,t.shoesId].filter(Boolean);return r.length?Promise.all(r.map(function(t){var e,r=document.querySelector('.item[data-id="'+t+'"] img');return r?(e=r.getAttribute("src")||r.getAttribute("data-src")||r.currentSrc||"",new Promise(function(t){if(!e)return t(null);var r=!1,o=new Image,n=function(e){r||(r=!0,t(e))};o.onload=function(){n(o)},o.onerror=function(){n(null)},setTimeout(function(){n(null)},3e3),o.src=e})):Promise.resolve(null)})).then(function(t){var r=document.createElement("canvas");r.width=e,r.height=1024;var o=r.getContext("2d");o.fillStyle="#f4f0e8",o.fillRect(0,0,e,1024);var n=t.filter(Boolean),i=Math.floor(904/Math.max(1,n.length));return n.forEach(function(t,r){var n=Math.min(.8*e/t.width,.86*i/t.height),a=t.width*n,l=t.height*n;o.drawImage(t,(e-a)/2,40+r*i+(i-l)/2,a,l)}),o.fillStyle="#a4421f",o.font="bold 22px Cairo, sans-serif",o.textAlign="center",o.fillText("PLACEHOLDER — provider not connected yet",384,990),r.toDataURL("image/png")}):Promise.reject(new Error("no pieces picked"))}(r)).then(function(t){try{localStorage.setItem(o,t)}catch(t){}return{url:t,cached:!1,key:o}})},keyFor:e}}();
+/* Look provider: worker-backed with a local result cache and request de-duplication. */
+(function () {
+  'use strict';
+
+  var ENDPOINT = 'https://kheet-fit.viewrsai1.workers.dev/fit';
+  var ASSET_BASE = 'https://datrix-web.github.io/kheet/assets/';
+  var pending = Object.create(null);
+
+  function keyFor(p) {
+    var raw = [p.topId || '-', p.bottomId || '-', p.shoesId || '-', p.outerId || '-'].join('|');
+    var h = 5381;
+    for (var i = 0; i < raw.length; i++) h = (33 * h ^ raw.charCodeAt(i)) >>> 0;
+    return 'kheet.look.http-v1.' + h.toString(36) + '.' + raw.replace(/\|/g, '_');
+  }
+
+  function peek(p) {
+    try { return localStorage.getItem(keyFor(p)) || null; } catch (e) { return null; }
+  }
+
+  function store(k, url) {
+    try { localStorage.setItem(k, url); } catch (e) {}
+  }
+
+  function refUrl(slug) {
+    return slug ? ASSET_BASE + slug + '-front-512.jpg' : null;
+  }
+
+  function message(code) {
+    if (code === 'rate_limited') return 'The photo service is busy. Try again in a minute.';
+    if (code === 'daily_budget_spent') return "Today's photo budget is used up. Try again tomorrow.";
+    return "Couldn't make the photo. Try again.";
+  }
+
+  function remote(p) {
+    return fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'look-05',
+        top: p.topId || null,
+        bottom: p.bottomId || null,
+        shoes: p.shoesId || null,
+        outer: p.outerId || null,
+        refs: {
+          top: refUrl(p.topId),
+          bottom: refUrl(p.bottomId),
+          shoes: refUrl(p.shoesId),
+          outer: p.outerId ? refUrl(p.outerId) : null
+        }
+      })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('provider ' + res.status);
+      return res.json();
+    }).then(function (j) {
+      if (j && j.error) throw new Error(message(j.error));
+      if (!j || !j.url) throw new Error("Couldn't make the photo. Try again.");
+      return j.url;
+    });
+  }
+
+  function local(p) {
+    var W = 768;
+    var ids = [p.outerId, p.topId, p.bottomId, p.shoesId].filter(Boolean);
+    if (!ids.length) return Promise.reject(new Error('no pieces picked'));
+    return Promise.all(ids.map(function (id) {
+      var img = document.querySelector('.item[data-id="' + id + '"] img');
+      var src = img ? (img.getAttribute('src') || img.getAttribute('data-src') || img.currentSrc || '') : '';
+      if (!src) return Promise.resolve(null);
+      return new Promise(function (resolve) {
+        var done = false;
+        var once = function (v) { if (done) return; done = true; resolve(v); };
+        var im = new Image();
+        im.onload = function () { once(im); };
+        im.onerror = function () { once(null); };
+        setTimeout(function () { once(null); }, 3000);
+        im.src = src;
+      });
+    })).then(function (loaded) {
+      var canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = 1024;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f4f0e8';
+      ctx.fillRect(0, 0, W, 1024);
+      var ok = loaded.filter(Boolean);
+      var slot = Math.floor(904 / Math.max(1, ok.length));
+      ok.forEach(function (im, i) {
+        var s = Math.min(0.8 * W / im.width, 0.86 * slot / im.height);
+        var w = im.width * s, h = im.height * s;
+        ctx.drawImage(im, (W - w) / 2, 40 + i * slot + (slot - h) / 2, w, h);
+      });
+      ctx.fillStyle = '#a4421f';
+      ctx.font = 'bold 22px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PLACEHOLDER — provider not connected yet', 384, 990);
+      return canvas.toDataURL('image/png');
+    });
+  }
+
+  function renderLook(p) {
+    var k = keyFor(p);
+    var hit = peek(p);
+    if (hit) return Promise.resolve({ url: hit, cached: true, key: k });
+    if (pending[k]) return pending[k];
+    var run = (ENDPOINT ? remote(p) : local(p)).then(function (url) {
+      store(k, url);
+      return { url: url, cached: false, key: k };
+    });
+    pending[k] = run;
+    var clear = function () { delete pending[k]; };
+    run.then(clear, clear);
+    return run;
+  }
+
+  function prefetch(p) {
+    if (!p || !p.topId || !p.bottomId || !p.shoesId) return;
+    try { renderLook(p).catch(function () {}); } catch (e) {}
+  }
+
+  window.LookProvider = {
+    name: 'http-v1',
+    renderLook: renderLook,
+    keyFor: keyFor,
+    peek: peek,
+    prefetch: prefetch
+  };
+})();
