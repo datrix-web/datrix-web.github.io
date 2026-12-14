@@ -230,25 +230,25 @@
 
   function readCatalogue() {
     var out = { top: [], bottom: [], shoes: [], outer: [] };
-    var secs = document.querySelectorAll('.sec');
-    for (var s = 0; s < secs.length; s++) {
-      var key = null, sec = secs[s].getAttribute('data-sec');
+    var items = document.querySelectorAll('.item[data-id]');
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      var sec = it.getAttribute('data-sec') || (it.parentNode && it.parentNode.closest ? (it.closest('.sec') ? it.closest('.sec').getAttribute('data-sec') : '') : '');
+      var key = null;
       for (var g = 0; g < GROUPS.length; g++) if (GROUPS[g].secs.indexOf(sec) >= 0) key = GROUPS[g].k;
       if (!key) continue;
-      var items = secs[s].querySelectorAll('.item[data-id]');
-      for (var j = 0; j < items.length; j++) {
-        var img = items[j].querySelector('img');
-        if (!img) continue;
-        var nm = items[j].querySelector('.caption b'), pr = items[j].querySelector('.caption span');
-        var src = img.getAttribute('src') || img.getAttribute('data-src') || '';
-        out[key].push({
-          id: items[j].getAttribute('data-id'),
-          slug: src.replace(/^.*\//, '').replace(/-front\.(?:webp|avif)$/, ''),
-          src: src,
-          name: nm ? nm.textContent : '',
-          price: pr ? pr.textContent : ''
-        });
-      }
+      var img = it.querySelector('img');
+      if (!img) continue;
+      var nm = it.querySelector('.caption b'), pr = it.querySelector('.caption span');
+      var src = img.getAttribute('src') || img.getAttribute('data-src') || '';
+      if (!src || !/-front\./.test(src)) continue;
+      out[key].push({
+        id: it.getAttribute('data-id'),
+        slug: src.replace(/^.*\//, '').replace(/-front\.(?:webp|avif|jpg)$/, ''),
+        src: src,
+        name: nm ? nm.textContent : '',
+        price: pr ? pr.textContent : ''
+      });
     }
     return out;
   }
