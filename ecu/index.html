@@ -2979,6 +2979,11 @@ function updateSaveState(){
       if(_wide && !_v) boUnverified=true;
     }
   }catch(e){}
+  /* بوابة الترخيص: بتشتغل بس لما DTX_LIC_GATE=true. القراءة والفحص وشهادة الملف مجانيين دايمًا. */
+  var _licGateBlocked=false;
+  try{
+    if(DTX_LIC_GATE===true && !window.__dtxLicOk){ canSave=false; canExport=false; _licGateBlocked=true; }
+  }catch(e0gate){}
   if(boUnverified) canSave=false;
   var review=dtxCalNeedsReview(); if(review) canSave=false;
   var canExport=!!(state.bytes&&state.allowUnknown&&!canSave&&!review);
@@ -3001,6 +3006,9 @@ function updateSaveState(){
   var _maps=0; try{ _maps=(state.defImg&&state.defImg.maps)?state.defImg.maps.length:0; }catch(e0m){}
   /* سبب واحد بس لرسالة الحفظ: نفس المتغيرات اللي بتحدد canSave، فالشاشة بتقول اللي البناء بيعمله. */
   var _why='';
+  if(_licGateBlocked){
+    _why='الحفظ والتصدير محتاجين ترخيص. افتح تاب «معلومات» → «الترخيص» → انسخ <b>كود الجهاز</b> وابعته، وهتستلم ملف ترخيص بيفتح الحفظ. <b>القراءة والفحص وشهادة الملف شغالين من غير ترخيص.</b>';
+  }
   /* V46: الحفظ مقفول لسبب واحد بس — مفيش خوارزمية بصمة موثّقة للعيلة. الرسالة بتقول السبب ده بالحرف. */
   try{
     if(!canSave && state.defImg && state.defImg.key==='valeo:v46'){
@@ -4512,8 +4520,11 @@ function defKeyNow(){ try{ return (state.orig||state.bytes)?('sha256:'+sha256hex
 function defSaveNow(){
   var k=defKeyNow(), im=state.defImg;
   if(!k||!im||!(im.xdf||im.a2l)) return Promise.resolve(false);
+  /* التعريفات المدمجة (SIMK/EMS3132/V46) ماب تتخزنش كتعريف مستخدم:
+     كانت بتترجع في الزيارة التانية كـ«مستورد مش متحقق» وتقفل الحفظ على صاحب ترخيص سليم. */
+  if(im.builtin) return Promise.resolve(false);
   var rec={key:k,name:im.label||'',kind:(im.a2l?'a2l':'xdf'),src:im.src||'',at:new Date().toISOString(),
-           verified:false,maps:im.maps};
+           verified:false,builtin:!!im.builtin,maps:im.maps};
   return defPut(rec).then(function(ok){
     if($('#btnDefDel')) $('#btnDefDel').style.display='';
     if($('#a2lStatus')) $('#a2lStatus').textContent=(im.a2l?'تعريف A2L':'تعريف XDF')+' اتحفظ مع الملف ده على الجهاز · تعريف مستخدم — مش متحقق';
@@ -4530,6 +4541,11 @@ function defRestore(){
   return defGet(k).then(function(rec){
     if(seq!==state.openSeq||!state.bytes) return false;
     if(!rec||!rec.maps||!rec.maps.length) return false;
+    /* سجلات قديمة اتحفظت غلط من تعريف مدمج: تتشال ونسيب المسار المدمج يشتغل */
+    if(rec.builtin || /OpenGK|مبني عندنا|EMS3132|Valeo V46/.test(String(rec.name||''))){
+      try{ defDel(k); }catch(e){}
+      return false;
+    }
     if(state.defImg) return false;                 /* تعريف مدمج/تلقائي موجود = مش هنغطّي عليه */
     state.defStamp=state.bytes; state.defImg={key:'stored:'+rec.name,part:(rec.kind==='a2l'?'A2L':'XDF'),sw:'',label:rec.name,
                   verified:false,xdf:(rec.kind!=='a2l'),a2l:(rec.kind==='a2l'),
@@ -5914,7 +5930,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.16';
+var APP_VERSION='1.0.17';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -12611,12 +12627,19 @@ SOFTWARE.
 
 <script>
 /* الترخيص — أوفلاين: مفتاح عام جوه الكود، وملف موقّع للعميل. مفيش سيرفر. */
-var DTX_LIC_PUB=null;          /* المفتاح العام بيتحط هنا وقت التصدير للعميل */
-var DTX_LIC_GATE=false;        /* true = الحفظ والتصدير لازم ترخيص. مقفول لحد ما التراخيص تبقى جاهزة */
+var DTX_LIC_PUB={"kty":"EC","crv":"P-256","x":"689zlFiEwXWhO-ExTxaXC9yFJk_G6vqPJFZDS6nMn00","y":"YePgMGSt6cwRIqL9WN6V1l5RY1ey_VeSrTcYy7HeRoM"};          /* المفتاح العام بيتحط هنا وقت التصدير للعميل */
+var DTX_LIC_PUBS=[DTX_LIC_PUB];   /* كل مفتاح عام بيشتغل على حدة. لو المفتاح اتغير يوم من الأيام، الزوج الجديد بيتضاف هنا والقديم بيفضل — عشان تراخيص العملاء القدام تفضل شغالة. */
+var DTX_LIC_GATE=true;        /* true = الحفظ والتصدير لازم ترخيص. مقفول لحد ما التراخيص تبقى جاهزة */
 (function(){
   var LSK='dtx_licence_v1', IDK='dtx_device_id_v1', DEV='—';
   function unb64u(s){s=String(s||'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
-  function canon(o){return JSON.stringify([o.v,o.name,o.device,o.tier,o.exp,o.max]);}
+  function devList(o){
+    var a=[];
+    if(o&&o.devices&&o.devices.length) a=o.devices.slice(0);
+    else if(o&&o.device) a=[o.device];
+    return a.map(function(x){ return String(x||'').toUpperCase(); }).slice(0,5);
+  }
+  function canon(o){return JSON.stringify([o.v,o.name,devList(o).join(','),o.tier,o.exp,o.max]);}
   function hex(a){var s='';for(var i=0;i<a.length;i++)s+=('0'+a[i].toString(16)).slice(-2);return s;}
   function code12(dig){
     var A='0123456789ABCDEFGHJKMNPQRSTVWXYZ', out='';
@@ -12641,21 +12664,30 @@ var DTX_LIC_GATE=false;        /* true = الحفظ والتصدير لازم ت
     var el=$('licState'); if(!el) return;
     if(!DTX_LIC_PUB){ el.textContent='مفيش ترخيص متفعّل على الجهاز ده. كود الجهاز تحت — ابعته مع الفئة اللي عايزها وانت هتستلم ملف الترخيص.'; el.style.color='#ffcf6b'; return; }
     if(!state){ el.textContent='مفيش ترخيص متحمّل على الجهاز ده.'; el.style.color='#ffcf6b'; return; }
+    var _dn=(state.devices&&state.devices.length)||1;
     var exp=state.exp? ('ينتهي في '+state.exp) : 'مدى الحياة';
+    if(_dn>1) exp+=' · '+_dn+' أجهزة';
     el.textContent='مرخّص لـ '+state.name+' · فئة '+tierAr(state.tier)+' · '+exp+' · أجهزة: '+state.max;
     el.style.color='#57d38c';
   }
   async function verify(txt){
     var j; try{ j=JSON.parse(txt); }catch(e){ return {ok:false,msg:'النص ده مش ملف ترخيص صالح.'}; }
     if(!DTX_LIC_PUB) return {ok:false,msg:'النسخة دي مش فيها مفتاح ترخيص — التراخيص بتتفعّل في النسخة المنشورة.'};
-    if(!j||!j.sig||!j.device) return {ok:false,msg:'ملف الترخيص ناقص.'};
-    var key;
-    try{ key=await crypto.subtle.importKey('jwk',DTX_LIC_PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']); }
-    catch(e){ return {ok:false,msg:'مفتاح الترخيص في النسخة دي مش صالح.'}; }
-    var ok=false;
-    try{ ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,unb64u(j.sig),new TextEncoder().encode(canon(j))); }catch(e){ ok=false; }
+    if(!j||!j.sig||(!j.device&&!(j.devices&&j.devices.length))) return {ok:false,msg:'ملف الترخيص ناقص أو مش مقروء — تأكد إنك لصقت الملف كامل من أول «{» لآخر «}»، أو استخدم «اختار ملف».'};
+    var ok=false, badKey=false;
+    var _pubs=(DTX_LIC_PUBS&&DTX_LIC_PUBS.length)?DTX_LIC_PUBS:[DTX_LIC_PUB];
+    for(var _pi=0;_pi<_pubs.length&&!ok;_pi++){
+      var key;
+      try{ key=await crypto.subtle.importKey('jwk',_pubs[_pi],{name:'ECDSA',namedCurve:'P-256'},false,['verify']); }
+      catch(e){ badKey=true; continue; }
+      try{ ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,unb64u(j.sig),new TextEncoder().encode(canon(j))); }catch(e){ ok=false; }
+    }
+    if(!ok&&badKey&&!ok) { /* لو كل المفاتيح باظت */ }
     if(!ok) return {ok:false,msg:'التوقيع مش سليم — الملف ده متعدّل أو مش من عندنا.'};
-    if(String(j.device).toUpperCase()!==DEV) return {ok:false,msg:'الترخيص ده لجهاز تاني ('+j.device+'). ابعت كود الجهاز اللي فوق.'};
+    var _dl=devList(j);
+    if(_dl.length===0) return {ok:false,msg:'الترخيص ده مفيهوش أي كود جهاز — ابعتهولنا من جديد أو ابعت كود الجهاز اللي فوق.'};
+    if(_dl.indexOf(DEV)<0) return {ok:false,msg:'الترخيص ده مش مربوط بالجهاز اللي انت عليه (مربوط بـ'+_dl.join(' · ')+'). ابعت كود الجهاز اللي فوق ('+DEV+') وهنبعتلك ترخيص يشتغل عليه.'};
+    if(_dl.length>=5 && _dl.indexOf(DEV)<0) return {ok:false,msg:'الترخيص ده وصل حد 5 أجهزة. ابعت كود الجهاز الجديد وهنعملك ترخيص مجاني.'};
     if(j.exp){ var d=new Date(j.exp+'T23:59:59'); if(d.getTime()<Date.now()) return {ok:false,msg:'الترخيص انتهى في '+j.exp+'.'}; }
     return {ok:true,j:j};
   }
@@ -12670,6 +12702,10 @@ var DTX_LIC_GATE=false;        /* true = الحفظ والتصدير لازم ت
     var st=stored();
     if(st){ var v=await verify(JSON.stringify(st)); if(!v.ok){ try{localStorage.removeItem(LSK);}catch(e){} st=null; } }
     render(st);
+    window.__dtxLicOk=!!st;
+    /* الترخيص المخزّن بيتحقق بعد تحميل الصفحة، فزرار الحفظ كان بيفضل مقفول
+       لحد ما حاجة تانية تنادي updateSaveState. النداء هنا بيقفل الحلقة. */
+    try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e0lr){}
     var c=$('licCopy');
     if(c) c.onclick=function(){ try{ navigator.clipboard.writeText(DEV); setMsg('اتنسخ: '+DEV,'ok'); }catch(e){ setMsg(DEV,''); } };
     var pk=$('licPick'), fi=$('licFile');
@@ -12684,11 +12720,29 @@ var DTX_LIC_GATE=false;        /* true = الحفظ والتصدير لازم ت
       if(!txt){ setMsg('الصق ملف الترخيص الأول.','bad'); return; }
       var v=await verify(txt);
       if(!v.ok){ setMsg(v.msg,'bad'); return; }
-      try{ localStorage.setItem(LSK,JSON.stringify(v.j)); }catch(e){ setMsg('المتصفح رافض يخزّن الترخيص.','bad'); return; }
-      render(v.j); setMsg('الترخيص اتفعّل على الجهاز ده.','ok');
+      try{ var _st=JSON.parse(JSON.stringify(v.j)); _st.devices=devList(v.j); localStorage.setItem(LSK,JSON.stringify(_st)); }catch(e){ setMsg('المتصفح رافض يخزّن الترخيص.','bad'); return; }
+      render(v.j); window.__dtxLicOk=true; setMsg('الترخيص اتفعّل على الجهاز ده.','ok');
+      try{ sessionStorage.removeItem('dtxLicReload'); }catch(e0sr){}
+      try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){}
+      /* لو الزرار فضل مقفول برسالة الترخيص بعد التفعيل، إعادة تحميل واحدة بتحل الموضوع
+         (الترخيص محفوظ في المتصفح، فبيرجع مفعّل من أول لحظة). */
+      try{
+        setTimeout(function(){
+          try{
+            if(typeof DTX_LIC_GATE==='undefined'||DTX_LIC_GATE!==true||!window.__dtxLicOk) return;
+            var b=$('btnSave'); if(!b||!b.disabled) return;
+            var m=($('saveMsg')||{}).textContent||'';
+            if(m.indexOf('ترخيص')<0) return;
+            if(sessionStorage.getItem('dtxLicReload')==='1') return;
+            sessionStorage.setItem('dtxLicReload','1');
+            location.reload();
+          }catch(e1){}
+        },1200);
+      }catch(e2){}
     };
     var cl=$('licClear');
-    if(cl) cl.onclick=function(){ try{ localStorage.removeItem(LSK); }catch(e){} render(null); setMsg('الترخيص اتشال من الجهاز.',''); };
+    if(cl) cl.onclick=function(){ try{ localStorage.removeItem(LSK); }catch(e){} render(null); window.__dtxLicOk=false; setMsg('الترخيص اتشال من الجهاز.','');
+      try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){} };
     window.__dtxLic={ device:function(){return DEV;}, pub:function(){return DTX_LIC_PUB;}, verify:verify, state:stored };
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
