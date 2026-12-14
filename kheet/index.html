@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خيط — هدوم بحس</title>
+<meta name="description" content="خيط: قطع هدوم محدودة، قطن مصري وخامات نضيفة. اطلب على واتساب وشحن لكل المحافظات.">
+<meta property="og:title" content="خيط — هدوم بحس">
+<meta property="og:description" content="قطع محدودة من خيط: قطن مصري وخامات نضيفة. اطلب على واتساب.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f4f0e7">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wall" aria-hidden="true"></div>
+
+<header class="top">
+  <button class="link-btn start" type="button" data-panel="about">عننا</button>
+  <a class="brand" href="./" aria-label="خيط">
+    <b>خيط</b><i>KHEET</i>
+  </a>
+  <div class="top-end">
+    <button class="link-btn" type="button" data-panel="contact">تواصل</button>
+  </div>
+</header>
+
+<main>
+  <h1 class="sr-only">خيط — قطع هدوم محدودة</h1>
+
+  <div class="rack">
+    <div class="rail" aria-hidden="true">
+      <div class="rail-tube"></div>
+      <span class="rail-end l"></span>
+      <span class="rail-end r"></span>
+    </div>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <p class="tagline">٧ قطع على العلاقة · مجموعة الشتاء</p>
+
+  <p class="hint" id="hint">
+    <span class="hint-desk">حرّك الماوس على القطعة تشوف اسمها وسعرها</span>
+    <span class="hint-touch">اسحب لتشوف باقي القطع، ودوس على أي قطعة</span>
+  </p>
+</main>
+
+<footer class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marquee"></div>
+</footer>
+
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="detail-top">
+    <div class="counter"><span id="dIndex">01</span><i>/</i><span id="dTotal">07</span></div>
+    <button class="close" id="dClose" type="button" aria-label="إغلاق">
+      <span>إغلاق</span><em aria-hidden="true">✕</em>
+    </button>
+  </div>
+
+  <div class="detail-grid">
+    <div class="stage-wrap">
+      <button class="nav prev" id="dPrev" type="button" aria-label="القطعة السابقة"></button>
+      <div class="stage" id="dStage">
+        <span class="plinth" aria-hidden="true"></span>
+        <img class="shot" id="dShot" alt="" decoding="async">
+      </div>
+      <button class="nav next" id="dNext" type="button" aria-label="القطعة التالية"></button>
+      <div class="seg" id="dSeg" role="group" aria-label="أمامي أو ظهر">
+        <button type="button" data-face="front" class="on">أمامي</button>
+        <button type="button" data-face="back">ظهر</button>
+      </div>
+    </div>
+
+    <div class="detail-info">
+      <p class="eyebrow" id="dKind"></p>
+      <h2 id="dTitle"></h2>
+      <p class="price"><b id="dPrice"></b><s id="dOld" hidden></s><i class="off" id="dOff" hidden></i></p>
+      <p class="ddesc" id="dDesc"></p>
+
+      <div class="opt" id="optSizes">
+        <span class="opt-label">المقاس</span>
+        <div class="chips" id="dSizes"></div>
+      </div>
+
+      <div class="opt" id="optColors">
+        <span class="opt-label">اللون: <b id="dColorName"></b></span>
+        <div class="dots" id="dColors"></div>
+      </div>
+
+      <a class="cta" id="dOrder" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.82 9.82 0 0 0 12.04 2zm0 18.02h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.42a8.16 8.16 0 0 1 2.41 5.82c0 4.54-3.7 8.21-8.24 8.21zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.98-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
+        <span>اطلب على واتساب</span>
+      </a>
+      <p class="note">الشحن لكل المحافظات · الدفع عند الاستلام · استبدال خلال 14 يوم</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel" hidden>
+  <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <button class="close" id="pClose" type="button" aria-label="إغلاق"><span>إغلاق</span><em aria-hidden="true">✕</em></button>
+    <h2 id="pTitle"></h2>
+    <div id="pBody"></div>
+  </div>
+</div>
+
+<noscript>
+  <style>#slots,.hint{display:none}</style>
+  <div class="nojs"><p>خيط — قطع هدوم محدودة. للطلب: <a href="https://wa.me/201000000000">واتساب</a></p></div>
+</noscript>
+
+<script src="app.js"></script>
+</body>
+</html>
