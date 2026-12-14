@@ -580,3 +580,20 @@ html.detail-open .rail-nav{visibility:hidden!important;opacity:0!important;point
   .dTag[aria-pressed="true"] .face{box-shadow:0 1px 0 rgba(21,21,19,.16),0 10px 20px rgba(21,21,19,.16)!important}
   .dTag[aria-pressed="true"] .face::after{opacity:.8}
 }
+
+/* ===== v68: mobile rail on the reference formula + tag contrast/edge/cord ===== */
+@media (max-width:860px){
+  .rack .slots.slots{top:26vh!important;height:calc(var(--iw) * 1.62)!important;overflow-y:hidden!important}
+  .slots .piece{width:var(--iw)!important;height:calc(var(--iw) * 1.3333)!important;
+    margin-inline:calc((var(--iw) * .33 - var(--iw)) / 2)!important;margin-top:0!important;overflow:visible!important}
+  .slots .piece img.f,.slots .piece img.b{
+    width:calc(var(--iw) * .986)!important;height:calc(var(--iw) * 1.313)!important;
+    margin-inline:calc((var(--iw) - var(--iw) * .986) / 2)!important;
+    margin-block:calc(var(--iw) * .268) 0!important;
+    max-width:none!important;max-height:none!important;object-fit:contain!important}
+}
+@media (min-width:861px){
+  .dTag .str{background:rgba(21,21,19,.55)!important}
+  .dTag .face{box-shadow:inset 0 0 0 1px rgba(21,21,19,.30),0 1px 0 rgba(21,21,19,.10),0 8px 16px rgba(21,21,19,.10)!important}
+  .dTag[aria-pressed="true"] .face{box-shadow:inset 0 0 0 1px rgba(21,21,19,.45),0 1px 0 rgba(21,21,19,.16),0 10px 20px rgba(21,21,19,.16)!important}
+}
