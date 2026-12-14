@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var WA = "201000000000"; /* shop WhatsApp number */
+  var WA = "201091870978"; /* shop WhatsApp number */
 
   var SECTIONS = [
     { id: "tees",   title: "Tees & Polos", note: "Egyptian cotton · easy cuts" },
@@ -382,12 +382,12 @@
         "<p><b>Shipping.</b> 60 EGP to every governorate, free over 1,500 EGP. Orders placed before 3pm go out the same day, delivery takes two to four working days.</p>" +
         "<p><b>Exchanges.</b> 14 days from delivery, as long as the piece hasn't been worn and the tag is on. Wrong size? We swap it and cover the shipping.</p>" +
         "<p><b>Payment.</b> Cash on delivery, or a wallet transfer if you prefer.</p>" +
-        "<p><b>Talk to us.</b> Every order and question goes through WhatsApp <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">right here</a>. We answer 10am to 10pm, and Fridays from 2pm.</p>"
+        "<p><b>Talk to us.</b> Every order and question goes through WhatsApp <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">+20 109 187 0978</a>. We answer 10am to 10pm, and Fridays from 2pm.</p>"
     },
     contact: {
       title: "Contact",
       html:
-        "<p>Orders and questions on WhatsApp: <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">message us here</a></p>" +
+        "<p>Orders and questions on WhatsApp: <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">+20 109 187 0978</a></p>" +
         "<p>Shipping is 60 EGP to every governorate, free over 1,500 EGP. Cash on delivery.</p>" +
         "<p>Orders placed before 3pm ship the same day; delivery takes two to four working days.</p>"
     }
@@ -1052,30 +1052,31 @@
     '<svg viewBox="0 0 240 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">' +
       '<defs>' +
         '<linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0" stop-color="#BDB2A0"/>' +
-          '<stop offset=".22" stop-color="#E9E3D7"/>' +
-          '<stop offset=".55" stop-color="#F1EBE0"/>' +
-          '<stop offset=".82" stop-color="#D9D0BE"/>' +
+          '<stop offset="0" stop-color="#BDB2A0"/><stop offset=".22" stop-color="#E9E3D7"/>' +
+          '<stop offset=".55" stop-color="#F1EBE0"/><stop offset=".82" stop-color="#D9D0BE"/>' +
           '<stop offset="1" stop-color="#B6AB97"/>' +
         '</linearGradient>' +
-        '<linearGradient id="legG" x1="0" y1="0" x2="1" y2="0">' +
-          '<stop offset="0" stop-color="#C6BCA9"/>' +
-          '<stop offset=".5" stop-color="#E6DFD2"/>' +
-          '<stop offset="1" stop-color="#B9AE9A"/>' +
+        '<linearGradient id="limbG" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#C2B7A4"/><stop offset=".45" stop-color="#E6DFD2"/>' +
+          '<stop offset="1" stop-color="#B3A894"/>' +
         '</linearGradient>' +
         '<radialGradient id="floorG" cx=".5" cy=".5" r=".5">' +
-          '<stop offset="0" stop-color="#15130F" stop-opacity=".26"/>' +
+          '<stop offset="0" stop-color="#15130F" stop-opacity=".3"/>' +
           '<stop offset="1" stop-color="#15130F" stop-opacity="0"/>' +
         '</radialGradient>' +
       '</defs>' +
-      '<ellipse cx="120" cy="606" rx="104" ry="16" fill="url(#floorG)"/>' +
-      '<g fill="url(#bodyG)">' +
-        '<path d="M106 58h28v20h-28z"/>' +
-        '<path d="M120 74c-30 0-58 6-74 16-8 5-11 13-9 22l10 52c2 10 6 18 12 24l-6 96c-2 26 0 46 4 66h126c4-20 6-40 4-66l-6-96c6-6 10-14 12-24l10-52c2-9-1-17-9-22-16-10-44-16-74-16z"/>' +
+      '<ellipse cx="120" cy="604" rx="96" ry="14" fill="url(#floorG)"/>' +
+      '<g fill="url(#limbG)">' +
+        '<path d="M84 420h34l-3 92-2 82h-24l-2-82z"/>' +
+        '<path d="M122 420h34l-3 92-2 82h-24l-2-82z"/>' +
+        '<path d="M52 96c-12 5-19 16-20 28l-14 152c-1 12 6 19 14 17 8-2 11-8 12-18l12-146z"/>' +
+        '<path d="M188 96c12 5 19 16 20 28l14 152c1 12-6 19-14 17-8-2-11-8-12-18l-12-146z"/>' +
       '</g>' +
-      '<path d="M96 350h48l6 244h-20l-4-176-6 176H100l-4-176-4 176H72l4-244z" fill="url(#legG)"/>' +
-      '<path d="M120 74c-30 0-58 6-74 16-8 5-11 13-9 22l10 52c2 10 6 18 12 24l-6 96c-2 26 0 46 4 66h126c4-20 6-40 4-66l-6-96c6-6 10-14 12-24l10-52c2-9-1-17-9-22-16-10-44-16-74-16z" fill="none" stroke="#A99D88" stroke-width="1.4" stroke-opacity=".7"/>' +
-      '<path d="M120 108c-16 0-30 4-42 10 12 22 16 44 16 66 0 26-6 52-14 74 14 6 28 8 40 8s26-2 40-8c-8-22-14-48-14-74 0-22 4-44 16-66-12-6-26-10-42-10z" fill="#FFFFFF" fill-opacity=".28"/>' +
+      '<path d="M120 84c-24 0-44 4-60 12-16 8-24 24-24 44v40c0 30 12 60 20 88 6 22 2 42-2 68l-6 56c-2 20 4 38 14 48h116c10-10 16-28 14-48l-6-56c-4-26-8-46-2-68 8-28 20-58 20-88v-40c0-20-8-36-24-44-16-8-36-12-60-12z" fill="url(#bodyG)"/>' +
+      '<path d="M120 84c-24 0-44 4-60 12-16 8-24 24-24 44v40c0 30 12 60 20 88 6 22 2 42-2 68l-6 56c-2 20 4 38 14 48h116c10-10 16-28 14-48l-6-56c-4-26-8-46-2-68 8-28 20-58 20-88v-40c0-20-8-36-24-44-16-8-36-12-60-12z" fill="none" stroke="#A99D88" stroke-width="1.4" stroke-opacity=".6"/>' +
+      '<path d="M105 14h30v60c0 7-6 12-15 12s-15-5-15-12z" fill="url(#limbG)"/>' +
+      '<path d="M105 14h30v60c0 7-6 12-15 12s-15-5-15-12z" fill="none" stroke="#A99D88" stroke-width="1.2" stroke-opacity=".55"/>' +
+      '<path d="M120 100c-18 0-34 4-46 10 10 22 14 46 14 70 0 26-5 52-12 74 14 6 28 8 44 8s30-2 44-8c-7-22-12-48-12-74 0-24 4-48 14-70-12-6-28-10-46-10z" fill="#FFFFFF" fill-opacity=".26"/>' +
     '</svg>';
 
   var WA_ICON =
@@ -1152,7 +1153,23 @@
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
+  var LOOKS = [
+    {id:1,name:"Studio White",img:"assets/looks/look-01.webp",items:[{slug:"tee",c:"cream"},{slug:"chino",c:"beige"},{slug:"shoe-classic",c:"black"}]},
+    {id:2,name:"Office Blue",img:"assets/looks/look-02.webp",items:[{slug:"oxford",c:"lightblue"},{slug:"trousers",c:"black"},{slug:"shoe-classic",c:"brown"}]},
+    {id:3,name:"Olive Bomber",img:"assets/looks/look-03.webp",items:[{slug:"bomber",c:"olive"},{slug:"tee",c:"cream"},{slug:"jeans",c:"indigo"},{slug:"shoe-sneaker",c:"white"}]},
+    {id:4,name:"Navy Polo",img:"assets/looks/look-04.webp",items:[{slug:"polo",c:"navy"},{slug:"cargo",c:"olive"},{slug:"shoe-loafer",c:"brown"}]},
+    {id:5,name:"Linen Weekend",img:"assets/looks/look-05.webp",items:[{slug:"shirt",c:"cream"},{slug:"jogger",c:"grey"},{slug:"shoe-sneaker",c:"navy"}]},
+    {id:6,name:"Grey Hoodie",img:"assets/looks/look-06.webp",items:[{slug:"hoodie",c:"grey"},{slug:"teestripe",c:"navy"},{slug:"jeans",c:"black"},{slug:"shoe-boot",c:"black"}]},
+    {id:7,name:"Denim Layer",img:"assets/looks/look-07.webp",items:[{slug:"denim",c:"indigo"},{slug:"teepocket",c:"beige"},{slug:"chino",c:"navy"},{slug:"shoe-boot",c:"brown"}]},
+    {id:8,name:"Beige Cardigan",img:"assets/looks/look-08.webp",items:[{slug:"cardigan",c:"beige"},{slug:"dressshirt",c:"white"},{slug:"trousers",c:"navy"},{slug:"shoe-classic",c:"brown"}]},
+    {id:9,name:"Chambray Open",img:"assets/looks/look-09.webp",items:[{slug:"chambray",c:"indigo"},{slug:"shirtss",c:"navy"},{slug:"chino",c:"beige"},{slug:"shoe-loafer",c:"black"}]},
+    {id:10,name:"Black & Sand",img:"assets/looks/look-10.webp",items:[{slug:"teeheavy",c:"black"},{slug:"cargo",c:"beige"},{slug:"shoe-sneaker",c:"white"}]},
+    {id:11,name:"Merino Black",img:"assets/looks/look-11.webp",items:[{slug:"cardiganfine",c:"black"},{slug:"turtleneck",c:"grey"},{slug:"trousers",c:"black"},{slug:"shoe-classic",c:"black"}]},
+    {id:12,name:"Field Overshirt",img:"assets/looks/look-12.webp",items:[{slug:"shacket",c:"olive"},{slug:"shirtstripe",c:"blue"},{slug:"jeans",c:"indigo"},{slug:"shoe-sneaker",c:"white"}]},
+  ];
   var LOOK_CROP = {"bomber-black":0.1645,"bomber-olive":0.1709,"cardigan-beige":0.12,"cardigan-grey":0.1736,"cardiganfine-beige":0.1744,"cardiganfine-black":0.19,"cargo-beige":0.112,"cargo-olive":0.1275,"chambray-grey":0.1667,"chambray-indigo":0.1733,"chino-beige":0.0765,"chino-navy":0.0975,"denim-black":0.1782,"denim-indigo":0.1773,"dressshirt-lightblue":0.1456,"dressshirt-white":0.1544,"hoodie-grey":0.1764,"hoodie-navy":0.1764,"jeans-black":0.0993,"jeans-indigo":0.0929,"jogger-black":0.1509,"jogger-grey":0.1553,"oxford-lightblue":0.1627,"oxford-white":0.1682,"polo-black":0.1845,"polo-cream":0.1818,"polo-navy":0.1827,"shacket-beige":0.12,"shacket-olive":0.1811,"shirt-blue":0.1645,"shirt-cream":0.1691,"shirtss-beige":0.12,"shirtss-navy":0.12,"shirtstripe-blue":0.16,"shirtstripe-white":0.19,"shoe-boot-black":0.12,"shoe-boot-brown":0.12,"shoe-classic-black":0.12,"shoe-classic-brown":0.12,"shoe-loafer-black":0.12,"shoe-loafer-brown":0.1367,"shoe-sneaker-navy":0.12,"shoe-sneaker-white":0.12,"tee-black":0.19,"tee-cream":0.19,"teebasic-grey":0.19,"teebasic-navy":0.19,"teeheavy-black":0.1844,"teeheavy-cream":0.1722,"teepocket-beige":0.12,"teepocket-black":0.1767,"teestripe-grey":0.19,"teestripe-navy":0.1889,"trousers-black":0.122,"trousers-navy":0.0942,"turtleneck-grey":0.1578,"turtleneck-navy":0.1633};
+
+  var ZOOM_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
 
   function renderBuilder() {
     var title = $("#bTitle");
@@ -1297,7 +1314,7 @@
     }
   }
 
-  var STAGE_POS = {top:[0.055,0.370],bottom:[0.428,0.425],shoe:[0.845,0.150]};
+  var STAGE_POS = {top:[0.055,0.370],bottom:[0.428,0.395],shoe:[0.862,0.145]};
   function placeStage() {
     var stack = $("#frStack");
     if (!stack) return;
@@ -1804,5 +1821,233 @@
 
   paintCart();
   paintFavs();
+
+
+  /* ===================== غرفة القياس: الموديل البشري ===================== */
+  var LOOK_LS = "kheet.look.v1";
+  var bLookId = null, bDrop = [];
+  try {
+    var _sv = JSON.parse(localStorage.getItem(LOOK_LS) || "null");
+    if (_sv && _sv.id) { bLookId = _sv.id; bDrop = _sv.drop || []; }
+  } catch (e) {}
+  function lookSave() { try { localStorage.setItem(LOOK_LS, JSON.stringify({ id: bLookId, drop: bDrop })); } catch (e) {} }
+  function pBySlug(slug) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].slug === slug) return PRODUCTS[i]; return null; }
+  function colorOf(p, k) { for (var i = 0; i < p.colors.length; i++) if (p.colors[i].k === k) return p.colors[i]; return p.colors[0]; }
+  function findLook(id) { for (var i = 0; i < LOOKS.length; i++) if (LOOKS[i].id === id) return LOOKS[i]; return null; }
+  function piecesOf(L, drop) {
+    drop = drop || [];
+    return L.items.filter(function (it) { return drop.indexOf(it.slug) < 0; })
+      .map(function (it) { var p = pBySlug(it.slug); return p ? { p: p, c: colorOf(p, it.c) } : null; })
+      .filter(Boolean);
+  }
+  function totalOf(L, drop) { return piecesOf(L, drop).reduce(function (s, x) { return s + x.p.price; }, 0); }
+  function lookForPiece(slug) {
+    var hit = null;
+    LOOKS.forEach(function (L) { if (!hit && L.items.some(function (it) { return it.slug === slug; })) hit = L; });
+    return hit;
+  }
+  function bestLook(slugs) {
+    var best = null, bestScore = -1;
+    LOOKS.forEach(function (L) {
+      var score = 0;
+      slugs.forEach(function (s) { if (L.items.some(function (it) { return it.slug === s; })) score += 2; });
+      if (score > bestScore) { bestScore = score; best = L; }
+    });
+    return best;
+  }
+  var looksWarmed = false;
+  function warmLooks() {
+    if (looksWarmed) return;
+    looksWarmed = true;
+    LOOKS.forEach(function (L) { var im = new Image(); im.src = L.img; });
+  }
+  function reduceMotion() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+  function flyPiece(fromEl, toEl) {
+    if (!fromEl || !toEl || reduceMotion()) return;
+    var src = fromEl.querySelector("img");
+    if (!src) return;
+    var a = src.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    var g = document.createElement("img");
+    g.src = src.currentSrc || src.src;
+    g.alt = "";
+    g.style.cssText = "position:fixed;left:" + a.left + "px;top:" + a.top + "px;width:" + a.width + "px;height:" + a.height +
+      "px;z-index:9999;pointer-events:none;border-radius:12px;object-fit:cover;box-shadow:0 18px 40px rgba(21,19,15,.28)";
+    document.body.appendChild(g);
+    var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+    var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+    var sc = Math.max(1.2, Math.min(3, (b.width * 0.62) / a.width));
+    var an = g.animate([
+      { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+      { transform: "translate(" + (dx * 0.6) + "px," + (dy * 0.55) + "px) scale(" + (sc * 0.75) + ") rotate(-5deg)", opacity: .96, offset: .62 },
+      { transform: "translate(" + dx + "px," + dy + "px) scale(" + sc + ") rotate(0deg)", opacity: 0 }
+    ], { duration: 560, easing: "cubic-bezier(.22,.8,.24,1)" });
+    an.onfinish = function () { g.remove(); };
+  }
+
+  function renderBuilder() {
+    var title = $("#bTitle");
+    if (title) title.textContent = "Fitting room";
+    var hint = $(".fr-title i");
+    if (hint) hint.textContent = "Tap a look and the model wears it.";
+    warmLooks();
+    bBody.className = "fr-body fr-body2";
+    bBody.innerHTML =
+      '<div class="fr-side">' +
+        '<div class="fr-stage2" id="frStage">' +
+          '<img class="fr-model" id="frModel" alt="A model wearing the selected outfit">' +
+          '<div class="fr-dress" id="frDress" hidden><span class="fr-spin"></span><b>Dressing your model</b><i>The photo is being made for you. It takes a moment.</i></div>' +
+          '<button class="fr-zoom" id="frZoom" type="button" aria-label="Zoom the photo">' + ZOOM_ICON + '</button>' +
+          '<p class="fr-tip" id="frTip">Pick a look to see it on the model.</p>' +
+        '</div>' +
+        '<div class="fr-picks">' +
+          '<div class="fr-picks-head"><span>Your picks</span><em id="frCount"></em></div>' +
+          '<div class="fr-thumbs" id="frThumbs"></div>' +
+          '<p class="fr-hint" id="frHint2">Add another piece and it goes on top.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fr-shop"><div class="fr-looks" id="frLooks"></div></div>';
+    bFoot.innerHTML =
+      '<div class="fr-sum"><span>Outfit total</span><b id="frTotal"></b></div>' +
+      '<a class="fr-cta" id="frCta" target="_blank" rel="noopener">' + WA_ICON + '<span>Order the outfit on WhatsApp</span></a>' +
+      '<button class="fr-reset" id="frReset" type="button">Start over</button>';
+    $("#frReset").addEventListener("click", function () {
+      bLookId = null; bDrop = []; lookSave();
+      paintLooks(); paintThumbs(); paintFoot(); applyModel(true);
+      toast("Fitting room cleared");
+    });
+    $("#frZoom").addEventListener("click", zoomModel);
+    paintLooks(); paintThumbs(); paintFoot(); applyModel(true);
+  }
+
+  function paintLooks() {
+    var box = $("#frLooks");
+    if (!box) return;
+    box.innerHTML = "";
+    LOOKS.forEach(function (L) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "look-card" + (L.id === bLookId ? " on" : "");
+      b.innerHTML =
+        '<span class="look-thumb"><img src="' + L.img + '" alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="look-meta"><b>' + L.name + '</b><i>' + L.items.length + ' pieces</i><em>' + money(totalOf(L, [])) + '</em></span>';
+      b.addEventListener("click", function () { wearLook(L.id, b); });
+      box.appendChild(b);
+    });
+  }
+
+  function paintThumbs() {
+    var box = $("#frThumbs"), cnt = $("#frCount"), hintEl = $("#frHint2");
+    if (!box) return;
+    box.innerHTML = "";
+    var L = findLook(bLookId);
+    if (!L) {
+      if (cnt) cnt.textContent = "";
+      if (hintEl) hintEl.textContent = "Pick a look on the right and it lands on the model.";
+      return;
+    }
+    var ps = piecesOf(L, bDrop);
+    if (cnt) cnt.textContent = ps.length + (ps.length === 1 ? " piece" : " pieces");
+    if (hintEl) hintEl.textContent = ps.length < L.items.length
+      ? "Removed pieces stay off until you start over."
+      : "Add another piece and it goes on top.";
+    ps.forEach(function (x) {
+      var d = document.createElement("div");
+      d.className = "fr-thumb";
+      var im = document.createElement("img");
+      im.src = imgSrc(x.p, x.p.colors.indexOf(x.c), "front");
+      im.alt = x.p.name;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fr-x";
+      btn.setAttribute("aria-label", "Remove " + x.p.name);
+      btn.textContent = "×";
+      btn.addEventListener("click", function () {
+        bDrop = bDrop.concat([x.p.slug]);
+        var left = piecesOf(L, bDrop).map(function (y) { return y.p.slug; });
+        if (!left.length) { bLookId = null; bDrop = []; }
+        else { var nb = bestLook(left); if (nb && nb.id !== L.id) { bLookId = nb.id; bDrop = []; } }
+        lookSave(); paintLooks(); paintThumbs(); paintFoot(); applyModel();
+      });
+      d.appendChild(im);
+      d.appendChild(btn);
+      box.appendChild(d);
+    });
+  }
+
+  function paintFoot() {
+    var tot = $("#frTotal"), cta = $("#frCta");
+    var L = findLook(bLookId);
+    var total = L ? totalOf(L, bDrop) : 0;
+    if (tot) tot.textContent = money(total);
+    if (!cta) return;
+    var ok = !!(L && total > 0);
+    cta.setAttribute("aria-disabled", ok ? "false" : "true");
+    cta.querySelector("span").textContent = ok ? "Order the outfit on WhatsApp" : "Pick a look first";
+    if (!ok) { cta.removeAttribute("href"); return; }
+    var lines = ["Hi KHEET, I would like to order this look (" + L.name + "):"];
+    piecesOf(L, bDrop).forEach(function (x) {
+      lines.push("• " + x.p.name + " — colour " + x.c.n + " — " + money(x.p.price));
+    });
+    lines.push("Total: " + money(total));
+    cta.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+  }
+
+  function applyModel(instant) {
+    var img = $("#frModel"), dress = $("#frDress"), tip = $("#frTip");
+    if (!img) return;
+    var L = findLook(bLookId);
+    if (!L) {
+      img.removeAttribute("src");
+      img.classList.remove("in");
+      if (dress) dress.hidden = true;
+      if (tip) tip.hidden = false;
+      return;
+    }
+    if (tip) tip.hidden = true;
+    if (img.getAttribute("src") === L.img && !instant) return;
+    if (dress) dress.hidden = false;
+    var t0 = Date.now(), im = new Image(), src = L.img;
+    var show = function () {
+      var wait = instant || reduceMotion() ? 0 : Math.max(0, 1200 - (Date.now() - t0));
+      setTimeout(function () {
+        img.src = src;
+        img.classList.remove("in");
+        void img.offsetWidth;
+        img.classList.add("in");
+        if (dress) dress.hidden = true;
+      }, wait);
+    };
+    im.onload = show; im.onerror = show;
+    im.src = src;
+  }
+
+  function wearLook(id, cardEl) {
+    var L = findLook(id);
+    if (!L) return;
+    bLookId = id; bDrop = [];
+    lookSave();
+    flyPiece(cardEl, $("#frStage"));
+    paintLooks(); paintThumbs(); paintFoot(); applyModel();
+  }
+
+  function openLookForPiece(slug) {
+    var L = lookForPiece(slug);
+    if (!L) { toast("No look has this piece yet"); return; }
+    bLookId = L.id; bDrop = []; lookSave();
+    openBuilder();
+    toast("Wearing " + L.name);
+  }
+
+  function zoomModel() {
+    var L = findLook(bLookId);
+    if (!L) return;
+    var o = document.createElement("div");
+    o.className = "fr-light";
+    o.innerHTML = '<img src="' + L.img + '" alt="' + L.name + ' look"><button type="button" aria-label="Close">×</button>';
+    o.addEventListener("click", function () { o.remove(); });
+    document.body.appendChild(o);
+  }
 
 })();
