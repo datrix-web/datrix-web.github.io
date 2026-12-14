@@ -4,9 +4,16 @@
 
   var WA = "201000000000"; /* shop WhatsApp number */
 
+  var SECTIONS = [
+    { id: "tees",   title: "تيشيرتات وبولوهات", note: "قطن مصري · قصّات مريحة" },
+    { id: "shirts", title: "قمصان",             note: "كتان وأوكسفورد" },
+    { id: "pants",  title: "بناطيل",            note: "كارغو وشينو ودنيم" },
+    { id: "outer",  title: "جواكت وكارديجان",   note: "طبقات فوقانية" }
+  ];
+
   var PRODUCTS = [
     {
-      id: "tee", slug: "tee",
+      id: "tee", slug: "tee", sec: "tees",
       name: "تيشيرت أوفرسايز",
       kind: "قطن مصري 240 جرام · قصة أوفرسايز",
       price: 450, old: 550,
@@ -18,19 +25,32 @@
       ]
     },
     {
-      id: "hoodie", slug: "hoodie",
-      name: "هودي قطن ثقيل",
-      kind: "قطن مبطن 380 جرام · قصة عادية",
-      price: 950, old: 1150,
-      desc: "هودي تقيل بجيب قدامي ورباط كابوشة، دفا من غير ما يبقى تخين. الكم والوسط مظبوطين على القصة العادية.",
+      id: "teebasic", slug: "teebasic", sec: "tees",
+      name: "تيشيرت قطن كلاسيك",
+      kind: "قطن مصري 180 جرام · قصة عادية",
+      price: 320, old: 390,
+      desc: "تيشيرت قطن ناعم بقصة عادية، مش واسع ولا ضيق. بيتغسل ويتلبس كل أسبوع ولسه محافظ على شكله.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "رمادي", h: "#a9a7a2", k: "grey" },
-        { n: "كحلي", h: "#2b3550", k: "navy" }
+        { n: "كحلي", h: "#2b3550", k: "navy" },
+        { n: "رمادي", h: "#9d9d99", k: "grey" }
       ]
     },
     {
-      id: "shirt", slug: "shirt",
+      id: "polo", slug: "polo", sec: "tees",
+      name: "بولو بيكيه",
+      kind: "بيكيه قطن · قصة كلاسيك",
+      price: 520, old: null,
+      desc: "بولو بيكيه ناعم بيتهندم لوحده من غير كوي زيادة، يصلح للشغل والخروج.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "أسود", h: "#1b1b1b", k: "black" },
+        { n: "أوف وايت", h: "#f2efe6", k: "cream" },
+        { n: "كحلي", h: "#2c3a55", k: "navy" }
+      ]
+    },
+    {
+      id: "shirt", slug: "shirt", sec: "shirts",
       name: "قميص كتان",
       kind: "كتان مغسول 100% · قصة مريحة",
       price: 780, old: null,
@@ -42,31 +62,31 @@
       ]
     },
     {
-      id: "denim", slug: "denim",
-      name: "جاكيت دنيم",
-      kind: "دنيم 12 أونصة · قصة كلاسيك",
-      price: 1250, old: 1450,
-      desc: "جاكيت دنيم بقصة كلاسيك، زراير معدنية وجيوب صدر. الدنيم بيلين مع اللبس والغسيل وبيبقى أنعم على الجسم، وده أحلى فيه.",
+      id: "oxford", slug: "oxford", sec: "shirts",
+      name: "قميص أوكسفورد",
+      kind: "قطن أوكسفورد · قصة مريحة",
+      price: 850, old: 990,
+      desc: "قميص أوكسفورد بقماش سميك شوية وياقة بأزرار. ينفع للشغل وللخروج، وبيبقى أنعم بعد كل غسلة.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "نيلة غامق", h: "#2f4258", k: "indigo" },
-        { n: "أسود", h: "#232323", k: "black" }
+        { n: "أبيض", h: "#f4f2ec", k: "white" },
+        { n: "أزرق فاتح", h: "#b8cfe0", k: "lightblue" }
       ]
     },
     {
-      id: "cardigan", slug: "cardigan",
-      name: "كارديجان صوف",
-      kind: "خليط صوف · تريكو تخين",
-      price: 1100, old: null,
-      desc: "كارديجان تريكو دافي بزرار قدامي وجيبين. واسع شوية، فخد مقاسك العادي ومش محتاج تكبّر.",
+      id: "shirtss", slug: "shirtss", sec: "shirts",
+      name: "قميص نص كم",
+      kind: "قطن مغسول · قصة بوكسي",
+      price: 640, old: null,
+      desc: "قميص نص كم بياقة مفتوحة وقصة واسعة شوية. خفيف على الجسم، ومناسب للصيف وللسفر.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
         { n: "بيج", h: "#cdbb9b", k: "beige" },
-        { n: "رمادي", h: "#9a9a96", k: "grey" }
+        { n: "كحلي", h: "#2b3550", k: "navy" }
       ]
     },
     {
-      id: "cargo", slug: "cargo",
+      id: "cargo", slug: "cargo", sec: "pants",
       name: "بنطلون كارغو",
       kind: "قطن متين · قصة مستقيمة",
       price: 690, old: 820,
@@ -78,16 +98,75 @@
       ]
     },
     {
-      id: "polo", slug: "polo",
-      name: "بولو بيكيه",
-      kind: "بيكيه قطن · قصة كلاسيك",
-      price: 520, old: null,
-      desc: "بولو بيكيه ناعم بيتهندم لوحده من غير كوي زيادة، يصلح للشغل والخروج.",
+      id: "chino", slug: "chino", sec: "pants",
+      name: "بنطلون شينو",
+      kind: "قطن متين · قصة مستقيمة",
+      price: 780, old: 890,
+      desc: "بنطلون شينو قماش متين بقصة مستقيمة. مش بيتكرمش بسهولة، وينفع مع تيشيرت أو قميص.",
+      sizes: ["30", "32", "34", "36", "38"],
+      colors: [
+        { n: "بيج", h: "#c2b393", k: "beige" },
+        { n: "كحلي", h: "#2b3550", k: "navy" }
+      ]
+    },
+    {
+      id: "jeans", slug: "jeans", sec: "pants",
+      name: "بنطلون دنيم",
+      kind: "دنيم 12 أونصة · قصة مستقيمة",
+      price: 920, old: null,
+      desc: "بنطلون دنيم خمس جيوب بقصة مستقيمة. القماش تقيل شوية وبياخد شكل جسمك مع اللبس.",
+      sizes: ["30", "32", "34", "36", "38"],
+      colors: [
+        { n: "نيلة", h: "#2f4258", k: "indigo" },
+        { n: "أسود", h: "#232323", k: "black" }
+      ]
+    },
+    {
+      id: "denim", slug: "denim", sec: "outer",
+      name: "جاكيت دنيم",
+      kind: "دنيم 12 أونصة · قصة كلاسيك",
+      price: 1250, old: 1450,
+      desc: "جاكيت دنيم بقصة كلاسيك، زراير معدنية وجيوب صدر. الدنيم بيلين مع اللبس والغسيل وبيبقى أنعم على الجسم، وده أحلى فيه.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "نيلة غامق", h: "#2f4258", k: "indigo" },
+        { n: "أسود", h: "#232323", k: "black" }
+      ]
+    },
+    {
+      id: "cardigan", slug: "cardigan", sec: "outer",
+      name: "كارديجان صوف",
+      kind: "خليط صوف · تريكو تخين",
+      price: 1100, old: null,
+      desc: "كارديجان تريكو دافي بزرار قدامي وجيبين. واسع شوية، فخد مقاسك العادي ومش محتاج تكبّر.",
+      sizes: ["S", "M", "L", "XL"],
+      colors: [
+        { n: "بيج", h: "#cdbb9b", k: "beige" },
+        { n: "رمادي", h: "#9a9a96", k: "grey" }
+      ]
+    },
+    {
+      id: "hoodie", slug: "hoodie", sec: "outer",
+      name: "هودي قطن ثقيل",
+      kind: "قطن مبطن 380 جرام · قصة عادية",
+      price: 950, old: 1150,
+      desc: "هودي تقيل بجيب قدامي ورباط كابوشة، دفا من غير ما يبقى تخين. الكم والوسط مظبوطين على القصة العادية.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "رمادي", h: "#a9a7a2", k: "grey" },
+        { n: "كحلي", h: "#2b3550", k: "navy" }
+      ]
+    },
+    {
+      id: "bomber", slug: "bomber", sec: "outer",
+      name: "جاكيت بومبر",
+      kind: "نايلون مبطن · قصة كلاسيك",
+      price: 1350, old: 1550,
+      desc: "جاكيت بومبر خفيف بحشوة بسيطة، سوستة قدامي وجيوب على الجنب. دفا من غير تقل.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
         { n: "أسود", h: "#1b1b1b", k: "black" },
-        { n: "أوف وايت", h: "#f2efe6", k: "cream" },
-        { n: "كحلي", h: "#2c3a55", k: "navy" }
+        { n: "زيتي", h: "#5b5f42", k: "olive" }
       ]
     }
   ];
@@ -125,16 +204,15 @@
     ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0);
   if (touchOnly) document.documentElement.classList.add("touch");
 
-  var slots = $("#slots");
+  var catalog = $("#catalog");
   var detail = $("#detail");
   var stage = $("#dStage");
   var shot = $("#dShot");
   var hint = $("#hint");
   var panel = $("#panel");
-  var preview = $("#preview");
-  var pvImg = $("#pvImg");
   var lastFocus = null;
   var pvTimer = null;
+  var livePreview = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function money(n) { return n + " ج.م"; }
@@ -151,53 +229,87 @@
     return "assets/" + p.slug + "-" + c.k + "-" + (face === "back" ? "back" : "front") + ".webp";
   }
 
-  /* ---------- rail ---------- */
-  function buildRail() {
-    slots.innerHTML = "";
-    PRODUCTS.forEach(function (p, i) {
-      var slot = document.createElement("div");
-      slot.className = "slot";
+  /* ---------- sections of rail ---------- */
+  function buildSections() {
+    SECTIONS.forEach(function (sec) {
+      var items = PRODUCTS.filter(function (p) { return p.sec === sec.id; });
+      var el = document.createElement("section");
+      el.className = "sec";
+      el.setAttribute("data-sec", sec.id);
+      el.innerHTML =
+        '<header class="sec-head">' +
+          '<h2 class="sec-title">' + sec.title + '</h2>' +
+          '<span class="sec-note">' + sec.note + '</span>' +
+          '<span class="sec-count">' + items.length + " قطع</span>" +
+        "</header>" +
+        '<div class="rack">' +
+          '<div class="rail" aria-hidden="true">' +
+            '<div class="rail-tube"></div>' +
+            '<span class="rail-end l"></span>' +
+            '<span class="rail-end r"></span>' +
+          "</div>" +
+          '<div class="slots" style="--n:' + items.length + '"></div>' +
+          '<div class="preview" aria-hidden="true">' +
+            '<img alt="" decoding="async">' +
+            '<div class="pv-meta"><b></b><span></span>' +
+            "<em>دوس على القطعة تشوف المقاسات والألوان</em></div>" +
+          "</div>" +
+        "</div>";
+      catalog.appendChild(el);
 
-      var item = document.createElement("article");
-      item.className = "item";
-      item.style.setProperty("--i", i);
-      item.setAttribute("data-id", p.id);
-      item.innerHTML =
-        '<div class="piece">' +
-          '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
-            'decoding="async" width="900" height="1200" tabindex="0" role="button" ' +
-            'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
-        "</div>" +
-        '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) + "</span></div>";
+      var slots = $(".slots", el);
+      var pv = $(".preview", el);
 
-      slot.appendChild(item);
-      slots.appendChild(slot);
+      items.forEach(function (p, i) {
+        var slot = document.createElement("div");
+        slot.className = "slot";
 
-      var img = $("img", item);
-      img.addEventListener("click", function () { openDetail(p.id); });
-      img.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(p.id); }
+        var item = document.createElement("article");
+        item.className = "item";
+        item.style.setProperty("--i", i);
+        item.setAttribute("data-id", p.id);
+        item.innerHTML =
+          '<div class="piece">' +
+            '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
+              'decoding="async" width="900" height="1200" tabindex="0" role="button" ' +
+              'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
+          "</div>" +
+          '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) + "</span></div>";
+
+        slot.appendChild(item);
+        slots.appendChild(slot);
+
+        var img = $("img", item);
+        img.addEventListener("click", function () { openDetail(p.id); });
+        img.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(p.id); }
+        });
+        img.addEventListener("mouseenter", function () { showPreview(pv, p); });
+        img.addEventListener("focus", function () { showPreview(pv, p); });
       });
-      img.addEventListener("mouseenter", function () { showPreview(p); });
-      img.addEventListener("focus", function () { showPreview(p); });
+
+      slots.addEventListener("mouseleave", function () { hidePreview(pv); });
+      pv.addEventListener("mouseenter", function () { clearTimeout(pvTimer); });
     });
-    slots.style.setProperty("--n", PRODUCTS.length);
   }
 
   /* ---------- preview (never covers a neighbour) ---------- */
-  function showPreview(p) {
+  function showPreview(pv, p) {
     if (touchOnly || !detail.hidden) return;
     clearTimeout(pvTimer);
-    pvImg.src = imgSrc(p, 0, "front");
-    pvImg.alt = p.name;
-    $("#pvName").textContent = p.name;
-    $("#pvPrice").textContent = money(p.price);
-    preview.classList.add("on");
+    var img = $("img", pv);
+    img.src = imgSrc(p, 0, "front");
+    img.alt = p.name;
+    $(".pv-meta b", pv).textContent = p.name;
+    $(".pv-meta span", pv).textContent = money(p.price);
+    if (livePreview && livePreview !== pv) livePreview.classList.remove("on");
+    livePreview = pv;
+    pv.classList.add("on");
     if (hint) hint.classList.add("gone");
   }
-  function hidePreview() {
+  function hidePreview(pv) {
     clearTimeout(pvTimer);
-    pvTimer = setTimeout(function () { preview.classList.remove("on"); }, 90);
+    pvTimer = setTimeout(function () { pv.classList.remove("on"); }, 90);
   }
 
   /* ---------- detail ---------- */
@@ -206,7 +318,7 @@
     state.face = "front";
     state.size = byId(id).sizes[1] || byId(id).sizes[0];
     state.color = 0;
-    preview.classList.remove("on");
+    if (livePreview) livePreview.classList.remove("on");
     renderDetail(true);
     lastFocus = document.activeElement;
     detail.hidden = false;
@@ -374,9 +486,6 @@
     }
   });
 
-  slots.addEventListener("mouseleave", hidePreview);
-  preview.addEventListener("mouseenter", function () { clearTimeout(pvTimer); });
-
   var tx = 0, ty = 0;
   $(".stage-wrap").addEventListener("touchstart", function (e) {
     tx = e.touches[0].clientX; ty = e.touches[0].clientY;
@@ -387,8 +496,8 @@
     if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  slots.addEventListener("touchstart", function () { if (hint) hint.classList.add("gone"); }, { passive: true, capture: true });
+  catalog.addEventListener("touchstart", function () { if (hint) hint.classList.add("gone"); }, { passive: true, capture: true });
 
-  buildRail();
+  buildSections();
   buildMarquee();
 })();
