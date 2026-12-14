@@ -1921,11 +1921,13 @@
     paintLooks(); paintThumbs(); paintFoot(); applyModel(true);
   }
 
+  var looksAll = false;
   function paintLooks() {
     var box = $("#frLooks");
     if (!box) return;
     box.innerHTML = "";
-    LOOKS.forEach(function (L) {
+    var list = looksAll ? LOOKS : LOOKS.slice(0, 8);
+    list.forEach(function (L) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "look-card" + (L.id === bLookId ? " on" : "");
@@ -1935,6 +1937,14 @@
       b.addEventListener("click", function () { wearLook(L.id, b); });
       box.appendChild(b);
     });
+    if (!looksAll && LOOKS.length > list.length) {
+      var more = document.createElement("button");
+      more.type = "button";
+      more.className = "look-more";
+      more.textContent = "Show all " + LOOKS.length + " looks";
+      more.addEventListener("click", function () { looksAll = true; paintLooks(); });
+      box.appendChild(more);
+    }
   }
 
   function paintThumbs() {
@@ -1974,6 +1984,12 @@
       d.appendChild(btn);
       box.appendChild(d);
     });
+    var pad = Math.max(0, 6 - ps.length);
+    for (var i = 0; i < pad; i++) {
+      var slot = document.createElement("div");
+      slot.className = "fr-thumb fr-slot";
+      box.appendChild(slot);
+    }
   }
 
   function paintFoot() {
@@ -2033,6 +2049,7 @@
   }
 
   function openLookForPiece(slug) {
+    looksAll = true;
     var L = lookForPiece(slug);
     if (!L) { toast("No look has this piece yet"); return; }
     bLookId = L.id; bDrop = []; lookSave();
