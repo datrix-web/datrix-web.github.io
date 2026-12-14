@@ -1,0 +1,6 @@
+# robots.txt — https://datrix-web.github.io/robots.txt
+# الموقع بيتبني من ريبو datrix-web/datrix-web.github.io
+User-agent: *
+Allow: /
+
+Sitemap: https://datrix-web.github.io/sitemap.xml
