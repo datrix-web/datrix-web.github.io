@@ -4826,7 +4826,7 @@ function ms4xEnsure(){
   MS4XDEF.state='loading';
   MS4XDEF.pending=(async function(){
     try{
-      var r=await fetch(MS4XDEF.url,{cache:'default'});
+      var r=await fetch(dtxVer(MS4XDEF.url),{cache:'default'});
       if(!r.ok) throw new Error('HTTP '+r.status+' — '+MS4XDEF.url);
       var bytes=new Uint8Array(await r.arrayBuffer());
       if(typeof DecompressionStream!=='undefined'){
@@ -5954,7 +5954,11 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.21';
+var APP_VERSION='1.0.22';
+/* كل ملف بيتغيّر بين النسخ بيتحمّل بـ?v=<الإصدار> عشان الزائر الراجع مايشوفش نسخة قديمة.
+   الـservice worker بيعدّي أي رابط فيه query للشبكة على طول. */
+function dtxVer(u){ if(!u||/[?&]v=/.test(u)) return u; return u+(u.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(APP_VERSION||'0'); }
+
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -6703,7 +6707,7 @@ function stockIdxMissing(why){
 function stockInit(){
   if(STOCK.idx||STOCK.busy) return;
   STOCK.busy=true;
-  fetch('stock/index.json',{cache:'no-store'}).then(function(r){
+  fetch(dtxVer('stock/index.json'),{cache:'no-store'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json();
   }).then(function(j){
@@ -12310,7 +12314,7 @@ function libEnsure(){
   LIBIDX.state='loading';
   LIBIDX.pending=(async function(){
     try{
-      var r=await fetch(LIBIDX.url,{cache:'default'});
+      var r=await fetch(dtxVer(LIBIDX.url),{cache:'default'});
       if(!r.ok) throw new Error('HTTP '+r.status);
       var buf=new Uint8Array(await r.arrayBuffer());
       var bytes=buf;
