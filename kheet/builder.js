@@ -134,6 +134,8 @@
       if (st.url) { model.src = st.url; model.style.visibility = "visible"; model.style.opacity = "1"; }
       else { model.style.visibility = "hidden"; model.style.opacity = "0"; if (model.getAttribute("src")) model.removeAttribute("src"); }
     }
+    var stageEl = document.getElementById("frStage");
+    if (stageEl) stageEl.classList.toggle("is-empty", !st.url && !st.busy);
     var tip = document.getElementById("frTip");
     if (tip) tip.style.display = "none";
     var cap = document.getElementById("bwCap");
