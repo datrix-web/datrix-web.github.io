@@ -302,3 +302,47 @@ button,a.cta,.cta,.ghost,.mini-btn,.fr-dice,.fr-cta,.fr-reset,.bw-btn{border-rad
   text-transform:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;overflow:visible!important}
 .bw-chip img{max-height:56px!important;width:auto!important}
 .bw-chip b,.bw-chip span,.bw-chip em{font-size:9px!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;position:static!important;margin-top:3px!important;white-space:normal!important;text-align:center!important}
+
+/* ================= v10: house palette (no green, no purple) ================= */
+:root{--bg:#EDEAE3;--paper:#EDEAE3;--accent:#B4512E;--neon:#B4512E;--clay:#B4512E;--marq-bg:#B4512E;--marq-ink:#F5F0E6}
+html,body,.catalog,.sec,.rack,.slots,.stage,.detail{background-color:#EDEAE3!important}
+body{background:#EDEAE3!important}
+.wall{background-color:#EDEAE3!important}
+.marquee{background:#B4512E!important;color:#F5F0E6!important}
+.marquee-track span,.marquee-track b,.marquee-track i,.marquee-track em{color:#F5F0E6!important}
+.marquee-track svg,.marquee-track i{fill:#F5F0E6!important}
+.rail-nav:hover,.link-btn:hover,.build-cta:hover,.bw-btn:hover,.fr-dice:hover,#dOrder:hover{background:#B4512E!important;border-color:#B4512E!important;color:#F5F0E6!important}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline-color:#B4512E!important}
+::selection{background:#B4512E!important;color:#F5F0E6!important}
+.detail{background:rgba(237,234,227,.92)!important}
+.seg button.on,#dSeg button.on{background:#151513!important;color:#F5F0E6!important}
+.off,.caption span,.price b,.eyebrow,.fr-live b,.bw-cap,.dot.on{color:#B4512E!important}
+.detail .nav:hover,.close:hover{border-color:#B4512E!important;color:#B4512E!important}
+.glow,.fr-glow,.stage-glow{background:radial-gradient(closest-side,rgba(180,81,46,.28),transparent 70%)!important}
+
+/* v10b: fitting-room chip labels below the circle, rows breathe on the right */
+.bw-chip{position:relative!important;overflow:visible!important;border-radius:50%!important}
+.bw-chip b,.bw-chip span,.bw-chip em,.bw-chip .bw-chip-name{position:absolute!important;top:calc(100% + 5px)!important;left:50%!important;
+  transform:translateX(-50%)!important;white-space:nowrap!important;font-size:9px!important;line-height:1!important;
+  letter-spacing:0!important;text-transform:none!important;margin:0!important;text-align:center!important;color:#151513!important}
+.fr-cards{padding-right:12px!important;row-gap:26px!important;padding-bottom:24px!important}
+.bw-strip{padding-right:12px!important}
+
+/* v10c: chip = circle image + label underneath, nothing clipped */
+.bw-chip{border:0!important;border-radius:0!important;background:transparent!important;display:flex!important;
+  flex-direction:column!important;align-items:center!important;gap:5px!important;height:auto!important;min-height:0!important;
+  padding:0!important;overflow:visible!important;letter-spacing:0!important;text-transform:none!important;font-size:9px!important}
+.bw-chip img{width:56px!important;height:56px!important;object-fit:contain!important;border-radius:50%!important;
+  border:1px solid #cfccc2!important;background:#fff!important;padding:5px!important;max-height:none!important;margin:0!important}
+.bw-chip.on img{border-color:#151513!important;box-shadow:0 0 0 2px rgba(21,21,19,.10)!important}
+.bw-chip b,.bw-chip span,.bw-chip em,.bw-chip .bw-chip-name{position:static!important;transform:none!important;top:auto!important;left:auto!important;
+  white-space:nowrap!important;font-size:9px!important;line-height:1!important;margin:0!important;color:#151513!important;letter-spacing:0!important}
+.fr-cards{row-gap:16px!important;padding-right:12px!important;padding-bottom:12px!important}
+
+/* v10d: chip labels wrap inside the chip column; bigger model */
+.bw-chip b,.bw-chip span,.bw-chip em,.bw-chip .bw-chip-name{white-space:normal!important;width:68px!important;
+  font-size:8.5px!important;line-height:1.2!important;text-align:center!important;overflow:visible!important;hyphens:none!important}
+.fr-cards{row-gap:18px!important}
+#frStage img,#frModel,.fr-stage2 img,.stage2 img{width:260px!important;max-width:260px!important;height:340px!important;max-height:340px!important;object-fit:contain!important}
+#bBody.fr-body2,.fr-body2{grid-template-columns:1.35fr 1fr!important}
+#frStage,.fr-stage2{width:260px!important;height:340px!important;margin:0 auto!important}
