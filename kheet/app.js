@@ -8,6 +8,7 @@
     { id: "tees",   title: "تيشيرتات وبولوهات", note: "قطن مصري · قصّات مريحة" },
     { id: "shirts", title: "قمصان",             note: "كتان وأوكسفورد" },
     { id: "pants",  title: "بناطيل",            note: "كارغو وشينو ودنيم" },
+    { id: "shoes",  title: "أحذية",             note: "جلد طبيعي وقماش" },
     { id: "outer",  title: "جواكت وكارديجان",   note: "طبقات فوقانية" }
   ];
 
@@ -167,6 +168,59 @@
       colors: [
         { n: "أسود", h: "#1b1b1b", k: "black" },
         { n: "زيتي", h: "#5b5f42", k: "olive" }
+      ]
+    }
+    ,
+    {
+      id: "shoeclassic", slug: "shoe-classic", sec: "shoes",
+      name: "كلاسيك جلد",
+      kind: "جلد طبيعي · نعل جلد",
+      price: 1450, old: 1690,
+      desc: "حذاء كلاسيك بجلد طبيعي مدبوغ ونعل جلد متين. مريح من أول لبسة، وبيلبس أحسن مع الوقت لو حافظت عليه.",
+      sizes: ["40", "41", "42", "43", "44", "45"],
+      faces: ["أمامي", "جانبي"],
+      colors: [
+        { n: "أسود", h: "#1d1d1f", k: "black" },
+        { n: "بني", h: "#5b3a26", k: "brown" }
+      ]
+    },
+    {
+      id: "shoesneaker", slug: "shoe-sneaker", sec: "shoes",
+      name: "سنيكرز قماش",
+      kind: "قماش كانفاس · نعل مطاط",
+      price: 890, old: 1050,
+      desc: "سنيكرز كانفاس خفيف بنعل مطاط عريض. بيتنفس في الصيف، وينفع لبس كل يوم مع بنطلون أو شورت.",
+      sizes: ["40", "41", "42", "43", "44", "45"],
+      faces: ["أمامي", "جانبي"],
+      colors: [
+        { n: "أوف وايت", h: "#efece4", k: "white" },
+        { n: "كحلي", h: "#2b3550", k: "navy" }
+      ]
+    },
+    {
+      id: "shoeboot", slug: "shoe-boot", sec: "shoes",
+      name: "بوت جلد",
+      kind: "جلد · قصّة تشيلسي",
+      price: 1750, old: 1950,
+      desc: "بوت تشيلسي بجلد ناعم وجنب مطاط بيلبس بسهولة. نعل سميك شوية بيمسك في الأرض، ومناسب للشتا.",
+      sizes: ["40", "41", "42", "43", "44", "45"],
+      faces: ["أمامي", "جانبي"],
+      colors: [
+        { n: "بني", h: "#6b4326", k: "brown" },
+        { n: "أسود", h: "#1a1a1a", k: "black" }
+      ]
+    },
+    {
+      id: "shoeloafer", slug: "shoe-loafer", sec: "shoes",
+      name: "موكاسان شمواه",
+      kind: "شمواه · نعل جلد",
+      price: 1290, old: null,
+      desc: "موكاسان شمواه من غير رباط، بيدخل الرجل بسهولة وبيطلع شكل مرتب مع بنطلون قماش. شمواه بيتنضف بفرشة ناعمة.",
+      sizes: ["40", "41", "42", "43", "44", "45"],
+      faces: ["أمامي", "جانبي"],
+      colors: [
+        { n: "بني غامق", h: "#4a3524", k: "brown" },
+        { n: "أسود", h: "#1c1c1c", k: "black" }
       ]
     }
   ];
@@ -478,8 +532,10 @@
     var src = imgSrc(p, state.color, state.face);
     var alt = p.name + (state.face === "back" ? " — من ورا" : "");
     showShot(src, alt);
+    var fl = p.faces || ["أمامي", "ظهر"];
     $$("#dSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === state.face);
+      b.textContent = b.getAttribute("data-face") === "back" ? fl[1] : fl[0];
     });
   }
 
