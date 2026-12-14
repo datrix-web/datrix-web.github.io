@@ -1070,7 +1070,7 @@
       '</defs>' +
       '<ellipse cx="120" cy="606" rx="104" ry="16" fill="url(#floorG)"/>' +
       '<g fill="url(#bodyG)">' +
-        '<path d="M104 44h32v34h-32z"/>' +
+        '<path d="M106 58h28v20h-28z"/>' +
         '<path d="M120 74c-30 0-58 6-74 16-8 5-11 13-9 22l10 52c2 10 6 18 12 24l-6 96c-2 26 0 46 4 66h126c4-20 6-40 4-66l-6-96c6-6 10-14 12-24l10-52c2-9-1-17-9-22-16-10-44-16-74-16z"/>' +
       '</g>' +
       '<path d="M96 350h48l6 244h-20l-4-176-6 176H100l-4-176-4 176H72l4-244z" fill="url(#legG)"/>' +
@@ -1297,7 +1297,7 @@
     }
   }
 
-  var STAGE_POS = {top:[0.095,0.400],bottom:[0.430,0.440],shoe:[0.845,0.150]};
+  var STAGE_POS = {top:[0.055,0.370],bottom:[0.428,0.425],shoe:[0.845,0.150]};
   function placeStage() {
     var stack = $("#frStack");
     if (!stack) return;

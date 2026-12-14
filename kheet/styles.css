@@ -1063,3 +1063,29 @@ html.build-open .toast{background:var(--ink);color:#f7f3ea;border:0}
 .fr-stage{height:min(46vh,420px)}
 .fr-picks{background:#fff;border-color:var(--line)}
 .fr-thumbs .fr-thumb{background:#faf7f1}
+
+/* ---------- v2: تظبيط الكتف والرقبة والبنطلون + عمودين للبيكس ---------- */
+.fr-stage{height:min(43vh,380px)}
+.fr-sil svg{height:99%;transform:scaleX(.98)}
+.stack-piece.is-top{width:92%}
+.stack-piece.is-bottom{width:51%}
+.stack-piece.is-shoe .stack-clip img{filter:drop-shadow(0 9px 12px rgba(21,19,15,.34))}
+.fr-floor{bottom:1%;width:64%;height:18px;background:radial-gradient(50% 50% at 50% 50%,rgba(21,19,15,.38),rgba(21,19,15,0) 72%)}
+/* فرق الرجلين في البنطلون */
+.look-stack::after{
+  background:
+    radial-gradient(38% 26% at 26% 30%,rgba(21,19,15,.10),rgba(21,19,15,0) 70%),
+    radial-gradient(34% 22% at 74% 34%,rgba(21,19,15,.10),rgba(21,19,15,0) 70%),
+    linear-gradient(90deg,rgba(21,19,15,.09),rgba(21,19,15,0) 16%,rgba(21,19,15,0) 84%,rgba(21,19,15,.09)),
+    linear-gradient(180deg,rgba(21,19,15,0) 42%,rgba(21,19,15,.12) 47%,rgba(21,19,15,0) 52%),
+    linear-gradient(180deg,rgba(21,19,15,0) 56%,rgba(21,19,15,.30) 70%,rgba(21,19,15,.30) 84%,rgba(21,19,15,0) 88%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 46%,#000 50%,transparent 54%);
+  mask-image:linear-gradient(90deg,transparent 46%,#000 50%,transparent 54%);
+}
+/* البيكس بعرض العمودين */
+.fr-side{display:contents}
+.fr-body{grid-template-rows:auto auto;align-items:start}
+.fr-stage{grid-column:1;grid-row:1}
+.fr-shop{grid-column:2;grid-row:1}
+.fr-picks{grid-column:1/-1;grid-row:2;margin-top:10px}
+.fr-thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
