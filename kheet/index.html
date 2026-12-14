@@ -37,6 +37,10 @@
     <p class="kicker"><span>مجموعة الشتاء</span><i aria-hidden="true">·</i><span>٥ مجموعات</span><i aria-hidden="true">·</i><span>٢٨ قطعة</span></p>
     <h1 class="hero-title">هدوم بحس، بمقاسات مظبوطة</h1>
     <p class="hero-sub">قطع محدودة من قطن مصري وخامات نضيفة، بنصوّرها زي ما هي من غير فلاتر. اطلب على واتساب والشحن لكل المحافظات.</p>
+    <button class="build-cta" id="btnBuild" type="button">
+      <span class="build-cta-txt"><b>كوّن طقم</b><i>علوي + سفلي + حذاء، وشوفهم مع بعض</i></span>
+      <em aria-hidden="true">←</em>
+    </button>
     <div class="toolbar">
       <input class="search" id="fSearch" type="search" placeholder="دوّر على قطعة…" aria-label="بحث">
       <select id="fSize" aria-label="فلتر بالمقاس"><option value="">المقاس</option></select>
@@ -121,6 +125,18 @@
     </div>
     <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-foot" id="drawerFoot"></div>
+  </div>
+</div>
+
+<div class="builder" id="builder" hidden>
+  <div class="builder-in">
+    <div class="builder-head">
+      <b id="bTitle">كوّن طقم</b>
+      <div class="bsteps" id="bSteps"></div>
+      <button class="close" id="bClose" type="button" aria-label="إغلاق"><em aria-hidden="true">✕</em></button>
+    </div>
+    <div class="builder-body" id="bBody"></div>
+    <div class="builder-foot" id="bFoot"></div>
   </div>
 </div>
 

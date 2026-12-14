@@ -1014,6 +1014,313 @@
   $("#dAdd").addEventListener("click", function () { addToCart(state.id, state.size, state.color); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !drawer.hidden) closeDrawer(); });
 
+  /* ================= كوّن طقم ================= */
+  var LS_BUILD = "kheet.build.v1";
+  var BUILD_STEPS = [
+    { key: "top",    label: "١ العلوي", title: "اختار العلوي", secs: ["tees", "shirts", "outer"] },
+    { key: "bottom", label: "٢ السفلي", title: "اختار السفلي", secs: ["pants"] },
+    { key: "shoe",   label: "٣ الحذاء", title: "اختار الحذاء", secs: ["shoes"] },
+    { key: "look",   label: "٤ الطقم",  title: "طقمك",         secs: [] }
+  ];
+  var builder = $("#builder"), bBody = $("#bBody"), bFoot = $("#bFoot"), bSteps = $("#bSteps");
+  var bStep = 0, bLastFocus = null;
+  var bState = load(LS_BUILD, { top: null, bottom: null, shoe: null });
+
+  function bFind(id) {
+    for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    return null;
+  }
+  function bDefSize(p) { return p.sizes[Math.min(1, p.sizes.length - 1)] || p.sizes[0]; }
+  function bCandidates(step) {
+    var secs = BUILD_STEPS[step].secs;
+    return PRODUCTS.filter(function (p) { return secs.indexOf(p.sec) > -1; });
+  }
+  function bSanitize() {
+    BUILD_STEPS.forEach(function (s) {
+      if (s.key === "look") return;
+      var sel = bState[s.key];
+      if (!sel || !sel.id) { bState[s.key] = null; return; }
+      var p = bFind(sel.id);
+      if (!p || s.secs.indexOf(p.sec) === -1) { bState[s.key] = null; return; }
+      if (p.sizes.indexOf(sel.size) === -1) sel.size = bDefSize(p);
+      if (!p.colors[sel.color]) sel.color = 0;
+    });
+  }
+  bSanitize();
+
+  function bPick(key, id) {
+    var p = bFind(id);
+    if (!p) return;
+    bState[key] = { id: id, color: 0, size: bDefSize(p) };
+    save(LS_BUILD, bState);
+  }
+  function bReady() { return !!(bState.top && bState.bottom && bState.shoe); }
+  function bTotal() {
+    var t = 0;
+    ["top", "bottom", "shoe"].forEach(function (k) {
+      var sel = bState[k];
+      if (!sel) return;
+      var p = bFind(sel.id);
+      if (p) t += p.price;
+    });
+    return t;
+  }
+  function buildHref() {
+    var lines = ["أهلاً خيط، عايز أطلب طقم:"];
+    [["top", "علوي"], ["bottom", "سفلي"], ["shoe", "حذاء"]].forEach(function (k) {
+      var sel = bState[k[0]];
+      if (!sel) return;
+      var p = bFind(sel.id);
+      if (!p) return;
+      var col = p.colors[sel.color] ? p.colors[sel.color].n : "";
+      lines.push("• " + k[1] + ": " + p.name + " — مقاس " + sel.size + " — لون " + col + " — " + money(p.price));
+    });
+    lines.push("المجموع: " + money(bTotal()));
+    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+  }
+
+  function renderBuilder() {
+    bSteps.innerHTML = "";
+    BUILD_STEPS.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bstep" + (i === bStep ? " on" : "") + (s.key !== "look" && bState[s.key] ? " done" : "");
+      b.textContent = s.label;
+      if (s.key === "look" && !bReady()) b.disabled = true;
+      b.addEventListener("click", function () {
+        bStep = i;
+        renderBuilder();
+        bBody.scrollTop = 0;
+      });
+      bSteps.appendChild(b);
+    });
+    $("#bTitle").textContent = BUILD_STEPS[bStep].title;
+    bBody.innerHTML = "";
+    bFoot.innerHTML = "";
+    bBody.classList.toggle("is-look", bStep === 3);
+    if (bStep < 3) renderPickStep(); else renderLook();
+  }
+
+  function renderPickStep() {
+    var step = BUILD_STEPS[bStep], key = step.key, sel = bState[key];
+    var wrap = document.createElement("div");
+    wrap.className = "bcards";
+    bCandidates(bStep).forEach(function (p) {
+      var on = !!(sel && sel.id === p.id);
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "bcard" + (on ? " on" : "");
+      card.setAttribute("data-id", p.id);
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+      card.innerHTML =
+        '<img src="' + imgSrc(p, on ? sel.color : 0, "front") + '" alt="" loading="lazy" width="900" height="1200">' +
+        "<b>" + p.name + "</b><span>" + money(p.price) + "</span>";
+      card.addEventListener("click", function () {
+        bPick(key, p.id);
+        $$(".bcard").forEach(function (c) {
+          var isOn = c.getAttribute("data-id") === p.id;
+          c.classList.toggle("on", isOn);
+          c.setAttribute("aria-pressed", isOn ? "true" : "false");
+          var im = c.querySelector("img");
+          if (im) {
+            var cp = bFind(c.getAttribute("data-id"));
+            if (cp) im.src = imgSrc(cp, isOn ? bState[key].color : 0, "front");
+          }
+        });
+        renderFoot(key);
+      });
+      wrap.appendChild(card);
+    });
+    bBody.appendChild(wrap);
+    renderFoot(key);
+  }
+
+  function renderFoot(key) {
+    bFoot.innerHTML = "";
+    var sel = bState[key];
+    var opts = document.createElement("div");
+    opts.className = "bopts";
+    var btns = document.createElement("div");
+    btns.className = "bbtns";
+
+    if (bStep > 0) {
+      var back = document.createElement("button");
+      back.type = "button"; back.className = "bback"; back.textContent = "رجوع";
+      back.addEventListener("click", function () { bStep -= 1; renderBuilder(); bBody.scrollTop = 0; });
+      btns.appendChild(back);
+    }
+
+    if (!sel) {
+      opts.innerHTML = '<p class="bnote">دوس على أي قطعة تختارها، وبعدها ظبّط لونها ومقاسها.</p>';
+      var dis = document.createElement("button");
+      dis.type = "button"; dis.className = "bnext"; dis.textContent = "التالي"; dis.disabled = true;
+      btns.appendChild(dis);
+      bFoot.appendChild(opts);
+      bFoot.appendChild(btns);
+      return;
+    }
+
+    var p = bFind(sel.id);
+    var colBox = document.createElement("div");
+    colBox.className = "bopt";
+    colBox.innerHTML = '<span class="opt-label">اللون: <b></b></span>';
+    colBox.querySelector("b").textContent = p.colors[sel.color] ? p.colors[sel.color].n : "";
+    var dots = document.createElement("div");
+    dots.className = "dots";
+    p.colors.forEach(function (c, ci) {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "dot" + (ci === sel.color ? " on" : "");
+      d.style.background = c.h;
+      d.title = c.n;
+      d.setAttribute("aria-label", c.n);
+      d.setAttribute("aria-pressed", ci === sel.color ? "true" : "false");
+      d.addEventListener("click", function () {
+        sel.color = ci;
+        save(LS_BUILD, bState);
+        $$(".dot", dots).forEach(function (x, xi) {
+          x.classList.toggle("on", xi === ci);
+          x.setAttribute("aria-pressed", xi === ci ? "true" : "false");
+        });
+        colBox.querySelector("b").textContent = c.n;
+        var onCard = $(".bcard.on img");
+        if (onCard) onCard.src = imgSrc(p, ci, "front");
+      });
+      dots.appendChild(d);
+    });
+    colBox.appendChild(dots);
+
+    var sizeBox = document.createElement("div");
+    sizeBox.className = "bopt";
+    sizeBox.innerHTML = '<span class="opt-label">المقاس</span>';
+    var chips = document.createElement("div");
+    chips.className = "chips";
+    p.sizes.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (s === sel.size ? " on" : "");
+      b.textContent = s;
+      b.addEventListener("click", function () {
+        sel.size = s;
+        save(LS_BUILD, bState);
+        $$(".chip", chips).forEach(function (x) { x.classList.toggle("on", x.textContent === s); });
+      });
+      chips.appendChild(b);
+    });
+    sizeBox.appendChild(chips);
+
+    opts.appendChild(colBox);
+    opts.appendChild(sizeBox);
+
+    var next = document.createElement("button");
+    next.type = "button";
+    next.className = "bnext";
+    next.textContent = bStep === 2 ? "شوف الطقم" : "التالي";
+    next.addEventListener("click", function () { bStep += 1; renderBuilder(); bBody.scrollTop = 0; });
+    btns.appendChild(next);
+
+    bFoot.appendChild(opts);
+    bFoot.appendChild(btns);
+  }
+
+  function renderLook() {
+    var look = document.createElement("div");
+    look.className = "look";
+    var stage = document.createElement("div");
+    stage.className = "look-stage";
+    [["top", "العلوي", ""], ["bottom", "السفلي", ""], ["shoe", "الحذاء", "is-shoe"]].forEach(function (k) {
+      var sel = bState[k[0]];
+      if (!sel) return;
+      var p = bFind(sel.id);
+      if (!p) return;
+      var col = p.colors[sel.color] ? p.colors[sel.color].n : "";
+      var fig = document.createElement("figure");
+      fig.className = "look-piece " + k[2];
+      fig.innerHTML =
+        '<img src="' + imgSrc(p, sel.color, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">' +
+        "<figcaption><i>" + k[1] + "</i><b>" + p.name + "</b><i>مقاس " + sel.size + " · " + col + "</i><em>" + money(p.price) + "</em></figcaption>";
+      stage.appendChild(fig);
+    });
+
+    var totalRow = document.createElement("div");
+    totalRow.className = "look-total";
+    totalRow.innerHTML = "<span>مجموع الطقم</span><b>" + money(bTotal()) + "</b>";
+
+    var cta = document.createElement("a");
+    cta.className = "cta";
+    cta.href = buildHref();
+    cta.target = "_blank";
+    cta.rel = "noopener";
+    cta.innerHTML = "<span>اطلب الطقم على واتساب</span>";
+
+    var actions = document.createElement("div");
+    actions.className = "look-actions";
+    var edit = document.createElement("button");
+    edit.type = "button"; edit.className = "bback"; edit.textContent = "غيّر القطع";
+    edit.addEventListener("click", function () { bStep = 0; renderBuilder(); bBody.scrollTop = 0; });
+    var again = document.createElement("button");
+    again.type = "button"; again.className = "bback"; again.textContent = "طقم عشوائي";
+    again.addEventListener("click", function () { randomOutfit(); });
+    actions.appendChild(edit);
+    actions.appendChild(again);
+
+    var hint = document.createElement("p");
+    hint.className = "look-hint";
+    hint.textContent = "المقاسات والألوان اللي فوق هي اللي هتتبعت في رسالة واتساب. تحب تغيّر حاجة؟ ارجع للخطوات من فوق.";
+
+    look.appendChild(stage);
+    look.appendChild(totalRow);
+    look.appendChild(cta);
+    look.appendChild(actions);
+    look.appendChild(hint);
+    bBody.appendChild(look);
+  }
+
+  function randomOutfit() {
+    function pickFrom(list, avoid) {
+      var pool = list.filter(function (p) { return !avoid || p.colors[0].n !== avoid; });
+      if (!pool.length) pool = list;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    var t = pickFrom(bCandidates(0), null);
+    var b = pickFrom(bCandidates(1), t.colors[0].n);
+    var s = pickFrom(bCandidates(2), b.colors[0].n);
+    bPick("top", t.id);
+    bPick("bottom", b.id);
+    bPick("shoe", s.id);
+    bStep = 3;
+    renderBuilder();
+    bBody.scrollTop = 0;
+    toast("طقم جديد");
+  }
+
+  function openBuilder() {
+    if (bReady()) bStep = 3;
+    else if (bState.top && bState.bottom) bStep = 2;
+    else if (bState.top) bStep = 1;
+    else bStep = 0;
+    bLastFocus = document.activeElement;
+    builder.hidden = false;
+    document.documentElement.classList.add("build-open");
+    renderBuilder();
+    requestAnimationFrame(function () { builder.classList.add("in"); });
+    setTimeout(function () { $("#bClose").focus(); }, 60);
+  }
+  function closeBuilder() {
+    builder.classList.remove("in");
+    setTimeout(function () { builder.hidden = true; }, 260);
+    document.documentElement.classList.remove("build-open");
+    if (bLastFocus && bLastFocus.focus) bLastFocus.focus();
+  }
+
+  var btnBuild = $("#btnBuild");
+  if (btnBuild) btnBuild.addEventListener("click", openBuilder);
+  $("#bClose").addEventListener("click", closeBuilder);
+  builder.addEventListener("click", function (e) { if (e.target === builder) closeBuilder(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !builder.hidden) closeBuilder();
+  });
+
   paintCart();
   paintFavs();
 
