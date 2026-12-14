@@ -124,10 +124,17 @@ function cksState(b){
   }catch(e){ return 'مش متحسب في المتصفح'; }
 }
 function matchFamily(bytes){
-  for(var i=0;i<SEND_DEFS.length;i++){
-    var p=SEND_DEFS[i][0];
-    if(!p) continue;
-    if(findAscii(bytes,p)>=0) return SEND_DEFS[i];
+  /* الفهرس مبني من تعريفات التطبيق نفسها: [رقم القطعة/السوفتوير, الحجم, الاسم, عدد الخرائط].
+     الأطول الأول (أدق), ولو الحجم معروف لازم يطابق كمان. */
+  var list=SEND_DEFS.slice().sort(function(a,b){ return String(b[0]).length-String(a[0]).length; });
+  for(var i=0;i<list.length;i++){
+    var p=String(list[i][0]||''); if(!p) continue;
+    if(list[i][1] && bytes.length!==list[i][1]) continue;
+    if(findAscii(bytes,p)>=0) return list[i];
+  }
+  for(var j=0;j<list.length;j++){
+    var q=String(list[j][0]||''); if(!q) continue;
+    if(findAscii(bytes,q)>=0) return list[j];
   }
   return null;
 }
@@ -184,7 +191,7 @@ function run(file){
         return L.join('\n');
       }
       if(hit){
-        v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>. الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
+        v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>'+(hit[3]?(' — التطبيق بيعرض <b>'+hit[3]+' خريطة</b> بالاسم على الملف ده.'):'.')+' الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
         act='<a class="btn" target="_blank" rel="noopener" href="https://kafiil.com/service/256381">ابعت ملفك من صفحة الخدمة</a> ';
         act+='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/257361-%D8%A3%D8%B9%D8%AF-%D9%84%D9%83-%D9%85%D9%84%D9%81-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-ecu-%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%A7%D8%A1%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D8%A3%D8%B5%D9%84%D9%8A%D8%A9">اطلب من كفيل</a> ';
         act+='<button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
