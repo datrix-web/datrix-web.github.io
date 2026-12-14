@@ -235,7 +235,7 @@ body.clientmode #clientBar{display:flex!important}
         </div>
         <div style="flex:1;min-width:200px;border:1px solid #223;border-radius:8px;padding:10px">
           <div style="font-weight:700;color:#9fb4ff">٣ · عدّل واحفظ نسخة</div>
-          <div class="note" style="margin:4px 0 0">البصمة بتتحسب تاني قبل الحفظ، والأصل مابيتلمسش خالص.</div>
+          <div class="note" style="margin:4px 0 0">البصمة بتتحسب تاني قبل الحفظ، والأصل مابيتلمسش خالص.<br><b style="color:#ffcf6b">الحفظ والتصدير بيحتاجوا ترخيص — القراءة والفحص وشهادة الملف مجانية.</b></div>
         </div>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -5942,7 +5942,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.17';
+var APP_VERSION='1.0.18';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -12678,9 +12678,9 @@ var DTX_LIC_GATE=true;        /* true = الحفظ والتصدير لازم ت�
     if(!DTX_LIC_PUB){ el.textContent='مفيش ترخيص متفعّل على الجهاز ده. كود الجهاز تحت — ابعته مع الفئة اللي عايزها وانت هتستلم ملف الترخيص.'; el.style.color='#ffcf6b'; return; }
     if(!state){ el.textContent='مفيش ترخيص متحمّل على الجهاز ده.'; el.style.color='#ffcf6b'; return; }
     var _dn=(state.devices&&state.devices.length)||1;
+    var _mx=(state.max&&state.max>_dn)?state.max:_dn;
     var exp=state.exp? ('ينتهي في '+state.exp) : 'مدى الحياة';
-    if(_dn>1) exp+=' · '+_dn+' أجهزة';
-    el.textContent='مرخّص لـ '+state.name+' · فئة '+tierAr(state.tier)+' · '+exp+' · أجهزة: '+state.max;
+    el.textContent='مرخّص لـ '+state.name+' · فئة '+tierAr(state.tier)+' · '+exp+' · الأجهزة المسموحة: '+_mx;
     el.style.color='#57d38c';
   }
   async function verify(txt){
