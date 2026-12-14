@@ -256,7 +256,7 @@
         var strip=b.querySelector('.sw');
         if(!strip){ strip=document.createElement('span'); strip.className='sw'; b.appendChild(strip); }
         if(sw){ strip.style.background=sw; }
-        if(lbl && !b.dataset.lab){ b.dataset.lab='1'; var tn=document.createTextNode(lbl); b.insertBefore(tn, strip); }
+        if(lbl && !b.dataset.lab){ b.dataset.lab='1'; if(!b.textContent.trim()){ var tn=document.createTextNode(lbl); b.insertBefore(tn, strip); } }
       });
     }
     if(++tries>1600) clearInterval(tm);
