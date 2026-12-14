@@ -1,1 +1,336 @@
-!function(){var t=[{k:"top",label:"Top",secs:["tees","shirts"]},{k:"bottom",label:"Bottom",secs:["pants","trousers"]},{k:"shoes",label:"Shoes",secs:["shoes"]},{k:"outer",label:"Jacket (optional)",secs:["outer","jackets"]}],e={top:null,bottom:null,shoes:null,outer:null},o={busy:!1,error:"",url:"",cached:!1},n=!1,r=null;function a(){var n=document.getElementById("frLooks");if(n){for(var a=n.querySelectorAll(".bw-chip"),s=0;s<a.length;s++)a[s].classList.toggle("on",e[a[s].getAttribute("data-g")]===a[s].getAttribute("data-id"));var l=!!(e.top&&e.bottom&&e.shoes),c=document.getElementById("bwGo");c&&(c.disabled=!l||o.busy,c.textContent=o.busy?"Making the photo…":"Show the model wearing it");var u=document.getElementById("bwNote");u&&(u.textContent=o.error?o.error:l?"":"Pick a top, a bottom and shoes.");var d=document.getElementById("frCta");if(d){var m=d.querySelector("span");m&&(m.textContent=o.busy?"Making the photo…":l?"Show the model wearing it":"Pick a top, bottom and shoes"),d.classList.toggle("is-off",!l||o.busy),d.onclick=function(t){t.preventDefault(),l&&!o.busy&&i()}}var h,f=document.getElementById("frThumbs"),g=document.getElementById("frCount"),b=document.getElementById("frHint2");if(b&&(b.textContent=""),f){var p=(h=[],r?(t.forEach(function(t){var o=e[t.k];if(o){var n=r[t.k].filter(function(t){return t.id===o})[0];n&&h.push(n)}}),h):h),y=0;f.innerHTML=p.map(function(t){var e,o;return y+=(e=t.price,(o=String(e||"").replace(/[^0-9.]/g,""))?parseFloat(o):0),'<div class="fr-thumb"><img src="'+t.src+'" alt="'+t.name+'" width="90" height="120"></div>'}).join(""),g&&(g.textContent=p.length?p.length+(1===p.length?" piece":" pieces"):"");var v=document.getElementById("frTotal");v&&(v.textContent=y?y+" EGP":"0 EGP")}var w=document.getElementById("frDress");w&&(w.hidden=!o.busy);var E=document.getElementById("frModel");E&&(o.url?(E.src=o.url,E.style.visibility="visible",E.style.opacity="1"):(E.style.visibility="hidden",E.style.opacity="0",E.getAttribute("src")&&E.removeAttribute("src")));var k=document.getElementById("frStage");k&&k.classList.toggle("is-empty",!o.url&&!o.busy);var C=document.getElementById("frTip");C&&(C.style.display="none");var I=document.getElementById("bwCap");if(!I){var x=document.getElementById("frStage");x&&x.parentNode&&((I=document.createElement("p")).id="bwCap",I.className="bw-cap",x.parentNode.insertBefore(I,x.nextSibling))}I&&(I.textContent=o.error?o.error:o.busy?"Making your photo…":o.url?o.cached?"Saved combination — instant.":"Your model is wearing the picks.":"Pick a piece from each row and press the button.");var S=document.getElementById("bwRetry");if(o.error&&!S&&u&&u.parentNode){var B=document.createElement("button");B.type="button",B.id="bwRetry",B.className="bw-retry",B.textContent="Try again",u.parentNode.appendChild(B)}!o.error&&S&&S.remove()}}function i(){if(!o.busy&&e.top&&e.bottom&&e.shoes){o.busy=!0,o.error="",o.stale=!1,a(),function(){d();var t=document.getElementById("frStage");if(t){t.classList.add("is-busy");var e=document.querySelector(".builder-in")||document.body,o=document.getElementById("frDress"),n=t.getBoundingClientRect(),r=[].slice.call(document.querySelectorAll("#frThumbs .fr-thumb img"));if((!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches)&&n.width&&r.length){var a=Math.min(72,.26*n.width,Math.floor((n.height-48)/(1.36*r.length))),i=n.top+12,m=n.left+12;r.forEach(function(t,o){var n=t.getBoundingClientRect();if(n.width){var r=document.createElement("img");r.src=t.currentSrc||t.src,r.alt="",r.className="fr-fly",r.style.cssText="position:fixed;z-index:5;pointer-events:none;object-fit:contain;left:"+n.left+"px;top:"+n.top+"px;width:"+n.width+"px;height:"+n.height+"px;opacity:0;transform:translate(0,0) scale(.7);transition:transform .6s cubic-bezier(.22,.8,.24,1),opacity .4s ease;will-change:transform,opacity",e.appendChild(r),c.push(r);var s=a/n.width,u=n.height*s,d=m-n.left,h=i+o*(u+8)-n.top;l.push(setTimeout(function(){r.style.opacity="1",r.style.transform="translate("+d+"px,"+h+"px) scale("+s+")"},40+120*o)),l.push(setTimeout(function(){r.style.opacity="0"},2200+40*o))}})}if(o){var h=o.querySelector("b"),f=o.querySelector("i"),g=Date.now();h&&(h.textContent=s[0]),f&&(f.textContent="0s"),u=setInterval(function(){var t=Math.round((Date.now()-g)/1e3);f&&(f.textContent=t+"s"),h&&(h.textContent=s[Math.min(s.length-1,Math.floor(t/7))])},1e3)}}}();var n=Date.now(),i=!1,m=setTimeout(function(){!i&&o.busy&&(o.busy=!1,o.error="The room is busy — try again.",d(),a())},45e3),h={};r&&t.forEach(function(t){r[t.k].forEach(function(t){h[t.id]=t.slug})}),window.LookProvider.renderLook({topId:h[e.top]||null,bottomId:h[e.bottom]||null,shoesId:h[e.shoes]||null,outerId:e.outer&&h[e.outer]||null}).then(function(t){i=!0,clearTimeout(m),o.busy=!1,o.url=t.url,o.cached=t.cached,window.__bwMs=Date.now()-n,a(),function(){var t=document.getElementById("frModel");t&&(t.style.transition="none",t.style.opacity="0",t.style.transform="scale(1.02)",requestAnimationFrame(function(){t.style.transition="opacity .3s ease,transform .3s ease",t.style.opacity="1",t.style.transform="scale(1)"}));for(var e=0;e<c.length;e++)(function(t){l.push(setTimeout(function(){t.style.opacity="0"},0))})(c[e]);l.push(setTimeout(d,700))}()}).catch(function(t){i=!0,clearTimeout(m),o.busy=!1,o.error=t&&t.message||"Couldn't make the photo. Try again.",d(),a()})}}var s=["Putting the top on…","Settling the trousers…","Lacing the shoes…","Checking the mirror…","Almost there…"],l=[],c=[],u=null;function d(){for(var t=0;t<l.length;t++)clearTimeout(l[t]);l=[];for(var e=0;e<c.length;e++)c[e]&&c[e].parentNode&&c[e].parentNode.removeChild(c[e]);c=[],u&&(clearInterval(u),u=null);var o=document.getElementById("frStage");o&&o.classList.remove("is-busy")}var m=0;function h(){(function(){var s=document.getElementById("frLooks");if(!s||n)return!1;n=!0;var l=function(){for(var e={top:[],bottom:[],shoes:[],outer:[]},o=document.querySelectorAll(".sec"),n=0;n<o.length;n++){for(var r=o[n].getAttribute("data-sec"),a=null,i=0;i<t.length;i++)t[i].secs.indexOf(r)>=0&&(a=t[i].k);if(a)for(var s=o[n].querySelectorAll(".item[data-id]"),l=0;l<s.length;l++){var c=s[l].querySelector("img");if(c){var u=s[l].querySelector(".caption b"),d=s[l].querySelector(".caption span"),m=(c.getAttribute("src")||c.getAttribute("data-src")||"").replace(/^.*\//,"").replace(/-front\.(?:webp|avif)$/,"");e[a].push({id:s[l].getAttribute("data-id"),slug:m,src:c.getAttribute("src")||c.getAttribute("data-src")||"",name:u?u.textContent:"",price:d?d.textContent:""})}}}return e}();r=l;var c="";return t.forEach(function(t){c+='<div class="bw-row"><div class="bw-head"><b>'+t.label+'</b></div><div class="bw-strip">',l[t.k].forEach(function(e){c+='<button type="button" class="bw-chip" data-g="'+t.k+'" data-id="'+e.id+'" data-slug="'+e.slug+'" title="'+e.name+'"><img src="'+e.src+'" alt="" loading="lazy" decoding="async" width="120" height="160"><span>'+e.name+"</span></button>"}),c+="</div></div>"}),c+='<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button><p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>',s.className="fr-looks bw-wrap",s.innerHTML=c,s.addEventListener("click",function(t){var n=t.target.closest?t.target.closest(".bw-chip"):null;if(n){var r=n.getAttribute("data-g"),s=n.getAttribute("data-id");return e[r]=e[r]===s?null:s,o.error="",o.stale=!0,void a()}"bwGo"!==t.target.id&&"bwRetry"!==t.target.id||i()}),a(),!0})()||++m>25||setTimeout(h,300)}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",function(){setTimeout(h,400)}):setTimeout(h,400),window.__builderMount=function(){n=!1,m=0,h()}}();
+/* Fitting room builder — rows of pieces, then a composed look. */
+(function () {
+  'use strict';
+
+  var GROUPS = [
+    { k: 'top', label: 'Top', secs: ['tees', 'shirts'] },
+    { k: 'bottom', label: 'Bottom', secs: ['pants', 'trousers'] },
+    { k: 'shoes', label: 'Shoes', secs: ['shoes'] },
+    { k: 'outer', label: 'Jacket (optional)', secs: ['outer', 'jackets'] }
+  ];
+  var STEPS = ['Putting the top on…', 'Settling the trousers…', 'Lacing the shoes…', 'Checking the mirror…', 'Almost there…'];
+  var MOUNT_WINDOW = 60000;
+  var RETRY_EVERY = 150;
+
+  var picks = freshPicks();
+  var state = freshState();
+  var catalogue = null;
+  var gen = 0;
+  var retryTimer = null;
+  var mountDeadline = 0;
+  var fx = { timers: [], flyers: [], clock: null };
+
+  function $(id) { return document.getElementById(id); }
+  function freshPicks() { return { top: null, bottom: null, shoes: null, outer: null }; }
+  function freshState() { return { busy: false, error: '', url: '', cached: false }; }
+  function panelOpen() { var p = $('builder'); return !!p && !p.hidden; }
+
+  function clearFx() {
+    for (var i = 0; i < fx.timers.length; i++) clearTimeout(fx.timers[i]);
+    fx.timers = [];
+    for (var j = 0; j < fx.flyers.length; j++) {
+      if (fx.flyers[j] && fx.flyers[j].parentNode) fx.flyers[j].parentNode.removeChild(fx.flyers[j]);
+    }
+    fx.flyers = [];
+    if (fx.clock) { clearInterval(fx.clock); fx.clock = null; }
+    var stage = $('frStage');
+    if (stage) stage.classList.remove('is-busy');
+  }
+
+  function render() {
+    var box = $('frLooks');
+    if (!box) return;
+
+    var chips = box.querySelectorAll('.bw-chip');
+    for (var c = 0; c < chips.length; c++) {
+      chips[c].classList.toggle('on', picks[chips[c].getAttribute('data-g')] === chips[c].getAttribute('data-id'));
+    }
+
+    var ready = !!(picks.top && picks.bottom && picks.shoes);
+
+    var go = $('bwGo');
+    if (go) {
+      go.disabled = !ready || !!state.busy;
+      go.textContent = state.busy ? 'Making the photo…' : 'Show the model wearing it';
+    }
+    var note = $('bwNote');
+    if (note) note.textContent = state.error ? state.error : (ready ? '' : 'Pick a top, a bottom and shoes.');
+
+    var cta = $('frCta');
+    if (cta) {
+      var label = cta.querySelector('span');
+      if (label) label.textContent = state.busy ? 'Making the photo…' : (ready ? 'Show the model wearing it' : 'Pick a top, bottom and shoes');
+      cta.classList.toggle('is-off', !ready || !!state.busy);
+      cta.onclick = function (ev) { ev.preventDefault(); if (ready && !state.busy) generate(); };
+    }
+
+    var picked = [], total = 0;
+    if (catalogue) {
+      for (var g = 0; g < GROUPS.length; g++) {
+        var id = picks[GROUPS[g].k];
+        if (!id) continue;
+        var list = catalogue[GROUPS[g].k] || [];
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) { picked.push(list[i]); break; }
+        }
+      }
+    }
+    for (var p = 0; p < picked.length; p++) {
+      var n = parseFloat(String(picked[p].price || '').replace(/[^0-9.]/g, ''));
+      if (n) total += n;
+    }
+
+    var thumbs = $('frThumbs'), count = $('frCount'), hint = $('frHint2');
+    if (hint) hint.textContent = '';
+    if (thumbs) {
+      thumbs.innerHTML = picked.map(function (it) {
+        return '<div class="fr-thumb"><img src="' + it.src + '" alt="' + it.name + '" width="90" height="120"></div>';
+      }).join('');
+    }
+    if (count) count.textContent = picked.length ? picked.length + (picked.length === 1 ? ' piece' : ' pieces') : '';
+    var tot = $('frTotal');
+    if (tot) tot.textContent = (total ? total : 0) + ' EGP';
+
+    var dress = $('frDress');
+    if (dress) dress.hidden = !state.busy;
+
+    var model = $('frModel');
+    if (model) {
+      if (state.url) {
+        model.src = state.url;
+        model.style.visibility = 'visible';
+        model.style.opacity = '1';
+      } else {
+        model.style.visibility = 'hidden';
+        model.style.opacity = '0';
+        if (model.getAttribute('src')) model.removeAttribute('src');
+      }
+    }
+    var stage = $('frStage');
+    if (stage) stage.classList.toggle('is-empty', !state.url && !state.busy);
+    var tip = $('frTip');
+    if (tip) tip.style.display = 'none';
+
+    var cap = $('bwCap');
+    if (!cap) {
+      var anchor = $('frStage');
+      if (anchor && anchor.parentNode) {
+        cap = document.createElement('p');
+        cap.id = 'bwCap';
+        cap.className = 'bw-cap';
+        anchor.parentNode.insertBefore(cap, anchor.nextSibling);
+      }
+    }
+    if (cap) {
+      cap.textContent = state.error ? state.error
+        : state.busy ? 'Making your photo…'
+        : state.url ? (state.cached ? 'Saved combination — instant.' : 'Your model is wearing the picks.')
+        : 'Pick a piece from each row and press the button.';
+    }
+
+    var retry = $('bwRetry');
+    if (state.error && !retry && note && note.parentNode) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'bwRetry';
+      b.className = 'bw-retry';
+      b.textContent = 'Try again';
+      note.parentNode.appendChild(b);
+    }
+    if (!state.error && retry) retry.remove();
+  }
+
+  function readCatalogue() {
+    var out = { top: [], bottom: [], shoes: [], outer: [] };
+    var secs = document.querySelectorAll('.sec');
+    for (var s = 0; s < secs.length; s++) {
+      var key = null, sec = secs[s].getAttribute('data-sec');
+      for (var g = 0; g < GROUPS.length; g++) if (GROUPS[g].secs.indexOf(sec) >= 0) key = GROUPS[g].k;
+      if (!key) continue;
+      var items = secs[s].querySelectorAll('.item[data-id]');
+      for (var j = 0; j < items.length; j++) {
+        var img = items[j].querySelector('img');
+        if (!img) continue;
+        var nm = items[j].querySelector('.caption b'), pr = items[j].querySelector('.caption span');
+        var src = img.getAttribute('src') || img.getAttribute('data-src') || '';
+        out[key].push({
+          id: items[j].getAttribute('data-id'),
+          slug: src.replace(/^.*\//, '').replace(/-front\.(?:webp|avif)$/, ''),
+          src: src,
+          name: nm ? nm.textContent : '',
+          price: pr ? pr.textContent : ''
+        });
+      }
+    }
+    return out;
+  }
+
+  function build(box) {
+    catalogue = readCatalogue();
+    var html = '';
+    for (var g = 0; g < GROUPS.length; g++) {
+      var grp = GROUPS[g];
+      html += '<div class="bw-row"><div class="bw-head"><b>' + grp.label + '</b></div><div class="bw-strip">';
+      var list = catalogue[grp.k] || [];
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        html += '<button type="button" class="bw-chip" data-g="' + grp.k + '" data-id="' + it.id + '" data-slug="' + it.slug + '" title="' + it.name + '">'
+          + '<img src="' + it.src + '" alt="" loading="lazy" decoding="async" width="120" height="160"><span>' + it.name + '</span></button>';
+      }
+      html += '</div></div>';
+    }
+    html += '<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button>'
+      + '<p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>';
+
+    box.className = 'fr-looks bw-wrap';
+    box.innerHTML = html;
+
+    if (!box.__bwBound) {
+      box.__bwBound = true;
+      box.addEventListener('click', function (ev) {
+        var chip = ev.target && ev.target.closest ? ev.target.closest('.bw-chip') : null;
+        if (chip) {
+          var g2 = chip.getAttribute('data-g'), id2 = chip.getAttribute('data-id');
+          picks[g2] = picks[g2] === id2 ? null : id2;
+          state.error = '';
+          render();
+          return;
+        }
+        var t = ev.target;
+        if (t && (t.id === 'bwGo' || t.id === 'bwRetry')) generate();
+      });
+    }
+    render();
+  }
+
+  function flyIn() {
+    var stage = $('frStage');
+    if (!stage) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var host = document.querySelector('.builder-in') || document.body;
+    var rect = stage.getBoundingClientRect();
+    var imgs = [].slice.call(document.querySelectorAll('#frThumbs .fr-thumb img'));
+    if (reduce || !rect.width || !imgs.length) return;
+    var size = Math.min(72, Math.round(rect.width * 0.26), Math.floor((rect.height - 48) / (1.36 * imgs.length)));
+    var top = rect.top + 12, left = rect.left + 12;
+    imgs.forEach(function (img, idx) {
+      var r = img.getBoundingClientRect();
+      if (!r.width) return;
+      var fly = document.createElement('img');
+      fly.src = img.currentSrc || img.src;
+      fly.alt = '';
+      fly.className = 'fr-fly';
+      fly.style.cssText = 'position:fixed;z-index:5;pointer-events:none;object-fit:contain;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;opacity:0;transform:translate(0,0) scale(.7);transition:transform .6s cubic-bezier(.22,.8,.24,1),opacity .4s ease;will-change:transform,opacity';
+      host.appendChild(fly);
+      fx.flyers.push(fly);
+      var sc = size / r.width, hh = r.height * sc;
+      var dx = left - r.left, dy = (top + idx * (hh + 8)) - r.top;
+      fx.timers.push(setTimeout(function () {
+        fly.style.opacity = '1';
+        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')';
+      }, 40 + 120 * idx));
+      fx.timers.push(setTimeout(function () { fly.style.opacity = '0'; }, 2200 + 40 * idx));
+    });
+    var dress = $('frDress');
+    if (dress) {
+      var b = dress.querySelector('b'), i = dress.querySelector('i'), t0 = Date.now();
+      if (b) b.textContent = STEPS[0];
+      if (i) i.textContent = '0s';
+      fx.clock = setInterval(function () {
+        var secs = Math.round((Date.now() - t0) / 1000);
+        if (i) i.textContent = secs + 's';
+        if (b) b.textContent = STEPS[Math.min(STEPS.length - 1, Math.floor(secs / 7))];
+      }, 1000);
+    }
+  }
+
+  function generate() {
+    if (state.busy || !(picks.top && picks.bottom && picks.shoes)) return;
+    var myGen = gen, started = Date.now();
+    state.busy = true;
+    state.error = '';
+    state.url = '';
+    render();
+    var stage = $('frStage');
+    if (stage) stage.classList.add('is-busy');
+    flyIn();
+
+    var guard = setTimeout(function () {
+      if (myGen !== gen || !state.busy) return;
+      state.busy = false;
+      state.error = 'The room is busy — try again.';
+      clearFx();
+      render();
+    }, 45000);
+    fx.timers.push(guard);
+
+    var slugs = {};
+    if (catalogue) {
+      for (var g = 0; g < GROUPS.length; g++) {
+        var list = catalogue[GROUPS[g].k] || [];
+        for (var i = 0; i < list.length; i++) slugs[list[i].id] = list[i].slug;
+      }
+    }
+
+    window.LookProvider.renderLook({
+      topId: slugs[picks.top] || null,
+      bottomId: slugs[picks.bottom] || null,
+      shoesId: slugs[picks.shoes] || null,
+      outerId: (picks.outer && slugs[picks.outer]) || null
+    }).then(function (res) {
+      if (myGen !== gen) return;
+      clearTimeout(guard);
+      state.busy = false;
+      state.url = res.url;
+      state.cached = res.cached;
+      window.__bwMs = Date.now() - started;
+      render();
+      var model = $('frModel');
+      if (model) {
+        model.style.transition = 'none';
+        model.style.opacity = '0';
+        model.style.transform = 'scale(1.02)';
+        requestAnimationFrame(function () {
+          model.style.transition = 'opacity .3s ease, transform .3s ease';
+          model.style.opacity = '1';
+          model.style.transform = 'scale(1)';
+        });
+      }
+      for (var f = 0; f < fx.flyers.length; f++) fx.flyers[f].style.opacity = '0';
+      var st = $('frStage');
+      if (st) st.classList.remove('is-busy');
+      if (fx.clock) { clearInterval(fx.clock); fx.clock = null; }
+      fx.timers.push(setTimeout(function () { if (myGen === gen) clearFx(); }, 700));
+    }).catch(function (err) {
+      if (myGen !== gen) return;
+      clearTimeout(guard);
+      state.busy = false;
+      state.error = (err && err.message) || "Couldn't make the photo. Try again.";
+      clearFx();
+      render();
+    });
+  }
+
+  function attempt() {
+    retryTimer = null;
+    var box = $('frLooks');
+    if (box) { build(box); return; }
+    if (!panelOpen()) return;
+    if (Date.now() > mountDeadline) return;
+    retryTimer = setTimeout(attempt, RETRY_EVERY);
+  }
+
+  function mount() {
+    gen++;
+    picks = freshPicks();
+    state = freshState();
+    catalogue = null;
+    clearFx();
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    mountDeadline = Date.now() + MOUNT_WINDOW;
+    attempt();
+  }
+
+  window.__builderMount = mount;
+  if ($('frLooks')) mount();
+})();
