@@ -403,6 +403,11 @@ body.clientmode #clientBar{display:flex!important}
 
   <!-- ============ TUNING ============ -->
   <section class="pane" id="p-tune">
+    <div id="licBanner" style="display:none;margin:0 0 14px;border:1px solid #8a6a1f;background:#2a2213;border-radius:10px;padding:12px 14px">
+      <b style="color:#ffcf6b;font-size:15px">الحفظ محتاج ترخيص</b>
+      <p class="note" style="margin:6px 0 0;color:#e8dcc0">القراءة والفحص وشهادة الملف <b>مجانيين</b>. للحفظ والتصدير: افتح <b>«معلومات» ← «الترخيص»</b>، انسخ كود الجهاز وابعته، وهتستلم ملف ترخيص بيفتح الحفظ.</p>
+      <div class="row" style="margin-top:10px"><button class="btn" id="licBannerGo" type="button">افتح الترخيص</button></div>
+    </div>
     <div class="card" id="tuneUserCard" style="display:none;border-color:#a33;background:#2a1414">
       <b style="color:#ffb3b3">تعريف مستخدم — مش متحقق</b>
       <p class="note" style="margin:6px 0 0">الخرائط دي جاية من تعريف انت رفعته (XDF أو A2L). إحنا مش متحققين من عناوينها ولا من معادلاتها، ومكان الخلية ممكن يكون غلط. راجع القيمة قبل أي فلاش.</p>
@@ -2329,7 +2334,7 @@ function dtxSimkXdfGet(cal){
       DTX_SIMK_XC[cal]=new TextDecoder().decode(new Uint8Array(b));
       DTX_SIMK_XP[cal]=null;
       /* الملف اللي فتحه المستخدم لسه هو نفسه؟ لو أيوه، نعلّق التعريف ونرسم تاني */
-      try{ if(state.bytes===DTX_SIMK_WANT[cal]){ dtxAttachSimkDef(); try{ renderTuneList(); renderDefs(); tuneState(); }catch(e){} try{ updateSaveState(); }catch(e){} } }catch(e){}
+      try{ if(state.bytes===DTX_SIMK_WANT[cal]){ dtxAttachSimkDef(); try{ renderTuneList(); renderDefs(); tuneState(); }catch(e){} try{ window.__dtxUpdateSave(); }catch(e){} } }catch(e){}
       return DTX_SIMK_XC[cal];
     }).catch(function(err){
       DTX_SIMK_XP[cal]=null;
@@ -2979,11 +2984,14 @@ function updateSaveState(){
       if(_wide && !_v) boUnverified=true;
     }
   }catch(e){}
+  try{ window.__dtxUpdateSave=updateSaveState; }catch(e0exp){}
   /* بوابة الترخيص: بتشتغل بس لما DTX_LIC_GATE=true. القراءة والفحص وشهادة الملف مجانيين دايمًا. */
   var _licGateBlocked=false;
   try{
     if(DTX_LIC_GATE===true && !window.__dtxLicOk){ canSave=false; canExport=false; _licGateBlocked=true; }
   }catch(e0gate){}
+  /* بانر ظاهر فوق شاشة الضبط: الزرار الرمادي لازم يبقى جنبه سبب مكتوب، مش رسالة جوه كارت مخفي. */
+  try{ var _lb=$('licBanner'); if(_lb) _lb.style.display=_licGateBlocked?'':'none'; }catch(e0lb){}
   if(boUnverified) canSave=false;
   var review=dtxCalNeedsReview(); if(review) canSave=false;
   var canExport=!!(state.bytes&&state.allowUnknown&&!canSave&&!review);
@@ -3228,6 +3236,10 @@ $('#btnExport').onclick=function(){
 }catch(eExp){}
 
 $('#btnRevertHome').onclick=function(){ $('#btnRevert').click(); };
+if($('#licBannerGo')) $('#licBannerGo').onclick=function(){
+  try{ gotoPane('help'); }catch(e){}
+  try{ var c=$('licCard'); if(c) c.scrollIntoView({block:'center'}); }catch(e2){}
+};
 $('#btnGoAdv').onclick=function(){
   document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('on')});
   document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
@@ -5071,7 +5083,7 @@ function refreshIdentitySurfaces(){
     }
   }catch(e){}
   /* بعد ما التعريف يتعلّق، حالة الحفظ ورسالتها لازم تتحدّث — وإلا تفضل رسالة «للقراءة بس» على ملف تعريفه شغّال. */
-  try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){}
+  try{ if(typeof window.__dtxUpdateSave==='function') window.__dtxUpdateSave(); }catch(e){}
   /* كارت بصمة MS43 ومقارنة التلات ملفات بيقروا حالة التعريف عند الرسم — فبيتعاد رسمهم مع التعلّق. */
   try{ if(typeof renderMs43==='function') renderMs43(); }catch(e){}
   try{ if(typeof cmp3Render==='function') cmp3Render(); }catch(e){}
@@ -11934,7 +11946,7 @@ function ems3132Save(){
       state.bytes[0xFFE0]=fx.after&0xFF; state.bytes[0xFFE1]=(fx.after>>8)&0xFF;
     }
   }catch(e){}
-  try{ updateSaveState(); }catch(e){}
+  try{ window.__dtxUpdateSave(); }catch(e){}
   try{ renderEmsCks(); }catch(e){}
 }
 function renderEmsCks(){
@@ -12623,6 +12635,7 @@ SOFTWARE.
     for(var i=0;i<rows.length;i++){ rows[i].style.display=(!v||rows[i].dataset.h.indexOf(v)>=0)?'':'none'; }
   });
 })();
+try{ window.__dtxUpdateSave=updateSaveState; }catch(e0h){}
 </script>
 
 <script>
@@ -12705,7 +12718,7 @@ var DTX_LIC_GATE=true;        /* true = الحفظ والتصدير لازم ت�
     window.__dtxLicOk=!!st;
     /* الترخيص المخزّن بيتحقق بعد تحميل الصفحة، فزرار الحفظ كان بيفضل مقفول
        لحد ما حاجة تانية تنادي updateSaveState. النداء هنا بيقفل الحلقة. */
-    try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e0lr){}
+    try{ if(typeof window.__dtxUpdateSave==='function') window.__dtxUpdateSave(); }catch(e0lr){}
     var c=$('licCopy');
     if(c) c.onclick=function(){ try{ navigator.clipboard.writeText(DEV); setMsg('اتنسخ: '+DEV,'ok'); }catch(e){ setMsg(DEV,''); } };
     var pk=$('licPick'), fi=$('licFile');
@@ -12723,7 +12736,7 @@ var DTX_LIC_GATE=true;        /* true = الحفظ والتصدير لازم ت�
       try{ var _st=JSON.parse(JSON.stringify(v.j)); _st.devices=devList(v.j); localStorage.setItem(LSK,JSON.stringify(_st)); }catch(e){ setMsg('المتصفح رافض يخزّن الترخيص.','bad'); return; }
       render(v.j); window.__dtxLicOk=true; setMsg('الترخيص اتفعّل على الجهاز ده.','ok');
       try{ sessionStorage.removeItem('dtxLicReload'); }catch(e0sr){}
-      try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){}
+      try{ if(typeof window.__dtxUpdateSave==='function') window.__dtxUpdateSave(); }catch(e){}
       /* لو الزرار فضل مقفول برسالة الترخيص بعد التفعيل، إعادة تحميل واحدة بتحل الموضوع
          (الترخيص محفوظ في المتصفح، فبيرجع مفعّل من أول لحظة). */
       try{
@@ -12742,9 +12755,21 @@ var DTX_LIC_GATE=true;        /* true = الحفظ والتصدير لازم ت�
     };
     var cl=$('licClear');
     if(cl) cl.onclick=function(){ try{ localStorage.removeItem(LSK); }catch(e){} render(null); window.__dtxLicOk=false; setMsg('الترخيص اتشال من الجهاز.','');
-      try{ if(typeof updateSaveState==='function') updateSaveState(); }catch(e){} };
+      try{ if(typeof window.__dtxUpdateSave==='function') window.__dtxUpdateSave(); }catch(e){} };
     window.__dtxLic={ device:function(){return DEV;}, pub:function(){return DTX_LIC_PUB;}, verify:verify, state:stored };
   }
+  /* البانر الظاهر: بيتزامن مع حالة القفل مهما كان اللي نادى التحديث.
+     (التطبيق بيحدّث حالة الزرار من أماكن كتير، والبانر لازم يتبع نفس الحالة بالظبط.) */
+  function syncBanner(){
+    try{
+      var b=document.getElementById('licBanner'); if(!b) return;
+      var blocked=(DTX_LIC_GATE===true && !window.__dtxLicOk);
+      var want=blocked?'':'none';
+      if(b.style.display!==want) b.style.display=want;
+    }catch(e){}
+  }
+  try{ setInterval(syncBanner,700); }catch(e){}
+  try{ document.addEventListener('DOMContentLoaded',syncBanner); }catch(e){}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
