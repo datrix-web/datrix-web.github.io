@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>خيط — هدوم بحس</title>
-<meta name="description" content="خيط: قطع هدوم محدودة، قطن مصري وخامات نضيفة. اطلب على واتساب وشحن لكل المحافظات.">
-<meta property="og:title" content="خيط — هدوم بحس">
-<meta property="og:description" content="قطع محدودة من خيط: قطن مصري وخامات نضيفة. اطلب على واتساب.">
+<title>KHEET — Clothes that make sense</title>
+<meta name="description" content="KHEET: limited-run clothing in Egyptian cotton and honest fabrics. Order on WhatsApp, shipped across Egypt.">
+<meta property="og:title" content="KHEET — Clothes that make sense">
+<meta property="og:description" content="Limited runs from KHEET: Egyptian cotton and honest fabrics. Order on WhatsApp.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0E0E10">
+<meta name="theme-color" content="#f4f0e7">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,55 +21,43 @@
 <div class="wall" aria-hidden="true"></div>
 
 <header class="top">
-  <button class="link-btn start" type="button" data-panel="about">عننا</button>
-  <a class="brand" href="./" aria-label="خيط">
-    <b>خيط</b><i>KHEET</i>
+  <button class="link-btn start" type="button" data-panel="about">About</button>
+  <a class="brand" href="./" aria-label="KHEET">
+    <b>KHEET</b><i>خيط</i>
   </a>
   <div class="top-end">
-    <button class="link-btn" type="button" data-panel="contact">تواصل</button>
-    <button class="icon-btn" id="btnFav" type="button" aria-label="المفضلة">♡<i id="favCount" hidden>0</i></button>
-    <button class="icon-btn" id="btnCart" type="button" aria-label="السلة">سلة<i id="cartCount" hidden>0</i></button>
+    <button class="link-btn" type="button" data-panel="contact">Contact</button>
+    <button class="icon-btn" id="btnFav" type="button" aria-label="Favourites">♡<i id="favCount" hidden>0</i></button>
+    <button class="icon-btn" id="btnCart" type="button" aria-label="Bag">Bag<i id="cartCount" hidden>0</i></button>
   </div>
 </header>
 
 <main class="catalog" id="catalog">
   <div class="intro">
-    <div class="hero-copy">
-      <p class="kicker"><span>مجموعة الشتاء</span><i aria-hidden="true">·</i><span>٥ مجموعات</span><i aria-hidden="true">·</i><span>٢٨ قطعة</span></p>
-      <h1 class="hero-title">هدوم بحس، بمقاسات مظبوطة</h1>
-      <p class="hero-sub">قطع محدودة من قطن مصري وخامات نضيفة، بنصوّرها زي ما هي من غير فلاتر. اطلب على واتساب والشحن لكل المحافظات.</p>
-      <button class="build-cta" id="btnBuild" type="button">
-        <span class="build-cta-txt"><b>ادخل غرفة القياس</b><i>اختار علوي + سفلي + حذاء، وشوف الطقم ملبوس</i></span>
-        <em aria-hidden="true">←</em>
-      </button>
-      <div class="toolbar">
-        <input class="search" id="fSearch" type="search" placeholder="دوّر على قطعة…" aria-label="بحث">
-        <select id="fSize" aria-label="فلتر بالمقاس"><option value="">المقاس</option></select>
-        <select id="fColor" aria-label="فلتر باللون"><option value="">اللون</option></select>
-        <select id="fPrice" aria-label="فلتر بالسعر">
-          <option value="">السعر</option>
-          <option value="low">أقل من ٦٠٠</option>
-          <option value="mid">٦٠٠ – ١١٠٠</option>
-          <option value="high">أكتر من ١١٠٠</option>
-        </select>
-        <button class="clear-btn" id="fClear" type="button" hidden>مسح</button>
-        <span class="fcount" id="fCount" hidden></span>
-      </div>
-      <p class="hint" id="hint">
-        <span class="hint-desk">حرّك الماوس على القطعة تشوف اسمها وسعرها، ودوس عليها تشوف المقاسات والألوان</span>
-        <span class="hint-touch">اسحب جوه أي مجموعة تشوف باقي القطع، ودوس على أي قطعة</span>
-      </p>
+    <p class="kicker"><span>Winter drop</span><i aria-hidden="true">·</i><span>5 collections</span><i aria-hidden="true">·</i><span>28 pieces</span></p>
+    <h1 class="hero-title">Clothes that feel right, in sizes that fit</h1>
+    <p class="hero-sub">Limited runs in Egyptian cotton and honest fabrics, photographed as they are with no filters. Order on WhatsApp, shipped anywhere in Egypt.</p>
+    <button class="build-cta" id="btnBuild" type="button">
+      <span class="build-cta-txt"><b>Open the fitting room</b><i>Pick a top, trousers and shoes, and see the outfit on a body</i></span>
+      <em aria-hidden="true">←</em>
+    </button>
+    <div class="toolbar">
+      <input class="search" id="fSearch" type="search" placeholder="Search pieces…" aria-label="Search">
+      <select id="fSize" aria-label="Filter by size"><option value="">Size</option></select>
+      <select id="fColor" aria-label="Filter by colour"><option value="">Colour</option></select>
+      <select id="fPrice" aria-label="Filter by price">
+        <option value="">Price</option>
+        <option value="low">Under 600</option>
+        <option value="mid">600 – 1,100</option>
+        <option value="high">Over 1,100</option>
+      </select>
+      <button class="clear-btn" id="fClear" type="button" hidden>Clear</button>
+      <span class="fcount" id="fCount" hidden></span>
     </div>
-    <div class="hero-look" aria-hidden="true">
-      <span class="hl-glow"></span>
-      <div class="hl-stack">
-        <div class="hl-piece is-top"><div class="hl-clip" style="--inv:1.2022;--neg:-0.2022"><img src="assets/oxford-white-front.webp" alt="" width="900" height="1200"></div></div>
-        <div class="hl-piece is-bottom"><div class="hl-clip" style="--inv:1.0828;--neg:-0.0828"><img src="assets/chino-beige-front.webp" alt="" width="900" height="1200"></div></div>
-        <div class="hl-piece is-shoe"><div class="hl-clip" style="--inv:1.1364;--neg:-0.1364"><img src="assets/shoe-classic-brown-front.webp" alt="" width="900" height="1200"></div></div>
-      </div>
-      <span class="hl-floor"></span>
-      <p class="hl-note">لوك من المجموعة · قميص أوكسفورد + شينو بيج + كلاسيك جلد</p>
-    </div>
+    <p class="hint" id="hint">
+      <span class="hint-desk">Hover a piece to see its name and price, click it for sizes and colours</span>
+      <span class="hint-touch">Swipe any row for more pieces, tap one to open it</span>
+    </p>
   </div>
 </main>
 
@@ -80,21 +68,21 @@
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <div class="detail-top">
     <div class="counter"><span id="dIndex">01</span><i>/</i><span id="dTotal">07</span></div>
-    <button class="close" id="dClose" type="button" aria-label="إغلاق">
-      <span>إغلاق</span><em aria-hidden="true">✕</em>
+    <button class="close" id="dClose" type="button" aria-label="Close">
+      <span>Close</span><em aria-hidden="true">✕</em>
     </button>
   </div>
 
   <div class="detail-grid">
     <div class="stage-wrap">
-      <button class="nav prev" id="dPrev" type="button" aria-label="القطعة السابقة"></button>
+      <button class="nav prev" id="dPrev" type="button" aria-label="Previous piece"></button>
       <div class="stage" id="dStage">
         <span class="plinth" aria-hidden="true"></span>
       </div>
-      <button class="nav next" id="dNext" type="button" aria-label="القطعة التالية"></button>
-      <div class="seg" id="dSeg" role="group" aria-label="أمامي أو ظهر">
-        <button type="button" data-face="front" class="on">أمامي</button>
-        <button type="button" data-face="back">ظهر</button>
+      <button class="nav next" id="dNext" type="button" aria-label="Next piece"></button>
+      <div class="seg" id="dSeg" role="group" aria-label="Front or back">
+        <button type="button" data-face="front" class="on">Front</button>
+        <button type="button" data-face="back">Back</button>
       </div>
     </div>
 
@@ -103,31 +91,31 @@
       <h2 id="dTitle"></h2>
       <p class="price"><b id="dPrice"></b><s id="dOld" hidden></s><i class="off" id="dOff" hidden></i></p>
       <div class="opt" id="optSizes">
-        <span class="opt-label">المقاس<button class="size-guide" type="button" data-panel="sizes">دليل المقاسات</button></span>
+        <span class="opt-label">Size<button class="size-guide" type="button" data-panel="sizes">Size guide</button></span>
         <div class="chips" id="dSizes"></div>
       </div>
 
       <div class="opt" id="optColors">
-        <span class="opt-label">اللون: <b id="dColorName"></b></span>
+        <span class="opt-label">Colour: <b id="dColorName"></b></span>
         <div class="dots" id="dColors"></div>
       </div>
 
       <p class="ddesc" id="dDesc"></p>
 
       <div class="detail-actions">
-        <button class="ghost" id="dAdd" type="button">أضف للسلة</button>
-        <button class="fav-btn" id="dFav" type="button" aria-label="ضيف للمفضلة" aria-pressed="false">♡</button>
+        <button class="ghost" id="dAdd" type="button">Add to bag</button>
+        <button class="fav-btn" id="dFav" type="button" aria-label="Save to favourites" aria-pressed="false">♡</button>
       </div>
       <div class="detail-actions2">
-        <button class="mini-btn" id="dBuild" type="button">أكمل الطقم</button>
-        <button class="mini-btn" id="dShare" type="button">مشاركة القطعة</button>
+        <button class="mini-btn" id="dBuild" type="button">Finish the outfit</button>
+        <button class="mini-btn" id="dShare" type="button">Share this piece</button>
       </div>
 
       <a class="cta" id="dOrder" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.82 9.82 0 0 0 12.04 2zm0 18.02h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.42a8.16 8.16 0 0 1 2.41 5.82c0 4.54-3.7 8.21-8.24 8.21zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.98-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
-        <span>اطلب على واتساب</span>
+        <span>Order on WhatsApp</span>
       </a>
-      <p class="note">الشحن لكل المحافظات · الدفع عند الاستلام · استبدال خلال 14 يوم</p>
+      <p class="note">Ships across Egypt · cash on delivery · 14-day exchanges</p>
       <div class="reviews" id="dReviews"></div>
       <div class="related" id="dRelated"></div>
     </div>
@@ -136,22 +124,22 @@
 
 <div class="zoom" id="zoom" hidden>
   <div class="zoom-top">
-    <div class="zseg" id="zSeg" role="group" aria-label="أمامي أو ظهر">
-      <button type="button" data-face="front" class="on">أمامي</button>
-      <button type="button" data-face="back">ظهر</button>
+    <div class="zseg" id="zSeg" role="group" aria-label="Front or back">
+      <button type="button" data-face="front" class="on">Front</button>
+      <button type="button" data-face="back">Back</button>
     </div>
     <span class="zoom-scale" id="zScale">1.0×</span>
-    <button class="close" id="zClose" type="button" aria-label="إغلاق"><em aria-hidden="true">✕</em></button>
+    <button class="close" id="zClose" type="button" aria-label="Close"><em aria-hidden="true">✕</em></button>
   </div>
   <div class="zoom-stage" id="zStage"><img id="zImg" alt="" draggable="false" decoding="async"></div>
-  <p class="zoom-hint">دوس مرتين أو اسحب بإصبعين للتكبير · عجلة الماوس على الكمبيوتر</p>
+  <p class="zoom-hint">Double-tap or pinch to zoom · scroll wheel on desktop</p>
 </div>
 
 <div class="drawer" id="drawer" hidden>
   <div class="drawer-in">
     <div class="drawer-head">
       <b id="drawerTitle"></b>
-      <button class="close" id="drawerClose" type="button" aria-label="إغلاق"><em aria-hidden="true">✕</em></button>
+      <button class="close" id="drawerClose" type="button" aria-label="Close"><em aria-hidden="true">✕</em></button>
     </div>
     <div class="drawer-body" id="drawerBody"></div>
     <div class="drawer-foot" id="drawerFoot"></div>
@@ -163,12 +151,12 @@
     <div class="fr-head">
       <div class="fr-title">
         <span class="fr-live" aria-hidden="true"></span>
-        <b id="bTitle">غرفة القياس</b>
-        <i>شوف الطقم ملبوس قبل ما تطلب</i>
+        <b id="bTitle">Fitting room</b>
+        <i>See the outfit on a body before you order</i>
       </div>
       <div class="fr-head-btns">
-        <button class="fr-dice" id="bDice" type="button">طقم عشوائي</button>
-        <button class="fr-close" id="bClose" type="button" aria-label="إغلاق"><em aria-hidden="true">✕</em></button>
+        <button class="fr-dice" id="bDice" type="button">Surprise me</button>
+        <button class="fr-close" id="bClose" type="button" aria-label="Close"><em aria-hidden="true">✕</em></button>
       </div>
     </div>
     <div class="fr-body" id="bBody"></div>
@@ -178,7 +166,7 @@
 
 <div class="panel" id="panel" hidden>
   <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-    <button class="close" id="pClose" type="button" aria-label="إغلاق"><span>إغلاق</span><em aria-hidden="true">✕</em></button>
+    <button class="close" id="pClose" type="button" aria-label="Close"><span>Close</span><em aria-hidden="true">✕</em></button>
     <h2 id="pTitle"></h2>
     <div id="pBody"></div>
   </div>
@@ -186,7 +174,7 @@
 
 <noscript>
   <style>.slots,.hint{display:none}</style>
-  <div class="nojs"><p>خيط — قطع هدوم محدودة. للطلب: <a href="https://wa.me/201000000000">واتساب</a></p></div>
+  <div class="nojs"><p>KHEET — limited-run clothing. To order: <a href="https://wa.me/201000000000">WhatsApp</a></p></div>
 </noscript>
 
 <script src="app.js"></script>

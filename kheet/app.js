@@ -5,391 +5,391 @@
   var WA = "201000000000"; /* shop WhatsApp number */
 
   var SECTIONS = [
-    { id: "tees",   title: "تيشيرتات وبولوهات", note: "قطن مصري · قصّات مريحة" },
-    { id: "shirts", title: "قمصان",             note: "كتان وأوكسفورد" },
-    { id: "pants",  title: "بناطيل",            note: "كارغو وشينو ودنيم" },
-    { id: "shoes",  title: "أحذية",             note: "جلد طبيعي وقماش" },
-    { id: "outer",  title: "جواكت وكارديجان",   note: "طبقات فوقانية" }
+    { id: "tees",   title: "Tees & Polos", note: "Egyptian cotton · easy cuts" },
+    { id: "shirts", title: "Shirts", note: "Linen and oxford" },
+    { id: "pants",  title: "Trousers", note: "Cargo, chino and denim" },
+    { id: "shoes",  title: "Shoes", note: "Leather and canvas" },
+    { id: "outer",  title: "Jackets & Knitwear", note: "Layers for the cold" }
   ];
 
   var PRODUCTS = [
     {
       id: "tee", slug: "tee", sec: "tees",
-      name: "تيشيرت أوفرسايز",
-      kind: "قطن مصري 240 جرام · قصة أوفرسايز",
+      name: "Oversized Tee",
+      kind: "Egyptian cotton, 240 gsm · oversized fit",
       price: 450, old: 550,
-      desc: "تيشيرت قطن تقيل بحس ناعم، كتف مسدول وقصة واسعة مريحة. مغسول قبل الشحن، فمش بيقصر بعد الغسيل.",
+      desc: "A heavyweight cotton tee with a soft hand-feel, dropped shoulder and a roomy cut. Pre-washed before shipping, so it won't shrink on you.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أوف وايت", h: "#efe9dc", k: "cream" },
-        { n: "أسود", h: "#1b1a18", k: "black" }
+        { n: "Off White", h: "#efe9dc", k: "cream" },
+        { n: "Black", h: "#1b1a18", k: "black" }
       ]
     },
     {
       id: "teebasic", slug: "teebasic", sec: "tees",
-      name: "تيشيرت قطن كلاسيك",
-      kind: "قطن مصري 180 جرام · قصة عادية",
+      name: "Classic Cotton Tee",
+      kind: "Egyptian cotton, 180 gsm · regular fit",
       price: 320, old: 390,
-      desc: "تيشيرت قطن ناعم بقصة عادية، مش واسع ولا ضيق. بيتغسل ويتلبس كل أسبوع ولسه محافظ على شكله.",
+      desc: "A soft cotton tee in a regular cut, neither boxy nor tight. Washes and wears every week and keeps its shape.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "كحلي", h: "#2b3550", k: "navy" },
-        { n: "رمادي", h: "#9d9d99", k: "grey" }
+        { n: "Navy", h: "#2b3550", k: "navy" },
+        { n: "Grey", h: "#9d9d99", k: "grey" }
       ]
     },
     {
       id: "polo", slug: "polo", sec: "tees",
-      name: "بولو بيكيه",
-      kind: "بيكيه قطن · قصة كلاسيك",
+      name: "Piqué Polo",
+      kind: "Cotton piqué · classic fit",
       price: 520, old: null,
-      desc: "بولو بيكيه ناعم بيتهندم لوحده من غير كوي زيادة، يصلح للشغل والخروج.",
+      desc: "A soft piqué polo that hangs clean without much ironing. Works for the office and for going out.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أسود", h: "#1b1b1b", k: "black" },
-        { n: "أوف وايت", h: "#f2efe6", k: "cream" },
-        { n: "كحلي", h: "#2c3a55", k: "navy" }
+        { n: "Black", h: "#1b1b1b", k: "black" },
+        { n: "Off White", h: "#f2efe6", k: "cream" },
+        { n: "Navy", h: "#2c3a55", k: "navy" }
       ]
     },
     {
       id: "shirt", slug: "shirt", sec: "shirts",
-      name: "قميص كتان",
-      kind: "كتان مغسول 100% · قصة مريحة",
+      name: "Linen Shirt",
+      kind: "100% washed linen · relaxed fit",
       price: 780, old: null,
-      desc: "قميص كتان خفيف للصيف والشغل. الكتان بيتكرمش شوية وده طبيعي فيه، وبيبقى أنعم بعد كل غسلة.",
+      desc: "A light linen shirt for summer and for work. Linen creases a little, that's the point, and it gets softer with every wash.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
-        { n: "أزرق", h: "#9dbcd6", k: "blue" },
-        { n: "أوف وايت", h: "#efeade", k: "cream" }
+        { n: "Blue", h: "#9dbcd6", k: "blue" },
+        { n: "Off White", h: "#efeade", k: "cream" }
       ]
     },
     {
       id: "oxford", slug: "oxford", sec: "shirts",
-      name: "قميص أوكسفورد",
-      kind: "قطن أوكسفورد · قصة مريحة",
+      name: "Oxford Shirt",
+      kind: "Oxford cotton · relaxed fit",
       price: 850, old: 990,
-      desc: "قميص أوكسفورد بقماش سميك شوية وياقة بأزرار. ينفع للشغل وللخروج، وبيبقى أنعم بعد كل غسلة.",
+      desc: "A slightly heavier oxford with a button-down collar. Good for the office and for going out, and it softens with every wash.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أبيض", h: "#f4f2ec", k: "white" },
-        { n: "أزرق فاتح", h: "#b8cfe0", k: "lightblue" }
+        { n: "White", h: "#f4f2ec", k: "white" },
+        { n: "Light Blue", h: "#b8cfe0", k: "lightblue" }
       ]
     },
     {
       id: "shirtss", slug: "shirtss", sec: "shirts",
-      name: "قميص نص كم",
-      kind: "قطن مغسول · قصة بوكسي",
+      name: "Short-Sleeve Shirt",
+      kind: "Washed cotton · boxy fit",
       price: 640, old: null,
-      desc: "قميص نص كم بياقة مفتوحة وقصة واسعة شوية. خفيف على الجسم، ومناسب للصيف وللسفر.",
+      desc: "A short-sleeve shirt with an open collar and a boxy cut. Light on the body, made for summer and travel.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
-        { n: "بيج", h: "#cdbb9b", k: "beige" },
-        { n: "كحلي", h: "#2b3550", k: "navy" }
+        { n: "Beige", h: "#cdbb9b", k: "beige" },
+        { n: "Navy", h: "#2b3550", k: "navy" }
       ]
     },
     {
       id: "cargo", slug: "cargo", sec: "pants",
-      name: "بنطلون كارغو",
-      kind: "قطن متين · قصة مستقيمة",
+      name: "Cargo Trousers",
+      kind: "Heavy cotton · straight leg",
       price: 690, old: 820,
-      desc: "بنطلون كارغو بجيوب جانبية كبيرة وحزام بيتظبط من جوه. طويل شوية وبيتقصر بسهولة عند أي ترزي.",
+      desc: "Cargo trousers with big side pockets and an inner waist adjuster. Cut a touch long, any tailor can shorten them.",
       sizes: ["30", "32", "34", "36", "38"],
       colors: [
-        { n: "زيتي", h: "#5b5f42", k: "olive" },
-        { n: "بيج", h: "#c2b393", k: "beige" }
+        { n: "Olive", h: "#5b5f42", k: "olive" },
+        { n: "Beige", h: "#c2b393", k: "beige" }
       ]
     },
     {
       id: "chino", slug: "chino", sec: "pants",
-      name: "بنطلون شينو",
-      kind: "قطن متين · قصة مستقيمة",
+      name: "Chino Trousers",
+      kind: "Heavy cotton twill · straight leg",
       price: 780, old: 890,
-      desc: "بنطلون شينو قماش متين بقصة مستقيمة. مش بيتكرمش بسهولة، وينفع مع تيشيرت أو قميص.",
+      desc: "A chino in a sturdy cotton twill with a straight leg. Doesn't crease easily, works with a tee or a shirt.",
       sizes: ["30", "32", "34", "36", "38"],
       colors: [
-        { n: "بيج", h: "#c2b393", k: "beige" },
-        { n: "كحلي", h: "#2b3550", k: "navy" }
+        { n: "Beige", h: "#c2b393", k: "beige" },
+        { n: "Navy", h: "#2b3550", k: "navy" }
       ]
     },
     {
       id: "jeans", slug: "jeans", sec: "pants",
-      name: "بنطلون دنيم",
-      kind: "دنيم 12 أونصة · قصة مستقيمة",
+      name: "Denim Trousers",
+      kind: "12 oz denim · straight leg",
       price: 920, old: null,
-      desc: "بنطلون دنيم خمس جيوب بقصة مستقيمة. القماش تقيل شوية وبياخد شكل جسمك مع اللبس.",
+      desc: "Five-pocket denim with a straight leg. The fabric is on the heavier side and takes your shape as you wear it.",
       sizes: ["30", "32", "34", "36", "38"],
       colors: [
-        { n: "نيلة", h: "#2f4258", k: "indigo" },
-        { n: "أسود", h: "#232323", k: "black" }
+        { n: "Indigo", h: "#2f4258", k: "indigo" },
+        { n: "Black", h: "#232323", k: "black" }
       ]
     },
     {
       id: "denim", slug: "denim", sec: "outer",
-      name: "جاكيت دنيم",
-      kind: "دنيم 12 أونصة · قصة كلاسيك",
+      name: "Denim Jacket",
+      kind: "12 oz denim · classic fit",
       price: 1250, old: 1450,
-      desc: "جاكيت دنيم بقصة كلاسيك، زراير معدنية وجيوب صدر. الدنيم بيلين مع اللبس والغسيل وبيبقى أنعم على الجسم، وده أحلى فيه.",
+      desc: "A denim jacket in a classic cut with metal buttons and chest pockets. The denim softens with wear and washing, which is the best part.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "نيلة غامق", h: "#2f4258", k: "indigo" },
-        { n: "أسود", h: "#232323", k: "black" }
+        { n: "Dark Indigo", h: "#2f4258", k: "indigo" },
+        { n: "Black", h: "#232323", k: "black" }
       ]
     },
     {
       id: "cardigan", slug: "cardigan", sec: "outer",
-      name: "كارديجان صوف",
-      kind: "خليط صوف · تريكو تخين",
+      name: "Wool Cardigan",
+      kind: "Wool blend · chunky knit",
       price: 1100, old: null,
-      desc: "كارديجان تريكو دافي بزرار قدامي وجيبين. واسع شوية، فخد مقاسك العادي ومش محتاج تكبّر.",
+      desc: "A warm knit cardigan with front buttons and two pockets. Cut generously, so take your usual size.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
-        { n: "بيج", h: "#cdbb9b", k: "beige" },
-        { n: "رمادي", h: "#9a9a96", k: "grey" }
+        { n: "Beige", h: "#cdbb9b", k: "beige" },
+        { n: "Grey", h: "#9a9a96", k: "grey" }
       ]
     },
     {
       id: "hoodie", slug: "hoodie", sec: "outer",
-      name: "هودي قطن ثقيل",
-      kind: "قطن مبطن 380 جرام · قصة عادية",
+      name: "Heavy Cotton Hoodie",
+      kind: "380 gsm brushed cotton · regular fit",
       price: 950, old: 1150,
-      desc: "هودي تقيل بجيب قدامي ورباط كابوشة، دفا من غير ما يبقى تخين. الكم والوسط مظبوطين على القصة العادية.",
+      desc: "A heavy hoodie with a front pocket and a drawcord. Warm without the bulk, sleeve and body cut true to size.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "رمادي", h: "#a9a7a2", k: "grey" },
-        { n: "كحلي", h: "#2b3550", k: "navy" }
+        { n: "Grey", h: "#a9a7a2", k: "grey" },
+        { n: "Navy", h: "#2b3550", k: "navy" }
       ]
     },
     {
       id: "bomber", slug: "bomber", sec: "outer",
-      name: "جاكيت بومبر",
-      kind: "نايلون مبطن · قصة كلاسيك",
+      name: "Bomber Jacket",
+      kind: "Padded nylon · classic fit",
       price: 1350, old: 1550,
-      desc: "جاكيت بومبر خفيف بحشوة بسيطة، سوستة قدامي وجيوب على الجنب. دفا من غير تقل.",
+      desc: "A light bomber with a thin lining, a front zip and side pockets. Warm without the weight.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أسود", h: "#1b1b1b", k: "black" },
-        { n: "زيتي", h: "#5b5f42", k: "olive" }
+        { n: "Black", h: "#1b1b1b", k: "black" },
+        { n: "Olive", h: "#5b5f42", k: "olive" }
       ]
     }
     ,
     {
       id: "shoeclassic", slug: "shoe-classic", sec: "shoes",
-      name: "كلاسيك جلد",
-      kind: "جلد طبيعي · نعل جلد",
+      name: "Leather Derby",
+      kind: "Full-grain leather · leather sole",
       price: 1450, old: 1690,
-      desc: "حذاء كلاسيك بجلد طبيعي مدبوغ ونعل جلد متين. مريح من أول لبسة، وبيلبس أحسن مع الوقت لو حافظت عليه.",
+      desc: "A classic derby in tanned full-grain leather on a hard-wearing leather sole. Comfortable from the first wear, and it only gets better if you look after it.",
       sizes: ["40", "41", "42", "43", "44", "45"],
-      faces: ["أمامي", "جانبي"],
+      faces: ["Front", "Side"],
       colors: [
-        { n: "أسود", h: "#1d1d1f", k: "black" },
-        { n: "بني", h: "#5b3a26", k: "brown" }
+        { n: "Black", h: "#1d1d1f", k: "black" },
+        { n: "Brown", h: "#5b3a26", k: "brown" }
       ]
     },
     {
       id: "shoesneaker", slug: "shoe-sneaker", sec: "shoes",
-      name: "سنيكرز قماش",
-      kind: "قماش كانفاس · نعل مطاط",
+      name: "Canvas Sneaker",
+      kind: "Canvas upper · rubber sole",
       price: 890, old: 1050,
-      desc: "سنيكرز كانفاس خفيف بنعل مطاط عريض. بيتنفس في الصيف، وينفع لبس كل يوم مع بنطلون أو شورت.",
+      desc: "A light canvas sneaker on a wide rubber sole. Breathes in summer, works every day with trousers or shorts.",
       sizes: ["40", "41", "42", "43", "44", "45"],
-      faces: ["أمامي", "جانبي"],
+      faces: ["Front", "Side"],
       colors: [
-        { n: "أوف وايت", h: "#efece4", k: "white" },
-        { n: "كحلي", h: "#2b3550", k: "navy" }
+        { n: "Off White", h: "#efece4", k: "white" },
+        { n: "Navy", h: "#2b3550", k: "navy" }
       ]
     },
     {
       id: "shoeboot", slug: "shoe-boot", sec: "shoes",
-      name: "بوت جلد",
-      kind: "جلد · قصّة تشيلسي",
+      name: "Leather Chelsea Boot",
+      kind: "Leather · Chelsea cut",
       price: 1750, old: 1950,
-      desc: "بوت تشيلسي بجلد ناعم وجنب مطاط بيلبس بسهولة. نعل سميك شوية بيمسك في الأرض، ومناسب للشتا.",
+      desc: "A Chelsea boot in soft leather with elastic side panels that go on easily. A slightly thick sole that grips, made for winter.",
       sizes: ["40", "41", "42", "43", "44", "45"],
-      faces: ["أمامي", "جانبي"],
+      faces: ["Front", "Side"],
       colors: [
-        { n: "بني", h: "#6b4326", k: "brown" },
-        { n: "أسود", h: "#1a1a1a", k: "black" }
+        { n: "Brown", h: "#6b4326", k: "brown" },
+        { n: "Black", h: "#1a1a1a", k: "black" }
       ]
     },
     {
       id: "shoeloafer", slug: "shoe-loafer", sec: "shoes",
-      name: "موكاسان شمواه",
-      kind: "شمواه · نعل جلد",
+      name: "Suede Moccasin",
+      kind: "Suede · leather sole",
       price: 1290, old: null,
-      desc: "موكاسان شمواه من غير رباط، بيدخل الرجل بسهولة وبيطلع شكل مرتب مع بنطلون قماش. شمواه بيتنضف بفرشة ناعمة.",
+      desc: "A slip-on suede moccasin that goes on easily and looks sharp with wool trousers. Clean the suede with a soft brush.",
       sizes: ["40", "41", "42", "43", "44", "45"],
-      faces: ["أمامي", "جانبي"],
+      faces: ["Front", "Side"],
       colors: [
-        { n: "بني غامق", h: "#4a3524", k: "brown" },
-        { n: "أسود", h: "#1c1c1c", k: "black" }
+        { n: "Dark Brown", h: "#4a3524", k: "brown" },
+        { n: "Black", h: "#1c1c1c", k: "black" }
       ]
     }
     ,
     {
       id: "teeheavy", slug: "teeheavy", sec: "tees",
-      name: "تيشيرت قطن تقيل",
-      kind: "قطن ٢٤٠ جرام · قصة مستقيمة",
+      name: "Heavyweight Tee",
+      kind: "240 gsm cotton · straight fit",
       price: 390, old: 480,
-      desc: "تيشيرت قطن تقيل ماسك شكله. القماش مضغوط شوية فمش بيشف، والرقبة مش بترتخي مع الغسيل.",
+      desc: "A heavy cotton tee that holds its shape. Dense enough not to be see-through, and the neck doesn't stretch out in the wash.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أسود", h: "#1d1d1f", k: "black" },
-        { n: "أوف وايت", h: "#efe9db", k: "cream" }
+        { n: "Black", h: "#1d1d1f", k: "black" },
+        { n: "Off White", h: "#efe9db", k: "cream" }
       ]
     },
     {
       id: "teestripe", slug: "teestripe", sec: "tees",
-      name: "تيشيرت مخطط",
-      kind: "قطن ناعم · خطوط عريضة",
+      name: "Striped Tee",
+      kind: "Soft cotton · wide stripes",
       price: 420, old: null,
-      desc: "تيشيرت بخطوط عريضة وقماش قطن ناعم. الخطوط بتدّي شكل مختلف عن التيشيرت السادة، ومناسب للبس اليومي.",
+      desc: "A soft cotton tee with wide stripes. A change from a plain tee, and easy for every day.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "كحلي", h: "#2b3550", k: "navy" },
-        { n: "رمادي", h: "#9a9a96", k: "grey" }
+        { n: "Navy", h: "#2b3550", k: "navy" },
+        { n: "Grey", h: "#9a9a96", k: "grey" }
       ]
     },
     {
       id: "teepocket", slug: "teepocket", sec: "tees",
-      name: "تيشيرت أوفرسايز بجيب",
-      kind: "قطن · قصة واسعة",
+      name: "Pocket Oversized Tee",
+      kind: "Cotton · oversized fit",
       price: 470, old: 560,
-      desc: "تيشيرت واسع بجيب صغير على الصدر. القصة الساقطة بتخليه مريح جدًا، ولو بتحب اللبس الواسع هيعجبك.",
+      desc: "A roomy tee with a small chest pocket. The dropped cut makes it very comfortable, and if you like loose fits you'll like this.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "بيج", h: "#cdbb9b", k: "beige" },
-        { n: "أسود", h: "#1d1d1f", k: "black" }
+        { n: "Beige", h: "#cdbb9b", k: "beige" },
+        { n: "Black", h: "#1d1d1f", k: "black" }
       ]
     },
     {
       id: "shirtstripe", slug: "shirtstripe", sec: "shirts",
-      name: "قميص مخطط",
-      kind: "قطن بوبلين · خطوط طولية",
+      name: "Striped Shirt",
+      kind: "Cotton poplin · vertical stripes",
       price: 810, old: 950,
-      desc: "قميص بخطوط طولية رفيعة وقماش بوبلين ناعم. ينفع للشغل وللخروج، وبيتكوي بسهولة.",
+      desc: "Fine vertical stripes on a soft poplin. Good for work and going out, and it irons easily.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أزرق", h: "#7f9fc4", k: "blue" },
-        { n: "أبيض", h: "#f6f3ec", k: "white" }
+        { n: "Blue", h: "#7f9fc4", k: "blue" },
+        { n: "White", h: "#f6f3ec", k: "white" }
       ]
     },
     {
       id: "chambray", slug: "chambray", sec: "shirts",
-      name: "قميص شامبري",
-      kind: "دنيم خفيف · جيبين",
+      name: "Chambray Shirt",
+      kind: "Light denim · two pockets",
       price: 890, old: null,
-      desc: "قميص شامبري بدنيم خفيف وجيبين على الصدر. خفيف عن الجاكيت الدنيم وبيلبس على تيشيرت أو لوحده.",
+      desc: "A chambray shirt in a light denim with two chest pockets. Lighter than a denim jacket, over a tee or on its own.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "نيلة", h: "#33455e", k: "indigo" },
-        { n: "رمادي", h: "#8e8e8a", k: "grey" }
+        { n: "Indigo", h: "#33455e", k: "indigo" },
+        { n: "Grey", h: "#8e8e8a", k: "grey" }
       ]
     },
     {
       id: "dressshirt", slug: "dressshirt", sec: "shirts",
-      name: "قميص كلاسيك",
-      kind: "قطن مكوي · قصة مستقيمة",
+      name: "Classic Shirt",
+      kind: "Pressed cotton · straight fit",
       price: 760, old: 880,
-      desc: "قميص كلاسيك بقصة مستقيمة وياقة مكوية. مناسب للمناسبات والشغل، والقماش بيتنفس مش حرير.",
+      desc: "A classic shirt with a straight cut and a crisp collar. Made for occasions and the office, in a fabric that breathes.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "أبيض", h: "#f7f5ef", k: "white" },
-        { n: "أزرق فاتح", h: "#b9cfe2", k: "lightblue" }
+        { n: "White", h: "#f7f5ef", k: "white" },
+        { n: "Light Blue", h: "#b9cfe2", k: "lightblue" }
       ]
     },
     {
       id: "trousers", slug: "trousers", sec: "pants",
-      name: "بنطلون قماش",
-      kind: "قطن · كسرتين قدام",
+      name: "Wool Trousers",
+      kind: "Cotton · double pleat",
       price: 850, old: null,
-      desc: "بنطلون قماش بكسرتين قدامي وقصة مستقيمة. واقع كويس على الجسم ومناسب للشغل.",
+      desc: "Pleated trousers with a straight leg. Sits well on the body and works for the office.",
       sizes: ["30", "32", "34", "36", "38"],
       colors: [
-        { n: "أسود", h: "#1f1f22", k: "black" },
-        { n: "كحلي", h: "#2b3550", k: "navy" }
+        { n: "Black", h: "#1f1f22", k: "black" },
+        { n: "Navy", h: "#2b3550", k: "navy" }
       ]
     },
     {
       id: "jogger", slug: "jogger", sec: "pants",
-      name: "بنطلون جوج",
-      kind: "قطن مبطن · أستيك",
+      name: "Jogger Trousers",
+      kind: "Brushed cotton · elastic",
       price: 590, old: 690,
-      desc: "بنطلون جوج بأستيك من الوسط ومن تحت. مريح جدًا للبيت والخروج السريع، والقماش مبطن شوية.",
+      desc: "Joggers with an elastic waist and cuffs. Very comfortable at home or on a quick errand, in a lightly brushed cotton.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
-        { n: "رمادي", h: "#a5a5a1", k: "grey" },
-        { n: "أسود", h: "#1c1c1e", k: "black" }
+        { n: "Grey", h: "#a5a5a1", k: "grey" },
+        { n: "Black", h: "#1c1c1e", k: "black" }
       ]
     },
     {
       id: "cardiganfine", slug: "cardiganfine", sec: "outer",
-      name: "كارديجان ميرينو",
-      kind: "صوف ميرينو خفيف",
+      name: "Merino Cardigan",
+      kind: "Light merino wool",
       price: 950, old: null,
-      desc: "كارديجان تريكو ناعم بأزرار قدامي. خفيف ينفع على قميص أو تيشيرت، ومش بيبان تخين تحت الجاكيت.",
+      desc: "A fine merino knit with front buttons. Light enough over a shirt or tee, and it doesn't bulk up under a jacket.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
-        { n: "أسود", h: "#1b1b1d", k: "black" },
-        { n: "بيج", h: "#d3c3a6", k: "beige" }
+        { n: "Black", h: "#1b1b1d", k: "black" },
+        { n: "Beige", h: "#d3c3a6", k: "beige" }
       ]
     },
     {
       id: "shacket", slug: "shacket", sec: "outer",
-      name: "جاكيت أوفرشيرت",
-      kind: "قطن ثقيل · جيبين",
+      name: "Overshirt Jacket",
+      kind: "Heavy cotton · two pockets",
       price: 1150, old: 1290,
-      desc: "جاكيت أوفرشيرت قطن ثقيل بجيبين على الصدر. بينفع جاكيت خفيف في الجو المعتدل أو طبقة تحت جاكيت تقيل.",
+      desc: "A heavy cotton overshirt with two chest pockets. A light jacket in mild weather, or a layer under a heavier coat.",
       sizes: ["S", "M", "L", "XL", "XXL"],
       colors: [
-        { n: "بيج", h: "#cbb896", k: "beige" },
-        { n: "زيتي", h: "#5b5f42", k: "olive" }
+        { n: "Beige", h: "#cbb896", k: "beige" },
+        { n: "Olive", h: "#5b5f42", k: "olive" }
       ]
     },
     {
       id: "turtleneck", slug: "turtleneck", sec: "outer",
-      name: "بلوفر رقبة عالية",
-      kind: "صوف ميرينو · تريكو ناعم",
+      name: "Roll-Neck Jumper",
+      kind: "Merino wool · fine knit",
       price: 1050, old: 1190,
-      desc: "بلوفر برقبة عالية من صوف ميرينو ناعم. دافي من غير ما يهرش، وبيلبس تحت جاكيت أو لوحده.",
+      desc: "A roll-neck jumper in soft merino. Warm without the itch, on its own or under a jacket.",
       sizes: ["S", "M", "L", "XL"],
       colors: [
-        { n: "كحلي", h: "#2a3450", k: "navy" },
-        { n: "رمادي", h: "#9c9c98", k: "grey" }
+        { n: "Navy", h: "#2a3450", k: "navy" },
+        { n: "Grey", h: "#9c9c98", k: "grey" }
       ]
     }
   ];
 
   var PANELS = {
     sizes: {
-      title: "دليل المقاسات",
+      title: "Size guide",
       html:
-        "<p>المقاسات بالسنتمتر ومقاسات الصدر محيطة بالجسم. لو بين مقاسين خد الأكبر.</p>" +
-        "<table><thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th><th>يناسب وزن</th></tr></thead><tbody>" +
-        "<tr><td>S</td><td>88 – 94</td><td>68</td><td>55 – 65 كجم</td></tr>" +
-        "<tr><td>M</td><td>94 – 100</td><td>70</td><td>65 – 78 كجم</td></tr>" +
-        "<tr><td>L</td><td>100 – 108</td><td>72</td><td>78 – 88 كجم</td></tr>" +
-        "<tr><td>XL</td><td>108 – 116</td><td>74</td><td>88 – 98 كجم</td></tr>" +
-        "<tr><td>XXL</td><td>116 – 124</td><td>76</td><td>98 – 110 كجم</td></tr>" +
+        "<p>All measurements are in centimetres and chest is measured around the body. Between two sizes? Take the larger one.</p>" +
+        "<table><thead><tr><th>Size</th><th>Chest (cm)</th><th>Length (cm)</th><th>Fits weight</th></tr></thead><tbody>" +
+        "<tr><td>S</td><td>88 - 94</td><td>68</td><td>55 - 65 kg</td></tr>" +
+        "<tr><td>M</td><td>94 - 100</td><td>70</td><td>65 - 78 kg</td></tr>" +
+        "<tr><td>L</td><td>100 - 108</td><td>72</td><td>78 - 88 kg</td></tr>" +
+        "<tr><td>XL</td><td>108 - 116</td><td>74</td><td>88 - 98 kg</td></tr>" +
+        "<tr><td>XXL</td><td>116 - 124</td><td>76</td><td>98 - 110 kg</td></tr>" +
         "</tbody></table>" +
-        "<p>البناطيل بترقيم ٣٠ – ٣٨ (مقاس الوسط بالبوصة). الأحذية ٤٠ – ٤٥ بترقيم أوروبي، ولو بين مقاسين خد الأكبر.</p>" +
-        "<p>ولو لسه مش متأكد، اكتبلنا على واتساب طولك ووزنك وإحنا نرشحلك المقاس.</p>"
+        "<p>Trousers run 30 - 38 (waist in inches). Shoes are 40 - 45 in EU sizing; between two sizes, take the larger.</p>" +
+        "<p>Still not sure? Message us on WhatsApp with your height and weight and we'll suggest a size.</p>"
     },
     about: {
-      title: "عن خيط",
+      title: "About KHEET",
       html:
-        "<p>خيط براند مصري صغير بدأ من حاجة بسيطة: هدوم تلبسها كل أسبوع من غير ما تحتاج تفكر فيها كتير. بنختار القطع بنفسنا، بنعملها بكميات صغيرة، وبنصوّرها زي ما هي من غير فلاتر ولا تعديل.</p>" +
-        "<p><b>الخامات.</b> قطن مصري، كتان مغسول، دنيم تقيل، وجلد طبيعي في الأحذية. بنلبس القطعة الأول ونغسلها أكتر من مرة قبل ما تنزل، عشان اللي يوصلك يبقى زي اللي في الصورة.</p>" +
-        "<p><b>الكميات.</b> كل موديل بينزل بعدد محدود. اللي بيخلص مش بيرجع تاني بنفس اللون، وعشان كده العلاقة بتتغيّر كل شهر.</p>" +
-        "<p><b>الشحن.</b> بنشحن لكل المحافظات بستين جنيه، ومجاني فوق ١٥٠٠ ج.م. الطلب اللي بيتحجز قبل ٣ العصر بيطلع نفس اليوم، والتوصيل من يومين لأربعة أيام عمل.</p>" +
-        "<p><b>الاستبدال.</b> ١٤ يوم من يوم الاستلام، بشرط إن القطعة ما اتلبستش ومكتوب عليها تاجها. ولو المقاس غلط بنستبدله من غير أي رسوم شحن عليك.</p>" +
-        "<p><b>الدفع.</b> عند الاستلام، أو تحويل على المحفظة لو تحب.</p>" +
-        "<p><b>كلمنا.</b> كل الطلبات والأسئلة على واتساب <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">من هنا</a>. بنرد من ١٠ الصبح لـ ١٠ بالليل، ويوم الجمعة من ٢ العصر.</p>"
+        "<p>KHEET is a small Egyptian label that started with something simple: clothes you can wear every week without thinking about them. We pick the pieces ourselves, make them in small runs, and photograph them as they are, no filters and no retouching.</p>" +
+        "<p><b>Fabric.</b> Egyptian cotton, washed linen, heavy denim, and real leather on the shoes. We wear every piece and wash it more than once before it goes live, so what reaches you is what you saw.</p>" +
+        "<p><b>Quantities.</b> Every style is made in a limited run. Once it's gone it doesn't come back in the same colour, which is why the rail changes every month.</p>" +
+        "<p><b>Shipping.</b> 60 EGP to every governorate, free over 1,500 EGP. Orders placed before 3pm go out the same day, delivery takes two to four working days.</p>" +
+        "<p><b>Exchanges.</b> 14 days from delivery, as long as the piece hasn't been worn and the tag is on. Wrong size? We swap it and cover the shipping.</p>" +
+        "<p><b>Payment.</b> Cash on delivery, or a wallet transfer if you prefer.</p>" +
+        "<p><b>Talk to us.</b> Every order and question goes through WhatsApp <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">right here</a>. We answer 10am to 10pm, and Fridays from 2pm.</p>"
     },
     contact: {
-      title: "تواصل",
+      title: "Contact",
       html:
-        "<p>كل الطلبات والأسئلة على واتساب: <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">كلمنا من هنا</a></p>" +
-        "<p>الشحن 60 ج.م لكل المحافظات، ومجاني فوق 1500 ج.م. الدفع عند الاستلام.</p>" +
-        "<p>الطلب بيتبعت في نفس اليوم لو اتحجز قبل 3 العصر، والتوصيل من يومين لأربعة أيام عمل.</p>"
+        "<p>Orders and questions on WhatsApp: <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">message us here</a></p>" +
+        "<p>Shipping is 60 EGP to every governorate, free over 1,500 EGP. Cash on delivery.</p>" +
+        "<p>Orders placed before 3pm ship the same day; delivery takes two to four working days.</p>"
     }
   };
 
@@ -415,7 +415,7 @@
   var livePreview = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function money(n) { return n + " ج.م"; }
+  function money(n) { return n + " EGP"; }
   function byId(id) {
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
     return PRODUCTS[0];
@@ -449,22 +449,6 @@
   }
 
   /* ---------- sections of rail ---------- */
-  var HANGER_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.6"/><path d="M12 8.6 3.6 15.2a1.4 1.4 0 0 0 .85 2.5h15.1a1.4 1.4 0 0 0 .85-2.5L12 8.6Z"/>' +
-    '</svg>';
-  var BAG_SVG =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' +
-    '</svg>';
-
-  function addPieceToRoom(p) {
-    var key = p.sec === "pants" ? "bottom" : (p.sec === "shoes" ? "shoe" : "top");
-    bState[key] = { id: p.id, color: 0, size: bDefSize(p) };
-    save(LS_BUILD, bState);
-    openBuilder(key === "top" ? 0 : (key === "bottom" ? 1 : 2));
-  }
-
   function buildSections() {
     SECTIONS.forEach(function (sec) {
       var items = PRODUCTS.filter(function (p) { return p.sec === sec.id; });
@@ -474,8 +458,8 @@
       el.innerHTML =
         '<header class="sec-head">' +
           '<h2 class="sec-title">' + sec.title + '</h2>' +
-          '<span class="sec-count">· ' + items.length + " قطع</span>" +
           '<span class="sec-note">' + sec.note + '</span>' +
+          '<span class="sec-count">' + items.length + " pieces</span>" +
         "</header>" +
         '<div class="rack">' +
           '<div class="rail" aria-hidden="true">' +
@@ -487,7 +471,7 @@
           '<div class="preview" aria-hidden="true">' +
             '<img alt="" decoding="async" loading="lazy">' +
             '<div class="pv-meta"><b></b><span></span>' +
-            "<em>دوس على القطعة تشوف المقاسات والألوان</em></div>" +
+            "<em>Tap a piece for sizes and colours</em></div>" +
           "</div>" +
         "</div>";
       catalog.appendChild(el);
@@ -503,23 +487,17 @@
         item.className = "item";
         item.style.setProperty("--i", i);
         item.setAttribute("data-id", p.id);
-        var rt = ratingOf(p);
-        var pct = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
         item.innerHTML =
           '<div class="piece">' +
-            '<span class="piece-rate">★ ' + rt.r.toFixed(1) + "</span>" +
-            '<button class="piece-fav" type="button" data-fav="' + p.id + '" aria-label="ضيف للمفضلة" aria-pressed="false">♡</button>' +
-            '<button class="piece-hang" type="button" aria-label="ضيف ' + p.name + ' لغرفة القياس">' + HANGER_SVG + "</button>" +
+            '<button class="piece-fav" type="button" data-fav="' + p.id + '" aria-label="Save to favourites" aria-pressed="false">♡</button>' +
             '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
               'decoding="async" width="900" height="1200" ' +
               'loading="' + (sec.id === SECTIONS[0].id ? "eager" : "lazy") + '" ' +
               'fetchpriority="' + (sec.id === SECTIONS[0].id && i === 0 ? "high" : "auto") + '" ' +
               'tabindex="0" role="button" ' +
               'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
-            '<button class="piece-cart" type="button" aria-label="ضيف ' + p.name + ' للسلة">' + BAG_SVG + "</button>" +
           "</div>" +
-          '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) +
-            (pct ? '<i class="pct">-' + pct + "%</i>" : "") + "</span></div>";
+          '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) + "</span></div>";
 
         slot.appendChild(item);
         slots.appendChild(slot);
@@ -529,19 +507,10 @@
         img.addEventListener("keydown", function (e) {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(p.id); }
         });
-        img.addEventListener("mouseenter", function () { showPreview(pv, p); preloadPiece(p); });
+        img.addEventListener("mouseenter", function (e) { pvX = e.clientX; pvY = e.clientY; showPreview(pv, p); preloadPiece(p); });
+        img.addEventListener("mousemove", function (e) { movePreview(pv, e); });
         img.addEventListener("focus", function () { showPreview(pv, p); preloadPiece(p); });
         img.addEventListener("touchstart", function () { preloadPiece(p); }, { passive: true });
-
-        $(".piece-hang", item).addEventListener("click", function (e) {
-          e.stopPropagation();
-          addPieceToRoom(p);
-        });
-        $(".piece-cart", item).addEventListener("click", function (e) {
-          e.stopPropagation();
-          addToCart(p.id, bDefSize(p), 0);
-          toast("اتضافت للسلة");
-        });
       });
 
       $$(".piece-fav", el).forEach(function (b) {
@@ -553,6 +522,24 @@
   }
 
   /* ---------- preview (never covers a neighbour) ---------- */
+  var pvX = 0, pvY = 0, pvRaf = 0;
+  function placePreview(pv) {
+    if (!pv || !pv.classList.contains("on")) return;
+    var w = pv.offsetWidth || 200, h = pv.offsetHeight || 100, gap = 18, pad = 12;
+    var x = pvX + gap;
+    if (x + w > window.innerWidth - pad) x = pvX - gap - w;
+    if (x < pad) x = pad;
+    var y = pvY - h / 2;
+    if (y + h > window.innerHeight - pad) y = window.innerHeight - pad - h;
+    if (y < pad) y = pad;
+    pv.style.left = Math.round(x) + "px";
+    pv.style.top = Math.round(y) + "px";
+  }
+  function movePreview(pv, e) {
+    pvX = e.clientX; pvY = e.clientY;
+    if (pvRaf) return;
+    pvRaf = requestAnimationFrame(function () { pvRaf = 0; placePreview(pv); });
+  }
   function showPreview(pv, p) {
     if (touchOnly || !detail.hidden) return;
     clearTimeout(pvTimer);
@@ -564,6 +551,7 @@
     if (livePreview && livePreview !== pv) livePreview.classList.remove("on");
     livePreview = pv;
     pv.classList.add("on");
+    placePreview(pv);
     if (hint) hint.classList.add("gone");
   }
   function hidePreview(pv) {
@@ -601,7 +589,7 @@
   function orderHref() {
     var p = byId(state.id);
     var c = p.colors[state.color] ? p.colors[state.color].n : "";
-    var txt = "أهلاً خيط، عايز أطلب: " + p.name + " — مقاس " + state.size + " — لون " + c + " — السعر " + money(p.price);
+    var txt = "Hi KHEET, I would like to order: " + p.name + " — size " + state.size + " — colour " + c + " — " + money(p.price);
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(txt);
   }
 
@@ -714,13 +702,13 @@
     $("#dOrder").href = orderHref();
 
     var src = imgSrc(p, state.color, state.face);
-    var alt = p.name + (state.face === "back" ? " — من ورا" : "");
+    var alt = p.name + (state.face === "back" ? " — back view" : "");
     showShot(src, alt);
     if (typeof paintFavs === "function") paintFavs();
     if (typeof renderRelated === "function") renderRelated(p);
     if (typeof renderReviews === "function") renderReviews(p);
     try { history.replaceState(null, "", location.pathname + "?p=" + encodeURIComponent(p.slug)); } catch (e) {}
-    var fl = p.faces || ["أمامي", "ظهر"];
+    var fl = p.faces || ["Front", "Back"];
     $$("#dSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === state.face);
       b.textContent = b.getAttribute("data-face") === "back" ? fl[1] : fl[0];
@@ -754,7 +742,7 @@
 
   /* ---------- marquee ---------- */
   function buildMarquee() {
-    var txt = "خيط · قطع محدودة كل شهر · شحن لكل المحافظات · استبدال خلال 14 يوم · الدفع عند الاستلام";
+    var txt = "KHEET · limited drops every month · shipping across Egypt · 14-day exchanges · cash on delivery";
     var out = "";
     for (var i = 0; i < 9; i++) out += "<i>" + txt + "</i>";
     $("#marquee").innerHTML = out + out;
@@ -779,7 +767,7 @@
         x.classList.toggle("on", x.getAttribute("data-face") === f);
       });
       var p = byId(state.id);
-      showShot(imgSrc(p, state.color, f), p.name + (f === "back" ? " — من ورا" : ""));
+      showShot(imgSrc(p, state.color, f), p.name + (f === "back" ? " — back view" : ""));
     });
   });
   detail.addEventListener("click", function (e) { if (e.target === detail) closeDetail(); });
@@ -862,7 +850,7 @@
     else cart.push({ id: id, size: size, color: color, qty: 1 });
     save(LS_CART, cart);
     paintCart();
-    toast("اتضافت للسلة");
+    toast("Added to bag");
   }
   function removeFromCart(i) { cart.splice(i, 1); save(LS_CART, cart); paintCart(); renderCart(); }
   function paintCart() {
@@ -870,13 +858,13 @@
     if (n) { n.textContent = c; n.hidden = !c; }
   }
   function cartHref() {
-    var lines = ["أهلاً خيط، عايز أطلب:"];
+    var lines = ["Hi KHEET, I would like to order:"];
     cart.forEach(function (c) {
       var p = byId(c.id); if (!p) return;
       var col = p.colors[c.color] ? p.colors[c.color].n : "";
-      lines.push("• " + p.name + " — مقاس " + c.size + " — لون " + col + " — " + money(p.price) + (c.qty > 1 ? " × " + c.qty : ""));
+      lines.push("• " + p.name + " — size " + c.size + " — colour " + col + " — " + money(p.price) + (c.qty > 1 ? " × " + c.qty : ""));
     });
-    lines.push("المجموع: " + money(cartTotal()));
+    lines.push("Total: " + money(cartTotal()));
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
@@ -893,11 +881,11 @@
     setTimeout(function () { drawer.hidden = true; }, 240);
   }
   function renderCart() {
-    $("#drawerTitle").textContent = "السلة";
+    $("#drawerTitle").textContent = "Bag";
     var body = $("#drawerBody"), foot = $("#drawerFoot");
     body.innerHTML = "";
     if (!cart.length) {
-      body.innerHTML = '<p class="empty">السلة فاضية. دوس على أي قطعة واختار مقاسها ولونها، وبعدين «أضف للسلة».</p>';
+      body.innerHTML = '<p class="empty">Your bag is empty. Open a piece, pick a size and colour, then tap Add to bag.</p>';
       foot.innerHTML = "";
       return;
     }
@@ -908,23 +896,23 @@
       row.className = "row";
       row.innerHTML =
         '<img src="' + imgSrc(p, c.color, "front") + '" alt="" loading="lazy" width="900" height="1200">' +
-        '<div class="row-info"><b>' + p.name + "</b><span>مقاس " + c.size + " · " + col + "</span><span>" + money(p.price * c.qty) + "</span></div>";
+        '<div class="row-info"><b>' + p.name + "</b><span>Size " + c.size + " · " + col + "</span><span>" + money(p.price * c.qty) + "</span></div>";
       var rm = document.createElement("button");
-      rm.type = "button"; rm.className = "row-x"; rm.textContent = "✕"; rm.setAttribute("aria-label", "شيل من السلة");
+      rm.type = "button"; rm.className = "row-x"; rm.textContent = "✕"; rm.setAttribute("aria-label", "Remove from bag");
       rm.addEventListener("click", function () { removeFromCart(i); });
       row.appendChild(rm);
       body.appendChild(row);
     });
-    foot.innerHTML = '<div class="total"><span>المجموع</span><b>' + money(cartTotal()) + '</b></div>' +
-      '<a class="cta" id="cartOrder" target="_blank" rel="noopener" href="' + cartHref() + '">اطلب الكل على واتساب</a>';
+    foot.innerHTML = '<div class="total"><span>Total</span><b>' + money(cartTotal()) + '</b></div>' +
+      '<a class="cta" id="cartOrder" target="_blank" rel="noopener" href="' + cartHref() + '">Order everything on WhatsApp</a>';
   }
   function renderFav() {
-    $("#drawerTitle").textContent = "المفضلة";
+    $("#drawerTitle").textContent = "Saved";
     var body = $("#drawerBody"), foot = $("#drawerFoot");
     body.innerHTML = "";
     foot.innerHTML = "";
     if (!favs.length) {
-      body.innerHTML = '<p class="empty">مفيش قطع في المفضلة. دوس على القلب اللي على أي قطعة وهتلاقيها هنا.</p>';
+      body.innerHTML = '<p class="empty">Nothing saved yet. Tap the heart on any piece and it shows up here.</p>';
       return;
     }
     favs.forEach(function (id) {
@@ -936,7 +924,7 @@
         '<div class="row-info"><b>' + p.name + "</b><span>" + p.kind + "</span><span>" + money(p.price) + "</span></div>";
       row.addEventListener("click", function () { closeDrawer(); openDetail(p.id); });
       var rm = document.createElement("button");
-      rm.type = "button"; rm.className = "row-x"; rm.textContent = "✕"; rm.setAttribute("aria-label", "شيل من المفضلة");
+      rm.type = "button"; rm.className = "row-x"; rm.textContent = "✕"; rm.setAttribute("aria-label", "Remove from favourites");
       rm.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(p.id); });
       row.appendChild(rm);
       body.appendChild(row);
@@ -967,7 +955,7 @@
     if (!pick.length) return;
     var h = document.createElement("span");
     h.className = "related-label";
-    h.textContent = "قطع مشابهة";
+    h.textContent = "You may also like";
     box.appendChild(h);
     var strip = document.createElement("div");
     strip.className = "related-strip";
@@ -1020,7 +1008,7 @@
     });
     if (fCount) {
       var active = !!(q || sz || col || pr);
-      fCount.textContent = active ? total + " قطعة مطابقة" : "";
+      fCount.textContent = active ? total + " matching pieces" : "";
       fCount.hidden = !active;
     }
     if (fClear) fClear.hidden = !(q || sz || col || pr);
@@ -1052,30 +1040,42 @@
   /* ================= غرفة القياس (كوّن طقم) ================= */
   var LS_BUILD = "kheet.build.v1";
   var SLOTS = [
-    { key: "top",    label: "العلوي", secs: ["tees", "shirts", "outer"] },
-    { key: "bottom", label: "السفلي", secs: ["pants"] },
-    { key: "shoe",   label: "الحذاء", secs: ["shoes"] }
+    { key: "top",    label: "Top", secs: ["tees", "shirts", "outer"] },
+    { key: "bottom", label: "Bottom", secs: ["pants"] },
+    { key: "shoe",   label: "Shoes", secs: ["shoes"] }
   ];
   var builder = $("#builder"), bBody = $("#bBody"), bFoot = $("#bFoot");
   var bSlot = 0, bLastFocus = null;
   var bState = load(LS_BUILD, { top: null, bottom: null, shoe: null });
 
   var SIL_SVG =
-    '<svg viewBox="0 0 200 620" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="silG" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="#7a746c" stop-opacity=".38"/>' +
-        '<stop offset=".62" stop-color="#7a746c" stop-opacity=".2"/>' +
-        '<stop offset="1" stop-color="#7a746c" stop-opacity=".06"/>' +
-      '</linearGradient></defs>' +
-      '<g fill="url(#silG)">' +
-        '<ellipse cx="100" cy="42" rx="23" ry="29"/>' +
-        '<rect x="91" y="64" width="18" height="26" rx="7"/>' +
-        '<path d="M64 94q36-13 72 0l-7 70q-2 14-6 22l4 54q-27 8-54 0l4-54q-4-8-6-22z"/>' +
-        '<rect x="49" y="100" width="17" height="194" rx="8.5"/>' +
-        '<rect x="134" y="100" width="17" height="194" rx="8.5"/>' +
-        '<rect x="77" y="246" width="20" height="306" rx="10"/>' +
-        '<rect x="103" y="246" width="20" height="306" rx="10"/>' +
+    '<svg viewBox="0 0 240 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="bodyG" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#BDB2A0"/>' +
+          '<stop offset=".22" stop-color="#E9E3D7"/>' +
+          '<stop offset=".55" stop-color="#F1EBE0"/>' +
+          '<stop offset=".82" stop-color="#D9D0BE"/>' +
+          '<stop offset="1" stop-color="#B6AB97"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="legG" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#C6BCA9"/>' +
+          '<stop offset=".5" stop-color="#E6DFD2"/>' +
+          '<stop offset="1" stop-color="#B9AE9A"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="floorG" cx=".5" cy=".5" r=".5">' +
+          '<stop offset="0" stop-color="#15130F" stop-opacity=".26"/>' +
+          '<stop offset="1" stop-color="#15130F" stop-opacity="0"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<ellipse cx="120" cy="606" rx="104" ry="16" fill="url(#floorG)"/>' +
+      '<g fill="url(#bodyG)">' +
+        '<path d="M104 44h32v34h-32z"/>' +
+        '<path d="M120 74c-30 0-58 6-74 16-8 5-11 13-9 22l10 52c2 10 6 18 12 24l-6 96c-2 26 0 46 4 66h126c4-20 6-40 4-66l-6-96c6-6 10-14 12-24l10-52c2-9-1-17-9-22-16-10-44-16-74-16z"/>' +
       '</g>' +
+      '<path d="M96 350h48l6 244h-20l-4-176-6 176H100l-4-176-4 176H72l4-244z" fill="url(#legG)"/>' +
+      '<path d="M120 74c-30 0-58 6-74 16-8 5-11 13-9 22l10 52c2 10 6 18 12 24l-6 96c-2 26 0 46 4 66h126c4-20 6-40 4-66l-6-96c6-6 10-14 12-24l10-52c2-9-1-17-9-22-16-10-44-16-74-16z" fill="none" stroke="#A99D88" stroke-width="1.4" stroke-opacity=".7"/>' +
+      '<path d="M120 108c-16 0-30 4-42 10 12 22 16 44 16 66 0 26-6 52-14 74 14 6 28 8 40 8s26-2 40-8c-8-22-14-48-14-74 0-22 4-44 16-66-12-6-26-10-42-10z" fill="#FFFFFF" fill-opacity=".28"/>' +
     '</svg>';
 
   var WA_ICON =
@@ -1119,10 +1119,10 @@
     return n;
   }
   function bCountTxt(n) {
-    if (n === 0) return "مفيش قطع لسه";
-    if (n === 1) return "قطعة واحدة";
-    if (n === 2) return "قطعتين";
-    return "٣ قطع";
+    if (n === 0) return "nothing yet";
+    if (n === 1) return "1 piece";
+    if (n === 2) return "2 pieces";
+    return "3 pieces";
   }
   function bTotal() {
     var t = 0;
@@ -1139,16 +1139,16 @@
     return { r: Math.round((4.3 + (h % 7) / 10) * 10) / 10, n: 24 + (h % 64) };
   }
   function buildHref() {
-    var lines = ["أهلاً خيط، عايز أطلب طقم:"];
+    var lines = ["Hi KHEET, I would like to order a full outfit:"];
     SLOTS.forEach(function (s) {
       var sel = bState[s.key];
       if (!sel) return;
       var p = bFind(sel.id);
       if (!p) return;
       var col = p.colors[sel.color] ? p.colors[sel.color].n : "";
-      lines.push("• " + s.label + ": " + p.name + " — مقاس " + sel.size + " — لون " + col + " — " + money(p.price));
+      lines.push("• " + s.label + ": " + p.name + " — size " + sel.size + " — colour " + col + " — " + money(p.price));
     });
-    lines.push("المجموع: " + money(bTotal()));
+    lines.push("Total: " + money(bTotal()));
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
@@ -1156,7 +1156,11 @@
 
   function renderBuilder() {
     var title = $("#bTitle");
-    if (title) title.textContent = "غرفة القياس";
+    if (title) title.textContent = "Fitting room";
+    var v = "a";
+    try { v = (new URLSearchParams(location.search).get("room") || "a").toLowerCase(); } catch (e) {}
+    var stageEl = $(".fr-stage", bBody);
+    if (stageEl) stageEl.className = "fr-stage v-" + (["a","b","c"].indexOf(v) > -1 ? v : "a");
     bBody.className = "fr-body";
     bBody.innerHTML =
       '<div class="fr-side">' +
@@ -1164,11 +1168,11 @@
           '<div class="fr-glow"></div>' +
           '<div class="fr-sil">' + SIL_SVG + '</div>' +
           '<div class="look-stack" id="frStack"></div>' +
-          '<p class="fr-empty" id="frEmpty">اختار قطعة من تحت، وهتلبس هنا على طول.</p>' +
+          '<p class="fr-empty" id="frEmpty">Pick a piece and it lands on the body right away.</p>' +
           '<div class="fr-floor"></div>' +
         '</div>' +
         '<div class="fr-picks">' +
-          '<div class="fr-picks-head"><span>اختياراتك</span><em id="frCount"></em></div>' +
+          '<div class="fr-picks-head"><span>Your picks</span><em id="frCount"></em></div>' +
           '<div class="fr-thumbs" id="frThumbs"></div>' +
         '</div>' +
       '</div>' +
@@ -1178,9 +1182,9 @@
         '<div class="fr-cards" id="frCards"></div>' +
       '</div>';
     bFoot.innerHTML =
-      '<div class="fr-sum"><span>مجموع الطقم</span><b id="frTotal"></b></div>' +
-      '<a class="fr-cta" id="frCta" target="_blank" rel="noopener">' + WA_ICON + '<span>اطلب الطقم على واتساب</span></a>' +
-      '<button class="fr-reset" id="frReset" type="button">ابدأ من جديد</button>';
+      '<div class="fr-sum"><span>Outfit total</span><b id="frTotal"></b></div>' +
+      '<a class="fr-cta" id="frCta" target="_blank" rel="noopener">' + WA_ICON + '<span>Order the outfit on WhatsApp</span></a>' +
+      '<button class="fr-reset" id="frReset" type="button">Start over</button>';
     $("#frReset").addEventListener("click", resetOutfit);
     stageMap = {};
     buildThumbs();
@@ -1258,7 +1262,7 @@
       if (!p) return;
       any = true;
       var c = p.colors[sel.color] || p.colors[0];
-      var crop = LOOK_CROP[p.slug + "-" + c.k] || 0;
+      var crop = (LOOK_CROP[p.slug + "-" + c.k] || 0) + 0.035;
       if (!entry) {
         var fig = document.createElement("div");
         fig.className = "stack-piece is-" + s.key;
@@ -1283,6 +1287,7 @@
       var e = stageMap[s.key];
       if (e && stack.lastElementChild !== e.fig) stack.appendChild(e.fig);
     });
+    placeStage();
     var empty = $("#frEmpty");
     if (empty) empty.hidden = any;
     if (changed) {
@@ -1291,6 +1296,27 @@
       stack.classList.add("pop");
     }
   }
+
+  var STAGE_POS = {top:[0.095,0.400],bottom:[0.430,0.440],shoe:[0.845,0.150]};
+  function placeStage() {
+    var stack = $("#frStack");
+    if (!stack) return;
+    var stage = stack.parentElement;
+    var h = stage ? stage.clientHeight : 0;
+    if (!h) return;
+    Object.keys(STAGE_POS).forEach(function (k) {
+      var e = stageMap[k];
+      if (!e) return;
+      var pos = STAGE_POS[k];
+      e.fig.style.top = Math.round(h * pos[0]) + "px";
+      e.fig.style.height = Math.round(h * pos[1]) + "px";
+      e.clip.style.setProperty("--h", Math.round(h * pos[1]) + "px");
+    });
+  }
+  var _rsz;
+  window.addEventListener("resize", function () {
+    clearTimeout(_rsz); _rsz = setTimeout(placeStage, 120);
+  });
 
   function buildThumbs() {
     var box = $("#frThumbs");
@@ -1302,7 +1328,7 @@
       cell.setAttribute("data-slot", s.key);
       cell.innerHTML =
         '<img alt="" width="900" height="1200">' +
-        '<button class="x" type="button" aria-label="شيل القطعة من الطقم">✕</button>';
+        '<button class="x" type="button" aria-label="Remove this piece from the outfit">✕</button>';
       cell.querySelector("img").addEventListener("click", function () {
         if (!bState[s.key]) return;
         bSlot = i; paintTabs(); paintOpts(); paintCards();
@@ -1313,7 +1339,7 @@
         var p = sel ? bFind(sel.id) : null;
         bUnpick(s.key);
         paintStage(); paintThumbs(); paintTabs(); paintOpts(); paintCards(); paintFoot();
-        if (p) toast("شيلنا " + p.name);
+        if (p) toast("Removed " + p.name);
       });
       cell.addEventListener("click", function () {
         if (bState[s.key]) return;
@@ -1340,7 +1366,7 @@
         if (img.getAttribute("src") !== src) { img.src = src; img.alt = p.name; }
         img.hidden = false;
         x.hidden = false;
-        x.setAttribute("aria-label", "شيل " + p.name + " من الطقم");
+        x.setAttribute("aria-label", "Remove " + p.name + " from the outfit");
         cell.className = "fr-thumb" + (i === bSlot ? " on" : "");
         cell.removeAttribute("role");
         cell.tabIndex = -1;
@@ -1351,7 +1377,7 @@
         cell.className = "fr-thumb add" + (i === bSlot ? " on" : "");
         cell.setAttribute("role", "button");
         cell.tabIndex = 0;
-        cell.title = "ضيف " + s.label;
+        cell.title = "Add " + s.label;
       }
     });
     var cnt = $("#frCount");
@@ -1364,7 +1390,7 @@
     box.innerHTML = "";
     var s = SLOTS[bSlot], sel = bState[s.key];
     if (!sel) {
-      box.innerHTML = '<p class="fr-hint">دوس على أي قطعة تحت، وبعدها ظبّط لونها ومقاسها.</p>';
+      box.innerHTML = '<p class="fr-hint">Tap a piece below, then set its colour and size.</p>';
       return;
     }
     var p = bFind(sel.id);
@@ -1377,7 +1403,7 @@
 
     var colWrap = document.createElement("div");
     colWrap.className = "fr-opt";
-    colWrap.innerHTML = '<span class="olabel">اللون</span>';
+    colWrap.innerHTML = '<span class="olabel">Colour</span>';
     var dots = document.createElement("div");
     dots.className = "dots";
     p.colors.forEach(function (c, ci) {
@@ -1406,7 +1432,7 @@
 
     var sizeWrap = document.createElement("div");
     sizeWrap.className = "fr-opt";
-    sizeWrap.innerHTML = '<span class="olabel">المقاس</span>';
+    sizeWrap.innerHTML = '<span class="olabel">Size</span>';
     var chips = document.createElement("div");
     chips.className = "chips";
     p.sizes.forEach(function (sz) {
@@ -1442,7 +1468,7 @@
       card.setAttribute("aria-pressed", on ? "true" : "false");
       card.innerHTML =
         '<span class="rate">★ ' + rt.r.toFixed(1) + "</span>" +
-        '<button class="fav' + (isFav(p.id) ? " on" : "") + '" type="button" data-fav="' + p.id + '" aria-label="مفضلة">' +
+        '<button class="fav' + (isFav(p.id) ? " on" : "") + '" type="button" data-fav="' + p.id + '" aria-label="Favourite">' +
           (isFav(p.id) ? "♥" : "♡") + "</button>" +
         '<img src="' + imgSrc(p, on ? sel.color : 0, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">' +
         "<b>" + p.name + "</b>" +
@@ -1483,7 +1509,7 @@
       cta.href = buildHref();
       var ok = bCount() > 0;
       cta.setAttribute("aria-disabled", ok ? "false" : "true");
-      cta.querySelector("span").textContent = ok ? "اطلب الطقم على واتساب" : "اختار قطعة الأول";
+      cta.querySelector("span").textContent = ok ? "Order the outfit on WhatsApp" : "Pick a piece first";
     }
   }
 
@@ -1492,16 +1518,16 @@
     save(LS_BUILD, bState);
     bSlot = 0;
     renderBuilder();
-    toast("غرفة القياس فاضية");
+    toast("Fitting room cleared");
   }
 
   /* ألوان بتليق على بعض: بيج/كريمي/بني عيلة دافية، كحلي/رمادي/أبيض عيلة باردة،
      الدنيم بيوصل بينهم، الأسود مع أي حاجة، والزيتي مع الدافي والدنيم. */
   var FAMILY = {
-    "أوف وايت": "warm", "بيج": "warm", "بني": "warm", "بني غامق": "warm",
-    "كحلي": "cool", "رمادي": "cool", "أبيض": "cool", "أزرق": "cool", "أزرق فاتح": "cool",
-    "نيلة": "denim", "نيلة غامق": "denim",
-    "زيتي": "olive", "أسود": "black"
+    "Off White": "warm", "Beige": "warm", "Brown": "warm", "Dark Brown": "warm",
+    "Navy": "cool", "Grey": "cool", "White": "cool", "Blue": "cool", "Light Blue": "cool",
+    "Indigo": "denim", "Dark Indigo": "denim",
+    "Olive": "olive", "Black": "black"
   };
   var FAM_OK = {
     warm:  ["warm", "denim", "olive", "black"],
@@ -1532,7 +1558,7 @@
     bPick("bottom", bottom.id);
     bPick("shoe", shoe.id);
     paintStage(); paintThumbs(); paintTabs(); paintOpts(); paintCards(); paintFoot();
-    toast("طقم جديد");
+    toast("New outfit");
   }
 
   function openBuilder(startStep) {
@@ -1567,16 +1593,16 @@
 
   /* ================= تقييمات · مشاركة · تكبير · أكمل الطقم ================= */
   var REVIEW_POOL = [
-    { n: "أحمد شعبان", t: "الخامة أحسن من اللي كنت متوقعها، والمقاس مظبوط زي الجدول." },
-    { n: "منة الله فتحي", t: "وصل في يومين والتغليف نضيف. هطلب تاني أكيد." },
-    { n: "كريم السيد", t: "اللون زي الصورة بالظبط، والقطعة تقيلة شوية بس بتستاهل." },
-    { n: "نورا عبد الله", t: "خدت مقاس أكبر شوية وطلع مريح، والاستبدال كان سهل." },
-    { n: "مصطفى حسن", t: "التقفيل نضيف والسعر مناسب للخامة." },
-    { n: "سارة إبراهيم", t: "طلبت واحدة ليا وواحدة لأخويا، الاتنين عجبونا." },
-    { n: "يوسف عادل", t: "طولي ١٧٨ والمقاس L طلع مظبوط عليا." },
-    { n: "هبة مصطفى", t: "ردوا عليا على واتساب في دقايق، ووصل قبل الميعاد." },
-    { n: "عمرو الجندي", t: "غسلتها مرتين وما قصرتش ولا بهتت." },
-    { n: "دعاء سمير", t: "القطعة على الحقيقة أحلى من الصور بصراحة." }
+    { n: "Ahmed Shaaban", t: "The fabric is better than I expected and the size matches the chart." },
+    { n: "Mennah Fathy", t: "Arrived in two days and the packaging was clean. Ordering again." },
+    { n: "Karim El-Sayed", t: "The colour is exactly like the photo. A bit heavy, but worth it." },
+    { n: "Nour Abdallah", t: "I sized up and it's comfortable. Exchange was easy." },
+    { n: "Mostafa Hassan", t: "Neat finishing and a fair price for the fabric." },
+    { n: "Sara Ibrahim", t: "Ordered one for me and one for my brother, we both liked them." },
+    { n: "Youssef Adel", t: "I'm 178cm and L fit me exactly." },
+    { n: "Heba Mostafa", t: "They replied on WhatsApp in minutes and it arrived early." },
+    { n: "Amr El-Gendy", t: "Washed it twice, no shrinkage and no fading." },
+    { n: "Doaa Samir", t: "Honestly nicer in person than in the photos." }
   ];
   function hashStr(s) {
     var h = 0;
@@ -1601,7 +1627,7 @@
     box.innerHTML =
       '<div class="rev-head"><span class="rev-score">' + rating.toFixed(1) + "</span>" +
       '<span class="rev-stars">★★★★★<i style="width:' + w + '%">★★★★★</i></span>' +
-      '<span class="rev-count">' + count + " تقييم</span></div>" +
+      '<span class="rev-count">' + count + " reviews</span></div>" +
       '<div class="rev-list">' + list + "</div>";
   }
 
@@ -1630,11 +1656,11 @@
     var p = byId(state.id);
     var url = shareUrl(p);
     copyText(url).then(
-      function () { toast("اتنسخ رابط القطعة"); },
-      function () { toast("الرابط: " + url); }
+      function () { toast("Product link copied"); },
+      function () { toast("Link: " + url); }
     );
     if (navigator.share) {
-      try { navigator.share({ title: p.name + " — خيط", url: url }).catch(function () {}); } catch (e) {}
+      try { navigator.share({ title: p.name + " — KHEET", url: url }).catch(function () {}); } catch (e) {}
     }
   }
 
@@ -1665,7 +1691,7 @@
     var p = byId(state.id);
     state.face = face;
     zImg.src = imgSrc(p, state.color, face);
-    zImg.alt = p.name + (face === "back" ? " — من ورا" : "");
+    zImg.alt = p.name + (face === "back" ? " — back view" : "");
     $$("#zSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === face);
     });
@@ -1754,7 +1780,7 @@
 
   var dStage = $("#dStage");
   if (dStage) {
-    dStage.title = "دوس على الصورة تكبّرها";
+    dStage.title = "Tap the photo to zoom";
     dStage.addEventListener("click", function () {
       if (stageSwiped) { stageSwiped = false; return; }
       openZoom();
