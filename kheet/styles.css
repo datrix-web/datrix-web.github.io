@@ -612,3 +612,39 @@ html,body{background-color:#EDEAE3!important}
 @media (max-width:720px){
   .slots{padding:0 calc((var(--iw) - var(--pitch)) / 2)!important}
 }
+
+/* v56: the rail end plates read as light metal, like the reference */
+.rail-end{background:linear-gradient(90deg,#cfd0cc,#f1f1ee 45%,#d6d7d3)!important;
+  box-shadow:0 1px 2px rgba(20,20,18,.18),inset 0 0 0 .5px rgba(20,20,18,.15)!important;border-radius:3px!important}
+.rail-end::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:10px;height:calc(var(--rod) + 5px);border-radius:2px;
+  background:linear-gradient(180deg,#6c6d69,#bdbeb9 22%,#f6f6f3 42%,#c4c5c0 62%,#7a7b77)}
+
+/* ---------- v57 ---------- */
+@media (min-width:861px){
+  /* the piece box stays 324px wide; the garment inside it renders at ~0.36 of
+     the frame, so neighbours sit side by side with a small gap instead of
+     overlapping by half. Measured visible garment width lands near 100px. */
+  .piece img.f,.piece img.b{
+    width:calc(var(--iw) * .36)!important;
+    height:calc(var(--iw) * .48)!important;
+  }
+  /* the scroller is the visible window: exactly 7 pitches wide, centred, so the
+     garments sit centred on the tube with the same bare gap at both ends */
+  .slots{
+    width:calc(var(--pitch) * 7)!important;
+    left:calc(50% - var(--pitch) * 3.5)!important;
+    right:auto!important;
+    padding:0!important;
+    -webkit-mask-image:none!important;
+    mask-image:none!important;
+  }
+}
+/* watermark: the hanger at its natural 46x37 tile (the reference's period is
+   46x37 too), drawn at 34% inside the tile so it reads as paper grain, not a grid */
+.wall::before{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='37' viewBox='0 0 46 37'><g transform='translate(23,18.5) scale(.34) translate(-23,-18.5)'><path d='M23 8c0-3 2-5 5-5s5 2 5 5-2 4-4 5l1 3-19 12c-2 1-2 4 0 4h22c2 0 2-3 0-4L14 16' fill='none' stroke='%23151513' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/></g></svg>")!important;
+  background-size:46px 37px!important;
+  background-position:0 0!important;
+  opacity:.09!important;
+}

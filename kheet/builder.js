@@ -818,10 +818,6 @@
     var pcs = slots.querySelectorAll('.piece');
     var i, n = pcs.length;
     if (!n) return;
-    if (window.innerWidth > 720) {
-      for (i = 0; i < n; i++) pcs[i].style.visibility = '';
-      return;
-    }
     var mid = slots.scrollLeft + slots.clientWidth / 2;
     var box = slots.getBoundingClientRect();
     var best = 0, bestD = Infinity;
