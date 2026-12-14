@@ -293,10 +293,10 @@ html,body{background-color:#EDEAE3!important}.catalog,.sec,.rack,.slots,.stage{b
     width:275.6px!important;max-width:calc(100vw - 24px)!important;
     top:calc(12.55vh + 58.2vw * 4 / 3 + 40px)!important;
     margin:0!important;height:48px!important;font-size:20px!important;line-height:24px!important;
-    letter-spacing:-.4px!important;text-transform:uppercase!important;overflow:hidden!important}
+    letter-spacing:-.4px!important;text-transform:uppercase!important;overflow:hidden!important;text-align:center!important}
   .detail .detail-info .price{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;
     width:275.6px!important;max-width:calc(100vw - 24px)!important;
-    top:calc(12.55vh + 58.2vw * 4 / 3 + 90px)!important;margin:0!important;font-size:11px!important;height:14px!important;overflow:hidden!important}
+    top:calc(12.55vh + 58.2vw * 4 / 3 + 90px)!important;margin:0!important;font-size:11px!important;height:14px!important;overflow:hidden!important;justify-content:center!important;text-align:center!important}
 
   .detail #dSeg{position:absolute!important;left:50%!important;top:calc(12.55vh + 58.2vw * 4 / 3 + 112px)!important;
     transform:translateX(-50%)!important;translate:none!important;
