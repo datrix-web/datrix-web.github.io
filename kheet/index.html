@@ -86,6 +86,7 @@
         <span class="plinth" aria-hidden="true"></span>
       </div>
       <button class="nav next" id="dNext" type="button" aria-label="Next piece"></button>
+      <div class="dTags" id="dTags" hidden></div>
       <div class="seg" id="dSeg" role="group" aria-label="Front or back">
         <button type="button" data-face="front" class="on">Front</button>
         <button type="button" data-face="back">Back</button>
@@ -262,6 +263,57 @@
     }
     if(++tries>1600) clearInterval(tm);
   },250);
+})();
+</script>
+
+<script>
+/* v66: hanging colourway tags in the overlay (reference .focus-tags-wrap), one per colour, only when a piece has 2+ colours */
+(function(){
+  var wrap=document.getElementById('dTags'), colors=document.getElementById('dColors'), title=document.getElementById('dTitle');
+  if(!wrap||!colors||!title) return;
+  function lum(c){var m=(c||'').match(/\d+(\.\d+)?/g); if(!m||m.length<3) return 1;
+    return (0.299*+m[0]+0.587*+m[1]+0.114*+m[2])/255}
+  function build(){
+    var dots=[].slice.call(colors.querySelectorAll('.dot'));
+    wrap.innerHTML='';
+    if(dots.length<2){wrap.hidden=true;return}
+    dots.forEach(function(d,i){
+      var bg=d.style.background||getComputedStyle(d).backgroundColor;
+      var b=document.createElement('button');
+      b.type='button'; b.className='dTag';
+      b.style.setProperty('--i',i); b.style.setProperty('--c',bg);
+      b.style.setProperty('--fgc', lum(bg)>0.62?'#151513':'#ecebe6');
+      b.setAttribute('aria-label','Colour: '+(d.getAttribute('aria-label')||''));
+      b.setAttribute('aria-pressed', d.classList.contains('on')?'true':'false');
+      var str=document.createElement('i'); str.className='str'; str.setAttribute('aria-hidden','true');
+      var face=document.createElement('span'); face.className='face'; face.textContent=d.getAttribute('aria-label')||'';
+      b.appendChild(str); b.appendChild(face);
+      b.addEventListener('click',function(){d.click(); sync();});
+      wrap.appendChild(b);
+    });
+    wrap.hidden=false; sync();
+  }
+  function sync(){
+    var dots=[].slice.call(colors.querySelectorAll('.dot'));
+    [].slice.call(wrap.children).forEach(function(b,i){
+      if(dots[i]) b.setAttribute('aria-pressed', dots[i].classList.contains('on')?'true':'false');
+    });
+  }
+  new MutationObserver(build).observe(title,{childList:true,characterData:true,subtree:true});
+  new MutationObserver(sync).observe(colors,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  build();
+})();
+/* v66: rail arrows removed for parity - keep keyboard movement on the rack */
+(function(){
+  var s=document.querySelector('.slots'); if(!s) return;
+  if(!s.hasAttribute('tabindex')) s.setAttribute('tabindex','0');
+  s.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
+    var cs=getComputedStyle(s); var pitch=parseFloat(cs.getPropertyValue('--pitch'))||s.clientWidth/7;
+    var step=e.key==='ArrowRight'?1:-1;
+    s.scrollBy({left:step*Math.round(pitch),behavior:'smooth'});
+    e.preventDefault();
+  });
 })();
 </script>
 </body>
