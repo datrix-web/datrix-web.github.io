@@ -1,1 +1,190 @@
-!function(){var t=[{k:"top",label:"Top",secs:["tees","shirts"]},{k:"bottom",label:"Bottom",secs:["pants","trousers"]},{k:"shoes",label:"Shoes",secs:["shoes"]},{k:"outer",label:"Jacket (optional)",secs:["outer","jackets"]}],e={top:null,bottom:null,shoes:null,outer:null},o={busy:!1,error:"",url:"",cached:!1},n=!1,r=null;function a(){var n=document.getElementById("frLooks");if(n){for(var a=n.querySelectorAll(".bw-chip"),s=0;s<a.length;s++)a[s].classList.toggle("on",e[a[s].getAttribute("data-g")]===a[s].getAttribute("data-id"));var l=!!(e.top&&e.bottom&&e.shoes),c=document.getElementById("bwGo");c&&(c.disabled=!l||o.busy,c.textContent=o.busy?"Making the photo…":"Show the model wearing it");var u=document.getElementById("bwNote");u&&(u.textContent=o.error?o.error:l?"":"Pick a top, a bottom and shoes.");var d=document.getElementById("frCta");if(d){var m=d.querySelector("span");m&&(m.textContent=o.busy?"Making the photo…":l?"Show the model wearing it":"Pick a top, bottom and shoes"),d.classList.toggle("is-off",!l||o.busy),d.onclick=function(t){t.preventDefault(),l&&!o.busy&&i()}}var h,f=document.getElementById("frThumbs"),g=document.getElementById("frCount"),b=document.getElementById("frHint2");if(b&&(b.textContent=""),f){var p=(h=[],r?(t.forEach(function(t){var o=e[t.k];if(o){var n=r[t.k].filter(function(t){return t.id===o})[0];n&&h.push(n)}}),h):h),y=0;f.innerHTML=p.map(function(t){var e,o;return y+=(e=t.price,(o=String(e||"").replace(/[^0-9.]/g,""))?parseFloat(o):0),'<div class="fr-thumb"><img src="'+t.src+'" alt="'+t.name+'" width="90" height="120"></div>'}).join(""),g&&(g.textContent=p.length?p.length+(1===p.length?" piece":" pieces"):"");var v=document.getElementById("frTotal");v&&(v.textContent=y?y+" EGP":"0 EGP")}var w=document.getElementById("frDress");w&&(w.hidden=!o.busy);var E=document.getElementById("frModel");E&&(o.url?(E.src=o.url,E.style.visibility="visible",E.style.opacity="1"):(E.style.visibility="hidden",E.style.opacity="0",E.getAttribute("src")&&E.removeAttribute("src")));var k=document.getElementById("frStage");k&&k.classList.toggle("is-empty",!o.url&&!o.busy);var C=document.getElementById("frTip");C&&(C.style.display="none");var I=document.getElementById("bwCap");if(!I){var x=document.getElementById("frStage");x&&x.parentNode&&((I=document.createElement("p")).id="bwCap",I.className="bw-cap",x.parentNode.insertBefore(I,x.nextSibling))}I&&(I.textContent=o.error?o.error:o.busy?"Making your photo…":o.url?o.cached?"Saved combination — instant.":"Your model is wearing the picks.":"Pick a piece from each row and press the button.");var S=document.getElementById("bwRetry");if(o.error&&!S&&u&&u.parentNode){var B=document.createElement("button");B.type="button",B.id="bwRetry",B.className="bw-retry",B.textContent="Try again",u.parentNode.appendChild(B)}!o.error&&S&&S.remove()}}function i(){if(!o.busy&&e.top&&e.bottom&&e.shoes){o.busy=!0,o.error="",o.stale=!1,a(),function(){d();var t=document.getElementById("frStage");if(t){t.classList.add("is-busy");var e=document.querySelector(".builder-in")||document.body,o=document.getElementById("frDress"),n=t.getBoundingClientRect(),r=[].slice.call(document.querySelectorAll("#frThumbs .fr-thumb img"));if((!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches)&&n.width&&r.length){var a=Math.min(72,.26*n.width,Math.floor((n.height-48)/(1.36*r.length))),i=n.top+12,m=n.left+12;r.forEach(function(t,o){var n=t.getBoundingClientRect();if(n.width){var r=document.createElement("img");r.src=t.currentSrc||t.src,r.alt="",r.className="fr-fly",r.style.cssText="position:fixed;z-index:5;pointer-events:none;object-fit:contain;left:"+n.left+"px;top:"+n.top+"px;width:"+n.width+"px;height:"+n.height+"px;opacity:0;transform:translate(0,0) scale(.7);transition:transform .6s cubic-bezier(.22,.8,.24,1),opacity .4s ease;will-change:transform,opacity",e.appendChild(r),c.push(r);var s=a/n.width,u=n.height*s,d=m-n.left,h=i+o*(u+8)-n.top;l.push(setTimeout(function(){r.style.opacity="1",r.style.transform="translate("+d+"px,"+h+"px) scale("+s+")"},40+120*o)),l.push(setTimeout(function(){r.style.opacity="0"},2200+40*o))}})}if(o){var h=o.querySelector("b"),f=o.querySelector("i"),g=Date.now();h&&(h.textContent=s[0]),f&&(f.textContent="0s"),u=setInterval(function(){var t=Math.round((Date.now()-g)/1e3);f&&(f.textContent=t+"s"),h&&(h.textContent=s[Math.min(s.length-1,Math.floor(t/7))])},1e3)}}}();var n=Date.now(),i=!1,m=setTimeout(function(){!i&&o.busy&&(o.busy=!1,o.error="The room is busy — try again.",d(),a())},45e3),h={};r&&t.forEach(function(t){r[t.k].forEach(function(t){h[t.id]=t.slug})}),window.LookProvider.renderLook({topId:h[e.top]||null,bottomId:h[e.bottom]||null,shoesId:h[e.shoes]||null,outerId:e.outer&&h[e.outer]||null}).then(function(t){i=!0,clearTimeout(m),o.busy=!1,o.url=t.url,o.cached=t.cached,window.__bwMs=Date.now()-n,a(),function(){var t=document.getElementById("frModel");t&&(t.style.transition="none",t.style.opacity="0",t.style.transform="scale(1.02)",requestAnimationFrame(function(){t.style.transition="opacity .3s ease,transform .3s ease",t.style.opacity="1",t.style.transform="scale(1)"}));for(var e=0;e<c.length;e++)(function(t){l.push(setTimeout(function(){t.style.opacity="0"},0))})(c[e]);l.push(setTimeout(d,700))}()}).catch(function(t){i=!0,clearTimeout(m),o.busy=!1,o.error=t&&t.message||"Couldn't make the photo. Try again.",d(),a()})}}var s=["Putting the top on…","Settling the trousers…","Lacing the shoes…","Checking the mirror…","Almost there…"],l=[],c=[],u=null;function d(){for(var t=0;t<l.length;t++)clearTimeout(l[t]);l=[];for(var e=0;e<c.length;e++)c[e]&&c[e].parentNode&&c[e].parentNode.removeChild(c[e]);c=[],u&&(clearInterval(u),u=null);var o=document.getElementById("frStage");o&&o.classList.remove("is-busy")}var m=0;function h(){(function(){var s=document.getElementById("frLooks");if(!s||n)return!1;n=!0;var l=function(){for(var e={top:[],bottom:[],shoes:[],outer:[]},o=document.querySelectorAll(".sec"),n=0;n<o.length;n++){for(var r=o[n].getAttribute("data-sec"),a=null,i=0;i<t.length;i++)t[i].secs.indexOf(r)>=0&&(a=t[i].k);if(a)for(var s=o[n].querySelectorAll(".item[data-id]"),l=0;l<s.length;l++){var c=s[l].querySelector("img");if(c){var u=s[l].querySelector(".caption b"),d=s[l].querySelector(".caption span"),m=(c.getAttribute("src")||c.getAttribute("data-src")||"").replace(/^.*\//,"").replace(/-front\.(?:webp|avif)$/,"");e[a].push({id:s[l].getAttribute("data-id"),slug:m,src:c.getAttribute("src")||c.getAttribute("data-src")||"",name:u?u.textContent:"",price:d?d.textContent:""})}}}return e}();r=l;var c="";return t.forEach(function(t){c+='<div class="bw-row"><div class="bw-head"><b>'+t.label+'</b></div><div class="bw-strip">',l[t.k].forEach(function(e){c+='<button type="button" class="bw-chip" data-g="'+t.k+'" data-id="'+e.id+'" data-slug="'+e.slug+'" title="'+e.name+'"><img src="'+e.src+'" alt="" loading="lazy" decoding="async" width="120" height="160"><span>'+e.name+"</span></button>"}),c+="</div></div>"}),c+='<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button><p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>',s.className="fr-looks bw-wrap",s.innerHTML=c,s.addEventListener("click",function(t){var n=t.target.closest?t.target.closest(".bw-chip"):null;if(n){var r=n.getAttribute("data-g"),s=n.getAttribute("data-id");return e[r]=e[r]===s?null:s,o.error="",o.stale=!0,void a()}"bwGo"!==t.target.id&&"bwRetry"!==t.target.id||i()}),a(),!0})()||++m>25||setTimeout(h,300)}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",function(){setTimeout(h,400)}):setTimeout(h,400),window.__builderMount=function(){n=!1,m=0,h()}}();
+/* Fitting-room builder: pick a top, a bottom, shoes (and an optional jacket),
+   press one button, and the provider paints the model wearing exactly that. */
+(function () {
+  var GROUPS = [
+    { k: "top", label: "Top", secs: ["tees", "shirts"] },
+    { k: "bottom", label: "Bottom", secs: ["pants", "trousers"] },
+    { k: "shoes", label: "Shoes", secs: ["shoes"] },
+    { k: "outer", label: "Jacket (optional)", secs: ["outer", "jackets"] }
+  ];
+  var pick = { top: null, bottom: null, shoes: null, outer: null };
+  var st = { busy: false, error: "", url: "", cached: false };
+  var mounted = false;
+  var CAT = null;
+
+  function catalogue() {
+    var out = { top: [], bottom: [], shoes: [], outer: [] };
+    var secs = document.querySelectorAll(".sec");
+    for (var i = 0; i < secs.length; i++) {
+      var sid = secs[i].getAttribute("data-sec"), g = null;
+      for (var j = 0; j < GROUPS.length; j++) if (GROUPS[j].secs.indexOf(sid) >= 0) g = GROUPS[j].k;
+      if (!g) continue;
+      var items = secs[i].querySelectorAll(".item[data-id]");
+      for (var q = 0; q < items.length; q++) {
+        var img = items[q].querySelector("img");
+        if (!img) continue;
+        var nb = items[q].querySelector(".caption b"), ns = items[q].querySelector(".caption span");
+        var srcAttr = img.getAttribute("src") || img.getAttribute("data-src") || "";
+        var slug = srcAttr.replace(/^.*\//, "").replace(/-front\.webp$/, "");
+        out[g].push({
+          id: items[q].getAttribute("data-id"),
+          slug: slug,
+          src: img.getAttribute("src") || img.getAttribute("data-src") || "",
+          name: nb ? nb.textContent : "",
+          price: ns ? ns.textContent : ""
+        });
+      }
+    }
+    return out;
+  }
+
+  function build() {
+    var host = document.getElementById("frLooks");
+    if (!host || mounted) return false;
+    mounted = true;
+    var cat = catalogue();
+    CAT = cat;
+    var html = "";
+    GROUPS.forEach(function (g) {
+      html += '<div class="bw-row"><div class="bw-head"><b>' + g.label + '</b></div><div class="bw-strip">';
+      cat[g.k].forEach(function (p) {
+        html += '<button type="button" class="bw-chip" data-g="' + g.k + '" data-id="' + p.id + '" data-slug="' + p.slug + '" title="' + p.name + '">' +
+          '<img src="' + p.src + '" alt="" loading="lazy" decoding="async" width="120" height="160">' +
+          "<span>" + p.name + "</span></button>";
+      });
+      html += "</div></div>";
+    });
+    html += '<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button>' +
+      '<p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>';
+    host.className = "fr-looks bw-wrap";
+    host.innerHTML = html;
+    host.addEventListener("click", function (e) {
+      var chip = e.target.closest ? e.target.closest(".bw-chip") : null;
+      if (chip) {
+        var g = chip.getAttribute("data-g"), id = chip.getAttribute("data-id");
+        pick[g] = pick[g] === id ? null : id;
+        st.error = ""; st.url = "";
+        paint();
+        return;
+      }
+      if (e.target.id === "bwGo" || e.target.id === "bwRetry") generate();
+    });
+    paint();
+    return true;
+  }
+
+  function num(t) { var m = String(t || "").replace(/[^0-9.]/g, ""); return m ? parseFloat(m) : 0; }
+  function picked() {
+    var out = [];
+    if (!CAT) return out;
+    GROUPS.forEach(function (g) {
+      var id = pick[g.k];
+      if (!id) return;
+      var hit = CAT[g.k].filter(function (x) { return x.id === id; })[0];
+      if (hit) out.push(hit);
+    });
+    return out;
+  }
+
+  function paint() {
+    var host = document.getElementById("frLooks");
+    if (!host) return;
+    var chips = host.querySelectorAll(".bw-chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("on", pick[chips[i].getAttribute("data-g")] === chips[i].getAttribute("data-id"));
+    }
+    var ready = !!(pick.top && pick.bottom && pick.shoes);
+    var btn = document.getElementById("bwGo");
+    if (btn) {
+      btn.disabled = !ready || st.busy;
+      btn.textContent = st.busy ? "Making the photo…" : "Show the model wearing it";
+    }
+    var note = document.getElementById("bwNote");
+    if (note) note.textContent = st.error ? st.error : (ready ? "" : "Pick a top, a bottom and shoes.");
+
+    /* footer CTA mirrors the main button */
+    var cta = document.getElementById("frCta");
+    if (cta) {
+      var lab = cta.querySelector("span");
+      if (lab) lab.textContent = st.busy ? "Making the photo…" : (ready ? "Show the model wearing it" : "Pick a top, bottom and shoes");
+      cta.classList.toggle("is-off", !ready || st.busy);
+      cta.onclick = function (e) { e.preventDefault(); if (ready && !st.busy) generate(); };
+    }
+
+    /* picks card: thumbnails + total, never text */
+    var thumbs = document.getElementById("frThumbs"), cnt = document.getElementById("frCount");
+    var hint = document.getElementById("frHint2");
+    if (hint) hint.textContent = "";
+    if (thumbs) {
+      var ps = picked(), total = 0;
+      thumbs.innerHTML = ps.map(function (p) {
+        total += num(p.price);
+        return '<div class="fr-thumb"><img src="' + p.src + '" alt="' + p.name + '" width="90" height="120"></div>';
+      }).join("");
+      if (cnt) cnt.textContent = ps.length ? ps.length + (ps.length === 1 ? " piece" : " pieces") : "";
+      var tot = document.getElementById("frTotal");
+      if (tot) tot.textContent = total ? total + " EGP" : "0 EGP";
+    }
+
+    /* stage: no broken icon, no text over the photo */
+    var dress = document.getElementById("frDress");
+    if (dress) dress.hidden = !st.busy;
+    var model = document.getElementById("frModel");
+    if (model) {
+      if (st.url) { model.src = st.url; model.style.visibility = "visible"; model.style.opacity = "1"; }
+      else { model.style.visibility = "hidden"; model.style.opacity = "0"; if (model.getAttribute("src")) model.removeAttribute("src"); }
+    }
+    var stageEl = document.getElementById("frStage");
+    if (stageEl) stageEl.classList.toggle("is-empty", !st.url && !st.busy);
+    var tip = document.getElementById("frTip");
+    if (tip) tip.style.display = "none";
+    var cap = document.getElementById("bwCap");
+    if (!cap) {
+      var stage = document.getElementById("frStage");
+      if (stage && stage.parentNode) {
+        cap = document.createElement("p");
+        cap.id = "bwCap"; cap.className = "bw-cap";
+        stage.parentNode.insertBefore(cap, stage.nextSibling);
+      }
+    }
+    if (cap) {
+      cap.textContent = st.error ? st.error
+        : st.busy ? "Making your photo…"
+        : st.url ? (st.cached ? "Saved combination — instant." : "Your model is wearing the picks.")
+        : "Pick a piece from each row and press the button.";
+    }
+    var old = document.getElementById("bwRetry");
+    if (st.error && !old && note && note.parentNode) {
+      var r = document.createElement("button");
+      r.type = "button"; r.id = "bwRetry"; r.className = "bw-retry"; r.textContent = "Try again";
+      note.parentNode.appendChild(r);
+    }
+    if (!st.error && old) old.remove();
+  }
+
+  function generate() {
+    if (st.busy || !(pick.top && pick.bottom && pick.shoes)) return;
+    st.busy = true; st.error = ""; paint();
+    var t0 = Date.now();
+    var byId = {};
+    if (CAT) GROUPS.forEach(function (g) { CAT[g.k].forEach(function (x) { byId[x.id] = x.slug; }); });
+    window.LookProvider.renderLook({
+      topId: byId[pick.top] || null,
+      bottomId: byId[pick.bottom] || null,
+      shoesId: byId[pick.shoes] || null,
+      outerId: pick.outer ? (byId[pick.outer] || null) : null
+    })
+      .then(function (r) { st.busy = false; st.url = r.url; st.cached = r.cached; window.__bwMs = Date.now() - t0; paint(); })
+      .catch(function (e) { st.busy = false; st.error = (e && e.message) || "Couldn't make the photo. Try again."; paint(); });
+  }
+
+  var tries = 0;
+  function tick() {
+    if (build()) return;
+    if (++tries > 25) return;          /* give up after ~7s, never loop forever */
+    setTimeout(tick, 300);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(tick, 400); });
+  else setTimeout(tick, 400);
+  window.__builderMount = function () { mounted = false; tries = 0; tick(); };
+})();
