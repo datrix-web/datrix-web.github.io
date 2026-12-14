@@ -26,9 +26,9 @@
   }
 
   function message(code) {
-    if (code === 'rate_limited') return 'The photo service is busy. Try again in a minute.';
-    if (code === 'daily_budget_spent') return "Today's photo budget is used up. Try again tomorrow.";
-    return "Couldn't make the photo. Try again.";
+    if (code === 'rate_limited') return 'الموقع وصل لحد التوليدات دلوقتي، جرّب بعد شوية';
+    if (code === 'daily_budget_spent') return 'التوليدات خلصت لليوم، جرّب تاني بكرة';
+    return 'مش قادر أطلع الصورة دلوقتي، جرّب تاني';
   }
 
   function remote(p) {

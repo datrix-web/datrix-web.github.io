@@ -28,6 +28,8 @@
   var queue = [];
   var queueBusy = 0;
   var budget = 0;
+  var pfUsed = 0;
+  var pfCap = 2;
   var hoverTimer = null;
 
   function $(id) { return document.getElementById(id); }
@@ -255,7 +257,7 @@
 
   function queueCombo(p) {
     var L = provider();
-    if (!L || !L.peek || budget <= 0) return;
+    if (!L || !L.peek || budget <= 0 || pfUsed >= pfCap) return;
     if (!p || !p.topId || !p.bottomId || !p.shoesId) return;
     if (L.peek(p)) return;
     var k = L.keyFor(p);
@@ -271,6 +273,7 @@
         if (!job) return;
         queueBusy++;
         budget--;
+        pfUsed++;
         var pr;
         try { pr = provider().renderLook(job.p); } catch (e) { pr = Promise.resolve(); }
         var done = function () { queueBusy--; pump(); };
@@ -393,6 +396,7 @@
   /* ---------- generation ---------- */
 
   function generate() {
+    pfCap = pfUsed; queue.length = 0;
     if (state.busy || !ready()) return;
     var p = payload();
     var L = provider();
@@ -484,7 +488,7 @@
         if (!chip) return;
         var kind = chip.getAttribute('data-g'), slug = chip.getAttribute('data-slug');
         if (hoverTimer) clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(function () { prefetchFor(kind, slug, false); }, 180);
+        hoverTimer = setTimeout(function () { prefetchFor(kind, slug, false); }, 1000);
       };
       box.addEventListener('pointerover', onHover);
       box.addEventListener('focusin', onHover);
