@@ -701,13 +701,18 @@ html.build-open body{overflow:hidden}
 }
 .look-stack{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .stack-piece{position:relative;display:flex;justify-content:center;line-height:0}
-.stack-piece img{width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(21,19,15,.15))}
+.stack-clip{overflow:hidden;display:flex;justify-content:center;align-items:flex-start;height:var(--h)}
+.stack-clip img{
+  width:auto;max-width:none;object-fit:contain;
+  height:calc(var(--h) * var(--inv,1));margin-top:calc(var(--h) * var(--neg,0));
+  filter:drop-shadow(0 10px 16px rgba(21,19,15,.15));
+}
 .stack-piece.is-top{z-index:3}
-.stack-piece.is-top img{height:clamp(130px,22vh,210px)}
+.stack-piece.is-top .stack-clip{--h:clamp(130px,22vh,210px)}
 .stack-piece.is-bottom{z-index:2;margin-top:calc(-1 * clamp(12px,2.2vh,24px))}
-.stack-piece.is-bottom img{height:clamp(108px,18vh,178px)}
+.stack-piece.is-bottom .stack-clip{--h:clamp(108px,18vh,178px)}
 .stack-piece.is-shoe{z-index:1;margin-top:calc(-1 * clamp(2px,.8vh,8px))}
-.stack-piece.is-shoe img{height:clamp(40px,6.4vh,62px)}
+.stack-piece.is-shoe .stack-clip{--h:clamp(40px,6.4vh,62px)}
 .look-list{list-style:none;margin:0;padding:0;width:min(460px,100%);display:flex;flex-direction:column;gap:1px}
 .look-list li{
   display:flex;align-items:center;gap:9px;padding:8px 2px;font-size:11.5px;
@@ -817,17 +822,17 @@ html.zoom-open body{overflow:hidden}
 .panel-card{max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 
 @media (max-width:860px){
-  .stack-piece.is-top img{height:clamp(138px,22vh,200px)}
-  .stack-piece.is-bottom img{height:clamp(118px,19vh,176px)}
+  .stack-piece.is-top .stack-clip{--h:clamp(138px,22vh,200px)}
+  .stack-piece.is-bottom .stack-clip{--h:clamp(118px,19vh,176px)}
   .stack-piece.is-bottom{margin-top:calc(-1 * clamp(12px,2.4vh,22px))}
-  .stack-piece.is-shoe img{height:clamp(40px,6.4vh,58px)}
+  .stack-piece.is-shoe .stack-clip{--h:clamp(40px,6.4vh,58px)}
   .look-stage{padding:clamp(10px,2vh,18px) 10px clamp(10px,2vh,16px)}
   .look-list li{font-size:11px;padding:7px 2px}
   .look-list b{font-size:11.5px}
 }
 
 /* التوست فوق لوحة الطقم بدل ما يغطي الأزرار */
-html.build-open .toast{position:fixed;z-index:130}
+html.build-open .toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:130}
 @media (max-width:860px){
   .look-stage{max-width:none}
 }

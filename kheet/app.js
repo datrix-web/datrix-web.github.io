@@ -920,16 +920,6 @@
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
-    if (typeof builder !== "undefined" && builder && !builder.hidden) {
-      var hb = $(".builder-head");
-      if (hb) {
-        toastEl.style.top = Math.round(hb.getBoundingClientRect().bottom + 10) + "px";
-        toastEl.style.bottom = "auto";
-      }
-    } else {
-      toastEl.style.top = "";
-      toastEl.style.bottom = "";
-    }
     toastEl.classList.add("on");
     clearTimeout(toastT);
     toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 1600);
@@ -1236,6 +1226,8 @@
     bFoot.appendChild(btns);
   }
 
+  var LOOK_CROP = {"bomber-black":0.1645,"bomber-olive":0.1709,"cardigan-beige":0.12,"cardigan-grey":0.1736,"cardiganfine-beige":0.1744,"cardiganfine-black":0.19,"cargo-beige":0.112,"cargo-olive":0.1275,"chambray-grey":0.1667,"chambray-indigo":0.1733,"chino-beige":0.0765,"chino-navy":0.0975,"denim-black":0.1782,"denim-indigo":0.1773,"dressshirt-lightblue":0.1456,"dressshirt-white":0.1544,"hoodie-grey":0.1764,"hoodie-navy":0.1764,"jeans-black":0.0993,"jeans-indigo":0.0929,"jogger-black":0.1509,"jogger-grey":0.1553,"oxford-lightblue":0.1627,"oxford-white":0.1682,"polo-black":0.1845,"polo-cream":0.1818,"polo-navy":0.1827,"shacket-beige":0.12,"shacket-olive":0.1811,"shirt-blue":0.1645,"shirt-cream":0.1691,"shirtss-beige":0.12,"shirtss-navy":0.12,"shirtstripe-blue":0.16,"shirtstripe-white":0.19,"shoe-boot-black":0.12,"shoe-boot-brown":0.12,"shoe-classic-black":0.12,"shoe-classic-brown":0.12,"shoe-loafer-black":0.12,"shoe-loafer-brown":0.1367,"shoe-sneaker-navy":0.12,"shoe-sneaker-white":0.12,"tee-black":0.19,"tee-cream":0.19,"teebasic-grey":0.19,"teebasic-navy":0.19,"teeheavy-black":0.1844,"teeheavy-cream":0.1722,"teepocket-beige":0.12,"teepocket-black":0.1767,"teestripe-grey":0.19,"teestripe-navy":0.1889,"trousers-black":0.122,"trousers-navy":0.0942,"turtleneck-grey":0.1578,"turtleneck-navy":0.1633};
+
   function renderLook() {
     var look = document.createElement("div");
     look.className = "look";
@@ -1250,10 +1242,16 @@
       var p = bFind(sel.id);
       if (!p) return;
       var c = p.colors[sel.color] || p.colors[0];
+      var crop = LOOK_CROP[p.slug + "-" + c.k] || 0;
       var fig = document.createElement("div");
       fig.className = "stack-piece " + k[1];
-      fig.innerHTML =
+      var clip = document.createElement("div");
+      clip.className = "stack-clip";
+      clip.style.setProperty("--inv", (1 / (1 - crop)).toFixed(4));
+      clip.style.setProperty("--neg", (-crop / (1 - crop)).toFixed(4));
+      clip.innerHTML =
         '<img src="' + imgSrc(p, sel.color, "front") + '" alt="' + p.name + '" loading="lazy" width="900" height="1200">';
+      fig.appendChild(clip);
       stack.appendChild(fig);
       rows +=
         "<li><i class=\"lk-dot\" style=\"background:" + c.h + "\"></i><b>" + p.name + "</b>" +
