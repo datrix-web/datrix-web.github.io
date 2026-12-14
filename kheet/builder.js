@@ -780,3 +780,29 @@
   }, 500);
   document.addEventListener('click', function () { setTimeout(footHeight, 60); }, false);
 })();
+
+/* ---- v54: the piece overlay keeps its colour row in the facts column ---- */
+(function () {
+  'use strict';
+  function dots() {
+    var list = document.querySelectorAll('#dColors .dot');
+    for (var i = 0; i < list.length; i++) {
+      var bg = list[i].style.background || list[i].style.backgroundColor;
+      if (bg) list[i].style.setProperty('--dot', bg);
+    }
+  }
+
+  function place() {
+    dots();
+    var oc = document.getElementById('optColors');
+    var info = document.querySelector('.detail-info');
+    var price = info && info.querySelector('.price');
+    if (!oc || !info || !price) return;
+    if (oc.parentElement !== info) info.insertBefore(oc, price.nextSibling);
+  }
+  var d = document.getElementById('detail');
+  if (d) {
+    new MutationObserver(place).observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    place();
+  }
+})();
