@@ -490,9 +490,10 @@
         item.innerHTML =
           '<div class="piece">' +
             '<button class="piece-fav" type="button" data-fav="' + p.id + '" aria-label="Save to favourites" aria-pressed="false">♡</button>' +
-            '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
+            '<img ' + (sec.id === SECTIONS[0].id
+                ? 'src="' + imgSrc(p, 0, "front") + '" loading="eager"'
+                : 'data-src="' + imgSrc(p, 0, "front") + '" loading="lazy"') + ' alt="' + p.name + '" ' +
               'decoding="async" width="900" height="1200" ' +
-              'loading="' + (sec.id === SECTIONS[0].id ? "eager" : "lazy") + '" ' +
               'fetchpriority="' + (sec.id === SECTIONS[0].id && i === 0 ? "high" : "auto") + '" ' +
               'tabindex="0" role="button" ' +
               'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
@@ -511,6 +512,7 @@
         img.addEventListener("mousemove", function (e) { movePreview(pv, e); });
         img.addEventListener("focus", function () { showPreview(pv, p); preloadPiece(p); });
         img.addEventListener("touchstart", function () { preloadPiece(p); }, { passive: true });
+        if (img.getAttribute("data-src")) observeImg(img);
       });
 
       $$(".piece-fav", el).forEach(function (b) {
@@ -519,6 +521,27 @@
       slots.addEventListener("mouseleave", function () { hidePreview(pv); });
       pv.addEventListener("mouseenter", function () { clearTimeout(pvTimer); });
     });
+  }
+
+  /* ---------- lazy images below the first rail ---------- */
+  var _io = null;
+  function observeImg(img) {
+    if (!("IntersectionObserver" in window)) {
+      var s0 = img.getAttribute("data-src");
+      if (s0) { img.setAttribute("src", s0); img.removeAttribute("data-src"); }
+      return;
+    }
+    if (!_io) {
+      _io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var im = e.target, s1 = im.getAttribute("data-src");
+          if (s1) { im.setAttribute("src", s1); im.removeAttribute("data-src"); }
+          _io.unobserve(im);
+        });
+      }, { rootMargin: "200px 200px" });
+    }
+    _io.observe(img);
   }
 
   /* ---------- preview (never covers a neighbour) ---------- */
@@ -1890,7 +1913,7 @@
     var title = $("#bTitle");
     if (title) title.textContent = "Fitting room";
     var hint = $(".fr-title i");
-    if (hint) hint.textContent = "Tap a look and the model wears it.";
+    if (hint) hint.textContent = "Pick a top, trousers and shoes — the model wears them.";
     warmLooks();
     bBody.className = "fr-body fr-body2";
     bBody.innerHTML =
