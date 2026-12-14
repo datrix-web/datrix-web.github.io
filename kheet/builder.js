@@ -447,14 +447,19 @@
     var html = '';
     for (var g = 0; g < GROUPS.length; g++) {
       var grp = GROUPS[g];
-      html += '<div class="bw-row"><div class="bw-head"><b>' + grp.label + '</b></div><div class="bw-strip">';
+      html += '<div class="bw-row"><div class="bw-head"><b>' + grp.label + '</b></div>'
+        + '<div class="bw-line">'
+        + '<button type="button" class="bw-arrow bw-prev" aria-label="Scroll ' + grp.label + ' back"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.4 2.2 3.6 6l3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+        + '<div class="bw-strip">';
       var list = catalogue[grp.k] || [];
       for (var i = 0; i < list.length; i++) {
         var it = list[i];
         html += '<button type="button" class="bw-chip" data-g="' + grp.k + '" data-id="' + it.id + '" data-slug="' + it.slug + '" title="' + it.name + '">'
           + '<img src="' + it.src + '" alt="" loading="lazy" decoding="async" width="120" height="160"><span>' + it.name + '</span></button>';
       }
-      html += '</div></div>';
+      html += '</div>'
+        + '<button type="button" class="bw-arrow bw-next" aria-label="Scroll ' + grp.label + ' for more"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.6 2.2 8.4 6l-3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+        + '</div></div>';
     }
     html += '<div class="bw-go"><button type="button" class="bw-btn" id="bwGo" disabled>Show the model wearing it</button>'
       + '<p class="bw-note" id="bwNote">Pick a top, a bottom and shoes first.</p></div>';
@@ -462,10 +467,41 @@
     box.className = 'fr-looks bw-wrap';
     box.innerHTML = html;
 
+    var strips = box.querySelectorAll('.bw-line');
+    for (var sI = 0; sI < strips.length; sI++) {
+      (function (line) {
+        var st = line.querySelector('.bw-strip');
+        var pv = line.querySelector('.bw-prev');
+        var nx = line.querySelector('.bw-next');
+        if (!st || !pv || !nx) return;
+        var sync = function () {
+          var max = st.scrollWidth - st.clientWidth;
+          var atStart = st.scrollLeft <= 2;
+          var atEnd = max <= 2 || st.scrollLeft >= max - 2;
+          pv.classList.toggle('is-off', atStart);
+          nx.classList.toggle('is-off', atEnd);
+        };
+        st.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('resize', sync);
+        sync();
+        setTimeout(sync, 260);
+      })(strips[sI]);
+    }
+
     if (!box.__bwBound) {
       box.__bwBound = true;
 
       box.addEventListener('click', function (ev) {
+        var ar = ev.target && ev.target.closest ? ev.target.closest('.bw-arrow') : null;
+        if (ar) {
+          var ln = ar.closest('.bw-line');
+          var st2 = ln ? ln.querySelector('.bw-strip') : null;
+          if (st2) {
+            var back = ar.classList.contains('bw-prev');
+            st2.scrollBy({ left: (back ? -1 : 1) * Math.max(120, st2.clientWidth * 0.82), behavior: 'smooth' });
+          }
+          return;
+        }
         var chip = ev.target && ev.target.closest ? ev.target.closest('.bw-chip') : null;
         if (chip) {
           var g2 = chip.getAttribute('data-g'), id2 = chip.getAttribute('data-id');
