@@ -12,7 +12,10 @@
       price: 450, old: 550,
       desc: "تيشيرت قطن تقيل بحس ناعم، كتف مسدول وقصة واسعة مريحة. مغسول قبل الشحن، فمش بيقصر بعد الغسيل.",
       sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "أوف وايت", h: "#efe9dc" }, { n: "أسود", h: "#1b1a18" }]
+      colors: [
+        { n: "أوف وايت", h: "#efe9dc", k: "cream" },
+        { n: "أسود", h: "#1b1a18", k: "black" }
+      ]
     },
     {
       id: "hoodie", slug: "hoodie",
@@ -21,7 +24,10 @@
       price: 950, old: 1150,
       desc: "هودي تقيل بجيب قدامي ورباط كابوشة، دفا من غير ما يبقى تخين. الكم والوسط مظبوطين على القصة العادية.",
       sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "رمادي", h: "#a9a7a2" }, { n: "كحلي", h: "#2b3550" }]
+      colors: [
+        { n: "رمادي", h: "#a9a7a2", k: "grey" },
+        { n: "كحلي", h: "#2b3550", k: "navy" }
+      ]
     },
     {
       id: "shirt", slug: "shirt",
@@ -30,7 +36,10 @@
       price: 780, old: null,
       desc: "قميص كتان خفيف للصيف والشغل. الكتان بيتكرمش شوية وده طبيعي فيه، وبيبقى أنعم بعد كل غسلة.",
       sizes: ["S", "M", "L", "XL"],
-      colors: [{ n: "أزرق", h: "#9dbcd6" }, { n: "أوف وايت", h: "#efeade" }]
+      colors: [
+        { n: "أزرق", h: "#9dbcd6", k: "blue" },
+        { n: "أوف وايت", h: "#efeade", k: "cream" }
+      ]
     },
     {
       id: "denim", slug: "denim",
@@ -39,7 +48,10 @@
       price: 1250, old: 1450,
       desc: "جاكيت دنيم بلون نيلة غامق، زراير معدنية وجيوب صدر. بيفتح لونه شوية مع الوقت وده أحلى فيه.",
       sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "نيلة غامق", h: "#2f4258" }, { n: "أسود", h: "#232323" }]
+      colors: [
+        { n: "نيلة غامق", h: "#2f4258", k: "indigo" },
+        { n: "أسود", h: "#232323", k: "black" }
+      ]
     },
     {
       id: "cardigan", slug: "cardigan",
@@ -48,7 +60,10 @@
       price: 1100, old: null,
       desc: "كارديجان تريكو دافي بزرار قدامي وجيبين. واسع شوية، فخد مقاسك العادي ومش محتاج تكبّر.",
       sizes: ["S", "M", "L", "XL"],
-      colors: [{ n: "بيج", h: "#cdbb9b" }, { n: "رمادي", h: "#9a9a96" }]
+      colors: [
+        { n: "بيج", h: "#cdbb9b", k: "beige" },
+        { n: "رمادي", h: "#9a9a96", k: "grey" }
+      ]
     },
     {
       id: "cargo", slug: "cargo",
@@ -57,7 +72,10 @@
       price: 690, old: 820,
       desc: "بنطلون كارغو بجيوب جانبية كبيرة وحزام بيتظبط من جوه. طويل شوية وبيتقصر بسهولة عند أي ترزي.",
       sizes: ["30", "32", "34", "36", "38"],
-      colors: [{ n: "زيتي", h: "#5b5f42" }, { n: "بيج", h: "#c2b393" }]
+      colors: [
+        { n: "زيتي", h: "#5b5f42", k: "olive" },
+        { n: "بيج", h: "#c2b393", k: "beige" }
+      ]
     },
     {
       id: "polo", slug: "polo",
@@ -66,7 +84,11 @@
       price: 520, old: null,
       desc: "بولو بيكيه ناعم بيتهندم لوحده من غير كوي زيادة، يصلح للشغل والخروج.",
       sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "أسود", h: "#1b1b1b" }, { n: "أوف وايت", h: "#f2efe6" }, { n: "كحلي", h: "#2c3a55" }]
+      colors: [
+        { n: "أسود", h: "#1b1b1b", k: "black" },
+        { n: "أوف وايت", h: "#f2efe6", k: "cream" },
+        { n: "كحلي", h: "#2c3a55", k: "navy" }
+      ]
     }
   ];
 
@@ -99,7 +121,6 @@
 
   var state = { id: PRODUCTS[0].id, face: "front", size: null, color: 0 };
 
-  /* hover only where a real pointer exists; touch devices open the detail instead */
   var touchOnly = window.matchMedia("(hover: none)").matches &&
     ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0);
   if (touchOnly) document.documentElement.classList.add("touch");
@@ -110,7 +131,10 @@
   var shot = $("#dShot");
   var hint = $("#hint");
   var panel = $("#panel");
+  var preview = $("#preview");
+  var pvImg = $("#pvImg");
   var lastFocus = null;
+  var pvTimer = null;
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function money(n) { return n + " ج.م"; }
@@ -121,6 +145,10 @@
   function pos(id) {
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return i;
     return 0;
+  }
+  function imgSrc(p, colorIndex, face) {
+    var c = p.colors[colorIndex] || p.colors[0];
+    return "assets/" + p.slug + "-" + c.k + "-" + (face === "back" ? "back" : "front") + ".webp";
   }
 
   /* ---------- rail ---------- */
@@ -133,9 +161,10 @@
       var item = document.createElement("article");
       item.className = "item";
       item.style.setProperty("--i", i);
+      item.setAttribute("data-id", p.id);
       item.innerHTML =
         '<div class="piece">' +
-          '<img src="assets/' + p.slug + '-front.webp" alt="' + p.name + '" ' +
+          '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
             'decoding="async" width="900" height="1200" tabindex="0" role="button" ' +
             'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
         "</div>" +
@@ -149,8 +178,26 @@
       img.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(p.id); }
       });
+      img.addEventListener("mouseenter", function () { showPreview(p); });
+      img.addEventListener("focus", function () { showPreview(p); });
     });
     slots.style.setProperty("--n", PRODUCTS.length);
+  }
+
+  /* ---------- preview (never covers a neighbour) ---------- */
+  function showPreview(p) {
+    if (touchOnly || !detail.hidden) return;
+    clearTimeout(pvTimer);
+    pvImg.src = imgSrc(p, 0, "front");
+    pvImg.alt = p.name;
+    $("#pvName").textContent = p.name;
+    $("#pvPrice").textContent = money(p.price);
+    preview.classList.add("on");
+    if (hint) hint.classList.add("gone");
+  }
+  function hidePreview() {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(function () { preview.classList.remove("on"); }, 90);
   }
 
   /* ---------- detail ---------- */
@@ -159,15 +206,17 @@
     state.face = "front";
     state.size = byId(id).sizes[1] || byId(id).sizes[0];
     state.color = 0;
+    preview.classList.remove("on");
     renderDetail(true);
     lastFocus = document.activeElement;
     detail.hidden = false;
+    document.documentElement.classList.add("detail-open");
     requestAnimationFrame(function () { detail.classList.add("in"); });
     setTimeout(function () { $("#dClose").focus(); }, 60);
   }
   function closeDetail() {
     detail.classList.remove("in");
-    setTimeout(function () { detail.hidden = true; }, 280);
+    setTimeout(function () { detail.hidden = true; document.documentElement.classList.remove("detail-open"); }, 280);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -176,6 +225,16 @@
     var c = p.colors[state.color] ? p.colors[state.color].n : "";
     var txt = "أهلاً خيط، عايز أطلب: " + p.name + " — مقاس " + state.size + " — لون " + c + " — السعر " + money(p.price);
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(txt);
+  }
+
+  function swapImage(src, alt) {
+    if (shot.getAttribute("src") === src) return;
+    stage.classList.add("swap");
+    setTimeout(function () {
+      shot.src = src;
+      shot.alt = alt;
+      stage.classList.remove("swap");
+    }, 140);
   }
 
   function renderDetail(reset) {
@@ -223,12 +282,17 @@
       b.className = "dot" + (ci === state.color ? " on" : "");
       b.style.background = c.h;
       b.setAttribute("aria-label", c.n);
+      b.setAttribute("aria-pressed", ci === state.color ? "true" : "false");
       b.title = c.n;
       b.addEventListener("click", function () {
         state.color = ci;
-        $$("#dColors .dot").forEach(function (x, xi) { x.classList.toggle("on", xi === ci); });
+        $$("#dColors .dot").forEach(function (x, xi) {
+          x.classList.toggle("on", xi === ci);
+          x.setAttribute("aria-pressed", xi === ci ? "true" : "false");
+        });
         $("#dColorName").textContent = c.n;
         $("#dOrder").href = orderHref();
+        swapImage(imgSrc(p, ci, state.face), p.name + " — " + c.n);
       });
       colors.appendChild(b);
     });
@@ -236,19 +300,13 @@
 
     $("#dOrder").href = orderHref();
 
-    var src = "assets/" + p.slug + (state.face === "back" ? "-back.webp" : "-front.webp");
-    if (shot.getAttribute("src") !== src) {
-      if (!reset) {
-        stage.classList.add("swap");
-        setTimeout(function () {
-          shot.src = src;
-          shot.alt = p.name + (state.face === "back" ? " — من ورا" : "");
-          stage.classList.remove("swap");
-        }, 150);
-      } else {
-        shot.src = src;
-        shot.alt = p.name + (state.face === "back" ? " — من ورا" : "");
-      }
+    var src = imgSrc(p, state.color, state.face);
+    var alt = p.name + (state.face === "back" ? " — من ورا" : "");
+    if (reset) {
+      shot.src = src;
+      shot.alt = alt;
+    } else {
+      swapImage(src, alt);
     }
     $$("#dSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === state.face);
@@ -259,8 +317,8 @@
     var i = (pos(state.id) + dir + PRODUCTS.length) % PRODUCTS.length;
     state.id = PRODUCTS[i].id;
     state.face = "front";
-    state.size = byId(state.id).sizes[1] || byId(state.id).sizes[0];
     state.color = 0;
+    state.size = byId(state.id).sizes[1] || byId(state.id).sizes[0];
     renderDetail(true);
   }
 
@@ -316,6 +374,9 @@
     }
   });
 
+  slots.addEventListener("mouseleave", hidePreview);
+  preview.addEventListener("mouseenter", function () { clearTimeout(pvTimer); });
+
   var tx = 0, ty = 0;
   $(".stage-wrap").addEventListener("touchstart", function (e) {
     tx = e.touches[0].clientX; ty = e.touches[0].clientY;
@@ -326,7 +387,6 @@
     if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
   }, { passive: true });
 
-  slots.addEventListener("pointerenter", function () { if (hint) hint.classList.add("gone"); }, true);
   slots.addEventListener("touchstart", function () { if (hint) hint.classList.add("gone"); }, { passive: true, capture: true });
 
   buildRail();
