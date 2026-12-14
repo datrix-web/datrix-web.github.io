@@ -1031,7 +1031,7 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2 id="reqH">اطلب عربيتك</h2>
-      <p class="note" id="reqIntro" style="margin-top:0">اكتب بياناتك، والزرار بيفتح برنامج الإيميل عندك ويرسل الطلب على <bdi dir="ltr">viewrsai1@gmail.com</bdi>. مفيش حاجة بتتبعت من غير ما تضغط إرسال في بريدك.</p>
+      <p class="note" id="reqIntro" style="margin-top:0">اكتب بياناتك، واضغط الزرار ينسخلك نص الطلب، وابعته من صفحة الخدمة على كفيل. مفيش حاجة بتخرج من الصفحة دي لوحدها.</p>
       <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <label><span id="lblName">الاسم</span><br><input id="reqName" type="text" style="width:100%"></label>
         <label><span id="lblCar">العربية / الموديل</span><br><input id="reqCar" type="text" style="width:100%"></label>
@@ -1044,7 +1044,7 @@ body.clientmode #clientBar{display:flex!important}
         <button class="btn pri" type="button" id="reqSend">ابعت الطلب</button>
         <button class="btn" type="button" id="reqCopy">انسخ نص الطلب</button>
       </div>
-      <div class="note" id="reqMsg" style="margin-bottom:0">بنفتح برنامج الإيميل عندك — لو مافتحش، اضغط «انسخ نص الطلب» وابعته انت على viewrsai1@gmail.com.</div>
+      <div class="note" id="reqMsg" style="margin-bottom:0">«ابعت الطلب» بينسخ النص ويفتح صفحة الخدمة — الصق النص في رسالة على المنصة.</div>
     </div>
   </section>
   <section class="pane" id="p-help">
@@ -5954,7 +5954,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.19';
+var APP_VERSION='1.0.20';
 /* كارت «معلومات» بياخد الإصدار من نفس المتغيّر — النسخة المكتوبة بإيد كانت بتفضل قديمة بعد كل بيلد. */
 try{ var _vc=document.getElementById('verCard'); if(_vc) _vc.textContent=APP_VERSION; }catch(e){}
 var DTX_LIB_COUNTS={"n":7477,"c1":3865,"c2":24,"c3":3588,"x":21};
@@ -7006,7 +7006,7 @@ try{ window.__dtxStock={init:stockInit,pickBrand:stockPickBrand,pickFam:stockPic
 
 
 /* ---------- خدمات مدفوعة + طلب عربية ---------- */
-var SERV_MAIL='viewrsai1@gmail.com';
+var SERV_LINK='https://kafiil.com/service/256381';   /* مفيش إيميل على أي صفحة — الطلبات بتروح على صفحة الخدمة */
 var SERV_ITEMS=[
  ['فحص ملف ECU — تحديد العائلة والكاليبريشن وحالة البصمة','ECU file check — family, calibration and checksum state','10'],
  ['تصحيح checksum','Checksum correction','15'],
@@ -7019,13 +7019,13 @@ function servLang(){
   var intro=document.getElementById('reqIntro');
   if(intro){
     intro.innerHTML = en
-      ? 'Fill in your details; the button opens your mail app and sends the request to <bdi dir="ltr">'+SERV_MAIL+'</bdi>. Nothing is sent until you press send in your own mail app.'
-      : 'اكتب بياناتك، والزرار بيفتح برنامج الإيميل عندك ويرسل الطلب على <bdi dir="ltr">'+SERV_MAIL+'</bdi>. مفيش حاجة بتتبعت من غير ما تضغط إرسال في بريدك.';
+      ? 'Fill in your details, press the button to copy the request text, then send it from the service page on Kafiil. Nothing leaves this page on its own.'
+      : 'اكتب بياناتك، واضغط الزرار ينسخلك نص الطلب، وابعته من صفحة الخدمة على كفيل. مفيش حاجة بتخرج من الصفحة دي لوحدها.';
   }
   var msg=document.getElementById('reqMsg');
   if(msg){
-    var dAr='بنفتح برنامج الإيميل عندك — لو مافتحش، اضغط «انسخ نص الطلب» وابعته انت على '+SERV_MAIL+'.';
-    var dEn='Your mail app opens when you press send — if it does not, press "Copy the request text" and send it yourself to '+SERV_MAIL+'.';
+    var dAr='«ابعت الطلب» بينسخ النص ويفتح صفحة الخدمة — الصق النص في رسالة على المنصة.';
+    var dEn='"Send the request" copies the text and opens the service page — paste it into a message there.';
     var t=(msg.textContent||'').trim();
     if(!t||t===dAr||t===dEn) msg.textContent = en?dEn:dAr;
   }
@@ -7057,14 +7057,15 @@ function servSend(){
     msg.innerHTML='<span class="warn">اكتب الاسم والعربية وحاجة للتواصل (إيميل أو تليفون) قبل الإرسال.</span>';
     return;
   }
-  var url='mailto:'+SERV_MAIL+'?subject='+encodeURIComponent(r.subject)+'&body='+encodeURIComponent(r.text);
-  msg.innerHTML='بنفتح برنامج الإيميل عندك — لو مافتحش، اضغط «انسخ نص الطلب» وابعته انت على <bdi dir="ltr">'+SERV_MAIL+'</bdi>.';
-  try{ location.href=url; }catch(e){}
+  /* الزرار بينسخ النص ويفتح صفحة الخدمة — مفيش إيميل مكشوف على الصفحة. */
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(r.text); }catch(e){}
+  msg.innerHTML='اتنسخ نص الطلب. بنفتح صفحة الخدمة — الصق النص في رسالة هناك.';
+  try{ window.open(SERV_LINK,'_blank','noopener'); }catch(e){}
 }
 function servCopy(){
   var msg=document.getElementById('reqMsg');
   var r=servRequestText();
-  var done=function(){ msg.innerHTML='اتنسخ. ابعته على <bdi dir="ltr">'+SERV_MAIL+'</bdi>.'; };
+  var done=function(){ msg.innerHTML='اتنسخ. الصقه في رسالة على <a href="'+SERV_LINK+'" target="_blank" rel="noopener">صفحة الخدمة</a>.'; };
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(r.text).then(done,function(){ msg.textContent=r.text; }); return; }
   }catch(e){}

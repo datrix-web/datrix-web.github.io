@@ -63,7 +63,7 @@ label.file input{display:none}
     <h2>نتيجة القراءة</h2>
     <div id="rows"></div>
     <div id="verdict" style="margin-top:12px"></div>
-    <div class="note" style="margin-top:12px;color:#d29922"><b>الزرار بيفتح مسودة إيميل في برنامجك — مفيش أي حاجة بتتبعت لوحدها.</b> انت اللي بتراجع الرسالة وتبعتها، والملف مش بيترفع من الصفحة دي.</div>
+    <div class="note" style="margin-top:12px;color:#d29922"><b>ابعت ملف قراءتك من صفحة الخدمة وأفحصه لك مجاناً قبل الشراء.</b> الصفحة دي بتقرا الملف على جهازك وبتديك البصمة والتفاصيل — الملف نفسه مش بيترفع من هنا.</div>
     <div id="action" style="margin-top:12px"></div>
   </div>
 
@@ -185,12 +185,12 @@ function run(file){
       }
       if(hit){
         v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>. الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
-        act='<a class="btn" id="btnDraft" href="mailto:viewrsai1@gmail.com">افتح مسودة طلب مراجعة</a> ';
+        act='<a class="btn" target="_blank" rel="noopener" href="https://kafiil.com/service/256381">ابعت ملفك من صفحة الخدمة</a> ';
         act+='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/257361-%D8%A3%D8%B9%D8%AF-%D9%84%D9%83-%D9%85%D9%84%D9%81-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-ecu-%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%A7%D8%A1%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D8%A3%D8%B5%D9%84%D9%8A%D8%A9">اطلب من كفيل</a> ';
         act+='<button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
       } else {
         v='<span class="badge y">مش قادرين نأكد العائلة من المتصفح</span><p>ده مش معناه إن عربيتك مش مدعومة — معناه إن الفحص السريع في المتصفح مالقاش علامة عائلة معروفة. ابعت البصمة وهنقولك بالظبط. <b>ولو عائلتك مش عندنا تعريف، مش هناخد منك فلوس.</b></p>';
-        act='<a class="btn sec" id="btnDraft" href="mailto:viewrsai1@gmail.com">افتح مسودة استفسار</a> <button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
+        act='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/256381">ابعت ملفك من صفحة الخدمة</a> <button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
       }
       /* الملف الخام اختياري وبعد اتفاق — مفيش تعليمات لتعديل الملف */
       v+='<p class="note" style="margin-top:8px">الملف الخام <b>اختياري</b> ومش بيتبعت من الصفحة دي. لو احتجناه هنكلمك الأول على طريقة النقل، وبس لو صاحب العربية موافق. ومتعدّلش أي حاجة في الملف عشان تشيل بيانات — لو مش مرتاح تبعت الملف، ابعت البصمة وبس.</p>';
@@ -200,12 +200,13 @@ function run(file){
       msg.textContent='الملف اتقرا على جهازك — مفيش حاجة اترفعت.';
       var kind=hit?'طلب مراجعة':'استفسار عائلة';
       var subject=hit?('طلب مراجعة ECU — '+hit[2]):'استفسار عائلة ECU';
+      /* مفيش إيميل على الصفحة: التفاصيل بتتنسخ، والملف بيتبعت من صفحة الخدمة. */
       var draft=document.getElementById('btnDraft');
       function refreshDraft(){
-        draft.href='mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(reviewText(kind));
+        if(!draft) return;
+        draft.href='https://kafiil.com/service/256381';
       }
       refreshDraft();
-      draft.addEventListener('click',refreshDraft);
       document.getElementById('carBrand').oninput=refreshDraft;
       document.getElementById('carModel').oninput=refreshDraft;
       document.getElementById('carYear').oninput=refreshDraft;
