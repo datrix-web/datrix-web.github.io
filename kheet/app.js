@@ -207,7 +207,8 @@
   var catalog = $("#catalog");
   var detail = $("#detail");
   var stage = $("#dStage");
-  var shot = $("#dShot");
+  var layers = Object.create(null);
+  var shotOn = null;
   var hint = $("#hint");
   var panel = $("#panel");
   var lastFocus = null;
@@ -227,6 +228,25 @@
   function imgSrc(p, colorIndex, face) {
     var c = p.colors[colorIndex] || p.colors[0];
     return "assets/" + p.slug + "-" + c.k + "-" + (face === "back" ? "back" : "front") + ".webp";
+  }
+
+  /* ---------- images: every colour decoded before it is asked for ---------- */
+  var imgCache = Object.create(null);
+  function preload(src) {
+    var e = imgCache[src];
+    if (e) return e;
+    var im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    e = imgCache[src] = { el: im, ready: null };
+    e.ready = (im.decode ? im.decode() : Promise.resolve()).catch(function () {});
+    return e;
+  }
+  function preloadPiece(p) {
+    for (var ci = 0; ci < p.colors.length; ci++) {
+      preload(imgSrc(p, ci, "front"));
+      preload(imgSrc(p, ci, "back"));
+    }
   }
 
   /* ---------- sections of rail ---------- */
@@ -250,7 +270,7 @@
           "</div>" +
           '<div class="slots" style="--n:' + items.length + '"></div>' +
           '<div class="preview" aria-hidden="true">' +
-            '<img alt="" decoding="async">' +
+            '<img alt="" decoding="async" loading="lazy">' +
             '<div class="pv-meta"><b></b><span></span>' +
             "<em>دوس على القطعة تشوف المقاسات والألوان</em></div>" +
           "</div>" +
@@ -271,7 +291,10 @@
         item.innerHTML =
           '<div class="piece">' +
             '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
-              'decoding="async" width="900" height="1200" tabindex="0" role="button" ' +
+              'decoding="async" width="900" height="1200" ' +
+              'loading="' + (sec.id === SECTIONS[0].id ? "eager" : "lazy") + '" ' +
+              'fetchpriority="' + (sec.id === SECTIONS[0].id && i === 0 ? "high" : "auto") + '" ' +
+              'tabindex="0" role="button" ' +
               'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
           "</div>" +
           '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) + "</span></div>";
@@ -284,8 +307,9 @@
         img.addEventListener("keydown", function (e) {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(p.id); }
         });
-        img.addEventListener("mouseenter", function () { showPreview(pv, p); });
-        img.addEventListener("focus", function () { showPreview(pv, p); });
+        img.addEventListener("mouseenter", function () { showPreview(pv, p); preloadPiece(p); });
+        img.addEventListener("focus", function () { showPreview(pv, p); preloadPiece(p); });
+        img.addEventListener("touchstart", function () { preloadPiece(p); }, { passive: true });
       });
 
       slots.addEventListener("mouseleave", function () { hidePreview(pv); });
@@ -319,6 +343,10 @@
     state.size = byId(id).sizes[1] || byId(id).sizes[0];
     state.color = 0;
     if (livePreview) livePreview.classList.remove("on");
+    var p = byId(id);
+    preloadPiece(p);
+    preload(imgSrc(PRODUCTS[(pos(id) + 1) % PRODUCTS.length], 0, "front"));
+    preload(imgSrc(PRODUCTS[(pos(id) - 1 + PRODUCTS.length) % PRODUCTS.length], 0, "front"));
     renderDetail(true);
     lastFocus = document.activeElement;
     detail.hidden = false;
@@ -339,19 +367,54 @@
     return "https://wa.me/" + WA + "?text=" + encodeURIComponent(txt);
   }
 
-  function swapImage(src, alt) {
-    if (shot.getAttribute("src") === src) return;
-    stage.classList.add("swap");
-    setTimeout(function () {
-      shot.src = src;
-      shot.alt = alt;
-      stage.classList.remove("swap");
-    }, 140);
+  /* one layer per colour x face, all in the stage and decoded, so a switch is a class toggle */
+  function ensureLayers(p) {
+    var wanted = [];
+    for (var ci = 0; ci < p.colors.length; ci++) {
+      wanted.push(imgSrc(p, ci, "front"), imgSrc(p, ci, "back"));
+    }
+    Object.keys(layers).forEach(function (src) {
+      if (wanted.indexOf(src) === -1) {
+        if (layers[src].parentNode) layers[src].parentNode.removeChild(layers[src]);
+        if (shotOn === layers[src]) shotOn = null;
+        delete layers[src];
+      }
+    });
+    wanted.forEach(function (src) {
+      if (layers[src]) return;
+      var im = document.createElement("img");
+      im.className = "shot";
+      im.alt = "";
+      im.decoding = "async";
+      im.src = src;
+      stage.appendChild(im);
+      layers[src] = im;
+    });
+  }
+
+  function showShot(src, alt) {
+    var el = layers[src];
+    if (!el) {
+      el = document.createElement("img");
+      el.className = "shot";
+      el.alt = "";
+      el.decoding = "async";
+      el.src = src;
+      stage.appendChild(el);
+      layers[src] = el;
+      preload(src);
+    }
+    if (el === shotOn) return;
+    el.alt = alt;
+    el.classList.add("on");
+    if (shotOn) shotOn.classList.remove("on");
+    shotOn = el;
   }
 
   function renderDetail(reset) {
     var p = byId(state.id);
     var i = pos(p.id);
+    ensureLayers(p);
 
     $("#dIndex").textContent = pad(i + 1);
     $("#dTotal").textContent = pad(PRODUCTS.length);
@@ -404,7 +467,7 @@
         });
         $("#dColorName").textContent = c.n;
         $("#dOrder").href = orderHref();
-        swapImage(imgSrc(p, ci, state.face), p.name + " — " + c.n);
+        showShot(imgSrc(p, ci, state.face), p.name + " — " + c.n);
       });
       colors.appendChild(b);
     });
@@ -414,12 +477,7 @@
 
     var src = imgSrc(p, state.color, state.face);
     var alt = p.name + (state.face === "back" ? " — من ورا" : "");
-    if (reset) {
-      shot.src = src;
-      shot.alt = alt;
-    } else {
-      swapImage(src, alt);
-    }
+    showShot(src, alt);
     $$("#dSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === state.face);
     });
@@ -470,8 +528,14 @@
   $("#dNext").addEventListener("click", function () { step(1); });
   $$("#dSeg button").forEach(function (b) {
     b.addEventListener("click", function () {
-      state.face = b.getAttribute("data-face");
-      renderDetail(false);
+      var f = b.getAttribute("data-face");
+      if (state.face === f) return;
+      state.face = f;
+      $$("#dSeg button").forEach(function (x) {
+        x.classList.toggle("on", x.getAttribute("data-face") === f);
+      });
+      var p = byId(state.id);
+      showShot(imgSrc(p, state.color, f), p.name + (f === "back" ? " — من ورا" : ""));
     });
   });
   detail.addEventListener("click", function (e) { if (e.target === detail) closeDetail(); });
@@ -497,6 +561,7 @@
   }, { passive: true });
 
   catalog.addEventListener("touchstart", function () { if (hint) hint.classList.add("gone"); }, { passive: true, capture: true });
+
 
   buildSections();
   buildMarquee();
