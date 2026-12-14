@@ -806,3 +806,40 @@
     place();
   }
 })();
+
+/* ---- v55: on a phone the rack shows seven pieces at a time, packed like the reference ---- */
+(function () {
+  'use strict';
+  var slots = document.querySelector('.slots');
+  if (!slots) return;
+  var WINDOW = 3;
+
+  function apply() {
+    var pcs = slots.querySelectorAll('.piece');
+    var i, n = pcs.length;
+    if (!n) return;
+    if (window.innerWidth > 720) {
+      for (i = 0; i < n; i++) pcs[i].style.visibility = '';
+      return;
+    }
+    var mid = slots.scrollLeft + slots.clientWidth / 2;
+    var box = slots.getBoundingClientRect();
+    var best = 0, bestD = Infinity;
+    for (i = 0; i < n; i++) {
+      var r = pcs[i].getBoundingClientRect();
+      var c = (r.left - box.left) + slots.scrollLeft + r.width / 2;
+      var d = Math.abs(c - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    if (slots.scrollLeft <= 1) best = Math.min(WINDOW, n - 1);
+    else if (slots.scrollLeft >= slots.scrollWidth - slots.clientWidth - 1) best = Math.max(WINDOW, n - 1 - WINDOW);
+    for (i = 0; i < n; i++) pcs[i].style.visibility = (Math.abs(i - best) <= WINDOW) ? '' : 'hidden';
+  }
+
+  slots.addEventListener('scroll', apply, { passive: true });
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', apply);
+  setTimeout(apply, 300);
+  setTimeout(apply, 1200);
+  setTimeout(apply, 2600);
+})();

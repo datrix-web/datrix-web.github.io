@@ -591,3 +591,24 @@ html,body{background-color:#EDEAE3!important}
 
 /* v54f: the swatches keep the colour the shop set on them */
 #dColors button{background:var(--dot, #d8d5cc)!important}
+
+/* ================= v55 ================= */
+
+/* the rail sits where the reference puts it: 27.2% of the viewport, fixed to the screen */
+.rail{position:fixed!important;top:27.2vh!important;left:calc((100% - 74.5%) / 2)!important;right:auto!important;
+  width:74.5%!important;height:var(--rod)!important;z-index:3!important}
+.slots{position:fixed!important;top:calc(27.2vh + var(--rod) / 2 - var(--iw) * .08)!important;
+  left:calc((100% - 74.5%) / 2)!important;right:auto!important;width:74.5%!important;
+  padding:0 calc((var(--iw) - var(--pitch)) / 2)!important;
+  height:calc(var(--iw) * 4 / 3)!important;overflow-x:auto!important;overflow-y:visible!important;
+  -webkit-mask-image:none!important;mask-image:none!important}
+
+/* mobile: seven pieces on the rail, flush with the tube ends */
+@media (max-width:720px){
+  .slots{left:calc((100% - 74.5%) / 2 + 14px)!important;width:calc(74.5% - 28px)!important;padding:0!important}
+}
+
+/* v55b: the seven pieces sit flush with the tube ends */
+@media (max-width:720px){
+  .slots{padding:0 calc((var(--iw) - var(--pitch)) / 2)!important}
+}
