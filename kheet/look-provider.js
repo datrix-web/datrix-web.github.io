@@ -49,10 +49,10 @@
         }
       })
     }).then(function (res) {
-      if (!res.ok) throw new Error('provider ' + res.status);
+      if (!res.ok) { var se = new Error('provider ' + res.status); se.code = 'http_' + res.status; throw se; }
       return res.json();
     }).then(function (j) {
-      if (j && j.error) throw new Error(message(j.error));
+      if (j && j.error) { var e = new Error(message(j.error)); e.code = j.error; throw e; }
       if (!j || !j.url) throw new Error("Couldn't make the photo. Try again.");
       return j.url;
     });

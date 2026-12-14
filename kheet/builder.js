@@ -31,6 +31,8 @@
   var pfUsed = 0;
   var pfCap = 2;
   var hoverTimer = null;
+  var lastGood = null;
+  var runGuard = null;
 
   function $(id) { return document.getElementById(id); }
   function freshPicks() { return { top: null, bottom: null, shoes: null, outer: null }; }
@@ -124,13 +126,89 @@
   function applyInstant(url, p) {
     state.busy = false;
     state.error = '';
+    clearGuard();
     state.url = url;
     state.cached = true;
+    lastGood = { url: url, key: provider() ? provider().keyFor(p) : null };
     var stage = $('frStage');
     if (stage) stage.classList.remove('is-busy');
     stopClock();
     render();
     paint(url, provider() ? provider().keyFor(p) : null);
+  }
+
+  /* ---------- order link + failure copy ---------- */
+
+  function money(n) { return n + ' EGP'; }
+
+  function waNumber() {
+    var a = document.querySelector('a[href*="wa.me/"]');
+    var m = a && (a.getAttribute('href') || '').match(/wa\.me\/(\d+)/);
+    return m ? m[1] : '201091870978';
+  }
+
+  function itemOf(kind) {
+    var list = (catalogue && catalogue[kind]) || [];
+    var id = picks[kind];
+    if (!id) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function orderLink() {
+    var M = window.KHEET_META || {};
+    var lines = ['Hi KHEET, I would like to order:'];
+    var total = 0, pieces = 0;
+    for (var g = 0; g < GROUPS.length; g++) {
+      var it = itemOf(GROUPS[g].k);
+      if (!it) continue;
+      var m = M[it.slug] || {};
+      var size = (m.s && m.s.length) ? m.s[0] : '\u2014';
+      var colour = m.c || '\u2014';
+      var price = m.p || parseFloat(String(it.price || '').replace(/[^0-9.]/g, '')) || 0;
+      total += price;
+      pieces++;
+      lines.push(it.name + ' \u2014 size ' + size + ' \u2014 colour ' + colour + ' \u2014 ' + money(price));
+    }
+    if (pieces < 3) return '';
+    lines.push('Total: ' + money(total));
+    return 'https://wa.me/' + waNumber() + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+
+  function errCopy(code) {
+    if (code === 'rate_limited') return 'The fitting room is at its limit right now \u2014 try again in a few minutes.';
+    if (code === 'daily_budget_spent') return "Today's fittings are used up \u2014 try again tomorrow.";
+    return "We couldn't make a new photo just now.";
+  }
+
+  function fail(err) {
+    state.busy = false;
+    state.error = errCopy(err && err.code);
+    clearGuard();
+    clearFx();
+    stopClock();
+    var stage = $('frStage');
+    if (stage) stage.classList.remove('is-busy');
+    var dress = $('frDress');
+    if (dress) dress.hidden = true;
+    if (lastGood && lastGood.url) {
+      state.url = lastGood.url;
+      state.cached = true;
+      paint(lastGood.url, lastGood.key);
+    }
+    render();
+  }
+
+  function cancelRun() {
+    gen++;
+    state.busy = false;
+    clearGuard();
+    clearFx();
+    stopClock();
+    var stage = $('frStage');
+    if (stage) stage.classList.remove('is-busy');
+    var dress = $('frDress');
+    if (dress) dress.hidden = true;
   }
 
   /* ---------- render ---------- */
@@ -156,9 +234,24 @@
     var cta = $('frCta');
     if (cta) {
       var label = cta.querySelector('span');
-      if (label) label.textContent = state.busy ? 'Making the photo…' : (ok ? 'Show the model wearing it' : 'Pick a top, bottom and shoes');
-      cta.classList.toggle('is-off', !ok || !!state.busy);
-      cta.onclick = function (ev) { ev.preventDefault(); if (ok && !state.busy) generate(); };
+      var href = (ok && !state.busy) ? orderLink() : '';
+      if (href) {
+        cta.href = href;
+        cta.setAttribute('target', '_blank');
+        cta.setAttribute('rel', 'noopener');
+        cta.setAttribute('aria-disabled', 'false');
+        cta.classList.remove('is-off');
+        cta.classList.add('is-order');
+        if (label) label.textContent = 'Order this outfit on WhatsApp';
+      } else {
+        cta.removeAttribute('href');
+        cta.removeAttribute('target');
+        cta.setAttribute('aria-disabled', 'true');
+        cta.classList.remove('is-order');
+        cta.classList.add('is-off');
+        if (label) label.textContent = state.busy ? 'Making the photo…' : 'Pick a top, bottom and shoes';
+      }
+      cta.onclick = null;
     }
 
     var picked = [], total = 0;
@@ -178,7 +271,7 @@
     }
 
     var thumbs = $('frThumbs'), count = $('frCount'), hint = $('frHint2');
-    if (hint) hint.textContent = '';
+    if (hint) hint.textContent = 'Saved looks open instantly. A new look takes a few seconds to make.';
     if (thumbs) {
       thumbs.innerHTML = picked.map(function (it) {
         return '<div class="fr-thumb"><img src="' + it.src + '" alt="' + it.name + '" width="90" height="120"></div>';
@@ -207,7 +300,9 @@
       }
     }
     if (cap) {
-      cap.textContent = state.error ? state.error
+      cap.classList.toggle('is-error', !!state.error);
+      cap.textContent = state.error
+        ? state.error + (state.url ? ' This is the last photo we made.' : '')
         : state.busy ? 'Making your photo…'
         : state.url ? 'Your model is wearing it.'
         : ok ? 'Getting the look ready…'
@@ -215,13 +310,13 @@
     }
 
     var retry = $('bwRetry');
-    if (state.error && !retry && note && note.parentNode) {
+    if (state.error && !retry && cap && cap.parentNode) {
       var b = document.createElement('button');
       b.type = 'button';
       b.id = 'bwRetry';
       b.className = 'bw-retry';
       b.textContent = 'Try again';
-      note.parentNode.appendChild(b);
+      cap.parentNode.insertBefore(b, cap.nextSibling);
     }
     if (!state.error && retry) retry.remove();
   }
@@ -311,6 +406,19 @@
 
   /* ---------- instant preview ---------- */
 
+  function armGuard(myGen) {
+    clearGuard();
+    runGuard = setTimeout(function () {
+      runGuard = null;
+      if (myGen !== gen || state.busy) return;
+      fail({ code: 'timeout' });
+    }, 45000);
+  }
+
+  function clearGuard() {
+    if (runGuard) { clearTimeout(runGuard); runGuard = null; }
+  }
+
   function afterPicks() {
     var p = payload();
     var L = provider();
@@ -326,11 +434,17 @@
     render();
     var myGen = gen;
     if (!L) return;
+    armGuard(myGen);
     L.renderLook(p).then(function (res) {
       if (myGen !== gen || state.busy) return;
+      clearGuard();
       if (!same(p, payload())) return;
       applyInstant(res.url, p);
-    }).catch(function () {});
+    }).catch(function (err) {
+      if (myGen !== gen) return;
+      clearGuard();
+      fail(err);
+    });
   }
 
   /* ---------- flying pieces + clock ---------- */
@@ -433,10 +547,7 @@
     }).catch(function (err) {
       if (myGen !== gen) return;
       clearTimeout(guard);
-      state.busy = false;
-      state.error = (err && err.message) || "Couldn't make the photo. Try again.";
-      clearFx();
-      render();
+      fail(err);
     });
   }
 
@@ -558,6 +669,114 @@
     attempt();
   }
 
+  /* ---------- surprise me: one complete random look, state always consistent ---------- */
+
+  function randOf(list) {
+    return (list && list.length) ? list[Math.floor(Math.random() * list.length)] : null;
+  }
+
+  function surprise() {
+    if (!catalogue) catalogue = readCatalogue();
+    var top = randOf(catalogue.top), bottom = randOf(catalogue.bottom), shoes = randOf(catalogue.shoes);
+    if (!top || !bottom || !shoes) return;
+    cancelRun();
+    picks.top = top.id;
+    picks.bottom = bottom.id;
+    picks.shoes = shoes.id;
+    picks.outer = (Math.random() < 0.45 && catalogue.outer.length) ? randOf(catalogue.outer).id : null;
+    state.error = '';
+    state.url = '';
+    state.cached = false;
+    window.__bwStart = Date.now();
+    render();
+    afterPicks();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest || !t.closest('#bDice')) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    surprise();
+  }, true);
+
   window.__builderMount = mount;
   if ($('frLooks')) mount();
+})();
+
+/* ---- v52: the room's zoom button opens the composed look full size ---- */
+(function () {
+  'use strict';
+
+  var box = null;
+
+  function byId(id) { return document.getElementById(id); }
+
+  /* the visible layer is the one with a src and the highest opacity */
+  function modelSrc() {
+    var best = '', bestOp = 0;
+    ['frModel', 'frModel2'].forEach(function (id) {
+      var img = byId(id);
+      if (!img) return;
+      var src = img.getAttribute('src') || '';
+      if (!src) return;
+      var op = parseFloat(getComputedStyle(img).opacity || '1');
+      if (op > bestOp) { bestOp = op; best = src; }
+    });
+    return bestOp > 0.05 ? best : '';
+  }
+
+  function close() {
+    if (!box) return;
+    var el = box;
+    box = null;
+    el.remove();
+    document.documentElement.classList.remove('frzoom-open');
+  }
+
+  function open(src) {
+    if (!src) return;
+    close();
+    var el = document.createElement('div');
+    el.className = 'fr-light fr-light-model';
+    el.innerHTML = '<img alt="" decoding="async"><button type="button" aria-label="Close">\u2715</button>';
+    var img = el.querySelector('img');
+    img.src = src;
+    img.alt = 'The model wearing the outfit';
+    el.addEventListener('click', close);
+    document.body.appendChild(el);
+    box = el;
+    document.documentElement.classList.add('frzoom-open');
+  }
+
+  /* capture phase, so the room's own (idle) zoom handler never runs */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var btn = t && t.closest ? t.closest('#frZoom') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open(modelSrc());
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && box) { e.stopPropagation(); close(); }
+  }, true);
+
+  /* the mobile room body needs the footer's real height to clear it */
+  function footHeight() {
+    var f = byId('bFoot');
+    if (!f) return;
+    var h = Math.round(f.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--fr-foot-h', h + 'px');
+  }
+  footHeight();
+  window.addEventListener('resize', footHeight);
+  window.addEventListener('orientationchange', footHeight);
+  var tries = 0;
+  var poll = setInterval(function () {
+    footHeight();
+    if (++tries > 20) clearInterval(poll);
+  }, 500);
+  document.addEventListener('click', function () { setTimeout(footHeight, 60); }, false);
 })();

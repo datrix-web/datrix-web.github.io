@@ -400,3 +400,59 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline-color:#B45
 #bBody::-webkit-scrollbar-thumb,#bBody *::-webkit-scrollbar-thumb{background:transparent!important}
 /* outfit total off the panel edge */
 #bFoot .fr-sum{padding-left:20px!important}
+
+/* ================= v52 — audit fixes (4,5,6,7,8,9) ================= */
+
+/* 4) chip labels keep their full height: rows size to their content, the strip no longer clips */
+@media (min-width:821px){
+  #bBody .fr-looks{justify-content:flex-start!important}
+  #bBody .bw-row{flex:0 0 auto!important;margin:0 0 2px!important;overflow:visible!important}
+  #bBody .bw-line{flex:0 0 auto!important;align-items:flex-start!important;overflow:visible!important}
+  #bBody .bw-strip{max-height:none!important;align-items:flex-start!important;padding-bottom:0!important}
+}
+
+/* 9) one line, wide enough for the longest name */
+.bw-chip b,.bw-chip span,.bw-chip em,.bw-chip .bw-chip-name{
+  width:84px!important;max-width:84px!important;min-width:0!important;
+  font-size:8px!important;line-height:1.2!important;letter-spacing:-.2px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+
+/* 6) the stage sits on the panel colour, so the photo is not a pasted rectangle */
+.fr-stage2,#frStage{background:#EFEEE9!important}
+
+/* 7) mobile: the room body scrolls, and clears the sticky footer */
+@media (max-width:820px){
+  #bBody.fr-body2{overflow-y:auto!important;overflow-x:hidden!important;
+    padding-bottom:calc(var(--fr-foot-h,101px) + 14px)!important;-webkit-overflow-scrolling:touch!important}
+}
+
+/* 5) room zoom: the composed look opens full size in the lightbox */
+.fr-light.fr-light-model img{max-width:min(94vw,880px)!important;max-height:90vh!important;
+  background:#EFEEE9!important;border-radius:14px!important}
+#frStage.is-empty .fr-zoom{display:none!important}
+
+/* 8) watermark: the hanger at 5%, on every width */
+.wall::before{opacity:.05!important;background-size:46px 37px!important;background-position:0 0!important}
+body::after{display:none!important}
+
+/* v52b: the room's zoom button sits above the model photo */
+#frStage .fr-zoom{position:absolute!important;z-index:6!important}
+
+/* v52b: mobile — no nested scroller inside the room, the body alone scrolls */
+@media (max-width:820px){
+  #bBody .fr-shop{overflow:visible!important;height:auto!important;max-height:none!important;flex:0 0 auto!important}
+  #bBody .fr-looks{overflow:visible!important;height:auto!important;max-height:none!important;flex:0 0 auto!important}
+  #bBody .bw-row{overflow:visible!important;height:auto!important;min-height:0!important}
+}
+
+/* v52c: the paper is the wall layer itself, so the hanger watermark is actually visible */
+html,body{background-color:#EDEAE3!important}
+.catalog,.sec,.rack,.slots,.stage{background-color:transparent!important}
+
+/* v52d: the room's order button is a real link when the outfit is complete */
+#frCta.is-order{pointer-events:auto!important;opacity:1!important;cursor:pointer!important;
+  background:#B4512E!important;border-color:#B4512E!important;color:#F5F0E6!important}
+#frCta.is-order:hover{background:#0E0E0E!important;border-color:#0E0E0E!important;color:#F5F0E6!important}
+#frCta.is-order span{color:inherit!important}
+#frCta.is-order svg{fill:currentColor!important;stroke:currentColor!important}
+.bw-cap.is-error{color:#B4512E!important;font-weight:600!important}
