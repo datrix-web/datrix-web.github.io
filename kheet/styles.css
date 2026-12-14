@@ -280,3 +280,18 @@ button,a.cta,.cta,.ghost,.mini-btn,.fr-dice,.fr-cta,.fr-reset,.bw-btn{border-rad
   .rail-nav{bottom:124px!important}
 }
 @media (max-width:720px){.build-cta{white-space:nowrap!important}.build-cta .build-cta-txt b{font-size:11px!important;white-space:nowrap!important}}
+
+/* v8: tags read as real garment tags, hung beside the hook */
+#optColors{left:calc(50% + 30px)!important;top:15%!important;transform:none!important;display:flex!important;gap:7px!important;align-items:flex-start!important}
+#dColors button{background-color:#f4f1e9!important;color:#151513!important;border:1px solid #cfccc2!important;
+  width:46px!important;height:96px!important;border-radius:2px!important;position:relative!important;overflow:hidden!important;
+  font-size:8.5px!important;font-weight:600!important;letter-spacing:.5px!important;padding:8px 0 14px!important;
+  writing-mode:vertical-rl!important;text-orientation:mixed!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  box-shadow:0 3px 8px rgba(20,20,18,.10)!important}
+#dColors button.on{outline:1.5px solid #151513!important;outline-offset:2px!important}
+#dColors button .sw{position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:9px!important;display:block!important}
+@media (max-width:720px){
+  .build-cta{width:190px!important;min-width:190px!important}
+  .build-cta .build-cta-txt b{font-size:10px!important}
+  .wall::before{opacity:.035!important}
+}
