@@ -456,3 +456,11 @@ html,body{background-color:#EDEAE3!important}
 #frCta.is-order span{color:inherit!important}
 #frCta.is-order svg{fill:currentColor!important;stroke:currentColor!important}
 .bw-cap.is-error{color:#B4512E!important;font-weight:600!important}
+
+/* v53: the hanger watermark is a paper texture, not a wallpaper grid — bigger tile, more air, 3% */
+.wall::before{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='74' viewBox='0 0 92 74'><g transform='translate(23,18.5)'><path d='M23 8c0-3 2-5 5-5s5 2 5 5-2 4-4 5l1 3-19 12c-2 1-2 4 0 4h22c2 0 2-3 0-4L14 16' fill='none' stroke='%23151513' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></g></svg>")!important;
+  background-size:92px 74px!important;
+  background-position:0 0!important;
+  opacity:.03!important;
+}
