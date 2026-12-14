@@ -223,9 +223,156 @@
         { n: "أسود", h: "#1c1c1c", k: "black" }
       ]
     }
+    ,
+    {
+      id: "teeheavy", slug: "teeheavy", sec: "tees",
+      name: "تيشيرت قطن تقيل",
+      kind: "قطن ٢٤٠ جرام · قصة مستقيمة",
+      price: 390, old: 480,
+      desc: "تيشيرت قطن تقيل ماسك شكله. القماش مضغوط شوية فمش بيشف، والرقبة مش بترتخي مع الغسيل.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "أسود", h: "#1d1d1f", k: "black" },
+        { n: "أوف وايت", h: "#efe9db", k: "cream" }
+      ]
+    },
+    {
+      id: "teestripe", slug: "teestripe", sec: "tees",
+      name: "تيشيرت مخطط",
+      kind: "قطن ناعم · خطوط عريضة",
+      price: 420, old: null,
+      desc: "تيشيرت بخطوط عريضة وقماش قطن ناعم. الخطوط بتدّي شكل مختلف عن التيشيرت السادة، ومناسب للبس اليومي.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "كحلي", h: "#2b3550", k: "navy" },
+        { n: "رمادي", h: "#9a9a96", k: "grey" }
+      ]
+    },
+    {
+      id: "teepocket", slug: "teepocket", sec: "tees",
+      name: "تيشيرت أوفرسايز بجيب",
+      kind: "قطن · قصة واسعة",
+      price: 470, old: 560,
+      desc: "تيشيرت واسع بجيب صغير على الصدر. القصة الساقطة بتخليه مريح جدًا، ولو بتحب اللبس الواسع هيعجبك.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "بيج", h: "#cdbb9b", k: "beige" },
+        { n: "أسود", h: "#1d1d1f", k: "black" }
+      ]
+    },
+    {
+      id: "shirtstripe", slug: "shirtstripe", sec: "shirts",
+      name: "قميص مخطط",
+      kind: "قطن بوبلين · خطوط طولية",
+      price: 810, old: 950,
+      desc: "قميص بخطوط طولية رفيعة وقماش بوبلين ناعم. ينفع للشغل وللخروج، وبيتكوي بسهولة.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "أزرق", h: "#7f9fc4", k: "blue" },
+        { n: "أبيض", h: "#f6f3ec", k: "white" }
+      ]
+    },
+    {
+      id: "chambray", slug: "chambray", sec: "shirts",
+      name: "قميص شامبري",
+      kind: "دنيم خفيف · جيبين",
+      price: 890, old: null,
+      desc: "قميص شامبري بدنيم خفيف وجيبين على الصدر. خفيف عن الجاكيت الدنيم وبيلبس على تيشيرت أو لوحده.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "نيلة", h: "#33455e", k: "indigo" },
+        { n: "رمادي", h: "#8e8e8a", k: "grey" }
+      ]
+    },
+    {
+      id: "dressshirt", slug: "dressshirt", sec: "shirts",
+      name: "قميص كلاسيك",
+      kind: "قطن مكوي · قصة مستقيمة",
+      price: 760, old: 880,
+      desc: "قميص كلاسيك بقصة مستقيمة وياقة مكوية. مناسب للمناسبات والشغل، والقماش بيتنفس مش حرير.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "أبيض", h: "#f7f5ef", k: "white" },
+        { n: "أزرق فاتح", h: "#b9cfe2", k: "lightblue" }
+      ]
+    },
+    {
+      id: "trousers", slug: "trousers", sec: "pants",
+      name: "بنطلون قماش",
+      kind: "قطن · كسرتين قدام",
+      price: 850, old: null,
+      desc: "بنطلون قماش بكسرتين قدامي وقصة مستقيمة. واقع كويس على الجسم ومناسب للشغل.",
+      sizes: ["30", "32", "34", "36", "38"],
+      colors: [
+        { n: "أسود", h: "#1f1f22", k: "black" },
+        { n: "كحلي", h: "#2b3550", k: "navy" }
+      ]
+    },
+    {
+      id: "jogger", slug: "jogger", sec: "pants",
+      name: "بنطلون جوج",
+      kind: "قطن مبطن · أستيك",
+      price: 590, old: 690,
+      desc: "بنطلون جوج بأستيك من الوسط ومن تحت. مريح جدًا للبيت والخروج السريع، والقماش مبطن شوية.",
+      sizes: ["S", "M", "L", "XL"],
+      colors: [
+        { n: "رمادي", h: "#a5a5a1", k: "grey" },
+        { n: "أسود", h: "#1c1c1e", k: "black" }
+      ]
+    },
+    {
+      id: "cardiganfine", slug: "cardiganfine", sec: "outer",
+      name: "كارديجان ميرينو",
+      kind: "صوف ميرينو خفيف",
+      price: 950, old: null,
+      desc: "كارديجان تريكو ناعم بأزرار قدامي. خفيف ينفع على قميص أو تيشيرت، ومش بيبان تخين تحت الجاكيت.",
+      sizes: ["S", "M", "L", "XL"],
+      colors: [
+        { n: "أسود", h: "#1b1b1d", k: "black" },
+        { n: "بيج", h: "#d3c3a6", k: "beige" }
+      ]
+    },
+    {
+      id: "shacket", slug: "shacket", sec: "outer",
+      name: "جاكيت أوفرشيرت",
+      kind: "قطن ثقيل · جيبين",
+      price: 1150, old: 1290,
+      desc: "جاكيت أوفرشيرت قطن ثقيل بجيبين على الصدر. بينفع جاكيت خفيف في الجو المعتدل أو طبقة تحت جاكيت تقيل.",
+      sizes: ["S", "M", "L", "XL", "XXL"],
+      colors: [
+        { n: "بيج", h: "#cbb896", k: "beige" },
+        { n: "زيتي", h: "#5b5f42", k: "olive" }
+      ]
+    },
+    {
+      id: "turtleneck", slug: "turtleneck", sec: "outer",
+      name: "بلوفر رقبة عالية",
+      kind: "صوف ميرينو · تريكو ناعم",
+      price: 1050, old: 1190,
+      desc: "بلوفر برقبة عالية من صوف ميرينو ناعم. دافي من غير ما يهرش، وبيلبس تحت جاكيت أو لوحده.",
+      sizes: ["S", "M", "L", "XL"],
+      colors: [
+        { n: "كحلي", h: "#2a3450", k: "navy" },
+        { n: "رمادي", h: "#9c9c98", k: "grey" }
+      ]
+    }
   ];
 
   var PANELS = {
+    sizes: {
+      title: "دليل المقاسات",
+      html:
+        "<p>المقاسات بالسنتمتر ومقاسات الصدر محيطة بالجسم. لو بين مقاسين خد الأكبر.</p>" +
+        "<table><thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th><th>يناسب وزن</th></tr></thead><tbody>" +
+        "<tr><td>S</td><td>88 – 94</td><td>68</td><td>55 – 65 كجم</td></tr>" +
+        "<tr><td>M</td><td>94 – 100</td><td>70</td><td>65 – 78 كجم</td></tr>" +
+        "<tr><td>L</td><td>100 – 108</td><td>72</td><td>78 – 88 كجم</td></tr>" +
+        "<tr><td>XL</td><td>108 – 116</td><td>74</td><td>88 – 98 كجم</td></tr>" +
+        "<tr><td>XXL</td><td>116 – 124</td><td>76</td><td>98 – 110 كجم</td></tr>" +
+        "</tbody></table>" +
+        "<p>البناطيل بترقيم ٣٠ – ٣٨ (مقاس الوسط بالبوصة). الأحذية ٤٠ – ٤٥ بترقيم أوروبي، ولو بين مقاسين خد الأكبر.</p>" +
+        "<p>ولو لسه مش متأكد، اكتبلنا على واتساب طولك ووزنك وإحنا نرشحلك المقاس.</p>"
+    },
     about: {
       title: "عننا",
       html:
@@ -344,6 +491,7 @@
         item.setAttribute("data-id", p.id);
         item.innerHTML =
           '<div class="piece">' +
+            '<button class="piece-fav" type="button" data-fav="' + p.id + '" aria-label="ضيف للمفضلة" aria-pressed="false">♡</button>' +
             '<img src="' + imgSrc(p, 0, "front") + '" alt="' + p.name + '" ' +
               'decoding="async" width="900" height="1200" ' +
               'loading="' + (sec.id === SECTIONS[0].id ? "eager" : "lazy") + '" ' +
@@ -366,6 +514,9 @@
         img.addEventListener("touchstart", function () { preloadPiece(p); }, { passive: true });
       });
 
+      $$(".piece-fav", el).forEach(function (b) {
+        b.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(b.getAttribute("data-fav")); });
+      });
       slots.addEventListener("mouseleave", function () { hidePreview(pv); });
       pv.addEventListener("mouseenter", function () { clearTimeout(pvTimer); });
     });
@@ -532,6 +683,8 @@
     var src = imgSrc(p, state.color, state.face);
     var alt = p.name + (state.face === "back" ? " — من ورا" : "");
     showShot(src, alt);
+    if (typeof paintFavs === "function") paintFavs();
+    if (typeof renderRelated === "function") renderRelated(p);
     var fl = p.faces || ["أمامي", "ظهر"];
     $$("#dSeg button").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-face") === state.face);
@@ -621,4 +774,247 @@
 
   buildSections();
   buildMarquee();
+
+  /* ================= بحث وفلتر · مفضلة · سلة · دليل مقاسات · قطع مشابهة ================= */
+
+  var LS_CART = "kheet.cart.v1", LS_FAV = "kheet.fav.v1";
+  function load(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v || fallback; } catch (e) { return fallback; }
+  }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  var cart = load(LS_CART, []);
+  var favs = load(LS_FAV, []);
+
+  /* ---- أشكال القلوب ---- */
+  var HEART = "♡", HEART_ON = "♥";
+
+  function isFav(id) { return favs.indexOf(id) > -1; }
+  function toggleFav(id) {
+    var i = favs.indexOf(id);
+    if (i > -1) favs.splice(i, 1); else favs.push(id);
+    save(LS_FAV, favs);
+    paintFavs();
+    if (!$("#drawer").hidden && drawerKind === "fav") renderFav();
+  }
+  function paintFavs() {
+    $$("[data-fav]").forEach(function (b) {
+      var on = isFav(b.getAttribute("data-fav"));
+      b.textContent = on ? HEART_ON : HEART;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var d = $("#dFav");
+    if (d) {
+      var on2 = isFav(state.id);
+      d.textContent = on2 ? HEART_ON : HEART;
+      d.classList.toggle("on", on2);
+    }
+    var n = $("#favCount");
+    if (n) { n.textContent = favs.length; n.hidden = !favs.length; }
+  }
+
+  /* ---- السلة ---- */
+  function cartCount() { var t = 0; cart.forEach(function (c) { t += c.qty; }); return t; }
+  function cartTotal() {
+    var t = 0;
+    cart.forEach(function (c) { var p = byId(c.id); if (p) t += p.price * c.qty; });
+    return t;
+  }
+  function addToCart(id, size, color) {
+    var found = null;
+    cart.forEach(function (c) { if (c.id === id && c.size === size && c.color === color) found = c; });
+    if (found) found.qty += 1;
+    else cart.push({ id: id, size: size, color: color, qty: 1 });
+    save(LS_CART, cart);
+    paintCart();
+    toast("اتضافت للسلة");
+  }
+  function removeFromCart(i) { cart.splice(i, 1); save(LS_CART, cart); paintCart(); renderCart(); }
+  function paintCart() {
+    var n = $("#cartCount"), c = cartCount();
+    if (n) { n.textContent = c; n.hidden = !c; }
+  }
+  function cartHref() {
+    var lines = ["أهلاً خيط، عايز أطلب:"];
+    cart.forEach(function (c) {
+      var p = byId(c.id); if (!p) return;
+      var col = p.colors[c.color] ? p.colors[c.color].n : "";
+      lines.push("• " + p.name + " — مقاس " + c.size + " — لون " + col + " — " + money(p.price) + (c.qty > 1 ? " × " + c.qty : ""));
+    });
+    lines.push("المجموع: " + money(cartTotal()));
+    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n"));
+  }
+
+  /* ---- درج (سلة / مفضلة) ---- */
+  var drawer = $("#drawer"), drawerKind = "";
+  function openDrawer(kind) {
+    drawerKind = kind;
+    if (kind === "cart") renderCart(); else renderFav();
+    drawer.hidden = false;
+    requestAnimationFrame(function () { drawer.classList.add("in"); });
+  }
+  function closeDrawer() {
+    drawer.classList.remove("in");
+    setTimeout(function () { drawer.hidden = true; }, 240);
+  }
+  function renderCart() {
+    $("#drawerTitle").textContent = "السلة";
+    var body = $("#drawerBody"), foot = $("#drawerFoot");
+    body.innerHTML = "";
+    if (!cart.length) {
+      body.innerHTML = '<p class="empty">السلة فاضية. دوس على أي قطعة واختار مقاسها ولونها، وبعدين «أضف للسلة».</p>';
+      foot.innerHTML = "";
+      return;
+    }
+    cart.forEach(function (c, i) {
+      var p = byId(c.id); if (!p) return;
+      var col = p.colors[c.color] ? p.colors[c.color].n : "";
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML =
+        '<img src="' + imgSrc(p, c.color, "front") + '" alt="" loading="lazy" width="900" height="1200">' +
+        '<div class="row-info"><b>' + p.name + "</b><span>مقاس " + c.size + " · " + col + "</span><span>" + money(p.price * c.qty) + "</span></div>";
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "row-x"; rm.textContent = "✕"; rm.setAttribute("aria-label", "شيل من السلة");
+      rm.addEventListener("click", function () { removeFromCart(i); });
+      row.appendChild(rm);
+      body.appendChild(row);
+    });
+    foot.innerHTML = '<div class="total"><span>المجموع</span><b>' + money(cartTotal()) + '</b></div>' +
+      '<a class="cta" id="cartOrder" target="_blank" rel="noopener" href="' + cartHref() + '">اطلب الكل على واتساب</a>';
+  }
+  function renderFav() {
+    $("#drawerTitle").textContent = "المفضلة";
+    var body = $("#drawerBody"), foot = $("#drawerFoot");
+    body.innerHTML = "";
+    foot.innerHTML = "";
+    if (!favs.length) {
+      body.innerHTML = '<p class="empty">مفيش قطع في المفضلة. دوس على القلب اللي على أي قطعة وهتلاقيها هنا.</p>';
+      return;
+    }
+    favs.forEach(function (id) {
+      var p = byId(id); if (!p) return;
+      var row = document.createElement("div");
+      row.className = "row row-tap";
+      row.innerHTML =
+        '<img src="' + imgSrc(p, 0, "front") + '" alt="" loading="lazy" width="900" height="1200">' +
+        '<div class="row-info"><b>' + p.name + "</b><span>" + p.kind + "</span><span>" + money(p.price) + "</span></div>";
+      row.addEventListener("click", function () { closeDrawer(); openDetail(p.id); });
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "row-x"; rm.textContent = "✕"; rm.setAttribute("aria-label", "شيل من المفضلة");
+      rm.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(p.id); });
+      row.appendChild(rm);
+      body.appendChild(row);
+    });
+  }
+
+  /* ---- توست صغير ---- */
+  var toastEl = null, toastT = null;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "toast";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 1600);
+  }
+
+  /* ---- قطع مشابهة ---- */
+  function renderRelated(p) {
+    var box = $("#dRelated");
+    if (!box) return;
+    var sibs = PRODUCTS.filter(function (x) { return x.sec === p.sec && x.id !== p.id; });
+    var pick = sibs.slice(0, 3);
+    box.innerHTML = "";
+    if (!pick.length) return;
+    var h = document.createElement("span");
+    h.className = "related-label";
+    h.textContent = "قطع مشابهة";
+    box.appendChild(h);
+    var strip = document.createElement("div");
+    strip.className = "related-strip";
+    pick.forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rel";
+      b.innerHTML = '<img src="' + imgSrc(x, 0, "front") + '" alt="" loading="lazy" width="900" height="1200"><b>' + x.name + "</b><span>" + money(x.price) + "</span>";
+      b.addEventListener("click", function () { openDetail(x.id); });
+      strip.appendChild(b);
+    });
+    box.appendChild(strip);
+  }
+
+  /* ---- بحث وفلتر ---- */
+  var fSearch = $("#fSearch"), fSize = $("#fSize"), fColor = $("#fColor"), fPrice = $("#fPrice"), fClear = $("#fClear"), fCount = $("#fCount");
+  function buildFilters() {
+    if (!fSize) return;
+    var sizes = [], cols = [];
+    PRODUCTS.forEach(function (p) {
+      p.sizes.forEach(function (s) { if (sizes.indexOf(s) === -1) sizes.push(s); });
+      p.colors.forEach(function (c) { if (cols.indexOf(c.n) === -1) cols.push(c.n); });
+    });
+    sizes.forEach(function (s) { fSize.insertAdjacentHTML("beforeend", '<option value="' + s + '">' + s + "</option>"); });
+    cols.forEach(function (c) { fColor.insertAdjacentHTML("beforeend", '<option value="' + c + '">' + c + "</option>"); });
+  }
+  function applyFilters() {
+    if (!fSearch) return;
+    var q = fSearch.value.trim().toLowerCase();
+    var sz = fSize.value, col = fColor.value, pr = fPrice.value;
+    var total = 0;
+    $$(".sec").forEach(function (sec) {
+      var shown = 0;
+      $$(".item", sec).forEach(function (item) {
+        var p = byId(item.getAttribute("data-id"));
+        var ok = true;
+        if (q && (p.name + " " + p.kind).toLowerCase().indexOf(q) === -1) ok = false;
+        if (ok && sz && p.sizes.indexOf(sz) === -1) ok = false;
+        if (ok && col && !p.colors.some(function (c) { return c.n === col; })) ok = false;
+        if (ok && pr) {
+          if (pr === "low" && p.price >= 600) ok = false;
+          if (pr === "mid" && (p.price < 600 || p.price > 1100)) ok = false;
+          if (pr === "high" && p.price <= 1100) ok = false;
+        }
+        item.hidden = !ok;
+        if (ok) shown++;
+      });
+      sec.hidden = shown === 0;
+      total += shown;
+    });
+    if (fCount) {
+      var active = !!(q || sz || col || pr);
+      fCount.textContent = active ? total + " قطعة مطابقة" : "";
+      fCount.hidden = !active;
+    }
+    if (fClear) fClear.hidden = !(q || sz || col || pr);
+  }
+  if (fSearch) {
+    buildFilters();
+    ["input", "change"].forEach(function (ev) {
+      fSearch.addEventListener(ev, applyFilters);
+      fSize.addEventListener(ev, applyFilters);
+      fColor.addEventListener(ev, applyFilters);
+      fPrice.addEventListener(ev, applyFilters);
+    });
+    fClear.addEventListener("click", function () {
+      fSearch.value = ""; fSize.value = ""; fColor.value = ""; fPrice.value = "";
+      applyFilters();
+    });
+  }
+
+  /* ---- ربط الأزرار ---- */
+  var btnCart = $("#btnCart"), btnFav = $("#btnFav");
+  if (btnCart) btnCart.addEventListener("click", function () { openDrawer("cart"); });
+  if (btnFav) btnFav.addEventListener("click", function () { openDrawer("fav"); });
+  $("#drawerClose").addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", function (e) { if (e.target === drawer) closeDrawer(); });
+  $("#dFav").addEventListener("click", function () { toggleFav(state.id); });
+  $("#dAdd").addEventListener("click", function () { addToCart(state.id, state.size, state.color); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !drawer.hidden) closeDrawer(); });
+
+  paintCart();
+  paintFavs();
+
 })();
