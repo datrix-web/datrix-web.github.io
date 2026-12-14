@@ -597,3 +597,48 @@ html.detail-open .rail-nav{visibility:hidden!important;opacity:0!important;point
   .dTag .face{box-shadow:inset 0 0 0 1px rgba(21,21,19,.30),0 1px 0 rgba(21,21,19,.10),0 8px 16px rgba(21,21,19,.10)!important}
   .dTag[aria-pressed="true"] .face{box-shadow:inset 0 0 0 1px rgba(21,21,19,.45),0 1px 0 rgba(21,21,19,.16),0 10px 20px rgba(21,21,19,.16)!important}
 }
+
+/* ===== v70: rail cell = iw with the pitch tuned so the drawn ink fills the container; real 1px tag edge; info column on the reference's two-point line ===== */
+@media (min-width:861px){
+  .rack .slots .slot{flex:0 0 calc((100% - var(--iw) * .99) / 6)!important;width:calc((100% - var(--iw) * .99) / 6)!important}
+  .rack .slots .item{width:var(--iw)!important;margin-inline:0!important}
+  .rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}
+  .dTag .face{border:1px solid rgba(21,21,19,.30)!important;box-sizing:border-box!important;
+    box-shadow:0 1px 0 rgba(21,21,19,.10),0 8px 16px rgba(21,21,19,.10)!important}
+  .dTag[aria-pressed="true"] .face{border-color:rgba(21,21,19,.50)!important;
+    box-shadow:0 1px 0 rgba(21,21,19,.16),0 10px 20px rgba(21,21,19,.16)!important}
+  html.detail-open #dTitle{top:calc(69vh + 41px)!important;bottom:auto!important}
+  html.detail-open #dSeg{top:calc(69vh + 41px + 56px)!important;bottom:auto!important}
+  html.detail-open #dOrder{top:calc(69vh + 41px + 112px)!important;bottom:auto!important}
+}
+@media (max-width:860px){
+  .rack .slots .slot{flex:0 0 calc((100% - var(--iw) * .99) / 6)!important;width:calc((100% - var(--iw) * .99) / 6)!important}
+  .rack .slots .item{width:var(--iw)!important;margin-inline:0!important}
+  .rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}
+}
+
+/* ===== v70b: cell centred on the pitch so the drawn ink is centred and fills the rail ===== */
+@media (min-width:861px){
+  .rack .slots .slot{flex:0 0 calc((100% - var(--iw) * .96) / 6)!important;width:calc((100% - var(--iw) * .96) / 6)!important}
+  .rack .slots .item{width:var(--iw)!important;margin-inline:calc((100% - var(--iw)) / 2)!important}
+  .rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}
+}
+@media (max-width:860px){
+  .rack .slots .slot{flex:0 0 calc((100% - var(--iw) * .80) / 6)!important;width:calc((100% - var(--iw) * .80) / 6)!important}
+  .rack .slots .item{width:var(--iw)!important;margin-inline:calc((100% - var(--iw)) / 2)!important}
+  .rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}
+}
+
+/* ===== v70c: single pitch constant .227iw; cell = iw centred on the pitch ===== */
+.rack .slots{--rp:calc(var(--iw) * .227)}
+.rack .slots .slot{flex:0 0 var(--rp)!important;width:var(--rp)!important}
+.rack .slots .item{width:var(--iw)!important;margin-inline:calc((var(--rp) - var(--iw)) / 2)!important}
+.rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}
+
+/* ===== v70d: rail cell = iw on the reference pitch .33iw, band centred in the rail window ===== */
+.rack .slots{--rp:calc(var(--iw) * .33)}
+.rack .slots.slots{padding:0!important}
+.rack .slots .slot{flex:0 0 var(--rp)!important;width:var(--rp)!important}
+.rack .slots .slot:first-child{margin-inline-start:calc((100% - (var(--rp) * 6 + var(--iw) * .92)) / 2)!important}
+.rack .slots .item{width:var(--iw)!important;margin-inline:0!important}
+.rack .slots .piece{width:var(--iw)!important;margin-inline:0!important}

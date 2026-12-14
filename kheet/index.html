@@ -319,5 +319,36 @@
   });
 })();
 </script>
+
+<script>
+/* v70: the rail prefers <base>-side.png next to <base>-front.*, falls back to the front when the side file is absent */
+(function(){
+  var RE=/(assets\/[^\/"']*?)-front\.(?:avif|webp|png|jpe?g)$/i, seen={};
+  function upgrade(img){
+    if(!img||img.dataset.sideTried) return;
+    var m=(img.getAttribute('src')||'').match(RE); if(!m) return;
+    img.dataset.sideTried='1';
+    var side=m[1]+'-side.png';
+    if(seen[side]===false) return;
+    if(seen[side]===true){img.setAttribute('src',side);return}
+    var t=new Image();
+    t.onload=function(){seen[side]=true; img.setAttribute('src',side)};
+    t.onerror=function(){seen[side]=false};
+    t.src=side;
+  }
+  function scan(root){
+    var imgs=(root||document).querySelectorAll? (root||document).querySelectorAll('.slots .piece img') : [];
+    for(var i=0;i<imgs.length;i++) upgrade(imgs[i]);
+  }
+  scan(document);
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var t=muts[i].target;
+      if(t&&t.tagName==='IMG') upgrade(t);
+      else if(muts[i].addedNodes&&muts[i].addedNodes.length) scan(muts[i].target);
+    }
+  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+})();
+</script>
 </body>
 </html>
