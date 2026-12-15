@@ -22,7 +22,6 @@
     'ecru-knit-polo': 'inner',
     'olive-bomber-jacket': 'outer',
     'beige-harrington-jacket': 'outer',
-    'grey-tracksuit-jacket': 'outer',
     'indigo-denim-trucker-jacket': 'outer',
     'army-green-puffer-jacket': 'outer',
     'black-quilted-jacket': 'outer',
