@@ -327,7 +327,22 @@
       if (n0) n0.textContent = roomLine();
       return;
     }
-    /* Everything is built from the bare-torso foundation: the mannequin's own body,
+    /* Worn alone, a garment is its own shop photo, exactly as it was shot: no cut-out,
+       no feather, no halo. A cut-out exists only to sit over another piece, so the
+       first layer is where it appears. */
+    var aloneTop = null;
+    if (!by.bottom) {
+      var tops = SLOT_ORDER.filter(function (s) { return s !== 'bottom' && by[s]; });
+      if (tops.length === 1) aloneTop = by[tops[0]];
+    }
+    if (aloneTop) {
+      swapFoundation(FIT + ((productById(aloneTop) || {}).fit || aloneTop) + '.webp');
+      stage.querySelectorAll('.fit-layer').forEach(function (img) { img.classList.remove('is-on'); img.removeAttribute('src'); });
+      var na = $('#fitNote');
+      if (na) na.textContent = roomLine();
+      return;
+    }
+    /* Everything else is built from the bare-torso foundation: the mannequin's own body,
        so nothing shows that the visitor did not pick, whether that is one piece or
        three. The chosen trousers are the base; top and jacket sit above it. */
     swapFoundation(FIT + ((productById(by.bottom) || {}).fit || by.bottom || 'base') + '.webp');
