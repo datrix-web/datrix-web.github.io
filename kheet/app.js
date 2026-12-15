@@ -445,7 +445,17 @@
   function layerSrc(id) {
     if (!id || !hasLayer(id) || slotOf(id) === 'bottom') return '';
     var raw = layerUrl(id);
-    return cleanLayer(raw) || raw;
+    /* The cleaned pixels are the ones that get drawn, and the opening mask is
+       measured from what is drawn. Falling back to the raw file here built the
+       mask from a matte that fades a few pixels wider than the cleaned one, so
+       the inner showed through the coat's own edge in blocks. Empty until the
+       clean lands: renderFit runs again the moment it does. */
+    return cleanLayer(raw) || '';
+  }
+
+  function cleanSrc(id) {
+    if (!id || !hasLayer(id) || slotOf(id) === 'bottom') return '';
+    return cleanLayer(layerUrl(id)) || '';
   }
 
   /* One rule for the composite and for the flying ghost: an inner draws its
@@ -1252,7 +1262,7 @@
        visible area. A closed coat has no opening to carry: the piece flies and
        tucks under it. */
     if (slotS === 'inner' && byS.outer) {
-      var outSrc = layerSrc(byS.outer);
+      var outSrc = cleanSrc(byS.outer);
       var om = outSrc ? outerOpening(outSrc, tw, th) : null;
       if (om && om.open) setInnerMask(el, om.mask);
       else if (om && !om.open) flyLog('ghost:closed-outer');
