@@ -597,13 +597,12 @@
        piece flies off the bottom of the room and the worn garment pops in. Wait
        until the destination layer is actually inside the stage before reading its
        box. When the room is already open this passes on the first read. */
-    (function () {
-      var s0 = SLOT[p.id] || 'outer';
-      var d0 = stage.querySelector('.fit-layer[data-slot="' + s0 + '"]');
-      var st0 = stage.getBoundingClientRect();
-      var dr0 = d0 ? d0.getBoundingClientRect() : null;
-      var ok = dr0 && dr0.width > 0 && dr0.top >= st0.top - 6 && dr0.bottom <= st0.bottom + 6;
-      if (ok) return;
+    var s0 = SLOT[p.id] || 'outer';
+    var d0 = stage.querySelector('.fit-layer[data-slot="' + s0 + '"]');
+    var st0 = stage.getBoundingClientRect();
+    var dr0 = d0 ? d0.getBoundingClientRect() : null;
+    var dstOk = dr0 && dr0.width > 0 && dr0.top >= st0.top - 6 && dr0.bottom <= st0.bottom + 6;
+    if (!dstOk) {
       cardEl.__flyTries = (cardEl.__flyTries || 0) + 1;
       if (cardEl.__flyTries <= 40) {
         if (cardEl.__flyTries % 8 === 0) {
@@ -614,8 +613,7 @@
       }
       flyLog('bail:never-opened', 'dstTop=' + (dr0 ? Math.round(dr0.top) : 'none') + ' stage=' + Math.round(st0.top) + '-' + Math.round(st0.bottom));
       cardEl.__flyTries = 0;
-    })();
-    if (cardEl.__flyTries) { return; }
+    }
 
     stopFlight();
 
