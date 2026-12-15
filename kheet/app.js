@@ -1255,6 +1255,11 @@
   function flyToFit(cardEl, p) {
     var stage = $('#fitStage');
     var shot = cardEl && cardEl.querySelector('.shot');
+    /* hold the composite back from the first instant of the flight, not from the
+       moment the ghost is built: the ghost now waits a few frames for the cleaned
+       layer, and without this the worn image appears on the mannequin before the
+       piece has even left the card */
+    mannequinDeferred = true;
     if (!cardEl.__flyTries) flyLog('enter', p && p.id);
     if (!stage) { flyLog('bail:no-stage'); flushMannequin(); return; }
     /* the fitting room is where the piece is going, so it has to be on screen:
