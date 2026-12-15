@@ -288,6 +288,23 @@ svg{display:block;overflow:visible}
 .chip-hanger{opacity:0;transform:scale(.75) translateY(-4px)}
 .card:hover .chip-hanger,.card.is-hover .chip-hanger,.chip-hanger.is-on{opacity:1;transform:none}
 .chip-hanger.is-on{background:var(--accent);border-color:transparent;color:#fff}
+/* Touch devices have no hover: the hanger would stay invisible and the
+   fitting room could not be used on a phone. The class is set from JS only
+   when the device really is a coarse, hover-less pointer. */
+.touch .chip-hanger{opacity:1;transform:none}
+.touch .chip-hanger + .tip{display:none}
+/* Touch: a tap leaves a sticky :hover state behind, which kept the ghost
+   garment and the orange corner stuck on the card after the sheet closed. */
+.touch .card:hover,.touch .card.is-hover{
+  transform:none;box-shadow:none;border-color:var(--card-line);z-index:auto;
+}
+.touch .card:hover .shot,.touch .card.is-hover .shot{transform:translate(-50%,-50%)}
+.touch .card:hover .ghost,.touch .card.is-hover .ghost{
+  opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.94);
+}
+.touch .card:hover .corner,.touch .card.is-hover .corner{opacity:0;transform:scale(.55)}
+.touch .card:hover .addcart,.touch .card.is-hover .addcart{color:#b9b5bf}
+
 .chip-hanger.is-on:hover{background:#f0804a}
 
 .tip{
@@ -308,6 +325,8 @@ svg{display:block;overflow:visible}
 .pname{font-size:10px;font-weight:400;color:var(--muted);letter-spacing:.005em;margin-bottom:5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .price{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#f7f5f9;letter-spacing:-.015em}
 .price s{font-size:10.5px;font-weight:500;color:var(--muted-2);text-decoration-thickness:1px}
+.price-note{font-size:10.5px;font-weight:500;color:var(--muted-2);letter-spacing:.01em}
+.pdp-price .price-note{font-size:12.5px}
 .tag{
   font-size:10px;font-weight:600;letter-spacing:.02em;
   color:var(--accent);background:rgba(224,112,58,.14);
@@ -350,6 +369,14 @@ svg{display:block;overflow:visible}
   opacity:0;transition:opacity .5s var(--ease);
 }
 .fit-img.is-on{opacity:1}
+/* small spinner while a composite is on its way: composites load on demand,
+   never up front */
+.fit-stage.is-loading::after{
+  content:"";position:absolute;left:50%;bottom:14px;width:16px;height:16px;margin-left:-8px;
+  border-radius:50%;border:2px solid rgba(255,255,255,.16);border-top-color:var(--accent);
+  animation:kspin .8s linear infinite;
+}
+@keyframes kspin{to{transform:rotate(360deg)}}
 .fit-zoom{
   position:absolute;right:8px;bottom:8px;z-index:3;
   width:25px;height:25px;border-radius:50%;
@@ -411,7 +438,7 @@ body.fit-closed .mpill-fit{margin-left:0}
   display:flex;align-items:center;gap:9px;
   height:44px;padding:0 17px 0 13px;border-radius:22px;
   background:#17151b;border:1px solid rgba(224,112,58,.32);
-  font-size:14px;font-weight:500;color:#f2f0f4;
+  font-size:14px;font-weight:500;color:#f2f0f4;font-family:inherit;cursor:pointer;
   box-shadow:0 18px 38px rgba(0,0,0,.5);
   transition:background .2s,border-color .2s,transform .2s var(--ease);
 }
@@ -422,11 +449,107 @@ body.fit-closed .mpill-fit{margin-left:0}
 .mobilebar{display:none}
 
 /* ---------- scrim ---------- */
+/* Decorative only: it dims, it never intercepts a tap, and it is shown by the
+   body classes that mirror the sheet itself, so it cannot get stuck on. */
 .scrim{
   position:fixed;inset:0;z-index:45;background:rgba(6,5,8,.62);
   opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(2px);
 }
-.scrim.is-on{opacity:1;pointer-events:auto}
+body.fit-open .scrim,body.filters-open .scrim{opacity:1}
+
+
+
+
+/* ---------- product window ---------- */
+.pdp{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:26px;
+  background:rgba(6,5,8,.74);
+  opacity:0;pointer-events:none;transition:opacity .24s var(--ease);
+}
+.pdp.is-on{opacity:1;pointer-events:auto}
+.pdp-panel{
+  position:relative;width:min(760px,100%);
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  padding:24px;border-radius:26px;
+  background:var(--panel);border:1px solid var(--card-line);
+  box-shadow:0 34px 90px rgba(0,0,0,.65);
+}
+.pdp-stage{
+  position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;
+  background:var(--card);display:grid;place-items:center;
+}
+.pdp-stage img{width:84%;height:84%;object-fit:contain}
+.pdp-close{
+  position:absolute;top:14px;right:14px;z-index:2;width:30px;height:30px;border-radius:50%;
+  background:#232128;border:1px solid rgba(255,255,255,.06);color:#d3cfd8;
+  display:grid;place-items:center;transition:background .2s,color .2s;
+}
+.pdp-close:hover{background:#2d2a34;color:#fff}
+.pdp-close svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pdp-info{display:flex;flex-direction:column;justify-content:center;gap:11px;padding:4px 6px 4px 0}
+.pdp-rating{position:static;align-self:flex-start}
+.pdp-name{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0;color:#f2eef5}
+.pdp-price{display:flex;align-items:baseline;gap:8px;margin:0;font-size:20px;font-weight:600}
+.pdp-price s{font-size:12.5px;color:var(--muted-2);font-weight:500}
+.pdp-code{margin:0;font-size:10.5px;letter-spacing:.14em;color:var(--muted-2);text-transform:uppercase}
+.pdp-order{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  height:46px;margin-top:6px;padding:0 22px;border-radius:23px;
+  background:var(--accent);color:#fff;font-size:14px;font-weight:600;
+  text-decoration:none;transition:background .2s,transform .2s;
+}
+.pdp-order:hover{background:#ef7f45;transform:translateY(-1px)}
+.pdp-order svg{width:18px;height:18px;fill:currentColor}
+.pdp-form{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pdp-field{display:flex;flex-direction:column;gap:3px;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2)}
+.pdp-field input{
+  height:36px;padding:0 11px;border-radius:10px;
+  background:#211f27;border:1px solid rgba(255,255,255,.08);
+  color:#f2eef5;font-size:13px;letter-spacing:0;text-transform:none;
+}
+.pdp-field input:focus{outline:none;border-color:rgba(224,112,58,.6);background:#26232c}
+.pdp-error{margin:0;font-size:11.5px;color:#f0806a}
+.pdp-form .pdp-order{width:100%;border:0;cursor:pointer;font-family:inherit}
+.pdp-order.is-off{background:#2a2731;color:#c3bfc9}
+.pdp-order.is-off:hover{background:#332f3b;transform:none}
+.pdp-demo{margin:0;font-size:11.5px;color:#e0a07a}
+
+/* the catalogue is a preview until the shop confirms its stock and prices */
+.demo-note{
+  margin:-4px 0 14px;font-size:11.5px;line-height:1.4;
+  color:var(--muted-2);letter-spacing:.005em;
+}
+.toast{
+  position:fixed;left:50%;bottom:100px;z-index:95;max-width:min(88vw,420px);
+  padding:11px 16px;border-radius:14px;text-align:center;
+  background:#221f28;border:1px solid rgba(224,112,58,.35);
+  color:#f2eef5;font-size:12.5px;line-height:1.4;
+  box-shadow:0 18px 40px rgba(0,0,0,.55);
+  opacity:0;transform:translate(-50%,8px);pointer-events:none;
+  transition:opacity .2s,transform .2s;
+}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* the garment that travels from a card into the fitting room */
+.fly{
+  position:fixed;z-index:90;pointer-events:none;object-fit:contain;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.55));
+  transition:transform .55s cubic-bezier(.22,.7,.3,1),opacity .55s ease;
+  will-change:transform,opacity;
+}
+.fly.is-flying{opacity:.16}
+.mpill.is-hit{border-color:rgba(224,112,58,.8);box-shadow:0 0 0 2px rgba(224,112,58,.22)}
+.fit-stage.is-hit{box-shadow:inset 0 0 0 2px rgba(224,112,58,.6)}
+body.pdp-open{overflow:hidden}
+@media (max-width:720px){
+  .pdp{padding:14px}
+  .pdp-panel{grid-template-columns:1fr;gap:14px;padding:16px;max-height:88vh;overflow:auto}
+  .pdp-stage{aspect-ratio:1/1}
+  .pdp-name{font-size:18px}
+  .pdp-price{font-size:17px}
+  .pdp-info{gap:9px}
+  .pdp-order{height:42px;font-size:13px}
+}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
@@ -457,7 +580,7 @@ body.fit-closed .mpill-fit{margin-left:0}
 
 @media (max-width:720px){
   body{padding:0;font-size:14px}
-  .app{min-height:100vh;border-radius:0;border:0;box-shadow:none;padding-bottom:104px}
+  .app{min-height:100vh;border-radius:0;border:0;box-shadow:none;padding-bottom:0}
   .nav{margin:0;height:56px;border-radius:0;background:transparent;border:0;padding:0 14px}
   .nav-left{display:none}
   .brand{position:static;transform:none;font-size:17px;letter-spacing:.3em;text-indent:.3em}
@@ -469,7 +592,7 @@ body.fit-closed .mpill-fit{margin-left:0}
   .pill-icon{width:32px}
   .pill-icon svg{width:16px;height:16px}
   .badge{top:-3px;right:-3px;min-width:15px;height:15px;font-size:9px}
-  .page{padding:0 14px 20px}
+  .page{padding:0 14px 132px}
   .page-head{margin:6px 0 12px;gap:7px}
   .h1{font-size:20px}
   .count{font-size:11px}
@@ -515,8 +638,9 @@ body.fit-closed .mpill-fit{margin-left:0}
     min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px;
   }
   .wa{
-    right:14px;bottom:66px;height:38px;font-size:12.5px;padding:0 14px 0 11px;border-radius:19px;
+    right:14px;bottom:80px;height:38px;font-size:12.5px;padding:0 14px 0 11px;border-radius:19px;
   }
+  .toast{bottom:132px;font-size:12px}
   .wa svg{width:17px;height:17px}
   .fit{
     left:0;right:0;bottom:0;width:auto;z-index:60;
@@ -559,7 +683,7 @@ body.fit-closed .mpill-fit{margin-left:0}
   .chip svg{width:14px;height:14px}
 }
 @media (max-width:390px){
-  .page{padding:0 12px 20px}
+  .page{padding:0 12px 132px}
   .grid{gap:8px;row-gap:10px}
   .chip{width:28px;height:28px}
   .chip svg{width:13px;height:13px}
