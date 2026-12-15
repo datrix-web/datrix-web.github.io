@@ -944,6 +944,7 @@
         img.setAttribute('src', src);
       }
       img.classList.add('is-on');
+      img.style.transform = nudgeTransform(id);
     });
     /* The outer is the top layer across its whole body. Where the coat is open the
        inner is drawn over it, so the coat's own placket and buttons can never sit
@@ -1099,6 +1100,22 @@
 
   var GEO_DEFAULT = [0.06, 0.06, 0.88, 0.88, 0.5, 0.35, 0.36];
   var FIT_W = 520, FIT_H = 650;   /* every fitting composite */
+
+  /* A couple of cut-outs start a touch below the base photo's collar, and the shop
+     tee shows as a white band above their neckline. The layer is lifted by a
+     percentage of its own box and widened a hair, in the composite and in the
+     flight alike, so the two still land on the same pixels. */
+  var LAYER_NUDGE = { 'black-tee': -1.8 };
+
+  function nudgeOf(id) {
+    var v = LAYER_NUDGE[id];
+    return (typeof v === 'number') ? v : 0;
+  }
+  function nudgeTransform(id) {
+    var v = nudgeOf(id);
+    if (!v) return '';
+    return 'translateY(' + v + '%) scale(' + (1 + Math.abs(v) / 80).toFixed(4) + ')';
+  }
 
   function geoOf(p) {
     return (p && FIT_GEO[p.id]) || GEO_DEFAULT;
@@ -1371,6 +1388,9 @@
     document.body.appendChild(wrap);
     flightWrap = wrap;
     clothOn(wrap);
+    /* the same nudge the worn layer carries, so the landing frame is the composite */
+    var nudgeT = nudgeTransform(p && p.id);
+    if (nudgeT) wrap.style.transform = nudgeT;
     /* The ghost carries the same opening mask as the composite, so its last frame
        and the composite are the same pixels and the landing does not shrink the
        visible area. A closed coat has no opening to carry: the piece flies and
@@ -1453,7 +1473,12 @@
         filter: u >= 0.999 ? 'none'
           : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
             'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
-            (0.18 + 0.18 * lift).toFixed(3) + '))',
+            (0.18 + 0.18 * lift).toFixed(3) + ')) ' +
+            /* a dark garment crossing the dark page is nearly invisible: the page
+               is about 27 mean luminance and a black tee about 24, so only the
+               fold highlights read. This is a rim light along the silhouette, and
+               it helps every dark product rather than being a special case. */
+            'drop-shadow(0 0 3px rgba(255,255,255,0.30)) drop-shadow(0 0 1px rgba(255,255,255,0.35))',
         opacity: (u >= 0.999 ? 1 : 0.92 + 0.08 * Math.min(1, u * 2)).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) ' +
           'perspective(900px) ' +
