@@ -223,24 +223,36 @@ svg{display:block;overflow:visible}
 .card{
   position:relative;aspect-ratio:1.07/1;
   border-radius:24px;background:var(--card);border:1px solid var(--card-line);
-  transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .35s ease;
   will-change:transform;
 }
 .card:hover,.card.is-hover{
-  transform:translateY(-4px);
-  box-shadow:0 26px 50px rgba(0,0,0,.45);
-  border-color:rgba(255,255,255,.085);
+  transform:translateY(-6px) scale(1.012);
+  box-shadow:0 34px 64px rgba(0,0,0,.5),0 0 0 1px rgba(224,112,58,.16);
+  border-color:rgba(255,255,255,.1);
   z-index:3;
 }
 .card-clip{position:absolute;inset:0;border-radius:23px;overflow:hidden}
+/* one soft light sweep as the pointer arrives: it reads as the piece being
+   picked out of the rail, and it only ever runs on a device with a pointer */
+.card-clip::after{
+  content:"";position:absolute;inset:-40% -60%;z-index:3;pointer-events:none;
+  background:linear-gradient(104deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.085) 50%,rgba(255,255,255,0) 60%);
+  opacity:0;transform:translateX(-70%);
+  transition:transform .8s var(--ease),opacity .35s ease;
+}
+.card:hover .card-clip::after,.card.is-hover .card-clip::after{opacity:1;transform:translateX(70%)}
 .shot{
   --shot-f:grayscale(0);
   position:absolute;left:50%;top:42.5%;transform:translate(-50%,-50%);
   height:82%;width:auto;max-width:92%;object-fit:contain;
   filter:var(--shot-f);
-  transition:transform .35s var(--ease),filter .35s;
+  transition:transform .55s var(--ease),filter .45s var(--ease),opacity .28s ease;
 }
-.card:hover .shot,.card.is-hover .shot{transform:translate(-50%,-50%) scale(1.02)}
+.card:hover .shot,.card.is-hover .shot{
+  transform:translate(-50%,-52.5%) scale(1.055);
+  filter:var(--shot-f) drop-shadow(0 16px 22px rgba(0,0,0,.45));
+}
 .ghost{
   --shot-f:grayscale(0);
   position:absolute;left:50%;top:42.5%;
@@ -285,8 +297,14 @@ svg{display:block;overflow:visible}
 .chip:hover{background:#2d2a34;color:#fff}
 .chip-heart.is-on{color:#e0703a}
 .chip-heart.is-on svg{fill:#e0703a;stroke:#e0703a}
-.chip-hanger{opacity:0;transform:scale(.75) translateY(-4px)}
-.card:hover .chip-hanger,.card.is-hover .chip-hanger,.chip-hanger.is-on{opacity:1;transform:none}
+.chip-hanger{
+  opacity:0;transform:scale(.62) translateY(-6px);
+  transition:opacity .18s ease,transform .4s cubic-bezier(.2,1.45,.4,1),background .22s,color .22s,border-color .22s;
+}
+/* the fitting control arrives with the pointer and leaves with it; a picked
+   piece keeps it on screen, and so does the keyboard */
+.card:hover .chip-hanger,.card.is-hover .chip-hanger,.card:focus-within .chip-hanger,
+.chip-hanger.is-on,.chip-hanger:focus-visible{opacity:1;transform:none}
 .chip-hanger.is-on{background:var(--accent);border-color:transparent;color:#fff}
 /* Touch devices have no hover: the hanger would stay invisible and the
    fitting room could not be used on a phone. The class is set from JS only
@@ -303,6 +321,7 @@ svg{display:block;overflow:visible}
   opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.94);
 }
 .touch .card:hover .corner,.touch .card.is-hover .corner{opacity:0;transform:scale(.55)}
+.touch .card:hover .card-clip::after,.touch .card.is-hover .card-clip::after{opacity:0;transform:translateX(-70%)}
 .touch .card:hover .addcart,.touch .card.is-hover .addcart{color:#b9b5bf}
 
 .chip-hanger.is-on:hover{background:#f0804a}
@@ -530,16 +549,23 @@ body.fit-open .scrim,body.filters-open .scrim{opacity:1}
 }
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
 
-/* the garment that travels from a card into the fitting room */
+/* the garment that travels from a card onto the fitting-room mannequin.
+   The path, the scale and the landing point are set per pick from JS; this
+   only holds the look. */
 .fly{
   position:fixed;z-index:90;pointer-events:none;object-fit:contain;
-  filter:drop-shadow(0 16px 26px rgba(0,0,0,.55));
-  transition:transform .55s cubic-bezier(.22,.7,.3,1),opacity .55s ease;
-  will-change:transform,opacity;
+  filter:drop-shadow(0 18px 30px rgba(0,0,0,.5));
+  will-change:transform;
+  transition:opacity .22s ease;
 }
-.fly.is-flying{opacity:.16}
+.fly.is-landing{opacity:0}
+/* the card hands the piece over instead of keeping a copy of it */
+.card.is-flying-out .shot{opacity:.18}
 .mpill.is-hit{border-color:rgba(224,112,58,.8);box-shadow:0 0 0 2px rgba(224,112,58,.22)}
 .fit-stage.is-hit{box-shadow:inset 0 0 0 2px rgba(224,112,58,.6)}
+/* the hand-off from the flying garment to the worn composite is quick: the
+   piece has already travelled, a slow fade would read as a second garment */
+.fit-stage.is-settling .fit-img{transition-duration:.26s}
 body.pdp-open{overflow:hidden}
 @media (max-width:720px){
   .pdp{padding:14px}
