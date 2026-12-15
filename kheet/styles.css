@@ -298,6 +298,8 @@ svg{display:block;overflow:visible}
 .chip-heart.is-on{color:#e0703a}
 .chip-heart.is-on svg{fill:#e0703a;stroke:#e0703a}
 .chip-hanger{
+  /* a phone tap needs a real target: 44px, and the icon centred in it */
+  min-width:44px;min-height:44px;
   opacity:0;transform:scale(.62) translateY(-6px);
   transition:opacity .18s ease,transform .4s cubic-bezier(.2,1.45,.4,1),background .22s,color .22s,border-color .22s;
 }
@@ -309,7 +311,7 @@ svg{display:block;overflow:visible}
 /* Touch devices have no hover: the hanger would stay invisible and the
    fitting room could not be used on a phone. The class is set from JS only
    when the device really is a coarse, hover-less pointer. */
-.touch .chip-hanger{opacity:1;transform:none}
+.touch .chip-hanger{opacity:1;transform:none;min-width:44px;min-height:44px}
 .touch .chip-hanger + .tip{display:none}
 /* Touch: a tap leaves a sticky :hover state behind, which kept the ghost
    garment and the orange corner stuck on the card after the sheet closed. */
