@@ -6,12 +6,13 @@
   var FIT = 'fitting/';
   var FIT_BASE = FIT + 'base.webp';
   var LAYER = 'fitting/layer/';
+  /* the retraced edge set is stored under its upload names */
+  var LAYER_FILE = {"army-green-puffer-jacket": "18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "4-beige-harrington-jacket.webp", "black-quilted-jacket": "19-black-quilted-jacket.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "6-black-tee-under.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "13-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "12-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "14-indigo-denim-trucker-jacket.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "17-olive-bomber-jacket.webp"};
 
   var SLOT = {
     'white-linen-trousers': 'bottom',
     'grey-wool-trousers': 'bottom',
     'olive-chino-trousers': 'bottom',
-    'black-tee': 'inner',
     'grey-marl-sweatshirt': 'inner',
     'navy-vneck-sweater': 'inner',
     'cream-cable-knit-sweater': 'inner',
@@ -37,7 +38,6 @@
     sort: 'new',
     filters: {},
     picks: [],
-    soloId: null,
     cart: 2,
     fitOpen: true
   };
@@ -104,7 +104,7 @@
     var price = '<span class="price-note">Price on WhatsApp</span>';
     return '' +
       '<article class="card" data-id="' + p.id + '">' +
-        (!hasLayer(p.id) ? '<span class="solo-tag">Worn alone</span>' : '') +
+        (!hasLayer(p.id) ? '<span class="solo-tag">Shop only</span>' : '') +
         '<div class="card-clip">' +
           '<img class="shot" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="' + p.name + '"' + fx + '>' +
           '<span class="corner" aria-hidden="true"></span>' +
@@ -112,8 +112,10 @@
         '<img class="ghost" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="" aria-hidden="true"' + fx + '>' +
         '<div class="chips">' +
           '<button class="chip chip-heart" type="button" aria-label="Save ' + p.name + ' to favourites" aria-pressed="false">' + ICON.heart + '</button>' +
-          '<button class="chip chip-hanger' + (picked ? ' is-on' : '') + '" type="button" aria-pressed="' + picked + '" data-hanger="' + p.id + '" aria-label="' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '">' + ICON.hanger + '</button>' +
-          '<span class="tip" role="tooltip">' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '</span>' +
+          (hasLayer(p.id)
+            ? '<button class="chip chip-hanger' + (picked ? ' is-on' : '') + '" type="button" aria-pressed="' + picked + '" data-hanger="' + p.id + '" aria-label="' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '">' + ICON.hanger + '</button>' +
+              '<span class="tip" role="tooltip">' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '</span>'
+            : '') +
         '</div>' +
         '<div class="meta">' +
           '<div><h3 class="pname">' + p.name + '</h3><p class="price">' + price + '</p></div>' +
@@ -147,27 +149,54 @@
 
   function slotOf(id) { return SLOT[id] || 'outer'; }
 
-  /* One piece per slot. Picking inside a slot swaps that slot only. A piece
-     with no clean layer is worn on its own: it joins the strip and the
-     mannequin shows it alone, but nothing else is thrown away, so coming back
-     to a layered pick restores the outfit. */
+  /* One piece per slot, and the strip is exactly what the mannequin wears:
+     picking inside a slot swaps that slot only. A piece with no clean layer is
+     not wearable in the fitting room at all, so it never joins the strip. */
   function togglePick(id, deferMannequin) {
+    if (!hasLayer(id)) return;
     var i = state.picks.indexOf(id);
     if (i > -1) {
+      /* the top is what the outfit hangs on: without it nothing can be worn */
       state.picks.splice(i, 1);
-      if (state.soloId === id) state.soloId = null;
-    } else if (!hasLayer(id)) {
-      /* only one piece can be worn alone at a time */
-      state.picks = state.picks.filter(function (pid) { return hasLayer(pid); });
-      state.picks.push(id);
-      state.soloId = id;
+      clearTimeout(hintTimer);
     } else {
       var slot = slotOf(id);
-      state.picks = state.picks.filter(function (pid) { return hasLayer(pid) && slotOf(pid) !== slot; });
+      state.picks = state.picks.filter(function (pid) { return slotOf(pid) !== slot; });
       state.picks.push(id);
-      state.soloId = null;
     }
     syncPicks(deferMannequin, id);
+  }
+
+  /* A full outfit is a top plus a bottom; the jacket is optional. Half an outfit
+     is not worn: the room keeps the shop mannequin and asks for the missing
+     piece, so the strip, the counter and the mannequin never disagree. */
+  function slotPicked(name) {
+    return state.picks.some(function (pid) { return slotOf(pid) === name; });
+  }
+  function outfitComplete() {
+    return slotPicked('inner') && slotPicked('bottom');
+  }
+  function missingLine() {
+    var top = slotPicked('inner'), bottom = slotPicked('bottom');
+    if (top && !bottom) return 'Add trousers to see the outfit.';
+    if (bottom && !top) return 'Add a top to see the outfit.';
+    return 'Pick a top and trousers.';
+  }
+  function shownPicks() {
+    return outfitComplete() ? state.picks : [];
+  }
+
+  var hintTimer = null;
+  function showFitHint(text) {
+    var note = $('#fitNote');
+    if (!note) return;
+    note.textContent = text;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () {
+      note.textContent = outfitComplete()
+        ? 'One bottom, one top, one jacket. A new pick swaps its own layer.'
+        : missingLine();
+    }, 2600);
   }
 
   function syncPicks(deferMannequin, pickId) {
@@ -195,18 +224,19 @@
       mannequinDeferred = false;
       updateMannequin();
     }
-    var n = isSolo() ? 1 : state.picks.length;
+    var n = shownPicks().length;
     $('#fitCount').textContent = n + (n === 1 ? ' piece' : ' pieces');
     $('#mFitCount').textContent = n;
   }
 
   function renderThumbs() {
     var wrap = $('#thumbs');
-    if (!state.picks.length) {
-      wrap.innerHTML = '<p class="thumb-empty">Nothing picked yet.</p>';
+    var picks = shownPicks();
+    if (!picks.length) {
+      wrap.innerHTML = '<p class="thumb-empty">' + (state.picks.length ? 'Half an outfit is not worn yet.' : 'Nothing picked yet.') + '</p>';
       return;
     }
-    var ordered = state.picks.slice().sort(function (a, b) {
+    var ordered = picks.slice().sort(function (a, b) {
       function rank(id) { return hasLayer(id) ? SLOT_ORDER.indexOf(slotOf(id)) : SLOT_ORDER.length; }
       return rank(a) - rank(b);
     });
@@ -225,7 +255,7 @@
 
   function layerSrc(id) {
     if (!id || !hasLayer(id) || slotOf(id) === 'bottom') return '';
-    return LAYER + id + '.webp';
+    return LAYER + (LAYER_FILE[id] || id + '.webp');
   }
 
   function slotPicks() {
@@ -235,10 +265,6 @@
       out[slotOf(id)] = id;
     });
     return out;
-  }
-
-  function isSolo() {
-    return !!(state.soloId && state.picks.indexOf(state.soloId) > -1);
   }
 
   var mannequinDeferred = false;
@@ -265,15 +291,19 @@
   function renderFit() {
     var stage = $('#fitStage');
     if (!stage) return;
-    var solo = isSolo() ? state.soloId : null;
-    var by = solo ? {} : slotPicks();
-    var active = solo || (state.picks.length === 1 && state.picks[0]) || by.bottom;
-    var want = active ? FIT + ((productById(active) || {}).fit || active) + '.webp' : FIT_BASE;
-    if (!solo && state.picks.length > 1 && (by.inner || by.outer)) {
-      want = LAYER.replace('/layer/', '/') + (by.bottom || 'base') + '-bare.webp';
+    var by = slotPicks();
+    if (!outfitComplete()) {
+      /* the shop mannequin stays on screen, never a blank cream box */
+      swapFoundation(FIT + 'base.webp');
+      stage.querySelectorAll('.fit-layer').forEach(function (img) { img.classList.remove('is-on'); img.removeAttribute('src'); });
+      var n0 = $('#fitNote');
+      if (n0) n0.textContent = missingLine();
+      return;
     }
-    swapFoundation(want);
-    if (solo || state.picks.length === 1) by = {};
+    /* Everything is built from the bare-torso foundation: the mannequin's own body,
+       so nothing shows that the visitor did not pick, whether that is one piece or
+       three. The chosen trousers are the base; top and jacket sit above it. */
+    swapFoundation(FIT + ((productById(by.bottom) || {}).fit || by.bottom || 'base') + '.webp');
     SLOT_ORDER.forEach(function (slot) {
       var img = stage.querySelector('.fit-layer[data-slot="' + slot + '"]');
       if (!img) return;
@@ -283,7 +313,7 @@
         img.removeAttribute('src');
         return;
       }
-      var src = slot === 'inner' && by.outer ? LAYER + id + '-under.webp' : layerSrc(id);
+      var src = slot === 'inner' && by.outer ? LAYER + (LAYER_FILE[id + '-under'] || id + '-under.webp') : layerSrc(id);
       if (img.getAttribute('src') !== src) img.setAttribute('src', src);
       img.classList.add('is-on');
     });
@@ -291,11 +321,8 @@
     if (st) st.classList.remove('is-loading');
     var note = $('#fitNote');
     if (note) {
-      var soloP = solo ? productById(solo) : null;
-      $('#fitPicksLabel').textContent = soloP && state.picks.length > 1 ? 'Solo preview • outfit kept' : 'Your picks';
-      note.textContent = soloP
-        ? soloP.name + ' is worn on its own. Your other picks are kept.'
-        : 'One bottom, one top, one jacket. A new pick swaps its own layer.';
+      $('#fitPicksLabel').textContent = 'Your picks';
+      note.textContent = 'One bottom, one top, one jacket. A new pick swaps its own layer.';
     }
   }
 
@@ -345,7 +372,6 @@
   $('#fitReset').addEventListener('click', function () {
     cancelFlight(false);
     state.picks = [];
-    state.soloId = null;
     syncPicks();
   });
   $('#fitZoom').addEventListener('click', function () {
