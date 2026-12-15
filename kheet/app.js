@@ -351,21 +351,9 @@
       if (n0) n0.textContent = roomLine();
       return;
     }
-    /* Worn alone, a garment is its own shop photo, exactly as it was shot: no cut-out,
-       no feather, no halo. A cut-out exists only to sit over another piece, so the
-       first layer is where it appears. */
-    var aloneTop = null;
-    if (!by.bottom) {
-      var tops = SLOT_ORDER.filter(function (s) { return s !== 'bottom' && by[s]; });
-      if (tops.length === 1) aloneTop = by[tops[0]];
-    }
-    if (aloneTop) {
-      swapFoundation(fitFile(aloneTop));
-      stage.querySelectorAll('.fit-layer').forEach(function (img) { img.classList.remove('is-on'); img.removeAttribute('src'); });
-      var na = $('#fitNote');
-      if (na) na.textContent = roomLine();
-      return;
-    }
+    /* A garment is always drawn as its cut-out on the bare-torso foundation, so a
+       piece looks the same whether it arrived by flight or was already on. The
+       shop photo is the card and nothing else. */
     /* Everything else is built from the bare-torso foundation: the mannequin's own body,
        so nothing shows that the visitor did not pick, whether that is one piece or
        three. The chosen trousers are the base; top and jacket sit above it. */
@@ -583,30 +571,18 @@
     stopFlight();
 
     var g = geoOf(p);
-    /* Where the piece will actually be drawn once the composite takes over.
-       A piece worn on its own is the shop photo filling the whole stage; a piece
-       worn over another is its cut-out at g[4..7] of the stage image. The ghost
-       is built at that box and animated back to identity, so its last frame and
-       the composite are the same box by construction, not by arithmetic. */
+    /* One source of truth: the ghost is the same file and the same box as the
+       layer the composite will show, so its last frame and the composite are the
+       same pixels. The piece's own sub-box (g[4..7]) is used only to size the
+       ghost as it leaves the card, so the garment looks the size it did there. */
     var byS = slotPicks();
-    var topsS = SLOT_ORDER.filter(function (sl) { return sl !== 'bottom' && byS[sl]; });
-    var alone = !byS.bottom && topsS.length === 1;
     var slotS = SLOT[p.id] || 'outer';
-    var src, tw, th, tleft, ttop;
-    if (alone) {
-      src = fitFile(p.id);
-      tw = imgRect.width; th = imgRect.height;
-      tleft = imgRect.left; ttop = imgRect.top;
-    } else {
-      src = (slotS === 'inner' && byS.outer) ? layerUrl(p.id + '-under') : layerSrc(p.id);
-      tw = g[6] * imgRect.width; th = g[7] * imgRect.height;
-      tleft = imgRect.left + g[4] * imgRect.width;
-      ttop = imgRect.top + g[5] * imgRect.height;
-    }
+    var src = (slotS === 'inner' && byS.outer) ? layerUrl(p.id + '-under') : layerSrc(p.id);
+    var tw = imgRect.width, th = imgRect.height, tleft = imgRect.left, ttop = imgRect.top;
     if (!(tw > 0) || !(th > 0) || !src) { flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
-    var startScale = Math.min(sr.width / tw, sr.height / th);
+    var startScale = Math.min(sr.width / (g[6] * tw), sr.height / (g[7] * th));
     if (!isFinite(startScale) || startScale <= 0) { flushMannequin(); return; }
 
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
