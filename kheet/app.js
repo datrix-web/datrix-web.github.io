@@ -18,7 +18,6 @@
     'cream-cable-knit-sweater': 'inner',
     'black-tee': 'inner',
     'ecru-knit-polo': 'inner',
-    'beige-harrington-jacket': 'outer',
     'olive-bomber-jacket': 'outer',
     'indigo-denim-trucker-jacket': 'outer',
     'army-green-puffer-jacket': 'outer',
