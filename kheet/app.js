@@ -1302,19 +1302,6 @@
        piece has even left the card */
     mannequinDeferred = true;
     flightPending = true;
-    /* A card below the fold has no visible flight: the ghost would be placed from
-       a rect the visitor cannot see. Bring the card on screen first, then measure
-       on the next frame, so the piece starts where the card actually is. */
-    if (cardEl && !cardEl.__flyScrolled) {
-      var crv = cardEl.getBoundingClientRect();
-      var vhF = window.innerHeight || 800;
-      if (crv.bottom < vhF * 0.18 || crv.top > vhF * 0.82) {
-        cardEl.__flyScrolled = 1;
-        try { cardEl.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) { cardEl.scrollIntoView(); }
-        requestAnimationFrame(function () { flyToFit(cardEl, p); });
-        return;
-      }
-    }
     if (!cardEl.__flyTries) flyLog('enter', p && p.id);
     if (!stage) { flyLog('bail:no-stage'); flushMannequin(); return; }
     /* the fitting room is where the piece is going, so it has to be on screen:
@@ -1422,137 +1409,22 @@
     var startScale = Math.min(sr.width / (g[2] * tw), sr.height / (g[3] * th));
     if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', 'ss=' + startScale + ' sr=' + sr.width + 'x' + sr.height + ' g2=' + g[2] + ' g3=' + g[3] + ' tw=' + tw + ' th=' + th + ' slot=' + slotS); flushMannequin(); return; }
 
-    /* The peak must show the WHOLE garment with a margin: the reference overflows
-       into the neighbouring cards, it never crops the piece. */
-    var vwP = window.innerWidth || 390, vhP = window.innerHeight || 800;
-    var fitScale = Math.min((vwP * 0.78) / tw, (vhP * 0.70) / th);
-    var peakScale = Math.min(startScale * EMERGE_K, Math.max(startScale, fitScale));
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
     var amp = Math.min(40, Math.max(12, dist * 0.06));
     var nx = -byv / dist, ny = bx / dist;
     if (ny > 0) { nx = -nx; ny = -ny; }       /* the arc always bulges upward */
 
-    /* The piece flies as cloth, not as a picture: a 10x10 mesh drawn through
-       canvas 2D, its vertices driven by a travelling sine, on the same timeline.
-       The CSS tilt stays on the element itself. If canvas is unavailable the
-       picture path runs unchanged. */
-    var MESH = 10;
-    var el, c2d = null, mc = null, mctx = null, meshImg = null, meshReady = false;
-    var canMesh = (function () { try { return !!document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
-    function bailGhost(why) {
-      flyLog('bail:ghost-404', why);
-      markUnderMissing(src);
-      stopFlight();
-      flushMannequin();
-    }
-    if (canMesh) {
-      el = document.createElement('canvas');
-      el.className = 'fly';
-      el.setAttribute('aria-hidden', 'true');
-      el.width = Math.max(2, Math.round(tw * 2));
-      el.height = Math.max(2, Math.round(th * 2));
-      c2d = el.getContext('2d');
-      mc = document.createElement('canvas');
-      mc.width = el.width; mc.height = el.height;
-      mctx = mc.getContext('2d');
-      meshImg = new Image();
-      meshImg.onload = function () { meshReady = true; drawMesh(0, 0, 0, 0); };
-      meshImg.onerror = function () { bailGhost(String(src).slice(0, 44)); };
-      meshImg.src = src;
-    } else {
-      el = document.createElement('img');
-      el.className = 'fly';
-      el.src = src;
-      el.alt = '';
-      el.setAttribute('aria-hidden', 'true');
-      el.style.objectFit = 'contain';
-    }
-    /* Source image placed the way object-fit:contain would place it, then pulled
-       through the mesh. amp 0 is the flat picture, so the first and last frames
-       are the card's own crop and the landing box. */
-    function drawMesh(amp, k, dx, dy) {
-      if (!c2d || !meshReady) return;
-      var W = el.width, H = el.height;
-      c2d.clearRect(0, 0, W, H);
-      mctx.clearRect(0, 0, W, H);
-      var tctx = mctx;
-      var iw = meshImg.naturalWidth, ih = meshImg.naturalHeight;
-      if (!iw || !ih) return;
-      var r = Math.min(tw / iw, th / ih);
-      var dw = iw * r, dh = ih * r;
-      var ox = (tw - dw) / 2, oy = (th - dh) / 2;
-      var px = W / tw, py = H / th;
-      var N = MESH, i, j;
-      var xs = [], ys = [];
-      for (j = 0; j <= N; j++) {
-        xs[j] = []; ys[j] = [];
-        for (i = 0; i <= N; i++) {
-          var u0 = i / N, v0 = j / N;
-          var X = (ox + dw * u0) * px;
-          var Y = (oy + dh * v0) * py;
-          if (amp > 0.0001) {
-            var sx = Math.sin(v0 * Math.PI * 2 + k * 5.2) * Math.sin(Math.PI * u0);
-            var sy = Math.cos(u0 * Math.PI * 2.4 + k * 4.1) * Math.sin(Math.PI * v0);
-            X += sx * amp * dw * 0.085 * px;
-            Y += sy * amp * dh * 0.070 * py;
-          }
-          xs[j][i] = X; ys[j][i] = Y;
-        }
-      }
-      function tri(x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
-        var den = u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1);
-        if (Math.abs(den) < 1e-6) return;
-        var a = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / den;
-        var b = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / den;
-        var c = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / den;
-        var d = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / den;
-        var e = x0 - a * u0 - c * v0;
-        var f = y0 - b * u0 - d * v0;
-        tctx.save();
-        tctx.beginPath();
-        tctx.moveTo(x0, y0); tctx.lineTo(x1, y1); tctx.lineTo(x2, y2);
-        tctx.closePath();
-        tctx.clip();
-        tctx.transform(a, b, c, d, e, f);
-        tctx.drawImage(meshImg, 0, 0);
-        tctx.restore();
-      }
-      for (j = 0; j < N; j++) {
-        for (i = 0; i < N; i++) {
-          var xa = xs[j][i], ya = ys[j][i];
-          var xb = xs[j][i + 1], yb = ys[j][i + 1];
-          var xc = xs[j + 1][i + 1], yc = ys[j + 1][i + 1];
-          var xd = xs[j + 1][i], yd = ys[j + 1][i];
-          var ua = iw * (i / N), va = ih * (j / N);
-          var ub = iw * ((i + 1) / N), vb = ih * (j / N);
-          var uc = iw * ((i + 1) / N), vc = ih * ((j + 1) / N);
-          var ud = iw * (i / N), vd = ih * ((j + 1) / N);
-          tri(xa, ya, xb, yb, xc, yc, ua, va, ub, vb, uc, vc);
-          tri(xa, ya, xc, yc, xd, yd, ua, va, uc, vc, ud, vd);
-        }
-      }
-      /* Separation on a dark page as an EDGE, not a bloom: the silhouette is
-         re-drawn white, blurred by about a CSS pixel and laid under the piece at
-         30%, so a 2-3px rim reads as a lit edge rather than a halo. The leading
-         edge gets a second, slightly brighter pass. */
-      c2d.save();
-      c2d.filter = 'blur(2.4px) brightness(0) invert(1)';
-      c2d.globalAlpha = 0.30;
-      c2d.drawImage(mc, 0, 0);
-      c2d.restore();
-      var ldx = Math.round((dx || 0) * 3), ldy = Math.round((dy || 0) * 3);
-      c2d.save();
-      c2d.filter = 'blur(1.2px) brightness(0) invert(1)';
-      c2d.globalAlpha = 0.42;
-      c2d.drawImage(mc, ldx, ldy);
-      c2d.restore();
-      c2d.drawImage(mc, 0, 0);
-    }
+    var el = document.createElement('img');
+    el.className = 'fly';
+    el.src = src;
+    el.alt = '';
+    el.setAttribute('aria-hidden', 'true');
     el.style.left = tleft + 'px';
     el.style.top = ttop + 'px';
     el.style.width = tw + 'px';
     el.style.height = th + 'px';
+    el.style.objectFit = 'contain';
     el.style.transformOrigin = '50% 50%';
     var wrap = document.createElement('div');
     wrap.className = 'fly-wrap';
@@ -1580,8 +1452,13 @@
       if (om && om.open) setInnerMask(el, om.mask);
       else if (om && !om.open) flyLog('ghost:closed-outer');
     }
-    flyLog('built', canMesh ? 'mesh:' + String(src).slice(0, 36) : String(src).slice(0, 44));
-    if (!canMesh) el.addEventListener('error', function () { bailGhost(String(src).slice(0, 44)); });
+    flyLog('built', el.getAttribute('src'));
+    el.addEventListener('error', function () {
+      flyLog('bail:ghost-404', String(src).slice(0, 44));
+      markUnderMissing(src);
+      stopFlight();
+      flushMannequin();
+    });
     cardEl.classList.add('is-flying-out');
     /* the card's tooltip would sit over the piece for the whole pick, as it does
        in the take; suppress it while anything is in the air */
@@ -1674,9 +1551,9 @@
       var sc;
       if (ms < PH.zoomIn) sc = startScale;
       else if (ms < PH.emerge) sc = lerp(startScale, startScale * EMERGE_K, easeOut(tC));
-      else if (ms < PH.zoomOut) sc = peakScale;
-      else sc = lerp(peakScale, 1, u);
-      var over = 1 + 0.03 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
+      else if (ms < PH.zoomOut) sc = startScale * EMERGE_K;
+      else sc = lerp(startScale * EMERGE_K, 1, u);
+      var over = 1 + 0.06 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
       sc = sc * over;
       var att = Math.sin(Math.PI * Math.pow(tE, 0.7));
       var yaw = -dir * 20 * att;
@@ -1694,21 +1571,11 @@
         'skewY(' + lead.toFixed(2) + 'deg) ' +
         'scale(' + sc.toFixed(4) + ',' + (sc * (1 - 0.035 * Math.sin(Math.PI * u)) * bend).toFixed(4) + ')';
       el.style.opacity = ms < PH.lift ? '0' : '1';
-      /* No light halo: on a near-black page a white glow turns the piece into a
-         sticker. It sits in the page with a soft dark shadow under it instead. */
       el.style.filter = ms >= landAt ? 'none'
-        : 'brightness(' + (1 + 0.05 * lift).toFixed(3) + ') saturate(' + (1 + 0.04 * lift).toFixed(3) + ') ' +
-          'drop-shadow(0 ' + (16 + 30 * lift).toFixed(1) + 'px ' + (22 + 34 * lift).toFixed(1) + 'px rgba(0,0,0,' +
-          (0.45 + 0.20 * lift).toFixed(3) + ')) ' +
-          'drop-shadow(0 3px 8px rgba(0,0,0,0.40))';
-      /* the cloth itself: strongest as it leaves the card and just before it
-         lands, quiet through the middle of the crossing, and exactly 0 on the
-         landing frame so the hand-off is the composite's own pixels */
-      if (c2d) {
-        var wAmp = (0.30 + 0.70 * Math.abs(Math.cos(Math.PI * u))) * Math.min(1, att * 2.4);
-        if (ms >= landAt) wAmp = 0;
-        drawMesh(wAmp, u, -bx / dist, -byv / dist);
-      }
+        : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
+          'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
+          (0.18 + 0.18 * lift).toFixed(3) + ')) ' +
+          'drop-shadow(0 0 3px rgba(255,255,255,0.30)) drop-shadow(0 0 1px rgba(255,255,255,0.35))';
       clothAt(u);
       return ms;
     }
