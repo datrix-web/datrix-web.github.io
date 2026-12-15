@@ -1199,6 +1199,40 @@
     document.body.appendChild(svg);
     return svg;
   }
+  /* The drawn garment, not the element box: the alpha bounding box of a cut-out
+     in image fractions. Cached per source. */
+  var ALPHA_BOX = {};
+  function alphaBox(img) {
+    var key = img.getAttribute('src') || '';
+    if (ALPHA_BOX[key]) return ALPHA_BOX[key];
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return null;
+    var c = document.createElement('canvas');
+    var k = Math.min(1, 320 / Math.max(iw, ih));
+    c.width = Math.max(1, Math.round(iw * k));
+    c.height = Math.max(1, Math.round(ih * k));
+    var x = c.getContext('2d');
+    x.drawImage(img, 0, 0, c.width, c.height);
+    var d;
+    try { d = x.getImageData(0, 0, c.width, c.height).data; } catch (e) { return null; }
+    var minX = c.width, minY = c.height, maxX = -1, maxY = -1, i, a;
+    for (var yy = 0; yy < c.height; yy++) {
+      for (var xx = 0; xx < c.width; xx++) {
+        a = d[(yy * c.width + xx) * 4 + 3];
+        if (a > 24) {
+          if (xx < minX) minX = xx;
+          if (xx > maxX) maxX = xx;
+          if (yy < minY) minY = yy;
+          if (yy > maxY) maxY = yy;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    var box = { x: minX / c.width, y: minY / c.height, w: (maxX - minX + 1) / c.width, h: (maxY - minY + 1) / c.height };
+    ALPHA_BOX[key] = box;
+    return box;
+  }
+
   function clothOn(wrap) {
     clothDefs();
     wrap.style.filter = 'url(#kheetClothF)';
@@ -1403,10 +1437,13 @@
        image: same element geometry, same object-fit, same file, so the landing
        frame and the composite are the same pixels */
     var slotEl = stage.querySelector('.fit-layer[data-slot="' + slotS + '"]');
+    /* the worn garment's own box, which is what the eye compares the piece with */
+    var wornEl = stage.querySelector('.ghost[data-slot="' + slotS + '"]') || stage.querySelector('.ghost');
     /* the worn garment's own rect, not the layer's outer box: if the layer holds
        its own img, that img is what the composite actually paints */
     var slotImg = slotEl ? slotEl.querySelector('img') : null;
-    var lr = (slotImg || slotEl) ? (slotImg || slotEl).getBoundingClientRect() : null;
+    var wr0 = wornEl ? wornEl.getBoundingClientRect() : null;
+    var lr = (wr0 && wr0.width > 2 && wr0.height > 2) ? wr0 : ((slotImg || slotEl) ? (slotImg || slotEl).getBoundingClientRect() : null);
     var tw = (lr && lr.width) ? lr.width : imgRect.width;
     var th = (lr && lr.height) ? lr.height : imgRect.height;
     var tleft = (lr && lr.width) ? lr.left : imgRect.left;
@@ -1425,16 +1462,20 @@
     if (!(tw > 0) || !(th > 0) || !src) { flyLog('bail:no-box-or-src', 'tw=' + tw + ' th=' + th + ' src=' + String(src).slice(0, 40)); flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
-    var startScale = Math.min(sr.width / (g[2] * tw), sr.height / (g[3] * th));
+    /* the garment is as tall on the card as its own box within the shot */
+    var startScale = (g[3] * sr.height) / th;
     if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', 'ss=' + startScale + ' sr=' + sr.width + 'x' + sr.height + ' g2=' + g[2] + ' g3=' + g[3] + ' tw=' + tw + ' th=' + th + ' slot=' + slotS); flushMannequin(); return; }
 
     /* The peak must show the WHOLE garment with a margin: the reference overflows
        into the neighbouring cards, it never crops the piece. */
     var vwP = window.innerWidth || 390, vhP = window.innerHeight || 800;
     var fitScale = Math.min((vwP * 0.78) / tw, (vhP * 0.70) / th);
+    /* the reference's flying garment is about 40% of the viewport height at the
+       middle of the crossing; aim a little under it so nothing crops */
+    var targetScale = (vhP * 0.35) / th;
     /* EMERGE_K is declared further down (var hoisting gives undefined), so the
        literal 1.8 is used here: startScale * undefined was the NaN that froze it. */
-    var peakScale = Math.min(startScale * 1.8, Math.max(startScale, fitScale));
+    var peakScale = Math.max(startScale, Math.min(targetScale, fitScale));
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
     var amp = Math.min(40, Math.max(12, dist * 0.06));
@@ -1487,8 +1528,13 @@
       var tctx = mctx;
       var iw = meshImg.naturalWidth, ih = meshImg.naturalHeight;
       if (!iw || !ih) return;
-      var r = Math.min(tw / iw, th / ih);
-      var dw = iw * r, dh = ih * r;
+      /* draw the garment's own alpha box, so the canvas holds the garment and
+         not the empty margins of the cut-out: the element box is then the
+         garment box and the numbers mean what they say */
+      var bb = alphaBox(meshImg) || { x: 0, y: 0, w: 1, h: 1 };
+      var sx0 = bb.x * iw, sy0 = bb.y * ih, sw0 = bb.w * iw, sh0 = bb.h * ih;
+      var r = Math.min(tw / sw0, th / sh0);
+      var dw = sw0 * r, dh = sh0 * r;
       var ox = (tw - dw) / 2, oy = (th - dh) / 2;
       var px = W / tw, py = H / th;
       var N = MESH, i, j;
@@ -1536,10 +1582,10 @@
           var xb = xs[j][i + 1], yb = ys[j][i + 1];
           var xc = xs[j + 1][i + 1], yc = ys[j + 1][i + 1];
           var xd = xs[j + 1][i], yd = ys[j + 1][i];
-          var ua = iw * (i / N), va = ih * (j / N);
-          var ub = iw * ((i + 1) / N), vb = ih * (j / N);
-          var uc = iw * ((i + 1) / N), vc = ih * ((j + 1) / N);
-          var ud = iw * (i / N), vd = ih * ((j + 1) / N);
+          var ua = sx0 + sw0 * (i / N), va = sy0 + sh0 * (j / N);
+          var ub = sx0 + sw0 * ((i + 1) / N), vb = sy0 + sh0 * (j / N);
+          var uc = sx0 + sw0 * ((i + 1) / N), vc = sy0 + sh0 * ((j + 1) / N);
+          var ud = sx0 + sw0 * (i / N), vd = sy0 + sh0 * ((j + 1) / N);
           tri(xa, ya, xb, yb, xc, yc, ua, va, ub, vb, uc, vc);
           tri(xa, ya, xc, yc, xd, yd, ua, va, uc, vc, ud, vd);
         }
