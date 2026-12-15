@@ -15,7 +15,7 @@
   function fitFile(id) { return FIT + (FIT_FILE[id] || (productById(id) || {}).fit || id) + '.webp'; }
   function layerUrl(id) { return LAYER_DATA[id] || LAYER + (LAYER_FILE[id] || id + '.webp'); }
   /* the retraced edge set is stored under its upload names */
-  var LAYER_FILE = { "burgundy-flannel-shirt": "1-burgundy-flannel-shirt.webp", "charcoal-wool-overcoat": "2-charcoal-wool-overcoat.webp", "olive-field-jacket": "3-olive-field-jacket.webp", "camel-wool-trench-coat": "4-camel-wool-trench-coat.webp","dark-brown-leather-biker-jacket": "5-dark-brown-leather-biker-jacket.webp", "olive-military-shirt": "6-olive-military-shirt.webp", "tan-leather-jacket": "7-tan-leather-jacket.webp","army-green-puffer-jacket": "1-3-18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "10-harr-v4.webp", "black-quilted-jacket": "7-6-black-quilted-jacket.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "9-tee-crisp.webp", "black-zip-hoodie": "8-7-black-zip-hoodie.webp", "brown-corduroy-shirt": "1-cord-crisp3.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "1-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "2-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "3-5-14-indigo-denim-trucker-jacket.webp", "navy-quilted-gilet": "2-gilet-cut2.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "2-4-17-olive-bomber-jacket.webp", "grey-tracksuit-jacket": "11-track-v4.webp"};
+  var LAYER_FILE = { "burgundy-flannel-shirt": "1-full-burgundy-flannel-shirt.webp", "charcoal-wool-overcoat": "2-charcoal-wool-overcoat.webp", "olive-field-jacket": "2-full-olive-field-jacket.webp", "camel-wool-trench-coat": "4-camel-wool-trench-coat.webp","dark-brown-leather-biker-jacket": "3-full-dark-brown-leather-biker-jacket.webp", "olive-military-shirt": "4-full-olive-military-shirt.webp", "tan-leather-jacket": "5-full-tan-leather-jacket.webp","army-green-puffer-jacket": "1-3-18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "10-harr-v4.webp", "black-quilted-jacket": "7-6-black-quilted-jacket.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "9-tee-crisp.webp", "black-zip-hoodie": "8-7-black-zip-hoodie.webp", "brown-corduroy-shirt": "1-cord-crisp3.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "1-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "2-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "3-5-14-indigo-denim-trucker-jacket.webp", "navy-quilted-gilet": "2-gilet-cut2.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "2-4-17-olive-bomber-jacket.webp", "grey-tracksuit-jacket": "11-track-v4.webp"};
 
   var SLOT = {
     'white-linen-trousers': 'bottom',
@@ -464,7 +464,7 @@
     'black-quilted-jacket':[0.05,0.14,0.9,0.816,0.499,0.349,0.385],
     'black-zip-hoodie':[0.062,0.055,0.877,0.901,0.49,0.359,0.387],
     'brown-corduroy-shirt':[0.05,0.112,0.9,0.844,0.497,0.353,0.388],
-    'burgundy-flannel-shirt':[0.065,0.055,0.868,0.901,0.497,0.349,0.379],
+    'burgundy-flannel-shirt':[0.31,0.165,0.377,0.362,0.497,0.345,0.377],
     'charcoal-wool-overcoat':[0.23,0.055,0.54,0.901,0.494,0.41,0.392],
     'cream-cable-knit-sweater':[0.05,0.164,0.9,0.792,0.497,0.393,0.346],
     'cream-linen-shirt':[0.055,0.055,0.89,0.901,0.492,0.434,0.346],
@@ -476,17 +476,17 @@
     'navy-shorts':[0.085,0.055,0.83,0.901,0.5,0.562,0.283],
     'navy-vneck-sweater':[0.068,0.055,0.862,0.901,0.498,0.357,0.373],
     'olive-chino-trousers':[0.285,0.055,0.43,0.901,0.514,0.653,0.273],
-    'olive-field-jacket':[0.05,0.099,0.9,0.857,0.5,0.347,0.375],
-    'olive-military-shirt':[0.05,0.121,0.9,0.835,0.502,0.345,0.373],
+    'olive-field-jacket':[0.313,0.162,0.375,0.375,0.5,0.348,0.375],
+    'olive-military-shirt':[0.312,0.165,0.373,0.368,0.497,0.348,0.373],
     'sand-linen-overshirt':[0.05,0.113,0.9,0.843,0.523,0.39,0.369],
     'stone-cargo-shorts':[0.093,0.055,0.813,0.901,0.501,0.594,0.287],
-    'tan-leather-jacket':[0.05,0.179,0.9,0.777,0.503,0.347,0.381],
+    'tan-leather-jacket':[0.308,0.166,0.385,0.354,0.499,0.342,0.385],
     'white-linen-trousers':[0.243,0.055,0.512,0.9,0.5,0.675,0.313],
     'camel-wool-trench-coat':[0.237,0.04,0.527,0.92,0.502,0.466,0.371],
     'army-green-puffer-jacket':[0.05,0.092,0.9,0.816,0.503,0.348,0.379],
     'indigo-denim-trucker-jacket':[0.05,0.164,0.9,0.792,0.507,0.344,0.365],
     'olive-bomber-jacket':[0.05,0.129,0.9,0.827,0.5,0.339,0.375],
-    'dark-brown-leather-biker-jacket':[0.05,0.048,0.9,0.904,0.505,0.34,0.362],
+    'dark-brown-leather-biker-jacket':[0.325,0.169,0.362,0.352,0.505,0.345,0.362],
     'black-tee':[0.05,0.148,0.9,0.808,0.5,0.34,0.36]
   };
 
