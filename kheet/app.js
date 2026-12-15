@@ -1580,8 +1580,19 @@
         var e = x0 - a * u0 - c * v0;
         var f = y0 - b * u0 - d * v0;
         tctx.save();
+        /* Each quad is clipped and filled on its own, so anti-aliased clip edges
+           leave hairline seams that read as transparency and as a visible
+           wireframe. Push every clip vertex out by about a third of a CSS pixel
+           so neighbouring quads overlap instead of meeting. */
+        var mx0 = (x0 + x1 + x2) / 3, my0 = (y0 + y1 + y2) / 3;
+        function push(x, y, out) {
+          var dx = x - mx0, dy = y - my0;
+          var d = Math.sqrt(dx * dx + dy * dy) || 1;
+          return [x + (dx / d) * out, y + (dy / d) * out];
+        }
+        var p0 = push(x0, y0, 0.8), p1 = push(x1, y1, 0.8), p2 = push(x2, y2, 0.8);
         tctx.beginPath();
-        tctx.moveTo(x0, y0); tctx.lineTo(x1, y1); tctx.lineTo(x2, y2);
+        tctx.moveTo(p0[0], p0[1]); tctx.lineTo(p1[0], p1[1]); tctx.lineTo(p2[0], p2[1]);
         tctx.closePath();
         tctx.clip();
         tctx.transform(a, b, c, d, e, f);
@@ -1637,6 +1648,11 @@
     document.body.appendChild(wrap);
     flightWrap = wrap;
     clothOn(wrap);
+    /* The mesh IS the cloth now. The SVG displacement filter smears the canvas
+       and samples transparent pixels at the quad edges, which is what made the
+       garment see-through and drew thin lines across it: with a mesh ghost the
+       filter is switched off. */
+    if (canMesh) wrap.style.filter = 'none';
     /* the same nudge the worn layer carries, so the landing frame is the composite */
     var nudgeT = nudgeTransform(p && p.id);
     if (nudgeT) { wrap.style.transform = nudgeT; wrap.style.transformOrigin = nudgeOrigin(p && p.id); }
@@ -1774,9 +1790,7 @@
          sticker. It sits in the page with a soft dark shadow under it instead. */
       el.style.filter = ms >= landAt ? 'none'
         : 'brightness(' + (1 + 0.05 * lift).toFixed(3) + ') saturate(' + (1 + 0.04 * lift).toFixed(3) + ') ' +
-          'drop-shadow(0 ' + (16 + 30 * lift).toFixed(1) + 'px ' + (22 + 34 * lift).toFixed(1) + 'px rgba(0,0,0,' +
-          (0.45 + 0.20 * lift).toFixed(3) + ')) ' +
-          'drop-shadow(0 3px 8px rgba(0,0,0,0.40))';
+          'drop-shadow(0 12px 16px rgba(0,0,0,0.35))';
       /* the cloth itself: strongest as it leaves the card and just before it
          lands, quiet through the middle of the crossing, and exactly 0 on the
          landing frame so the hand-off is the composite's own pixels */
