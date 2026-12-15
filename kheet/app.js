@@ -361,6 +361,163 @@
     if (next.complete && next.naturalWidth) show();
   }
 
+  /* ---------- the outer's opening ----------
+     The outer is the top layer across its whole body, so the inner may show only
+     inside a genuinely open front: where the outer's own alpha is 0 and at least
+     ERODE_PX away from the outer's edge, feathered so it never bites a notch. A
+     sliver or a buttonhole speck therefore shows nothing at all. An outer whose
+     front pinches shut is a closed coat and the inner is not drawn at all.
+     Measured in the layer's own box, so the same mask lines up with the composite
+     and with the flying ghost at any window width. */
+  var ERODE_PX = 3;
+  var OPENING_CACHE = {};
+  var OPENING_WAIT = {};
+
+  function setInnerMask(img, mask) {
+    var v = 'url("' + mask + '")';
+    img.style.webkitMaskImage = v;
+    img.style.maskImage = v;
+    img.style.webkitMaskSize = '100% 100%';
+    img.style.maskSize = '100% 100%';
+    img.style.webkitMaskRepeat = 'no-repeat';
+    img.style.maskRepeat = 'no-repeat';
+    img.style.webkitMaskPosition = '0 0';
+    img.style.maskPosition = '0 0';
+  }
+  function clearInnerMask(img) {
+    img.style.zIndex = '';
+    ['webkitMaskImage','maskImage','webkitMaskSize','maskSize','webkitMaskRepeat','maskRepeat',
+     'webkitMaskPosition','maskPosition','webkitMaskComposite','maskComposite'].forEach(function (k) { img.style[k] = ''; });
+  }
+
+  function buildOpening(img, boxW, boxH) {
+    var W = Math.max(1, Math.round(boxW)), H = Math.max(1, Math.round(boxH));
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    if (!g) return null;
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return null;
+    var s = Math.min(W / iw, H / ih);
+    var dw = iw * s, dh = ih * s;
+    g.clearRect(0, 0, W, H);
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    var data;
+    try { data = g.getImageData(0, 0, W, H); } catch (e) { return null; }
+    var px = data.data, n = W * H, i, p, x, y, k;
+    var opaque = new Uint8Array(n);
+    var minx = W, maxx = -1, miny = H, maxy = -1;
+    for (i = 0, p = 3; i < n; i++, p += 4) {
+      if (px[p] > 24) {
+        opaque[i] = 1;
+        x = i % W; y = (i - x) / W;
+        if (x < minx) minx = x;
+        if (x > maxx) maxx = x;
+        if (y < miny) miny = y;
+        if (y > maxy) maxy = y;
+      }
+    }
+    if (maxx < 0) return null;
+    var gw = maxx - minx + 1, gh = maxy - miny + 1;
+    var lo = minx + Math.round(gw * 0.30), hi = minx + Math.round(gw * 0.70);
+    var pinched = 0, widest = 0;
+    for (var f = 0.30; f <= 0.851; f += 0.025) {
+      y = miny + Math.round(gh * f);
+      var run = 0, best = 0;
+      for (x = lo; x <= hi; x++) {
+        if (!opaque[y * W + x]) { run++; if (run > best) best = run; } else run = 0;
+      }
+      if (best > widest) widest = best;
+      if (best < 3) pinched++;
+    }
+    if (pinched > 1 || widest < 6) return { open: false, mask: '' };
+    /* distance from the outer's edge, chamfer 3-4, in units of a third of a pixel */
+    var INF = 1e9, d = new Float32Array(n);
+    for (i = 0; i < n; i++) d[i] = opaque[i] ? 0 : INF;
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        k = y * W + x;
+        if (d[k] === 0) continue;
+        var v = d[k];
+        if (x > 0 && d[k - 1] + 3 < v) v = d[k - 1] + 3;
+        if (y > 0) {
+          if (d[k - W] + 3 < v) v = d[k - W] + 3;
+          if (x > 0 && d[k - W - 1] + 4 < v) v = d[k - W - 1] + 4;
+          if (x < W - 1 && d[k - W + 1] + 4 < v) v = d[k - W + 1] + 4;
+        }
+        d[k] = v;
+      }
+    }
+    for (y = H - 1; y >= 0; y--) {
+      for (x = W - 1; x >= 0; x--) {
+        k = y * W + x;
+        if (d[k] === 0) continue;
+        v = d[k];
+        if (x < W - 1 && d[k + 1] + 3 < v) v = d[k + 1] + 3;
+        if (y < H - 1) {
+          if (d[k + W] + 3 < v) v = d[k + W] + 3;
+          if (x < W - 1 && d[k + W + 1] + 4 < v) v = d[k + W + 1] + 4;
+          if (x > 0 && d[k + W - 1] + 4 < v) v = d[k + W - 1] + 4;
+        }
+        d[k] = v;
+      }
+    }
+    var lim = ERODE_PX * 3;
+    var m = new Float32Array(n);
+    for (i = 0; i < n; i++) m[i] = d[i] > lim ? 255 : 0;
+    /* feather the edge so the inner never bites a hard notch into the coat */
+    var tmp = new Float32Array(n), rad = 1;
+    for (var pass = 0; pass < 2; pass++) {
+      for (y = 0; y < H; y++) {
+        for (x = 0; x < W; x++) {
+          var acc = 0, cnt = 0;
+          for (var xx = Math.max(0, x - rad); xx <= Math.min(W - 1, x + rad); xx++) { acc += m[y * W + xx]; cnt++; }
+          tmp[y * W + x] = acc / cnt;
+        }
+      }
+      for (x = 0; x < W; x++) {
+        for (y = 0; y < H; y++) {
+          acc = 0; cnt = 0;
+          for (var yy = Math.max(0, y - rad); yy <= Math.min(H - 1, y + rad); yy++) { acc += tmp[yy * W + x]; cnt++; }
+          m[y * W + x] = acc / cnt;
+        }
+      }
+    }
+    var out = g.createImageData(W, H), o = out.data;
+    for (i = 0, p = 0; i < n; i++, p += 4) { o[p] = 0; o[p + 1] = 0; o[p + 2] = 0; o[p + 3] = m[i]; }
+    var mc = document.createElement('canvas');
+    mc.width = W; mc.height = H;
+    var mg = mc.getContext('2d');
+    if (!mg) return null;
+    mg.putImageData(out, 0, 0);
+    var url;
+    try { url = mc.toDataURL('image/png'); } catch (e) { return null; }
+    return { open: true, mask: url };
+  }
+
+  /* Returns the opening for this outer at this box size, or null while the
+     measurement is still loading (the caller hides the inner until it lands). */
+  function outerOpening(src, boxW, boxH) {
+    if (!src) return null;
+    /* nothing to measure until the stage is laid out */
+    if (!(boxW >= 40) || !(boxH >= 40)) return null;
+    var key = src + '|' + Math.round(boxW) + '|' + Math.round(boxH);
+    if (OPENING_CACHE[key]) return OPENING_CACHE[key];
+    if (OPENING_WAIT[key]) return null;
+    OPENING_WAIT[key] = 1;
+    var img = new Image();
+    img.onload = function () {
+      var res = null;
+      try { res = buildOpening(img, boxW, boxH); } catch (e) { res = null; }
+      delete OPENING_WAIT[key];
+      if (res) OPENING_CACHE[key] = res;
+      renderFit();
+    };
+    img.onerror = function () { delete OPENING_WAIT[key]; };
+    img.src = src;
+    return null;
+  }
+
   function renderFit() {
     var stage = $('#fitStage');
     if (!stage) return;
@@ -405,18 +562,21 @@
     if (inImg) {
       var mu = outImg && outImg.getAttribute('src');
       if (by.outer && by.inner && mu) {
-        inImg.style.zIndex = '3';
-        inImg.style.webkitMaskImage = 'url("' + mu + '"), linear-gradient(#000,#000)';
-        inImg.style.maskImage = inImg.style.webkitMaskImage;
-        inImg.style.webkitMaskComposite = 'xor';
-        inImg.style.maskComposite = 'exclude';
-        inImg.style.webkitMaskSize = '100% 100%, 100% 100%';
-        inImg.style.maskSize = '100% 100%, 100% 100%';
-        inImg.style.webkitMaskRepeat = 'no-repeat, no-repeat';
-        inImg.style.maskRepeat = 'no-repeat, no-repeat';
+        var ib = inImg.getBoundingClientRect();
+        var om = outerOpening(mu, ib.width || stage.clientWidth, ib.height || stage.clientHeight);
+        if (!om || !om.open) {
+          /* not measured yet, or the coat is buttoned shut: show nothing rather
+             than a sliver that changes a frame later. A closed coat simply does
+             not show the sweater. */
+          clearInnerMask(inImg);
+          inImg.classList.remove('is-on');
+          inImg.removeAttribute('src');
+        } else {
+          inImg.style.zIndex = '3';
+          setInnerMask(inImg, om.mask);
+        }
       } else {
-        inImg.style.zIndex = '';
-        ['webkitMaskImage','maskImage','webkitMaskComposite','maskComposite','webkitMaskSize','maskSize','webkitMaskRepeat','maskRepeat'].forEach(function (k) { inImg.style[k] = ''; });
+        clearInnerMask(inImg);
       }
     }
     var st = $('#fitStage');
@@ -735,6 +895,16 @@
     el.style.objectFit = 'contain';
     el.style.transformOrigin = '50% 50%';
     document.body.appendChild(el);
+    /* The ghost carries the same opening mask as the composite, so its last frame
+       and the composite are the same pixels and the landing does not shrink the
+       visible area. A closed coat has no opening to carry: the piece flies and
+       tucks under it. */
+    if (slotS === 'inner' && byS.outer) {
+      var outSrc = layerSrc(byS.outer);
+      var om = outSrc ? outerOpening(outSrc, tw, th) : null;
+      if (om && om.open) setInnerMask(el, om.mask);
+      else if (om && !om.open) flyLog('ghost:closed-outer');
+    }
     flyLog('built', el.getAttribute('src'));
     el.addEventListener('error', function () {
       flyLog('bail:ghost-404', String(src).slice(0, 44));
