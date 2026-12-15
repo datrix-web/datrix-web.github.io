@@ -1426,7 +1426,9 @@
        into the neighbouring cards, it never crops the piece. */
     var vwP = window.innerWidth || 390, vhP = window.innerHeight || 800;
     var fitScale = Math.min((vwP * 0.78) / tw, (vhP * 0.70) / th);
-    var peakScale = Math.min(startScale * EMERGE_K, Math.max(startScale, fitScale));
+    /* EMERGE_K is declared further down (var hoists as undefined), so the literal
+       1.8 is used here: startScale * undefined was the NaN that froze the piece. */
+    var peakScale = Math.min(startScale * 1.8, Math.max(startScale, fitScale));
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
     var amp = Math.min(40, Math.max(12, dist * 0.06));
