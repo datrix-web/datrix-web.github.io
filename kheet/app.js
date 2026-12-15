@@ -637,6 +637,10 @@
       else sc = peak + (1 - peak) * Math.pow((u - 0.34) / 0.66, 1.35);
       frames.push({
         offset: t,
+        /* the flying piece carries a soft shadow; it is gone by the landing frame,
+           so the ghost's last frame is the composite's pixels and nothing else */
+        filter: u >= 0.999 ? 'none' : 'drop-shadow(0 ' + (22 * (1 - u)).toFixed(1) + 'px ' +
+          (34 * (1 - u)).toFixed(1) + 'px rgba(0,0,0,' + (0.55 * (1 - u)).toFixed(3) + '))',
         opacity: (u < 0.6 ? 0.9 : 0.9 + 0.1 * Math.min(1, (u - 0.6) / 0.25)).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' +
           rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')'
@@ -680,6 +684,18 @@
       if (anim.playState === 'finished' || (anim.currentTime || 0) >= landAt - 16) land();
     }, 4000));
   }
+
+  /* A test entry point that runs the same path a hanger click runs - the same
+     function, not a copy - so the flight can be driven without hunting for a
+     chip on screen. It does nothing unless it is called. */
+  window.kheetFly = function (id) {
+    var chip = document.querySelector('[data-hanger="' + id + '"]');
+    var p = productById(id);
+    var card = chip && chip.closest('.card');
+    if (!card || !p) return false;
+    flyToFit(card, p);
+    return true;
+  };
 
   grid.addEventListener('click', function (e) {
     var hanger = e.target.closest('[data-hanger]');
