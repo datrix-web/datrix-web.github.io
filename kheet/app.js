@@ -314,18 +314,47 @@
     if (next.complete && next.naturalWidth) show();
   }
 
+  /* Until a top is on there is nothing to show: the shop photo itself carries the
+     studio tee, so the room shows a drawn outline instead. It cannot leak a
+     garment the visitor did not pick, and it reads as a designed state. */
+  function emptyStage(stage) {
+    var el = stage.querySelector('.fit-empty');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'fit-empty';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = 'position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#15110e;border-radius:16px;z-index:3;';
+      el.innerHTML =
+        '<svg viewBox="0 0 120 220" width="42%" fill="none" stroke="#6b6156" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="60" cy="26" r="13"/>' +
+        '<path d="M60 39v10"/>' +
+        '<path d="M40 56c4-5 12-7 20-7s16 2 20 7l10 26-12 5-4-10v72h-28v-72l-4 10-12-5 10-26z"/>' +
+        '<path d="M46 149v56M74 149v56"/>' +
+        '<path d="M34 205h24M62 205h24"/>' +
+        '</svg>';
+      stage.appendChild(el);
+    }
+    return el;
+  }
+
   function renderFit() {
     var stage = $('#fitStage');
     if (!stage) return;
     var by = slotPicks();
     if (!outfitComplete()) {
-      /* the shop mannequin stays on screen, never a blank cream box */
-      swapFoundation(FIT + 'base.webp');
+      /* no top yet: no photo, no tee, just the drawn outline */
+      stage.querySelectorAll('.fit-foundation').forEach(function (img) { img.classList.remove('is-on'); img.removeAttribute('src'); });
       stage.querySelectorAll('.fit-layer').forEach(function (img) { img.classList.remove('is-on'); img.removeAttribute('src'); });
+      foundationSrc = '';
+      stage.style.background = '#15110e';
+      emptyStage(stage).style.display = 'flex';
       var n0 = $('#fitNote');
       if (n0) n0.textContent = roomLine();
       return;
     }
+    var emptyEl = stage.querySelector('.fit-empty');
+    if (emptyEl) emptyEl.style.display = 'none';
+    stage.style.background = '';
     /* Everything is built from the bare-torso foundation: the mannequin's own body,
        so nothing shows that the visitor did not pick, whether that is one piece or
        three. The chosen trousers are the base; top and jacket sit above it. */
