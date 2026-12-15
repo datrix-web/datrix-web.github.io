@@ -553,21 +553,44 @@
     flyOpenTimer = setTimeout(function () { fit.classList.remove('is-flying-open'); }, 1000);
   }
 
+  /* names each exit so a silent bail can never hide again */
+  function flyLog(tag, extra) {
+    try {
+      window.__flyLog = window.__flyLog || [];
+      window.__flyLog.push(tag + (extra === undefined ? '' : ' ' + extra));
+      if (window.__flyLog.length > 40) window.__flyLog.shift();
+    } catch (e) {}
+  }
+
   function flyToFit(cardEl, p) {
     var stage = $('#fitStage');
     var shot = cardEl && cardEl.querySelector('.shot');
-    if (!stage) { flushMannequin(); return; }
+    flyLog('enter', p && p.id);
+    if (!stage) { flyLog('bail:no-stage'); flushMannequin(); return; }
     /* the fitting room is where the piece is going, so it has to be on screen:
        on a phone that is the sheet, on a desktop it is the panel */
-    if (!isFitVisible()) openForFlight();
+    var hadToOpen = !isFitVisible();
+    if (hadToOpen) { flyLog('room-was-closed'); openForFlight(); }
     if (!shot || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
+      flyLog('bail:no-shot-or-motion', 'shot=' + !!shot + ' reduced=' + window.matchMedia('(prefers-reduced-motion: reduce)').matches + ' animate=' + (typeof Element.prototype.animate));
       flushMannequin();
       return;
     }
 
     var imgRect = stageImageRect();
     var sr = shot.getBoundingClientRect();
-    if (!imgRect || !sr.width || !sr.height) { flushMannequin(); return; }
+    if (!imgRect || !sr.width || !sr.height) {
+      flyLog('no-layout', 'imgRect=' + !!imgRect + ' stage=' + stage.offsetWidth + 'x' + stage.offsetHeight + ' shot=' + Math.round(sr.width) + 'x' + Math.round(sr.height) + ' opened=' + hadToOpen);
+      cardEl.__flyTries = (cardEl.__flyTries || 0) + 1;
+      if (cardEl.__flyTries <= 8) {
+        requestAnimationFrame(function () { flyToFit(cardEl, p); });
+        return;
+      }
+      flyLog('bail:no-layout-after-retries', stage.offsetWidth + 'x' + stage.offsetHeight);
+      flushMannequin();
+      return;
+    }
+    cardEl.__flyTries = 0;
 
     stopFlight();
 
@@ -588,11 +611,11 @@
     var th = (lr && lr.height) ? lr.height : imgRect.height;
     var tleft = (lr && lr.width) ? lr.left : imgRect.left;
     var ttop = (lr && lr.height) ? lr.top : imgRect.top;
-    if (!(tw > 0) || !(th > 0) || !src) { flushMannequin(); return; }
+    if (!(tw > 0) || !(th > 0) || !src) { flyLog('bail:no-box-or-src', 'tw=' + tw + ' th=' + th + ' src=' + String(src).slice(0, 40)); flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
     var startScale = Math.min(sr.width / (g[6] * tw), sr.height / (g[7] * th));
-    if (!isFinite(startScale) || startScale <= 0) { flushMannequin(); return; }
+    if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', startScale); flushMannequin(); return; }
 
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
@@ -612,6 +635,7 @@
     el.style.objectFit = 'contain';
     el.style.transformOrigin = '50% 50%';
     document.body.appendChild(el);
+    flyLog('built', el.getAttribute('src'));
     cardEl.classList.add('is-flying-out');
     flight.el = el;
     flight.card = cardEl;
