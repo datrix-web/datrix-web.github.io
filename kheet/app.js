@@ -397,6 +397,28 @@
       }
       img.classList.add('is-on');
     });
+    /* The outer is the top layer across its whole body. Where the coat is open the
+       inner is drawn over it, so the coat's own placket and buttons can never sit
+       on top of the inner; everywhere else the coat covers the inner. */
+    var inImg = stage.querySelector('.fit-layer[data-slot="inner"]');
+    var outImg = stage.querySelector('.fit-layer[data-slot="outer"]');
+    if (inImg) {
+      var mu = outImg && outImg.getAttribute('src');
+      if (by.outer && by.inner && mu) {
+        inImg.style.zIndex = '3';
+        inImg.style.webkitMaskImage = 'url("' + mu + '"), linear-gradient(#000,#000)';
+        inImg.style.maskImage = inImg.style.webkitMaskImage;
+        inImg.style.webkitMaskComposite = 'xor';
+        inImg.style.maskComposite = 'exclude';
+        inImg.style.webkitMaskSize = '100% 100%, 100% 100%';
+        inImg.style.maskSize = '100% 100%, 100% 100%';
+        inImg.style.webkitMaskRepeat = 'no-repeat, no-repeat';
+        inImg.style.maskRepeat = 'no-repeat, no-repeat';
+      } else {
+        inImg.style.zIndex = '';
+        ['webkitMaskImage','maskImage','webkitMaskComposite','maskComposite','webkitMaskSize','maskSize','webkitMaskRepeat','maskRepeat'].forEach(function (k) { inImg.style[k] = ''; });
+      }
+    }
     var st = $('#fitStage');
     if (st) st.classList.remove('is-loading');
     var note = $('#fitNote');
@@ -468,6 +490,19 @@
     document.body.appendChild(box);
     box.addEventListener('click', function () { box.remove(); });
   });
+
+  /* Cards answer the pointer and a press. The hover work is already in the
+     stylesheet; this adds the press so a capture shows the card moving, and it
+     is fast enough that it never delays a pick. */
+  (function () {
+    var css = '.card{will-change:transform}' +
+      '.card:active{transform:scale(.984);transition:transform .09s cubic-bezier(.2,.7,.3,1)}' +
+      '.card:active .shot{transform:scale(1.02)}' +
+      '.card:active .chip-hanger{opacity:1;transform:none}';
+    var el = document.createElement('style');
+    el.textContent = css;
+    document.head.appendChild(el);
+  })();
 
   /* ---------- grid events ---------- */
   /* ---------- pick flight ----------
@@ -717,7 +752,7 @@
     /* On a phone the destination is already several times the card, so the piece
        grows straight into the panel and lands dead-on: no swell. The desktop grid
        keeps the reel's swell. */
-    var peak = mobile ? 1 : Math.min(1.9, Math.max(1.2, startScale * 1.7));
+    var peak = mobile ? 1.14 : Math.min(2.15, Math.max(1.35, startScale * 1.85));
 
     var N = 16, frames = [];
     for (var i = 0; i <= N; i++) {
@@ -734,8 +769,10 @@
         offset: t,
         /* the flying piece carries a soft shadow; it is gone by the landing frame,
            so the ghost's last frame is the composite's pixels and nothing else */
-        filter: u >= 0.999 ? 'none' : 'drop-shadow(0 ' + (22 * (1 - u)).toFixed(1) + 'px ' +
-          (34 * (1 - u)).toFixed(1) + 'px rgba(0,0,0,' + (0.55 * (1 - u)).toFixed(3) + '))',
+        filter: u >= 0.999 ? 'none'
+          : 'brightness(' + (1 + 0.1 * (1 - u)).toFixed(3) + ') saturate(' + (1 + 0.06 * (1 - u)).toFixed(3) + ') ' +
+            'drop-shadow(0 ' + (10 * (1 - u)).toFixed(1) + 'px ' + (16 * (1 - u)).toFixed(1) + 'px rgba(0,0,0,' +
+            (0.26 * (1 - u)).toFixed(3) + '))',
         opacity: (u < 0.6 ? 0.9 : 0.9 + 0.1 * Math.min(1, (u - 0.6) / 0.25)).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' +
           rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')'
