@@ -603,7 +603,13 @@
     var dr0 = d0 ? d0.getBoundingClientRect() : null;
     /* the layer is inside the stage whether the sheet is open or closed, so the
        stage box proves nothing: the destination has to be inside the viewport. */
-    var dstOk = dr0 && dr0.width > 0 && dr0.top >= 0 && dr0.bottom <= (window.innerHeight || 0);
+    var lastTop = cardEl.__flyLastTop;
+    cardEl.__flyLastTop = dr0 ? dr0.top : undefined;
+    /* the sheet is still sliding while the layer is on screen, so a viewport test
+       alone passes one frame too early: require the destination to have stopped
+       moving (same top on two consecutive frames). */
+    var dstOk = dr0 && dr0.width > 0 && dr0.top >= 0 && dr0.bottom <= (window.innerHeight || 0) &&
+      lastTop !== undefined && Math.abs(lastTop - dr0.top) < 0.2;
     if (!dstOk) {
       cardEl.__flyTries = (cardEl.__flyTries || 0) + 1;
       if (cardEl.__flyTries <= 40) {
@@ -616,6 +622,7 @@
       flyLog('bail:never-opened', 'dstTop=' + (dr0 ? Math.round(dr0.top) : 'none') + ' stage=' + Math.round(st0.top) + '-' + Math.round(st0.bottom));
       cardEl.__flyTries = 0;
     }
+    cardEl.__flyLastTop = undefined;
 
     stopFlight();
 
