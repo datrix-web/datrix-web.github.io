@@ -553,7 +553,8 @@
      already tilted and a touch small, lifts, arcs across the grid while the
      fitting room slides open in the same beat, and shrinks into the panel so
      it arrives just as the panel settles, with the worn image already there. */
-  var FLY_TILT = -21;          /* degrees the piece carries out of the card */
+  var FLY_TILT = -24;          /* degrees the piece carries out of the card */
+  var FLY_PEAK = 1.85;         /* how large it swells to mid-flight */
   var flyOpenTimer = 0;
 
   function openForFlight() {
@@ -593,7 +594,7 @@
     var dx = tx - scx, dy = ty - scy;
     var dist = Math.sqrt(dx * dx + dy * dy) || 1;
     /* the arc bows up and away from the grid, the way the reel's does */
-    var amp = Math.min(80, Math.max(30, dist * 0.26));
+    var amp = Math.min(150, Math.max(50, dist * 0.32));
     var nx = -dy / dist, ny = dx / dist;
     if (ny > 0) { nx = -nx; ny = -ny; }   /* the arc always bulges upward */
     var cx = dx * 0.5 + nx * amp * 2;
@@ -616,7 +617,7 @@
     flight.card = cardEl;
 
     var mobile = window.matchMedia('(max-width:720px)').matches;
-    var dur = mobile ? 280 : 300;
+    var dur = mobile ? 420 : 480;
 
     /* one quadratic arc, sampled into keyframes, so the piece travels a real
        curve instead of two straight lines joined at a corner */
@@ -626,12 +627,15 @@
       var u = 1 - Math.pow(1 - t, 2.35);           /* quick off the card, long settle */
       var mx = 2 * (1 - u) * u * cx + u * u * dx;
       var my = 2 * (1 - u) * u * cy + u * u * dy;
-      var rot = FLY_TILT * (1 - Math.pow(u, 1.7));
+      var rot = FLY_TILT * (1 - Math.pow(u, 2.6));
       var sc;
-      if (u < 0.16) sc = 0.9 + 0.12 * (u / 0.16);   /* the lift: a touch larger */
-      else sc = 1.02 + (endScale * 0.97 - 1.02) * Math.pow((u - 0.16) / 0.84, 1.25);
+      /* the reel's move: the piece swells to nearly twice its card size as it
+         crosses the grid, then contracts into the worn position */
+      if (u < 0.34) sc = 0.92 + (FLY_PEAK - 0.92) * Math.pow(u / 0.34, 0.72);
+      else sc = FLY_PEAK + (endScale * 0.97 - FLY_PEAK) * Math.pow((u - 0.34) / 0.66, 1.35);
       frames.push({
         offset: t,
+        opacity: (u < 0.86 ? 0.9 : 0.9 + 0.1 * ((u - 0.86) / 0.14)).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' +
           rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')'
       });
