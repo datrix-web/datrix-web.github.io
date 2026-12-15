@@ -483,6 +483,12 @@
   }
 
   var mannequinDeferred = false;
+  /* true from the moment a piece leaves its card to the frame it lands. While it
+     is set, the fitting room keeps the outfit it had: a cleaned layer or an
+     opening finishing its build calls renderFit() from an image onload, and that
+     used to dress the mannequin mid-flight, so the visitor saw the same garment
+     twice - once in the air and once already worn. */
+  var flightPending = false;
 
   var foundationSrc = FIT_BASE;
   var foundationToken = 0;
@@ -912,6 +918,7 @@
   function renderFit() {
     var stage = $('#fitStage');
     if (!stage) return;
+    if (flightPending) return;   /* the piece is in the air: the room does not move */
     var by = slotPicks();
     if (!outfitComplete()) {
       /* the shop's own mannequin is the resting state: a dummy in a plain tee is
@@ -945,6 +952,7 @@
       }
       img.classList.add('is-on');
       img.style.transform = nudgeTransform(id);
+      img.style.transformOrigin = nudgeOrigin(id);
     });
     /* The outer is the top layer across its whole body. Where the coat is open the
        inner is drawn over it, so the coat's own placket and buttons can never sit
@@ -1105,16 +1113,26 @@
      tee shows as a white band above their neckline. The layer is lifted by a
      percentage of its own box and widened a hair, in the composite and in the
      flight alike, so the two still land on the same pixels. */
-  var LAYER_NUDGE = { 'black-tee': -1.8 };
+  /* Per-product fit adjustment, applied to that product's layer only, in the
+     composite and in the flight alike, anchored at the top of the box.
+     black-tee: its cut-out is a little short and a little narrow for the base
+     photo, so the base tee showed as a white band under the hem and as slivers at
+     both sleeve openings. The layer is lifted so the neckline still covers the
+     base collar, and made taller and a touch wider so the hem sits below the
+     base hem and the sleeve openings cover the base sleeves. */
+  var LAYER_NUDGE = { 'black-tee': { ty: -1.8, sx: 1.030, sy: 1.075 } };
 
   function nudgeOf(id) {
     var v = LAYER_NUDGE[id];
-    return (typeof v === 'number') ? v : 0;
+    return (v && typeof v === 'object') ? v : null;
   }
   function nudgeTransform(id) {
     var v = nudgeOf(id);
     if (!v) return '';
-    return 'translateY(' + v + '%) scale(' + (1 + Math.abs(v) / 80).toFixed(4) + ')';
+    return 'translateY(' + v.ty + '%) scale(' + v.sx.toFixed(4) + ',' + v.sy.toFixed(4) + ')';
+  }
+  function nudgeOrigin(id) {
+    return nudgeOf(id) ? '50% 0' : '';
   }
 
   function geoOf(p) {
@@ -1202,6 +1220,7 @@
 
   function stopFlight() {
     flight.token++;
+    flightPending = false;
     flight.timers.forEach(function (t) { clearTimeout(t); });
     flight.timers = [];
     var st = $('#fitStage');
@@ -1224,6 +1243,10 @@
   function flushMannequin() {
     if (!mannequinDeferred) return;
     mannequinDeferred = false;
+    /* anything that asks for the worn image ends the hold: the landing frame, a
+       cancelled flight, or a bail before the piece ever left the card. Without
+       this a bail would leave the room on the outfit it had before the pick. */
+    flightPending = false;
     updateMannequin();
   }
 
@@ -1260,6 +1283,7 @@
        layer, and without this the worn image appears on the mannequin before the
        piece has even left the card */
     mannequinDeferred = true;
+    flightPending = true;
     if (!cardEl.__flyTries) flyLog('enter', p && p.id);
     if (!stage) { flyLog('bail:no-stage'); flushMannequin(); return; }
     /* the fitting room is where the piece is going, so it has to be on screen:
@@ -1395,7 +1419,7 @@
     clothOn(wrap);
     /* the same nudge the worn layer carries, so the landing frame is the composite */
     var nudgeT = nudgeTransform(p && p.id);
-    if (nudgeT) wrap.style.transform = nudgeT;
+    if (nudgeT) { wrap.style.transform = nudgeT; wrap.style.transformOrigin = nudgeOrigin(p && p.id); }
     /* The ghost carries the same opening mask as the composite, so its last frame
        and the composite are the same pixels and the landing does not shrink the
        visible area. A closed coat has no opening to carry: the piece flies and
@@ -1531,6 +1555,7 @@
     function land() {
       if (landed || token !== flight.token) return;
       landed = true;
+      flightPending = false;
       if (flight.card) { setCardHidden(flight.card, false); flight.card.classList.remove('is-flying-out'); flight.card = null; }
       flushMannequin();
       /* the ghost goes in the same frame it lands: no crossfade over the worn image */
