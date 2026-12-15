@@ -309,6 +309,21 @@
     return layerUrl(id);
   }
 
+  /* One rule for the composite and for the flying ghost: an inner draws its
+     -under cut-out only when that file really loads. When it does not, the inner
+     draws the same cut-out it would draw with no jacket on, so the ghost and the
+     worn layer can never disagree and a missing file can never fly as a broken
+     image. */
+  var UNDER_MISSING = {};
+  function innerDrawSrc(id, byOuter) {
+    if (!id) return '';
+    if (!byOuter) return layerSrc(id);
+    var under = layerUrl(id + '-under');
+    if (UNDER_MISSING[under]) return layerSrc(id);
+    return under;
+  }
+  function markUnderMissing(url) { if (url) UNDER_MISSING[url] = 1; }
+
   function slotPicks() {
     var out = {};
     state.picks.forEach(function (id) {
@@ -332,7 +347,14 @@
     function show() {
       if (token !== foundationToken) return;
       next.classList.add('is-on');
-      old.classList.remove('is-on');
+      if (!next.animate) { old.classList.remove('is-on'); return; }
+      /* a bottom is drawn as this photo, not as a cut-out, so a trouser pick is
+         this photo changing: it rises and fades in while the old one fades out,
+         which reads as the room dressing the mannequin instead of a dead tap */
+      next.animate([{ opacity: 0, transform: 'translateY(12px)' },
+                    { opacity: 1, transform: 'translateY(0)' }],
+                   { duration: 280, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      setTimeout(function () { if (token === foundationToken) old.classList.remove('is-on'); }, 140);
     }
     next.onload = show;
     next.src = src;
@@ -368,8 +390,11 @@
         img.removeAttribute('src');
         return;
       }
-      var src = slot === 'inner' && by.outer ? layerUrl(id + '-under') : layerSrc(id);
-      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      var src = slot === 'inner' ? innerDrawSrc(id, !!by.outer) : layerSrc(id);
+      if (img.getAttribute('src') !== src) {
+        img.onerror = function () { markUnderMissing(src); renderFit(); };
+        img.setAttribute('src', src);
+      }
       img.classList.add('is-on');
     });
     var st = $('#fitStage');
@@ -571,6 +596,14 @@
        on a phone that is the sheet, on a desktop it is the panel */
     var hadToOpen = !isFitVisible();
     if (hadToOpen) { flyLog('room-was-closed'); openForFlight(); }
+    if ((SLOT[p.id] || 'outer') === 'bottom') {
+      /* a bottom has no garment-shaped cut-out: it is drawn as the mannequin's own
+         photo, so there is nothing to fly. It gets a deliberate dressing beat
+         instead of the silent swap, and the log says which path ran. */
+      flyLog('fallback:bottom-dress', p.id);
+      flushMannequin();
+      return;
+    }
     if (!shot || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
       flyLog('bail:no-shot-or-motion', 'shot=' + !!shot + ' reduced=' + window.matchMedia('(prefers-reduced-motion: reduce)').matches + ' animate=' + (typeof Element.prototype.animate));
       flushMannequin();
@@ -633,7 +666,7 @@
        ghost as it leaves the card, so the garment looks the size it did there. */
     var byS = slotPicks();
     var slotS = SLOT[p.id] || 'outer';
-    var src = (slotS === 'inner' && byS.outer) ? layerUrl(p.id + '-under') : layerSrc(p.id);
+    var src = slotS === 'inner' ? innerDrawSrc(p.id, !!byS.outer) : layerSrc(p.id);
     /* the destination is the layer element's own box, not a box computed from the
        image: same element geometry, same object-fit, same file, so the landing
        frame and the composite are the same pixels */
@@ -668,6 +701,12 @@
     el.style.transformOrigin = '50% 50%';
     document.body.appendChild(el);
     flyLog('built', el.getAttribute('src'));
+    el.addEventListener('error', function () {
+      flyLog('bail:ghost-404', String(src).slice(0, 44));
+      markUnderMissing(src);
+      stopFlight();
+      flushMannequin();
+    });
     cardEl.classList.add('is-flying-out');
     flight.el = el;
     flight.card = cardEl;
