@@ -6,9 +6,9 @@
 <title>KHEET — Store</title>
 <meta name="description" content="KHEET: outerwear in limited runs. Try pieces on the fitting-room mannequin before you buy.">
 <meta name="theme-color" content="#0f0c10">
-<link rel="icon" href="assets/favicon.svg?v=20261215k6" type="image/svg+xml">
-<link rel="preload" href="fonts/inter.woff2?v=20261215k6" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261215k6">
+<link rel="icon" href="assets/favicon.svg?v=20261215k9" type="image/svg+xml">
+<link rel="preload" href="fonts/inter.woff2?v=20261215k9" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20261215k9">
 </head>
 <body>
 <div class="wall" aria-hidden="true"></div>
@@ -20,7 +20,6 @@
       <button class="nav-link" data-section="home" type="button">Home</button>
       <button class="nav-link" data-section="shop" type="button">Shop</button>
       <button class="nav-link is-active" data-section="new" type="button">New Arrivals</button>
-      <button class="nav-link" data-section="sale" type="button">Sale</button>
     </nav>
 
     <div class="brand" aria-label="KHEET">KHEET</div>
@@ -79,46 +78,14 @@
         </button>
         <ul class="sortmenu" id="sortMenu" role="listbox">
           <li role="option" data-sort="new" aria-selected="true">Newest</li>
-          <li role="option" data-sort="low">Price: low to high</li>
-          <li role="option" data-sort="high">Price: high to low</li>
-          <li role="option" data-sort="rating">Top rated</li>
+          <li role="option" data-sort="name">Name A–Z</li>
         </ul>
       </div>
     </div>
-    <p class="demo-note">Preview catalogue — the pieces, prices and ratings shown are samples, not a live stock list.</p>
+    <p class="demo-note">Prices and availability are confirmed with you on WhatsApp before anything ships.</p>
 
     <div class="cols">
       <aside class="side">
-        <div class="filterbar">
-          <button class="filter-open" id="btnFilters" type="button" aria-expanded="false">Filters</button>
-          <button class="filter-reset" id="btnReset" type="button">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.2h-4.2"/></svg>
-            Reset Filters
-          </button>
-        </div>
-
-        <div class="filterpanel" id="filterPanel" hidden>
-          <div class="fgroup">
-            <span class="flabel">Price</span>
-            <div class="fchips">
-              <button class="fchip" data-filter="under200" type="button">Under $200</button>
-              <button class="fchip" data-filter="over200" type="button">$200+</button>
-            </div>
-          </div>
-          <div class="fgroup">
-            <span class="flabel">Rating</span>
-            <div class="fchips">
-              <button class="fchip" data-filter="top" type="button">4.0 and up</button>
-            </div>
-          </div>
-          <div class="fgroup">
-            <span class="flabel">Offers</span>
-            <div class="fchips">
-              <button class="fchip" data-filter="sale" type="button">On sale</button>
-            </div>
-          </div>
-        </div>
-
         <div class="searchfield" aria-hidden="true">
           <svg class="mag" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.4 4.4"/></svg>
           <span>Search products</span>
@@ -163,23 +130,19 @@
 
   <!-- Mobile controls -->
   <div class="mobilebar" id="mobilebar">
-    <button class="mpill" id="mFilters" type="button">
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
-      Filters
-    </button>
     <button class="mpill mpill-fit" id="mFit" type="button">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a2 2 0 1 1 2-2M12 8.4v1.9L3 15.2V17h18v-1.8L12 10.3"/></svg>
       Fitting room <b id="mFitCount">0</b>
     </button>
   </div>
 
-  <button class="wa" id="waBtn" type="button" aria-label="Ordering opens soon">
+  <a class="wa" href="https://wa.me/201091870978" aria-label="Chat with KHEET on WhatsApp">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 4.2c-6.5 0-11.78 5.27-11.78 11.77 0 2.07.54 4.1 1.57 5.88L4.2 27.8l6.1-1.6a11.75 11.75 0 0 0 5.74 1.47h.01c6.49 0 11.77-5.28 11.77-11.78 0-3.14-1.22-6.1-3.45-8.32a11.7 11.7 0 0 0-8.33-3.45zm0 21.5c-1.8 0-3.56-.48-5.1-1.4l-.36-.21-3.79.99 1.01-3.7-.24-.38a9.77 9.77 0 0 1-1.5-5.22c0-5.4 4.4-9.79 9.8-9.79 2.62 0 5.07 1.02 6.92 2.87a9.72 9.72 0 0 1 2.87 6.93c0 5.4-4.4 9.79-9.8 9.79zm5.37-7.33c-.29-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.66.15-.2.29-.77.95-.94 1.15-.17.19-.35.22-.64.07-.29-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.19.05-.36-.02-.51-.07-.15-.66-1.6-.9-2.18-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.36-.27.29-1.02 1-1.02 2.44s1.05 2.83 1.19 3.02c.15.19 2.06 3.15 5 4.42.7.3 1.24.48 1.67.61.7.22 1.34.19 1.84.12.56-.08 1.74-.71 1.98-1.4.24-.68.24-1.27.17-1.39-.07-.12-.27-.19-.56-.34z"/></svg>
     <span>WhatsApp</span>
-  </button>
+  </a>
 </div>
 
-<script src="catalogue.js?v=20261215k6"></script>
-  <script src="app.js?v=20261215k6"></script>
+<script src="catalogue.js?v=20261215k9"></script>
+  <script src="app.js?v=20261215k9"></script>
 </body>
 </html>

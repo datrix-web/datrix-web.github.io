@@ -11,8 +11,7 @@
   var SECTIONS = {
     home: { title: 'All Pieces', filter: function () { return true; } },
     shop: { title: 'Shop', filter: function () { return true; } },
-    new: { title: 'New Arrivals', filter: function (p) { return !!p.isNew; } },
-    sale: { title: 'Sale', filter: function (p) { return !!p.was; } }
+    new: { title: 'New Arrivals', filter: function (p) { return !!p.isNew; } }
   };
 
   var state = {
@@ -43,40 +42,31 @@
   /* ---------- render ---------- */
   function money(n) { return '$' + n; }
 
+  var WA_NUMBER = '201091870978';
+
   /* Per-piece order link: opens WhatsApp with the name, the price and the
      piece code already written, so the shop knows exactly what is wanted. */
-  /* Ordering is paused until the shop confirms its order number and whether
-     this catalogue is real stock. Nothing is collected or sent from here. */
-  var ORDER_PAUSED = 'Ordering opens soon — the shop is confirming its order line.';
-
-  function orderNotice() {
-    var t = document.getElementById('toast');
-    if (!t) {
-      t = document.createElement('div');
-      t.id = 'toast';
-      t.className = 'toast';
-      t.setAttribute('role', 'status');
-      document.body.appendChild(t);
-    }
-    t.textContent = ORDER_PAUSED;
-    t.classList.add('is-on');
-    clearTimeout(t._t);
-    t._t = setTimeout(function () { t.classList.remove('is-on'); }, 3200);
+  /* The order message carries the piece and its code, and asks the shop to
+     confirm price and availability. The customer fills their own name, phone
+     and address inside WhatsApp, so no personal detail ever travels in the
+     link, the browser history or any log. */
+  function orderHref(p) {
+    var code = p.code || ('KHEET-' + p.id.toUpperCase());
+    var msg = "Hi KHEET, I'd like to order: " + p.name + '\n' +
+      'Item code: ' + code + '\n' +
+      'Please confirm the price and availability.\n\n' +
+      'Name: \n' +
+      'Phone: \n' +
+      'Delivery address: ';
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
   }
 
   function visibleProducts() {
     var list = PRODUCTS.filter(SECTIONS[state.section].filter);
-    var f = state.filters;
-    if (f.under200) list = list.filter(function (p) { return p.price < 200; });
-    if (f.over200) list = list.filter(function (p) { return p.price >= 200; });
-    if (f.top) list = list.filter(function (p) { return p.rating >= 4; });
-    if (f.sale) list = list.filter(function (p) { return !!p.was; });
     var by = {
       new: function (a, b) { return PRODUCTS.indexOf(a) - PRODUCTS.indexOf(b); },
-      low: function (a, b) { return a.price - b.price; },
-      high: function (a, b) { return b.price - a.price; },
-      rating: function (a, b) { return b.rating - a.rating; }
-    }[state.sort];
+      name: function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }
+    }[state.sort] || function (a, b) { return PRODUCTS.indexOf(a) - PRODUCTS.indexOf(b); };
     return list.slice().sort(by);
   }
 
@@ -90,9 +80,9 @@
     var loading = (typeof i === 'number' && i < 3)
       ? ' loading="eager" fetchpriority="high" decoding="async"'
       : ' loading="lazy" decoding="async"';
-    var price = p.price == null ? '' :
-      '<span>' + money(p.price) + '</span>' +
-      (p.was ? '<s>' + money(p.was) + '</s><em class="tag">Sale</em>' : '');
+    /* Prices, prior prices and ratings are not shown: the shop quotes the
+       price and confirms availability on WhatsApp. */
+    var price = '<span class="price-note">Price on WhatsApp</span>';
     return '' +
       '<article class="card" data-id="' + p.id + '">' +
         '<div class="card-clip">' +
@@ -105,7 +95,6 @@
           '<button class="chip chip-hanger' + (picked ? ' is-on' : '') + '" type="button" aria-pressed="' + picked + '" data-hanger="' + p.id + '" aria-label="' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '">' + ICON.hanger + '</button>' +
           '<span class="tip" role="tooltip">' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '</span>' +
         '</div>' +
-        (p.rating ? '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>' + Number(p.rating).toFixed(1) + '</span>' : '') +
         '<div class="meta">' +
           '<div><h3 class="pname">' + p.name + '</h3><p class="price">' + price + '</p></div>' +
           '<button class="addcart" type="button" data-cart="' + p.id + '" aria-label="Add ' + p.name + ' to cart">' + ICON.cart + '</button>' +
@@ -284,8 +273,6 @@
     var open = fit.classList.contains('is-open') || !fit.classList.contains('is-hidden');
     setFitOpen(!open);
   });
-  var waBtn = $('#waBtn');
-  if (waBtn) waBtn.addEventListener('click', orderNotice);
   $('#fitReset').addEventListener('click', function () {
     state.picks = [];
     syncPicks();
@@ -418,32 +405,6 @@
     sortBtn.setAttribute('aria-expanded', 'false');
   });
 
-  var filterPanel = $('#filterPanel');
-  $('#btnFilters').addEventListener('click', function () {
-    var open = filterPanel.hidden;
-    filterPanel.hidden = !open;
-    $('#btnFilters').setAttribute('aria-expanded', String(open));
-  });
-  $('#mFilters').addEventListener('click', function () {
-    filterPanel.hidden = false;
-    setFitOpen(false);
-    filterPanel.classList.add('sheet');
-    syncOverlays();
-  });
-  filterPanel.addEventListener('click', function (e) {
-    var chip = e.target.closest('[data-filter]');
-    if (!chip) return;
-    var key = chip.getAttribute('data-filter');
-    state.filters[key] = !state.filters[key];
-    chip.classList.toggle('is-on', state.filters[key]);
-    render();
-  });
-  $('#btnReset').addEventListener('click', function () {
-    state.filters = {};
-    $$('.fchip').forEach(function (c) { c.classList.remove('is-on'); });
-    render();
-  });
-
   /* Tapping anywhere outside closes the sheet and the filter sheet. The dim
      layer never catches taps, so this keeps working even with a stale
      stylesheet or an older script in play. */
@@ -468,10 +429,8 @@
   var pdp = null;
 
   function pdpHTML(p) {
-    var price = p.price == null ? '' :
-      '<p class="pdp-price"><span>' + money(p.price) + '</span>' +
-      (p.was ? '<s>' + money(p.was) + '</s><em class="tag">Sale</em>' : '') + '</p>';
-    var rating = p.rating ? '<span class="rating pdp-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>' + Number(p.rating).toFixed(1) + '</span>' : '';
+    var price = '<p class="pdp-price"><span class="price-note">Price on WhatsApp</span></p>';
+    var rating = '';
     return '<div class="pdp-panel" role="dialog" aria-modal="true" aria-label="' + p.name + '">' +
         '<button class="pdp-close" type="button" aria-label="Close">' + ICON.x + '</button>' +
         '<div class="pdp-stage"><img src="' + ASSET + p.img + '.webp" alt="' + p.name + '"></div>' +
@@ -480,10 +439,9 @@
           '<h2 class="pdp-name">' + p.name + '</h2>' +
           price +
           '<p class="pdp-code">' + (p.code || '') + '</p>' +
-          '<p class="pdp-demo">Preview piece — not on sale yet.</p>' +
-          '<button class="pdp-order is-off" type="button" id="orderPaused">' +
-            ICON.wa + '<span>Ordering opens soon</span>' +
-          '</button>' +
+          '<a class="pdp-order" href="' + orderHref(p) + '">' +
+            ICON.wa + '<span>Order on WhatsApp</span>' +
+          '</a>' +
         '</div>' +
       '</div>';
   }
@@ -496,9 +454,7 @@
     pdp.addEventListener('click', function (e) {
       if (e.target === pdp || e.target.closest('.pdp-close')) closePdp();
     });
-    pdp.addEventListener('click', function (e) {
-      if (e.target.closest('#orderPaused')) orderNotice();
-    });
+
     return pdp;
   }
 
