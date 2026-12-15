@@ -48,7 +48,7 @@
   /* closed out the fitting-room slot gap: sand-linen-overshirt is a real overshirt and
      earns an outer slot; the other names are repairs to layer files that 404'd. */
   SLOT['sand-linen-overshirt'] = 'outer';
-  LAYER_FILE['sand-linen-overshirt'] = '1-sand-linen-overshirt.webp';
+  LAYER_FILE['sand-linen-overshirt'] = '2-sand-linen-overshirt.webp';
   LAYER_FILE['grey-tracksuit-jacket'] = '2-grey-tracksuit-jacket.webp';
   LAYER_FILE['beige-harrington-jacket'] = 'beige-harrington-jacket.webp';
   LAYER_FILE['black-tee-under'] = 'black-tee-under.webp';
