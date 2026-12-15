@@ -1259,6 +1259,9 @@
 
   /* the mannequin must never be left showing a state the picks no longer have */
   function flushMannequin() {
+    /* the worn image never goes up while a piece is in the air: the ghost and
+       the composite must not be visible in the same frame */
+    if (flightPending) return;
     if (!mannequinDeferred) return;
     mannequinDeferred = false;
     /* anything that asks for the worn image ends the hold: the landing frame, a
@@ -1666,7 +1669,7 @@
         cardEl.style.filter = lk > 0.0005
           ? 'drop-shadow(0 ' + (26 * lk).toFixed(1) + 'px ' + (42 * lk).toFixed(1) + 'px rgba(0,0,0,' + (0.55 * lk).toFixed(3) + '))'
           : '';
-        setCardHidden(cardEl, ms >= PH.emerge && ms < PH.zoomOut);
+        setCardHidden(cardEl, ms >= PH.emerge);
       }
 
       /* the page zooms in on that card and comes back */
