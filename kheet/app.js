@@ -16,6 +16,8 @@
     'grey-marl-sweatshirt': 'inner',
     'navy-vneck-sweater': 'inner',
     'cream-cable-knit-sweater': 'inner',
+    'black-tee': 'inner',
+    'ecru-knit-polo': 'inner',
     'beige-harrington-jacket': 'outer',
     'olive-bomber-jacket': 'outer',
     'indigo-denim-trucker-jacket': 'outer',
@@ -321,6 +323,24 @@
       var n0 = $('#fitNote');
       if (n0) n0.textContent = roomLine();
       return;
+    }
+    var onlyPick = state.picks.length === 1 ? state.picks[0] : null;
+    if (onlyPick && SLOT[onlyPick] === 'outer') {
+      /* A jacket on its own is shown the way the shop photographed it: its own
+         product render. No cut-out edge, no doubled collar, and no studio tee
+         showing through an open placket. */
+      var onlyProduct = productById(onlyPick) || {};
+      if (onlyProduct.fit) {
+        swapFoundation(FIT + onlyProduct.fit + '.webp');
+        stage.querySelectorAll('.fit-layer').forEach(function (img) {
+          img.classList.remove('is-on');
+          img.removeAttribute('src');
+        });
+        stage.classList.remove('is-loading');
+        var n1 = $('#fitNote');
+        if (n1) { $('#fitPicksLabel').textContent = 'Your picks'; n1.textContent = roomLine(); }
+        return;
+      }
     }
     /* Everything is built from the bare-torso foundation: the mannequin's own body,
        so nothing shows that the visitor did not pick, whether that is one piece or
@@ -717,6 +737,10 @@
     if (!window.matchMedia('(max-width:720px)').matches) return;
     if (!e.target.closest) return;
     if (e.target.closest('#fit') || e.target.closest('#mobilebar') || e.target.closest('#filterPanel')) return;
+    /* A tap on a product card is never a dismiss. It wears the piece (or opens
+       its page) and must not be swallowed on its way to the grid, or the first
+       tap after the sheet opens would do nothing. */
+    if (e.target.closest('.card')) return;
     var fp = document.getElementById('filterPanel');
     var changed = false;
     if (isSheetOpen()) { setFitOpen(false); changed = true; }
