@@ -1120,7 +1120,7 @@
      both sleeve openings. The layer is lifted so the neckline still covers the
      base collar, and made taller and a touch wider so the hem sits below the
      base hem and the sleeve openings cover the base sleeves. */
-  var LAYER_NUDGE = { 'black-tee': { ty: -1.8, sx: 1.030, sy: 1.075 } };
+  var LAYER_NUDGE = { 'black-tee': { ty: -3.0, sx: 1.045, sy: 1.090 } };
 
   function nudgeOf(id) {
     var v = LAYER_NUDGE[id];
@@ -1352,6 +1352,10 @@
     cardEl.__flyLastTop = undefined;
 
     stopFlight();
+    /* stopFlight() drops the hold, and it is called here on the way into every
+       flight: raise it again after it, or the gate is off for the whole flight and
+       the mannequin dresses the moment a clean or an opening finishes building */
+    flightPending = true;
 
     var g = geoOf(p);
     /* One source of truth: the ghost is the same file and the same box as the
