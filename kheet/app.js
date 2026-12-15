@@ -247,11 +247,12 @@
   var fit = $('#fit');
 
   function setFitOpen(open) {
+    var mobile = window.matchMedia('(max-width:720px)').matches;
     state.fitOpen = open;
-    fit.classList.toggle('is-open', open && window.matchMedia('(max-width:720px)').matches);
+    fit.classList.toggle('is-open', open && mobile);
     fit.classList.toggle('is-hidden', !open);
     document.body.classList.toggle('fit-closed', !open);
-    if (open) setScrim(false);
+    setScrim(open && mobile);
   }
 
   function setScrim(on) {
@@ -272,7 +273,6 @@
   $('#mFit').addEventListener('click', function () {
     var open = fit.classList.contains('is-open') || !fit.classList.contains('is-hidden');
     setFitOpen(!open);
-    if (!open && window.matchMedia('(max-width:720px)').matches) setScrim(true);
   });
   $('#fitReset').addEventListener('click', function () {
     state.picks = [];
