@@ -116,18 +116,10 @@
     return null;
   }
 
-  /* One piece per slot: picking another bottom swaps the bottom out, picking
-     another top replaces the top of the same layer. Shirt + jacket + trousers
-     stack, because they sit on different layers of the body. */
   function togglePick(id) {
     var i = state.picks.indexOf(id);
-    if (i > -1) {
-      state.picks.splice(i, 1);
-    } else {
-      var slot = clsOf(id).slot;
-      state.picks = state.picks.filter(function (pid) { return clsOf(pid).slot !== slot; });
-      state.picks.push(id);
-    }
+    if (i > -1) state.picks.splice(i, 1);
+    else state.picks.push(id);
     syncPicks();
   }
 
@@ -166,69 +158,30 @@
   }
 
   /* ---------- mannequin ----------
-     Pieces are worn in layers, not stacked as whole pictures. Every render is
-     the same mannequin in the same pose on the same backdrop, so an outfit is
-     built from the real photos with one masked cutout per piece: the bottom
-     brings the trousers or shorts and the legs below them, the inner top
-     covers the torso, and an outer piece lies over both. A masked cutout
-     carries no backdrop and no studio trousers, so nothing from another
-     render can show through. One piece keeps its own photo, which is the
-     sharpest. */
-  var CLS = {
-    'black-tee':                     { slot: 'inner' },
-    'cream-linen-shirt':             { slot: 'inner' },
-    'brown-corduroy-shirt':          { slot: 'inner' },
-    'burgundy-flannel-shirt':        { slot: 'inner' },
-    'olive-military-shirt':          { slot: 'inner' },
-    'sand-linen-overshirt':          { slot: 'inner' },
-    'ecru-knit-polo':                { slot: 'inner' },
-    'navy-vneck-sweater':            { slot: 'inner' },
-    'cream-cable-knit-sweater':      { slot: 'inner' },
-    'grey-marl-sweatshirt':          { slot: 'inner' },
-    'black-zip-hoodie':              { slot: 'inner' },
-    'army-green-puffer-jacket':      { slot: 'outer' },
-    'beige-harrington-jacket':       { slot: 'outer' },
-    'black-quilted-jacket':          { slot: 'outer' },
-    'camel-wool-trench-coat':        { slot: 'outer' },
-    'charcoal-wool-overcoat':        { slot: 'outer' },
-    'dark-brown-leather-biker-jacket': { slot: 'outer' },
-    'grey-tracksuit-jacket':         { slot: 'outer' },
-    'indigo-denim-trucker-jacket':   { slot: 'outer' },
-    'navy-quilted-gilet':            { slot: 'outer' },
-    'olive-bomber-jacket':           { slot: 'outer' },
-    'olive-field-jacket':            { slot: 'outer' },
-    'tan-leather-jacket':            { slot: 'outer' },
-    'grey-wool-trousers':            { slot: 'bottom' },
-    'navy-shorts':                   { slot: 'bottom' },
-    'olive-chino-trousers':          { slot: 'bottom' },
-    'stone-cargo-shorts':            { slot: 'bottom' },
-    'white-linen-trousers':          { slot: 'bottom' }
-  };
+     One place decides which composite shows:
+       nothing picked -> base.webp
+       one piece      -> that piece's file
+       two or more    -> the topmost (last picked) piece's file
+     Swap COMPOSITE_MODE to 'key' to load the joined-slug composites instead. */
+  var COMPOSITE_MODE = 'topmost';
 
-  function clsOf(id) {
-    return CLS[id] || { slot: 'inner' };
+  function compositeFile(picks) {
+    if (!picks.length) return 'base.webp';
+    if (COMPOSITE_MODE === 'key') {
+      return picks.map(function (id) {
+        var p = productById(id);
+        return (p && p.fit) || id;
+      }).join('+') + '.webp';
+    }
+    for (var i = picks.length - 1; i >= 0; i--) {
+      var p = productById(picks[i]);
+      if (p && p.fit) return p.fit + '.webp';
+    }
+    return 'base.webp';
   }
 
-  /* One bottom and one piece per top layer: a new bottom replaces the last
-     bottom, a second shirt or jacket replaces the one in that slot. */
-  function outfitLayers(picks) {
-    var bottom = null, inner = null, outer = null;
-    picks.forEach(function (id) {
-      var c = clsOf(id);
-      if (c.slot === 'bottom') bottom = id;
-      else if (c.slot === 'outer') outer = id;
-      else inner = id;
-    });
-    if (!picks.length) return [{ src: FIT_BASE }];
-    if (picks.length === 1) {
-      var p = productById(picks[0]);
-      return [{ src: FIT + ((p && p.fit) || picks[0]) + '.webp' }];
-    }
-    var out = [{ src: FIT_BASE }];
-    if (bottom) out.push({ src: FIT + 'layer/' + bottom + '.webp' });
-    if (inner) out.push({ src: FIT + 'layer/' + inner + '.webp' });
-    if (outer) out.push({ src: FIT + 'layer/' + outer + '.webp' });
-    return out;
+  function fittingSrc(picks) {
+    return FIT + compositeFile(picks);
   }
 
   var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -246,47 +199,46 @@
     '</g></svg>'
   );
 
-  var frames = [$('#fitA'), $('#fitB')];
-  var activeFrame = 0;
-  var currentKey = '';
+  var layers = [$('#fitA'), $('#fitB')];
+  var activeLayer = 0;
+  var currentSrc = '';
 
   function updateMannequin(instant) {
-    var list = outfitLayers(state.picks);
-    var key = list.map(function (l) { return l.src; }).join(' ');
-    if (key === currentKey && !instant) return;
-    currentKey = key;
-    var next = frames[1 - activeFrame];
-    var prev = frames[activeFrame];
+    var src = fittingSrc(state.picks);
+    if (src === currentSrc && !instant) return;
+    currentSrc = src;
+    var next = layers[1 - activeLayer];
+    var prev = layers[activeLayer];
+    var token = src;
     var stage = $('#fitStage');
     if (stage) stage.classList.add('is-loading');
-    next.innerHTML = list.map(function (l, i) {
-      return '<img class="fit-img" src="' + l.src + '"' +
-        ' alt="' + (i === 0 ? 'Mannequin wearing your picks' : '') + '">';
-    }).join('');
-    var imgs = [].slice.call(next.querySelectorAll('img'));
-    if (!imgs.length) { if (stage) stage.classList.remove('is-loading'); return; }
-    var token = key;
-    var shown = false;
-    var pending = imgs.length;
+
     function show() {
-      if (shown || token !== currentKey) return;
-      shown = true;
+      if (token !== currentSrc) return;
       next.classList.add('is-on');
       prev.classList.remove('is-on');
-      activeFrame = 1 - activeFrame;
+      activeLayer = 1 - activeLayer;
       if (stage) stage.classList.remove('is-loading');
     }
-    function ready() { if (--pending <= 0) show(); }
-    imgs.forEach(function (im, i) {
-      im.addEventListener('error', function () {
-        if (i === 0) { im.src = PLACEHOLDER; } else { im.style.display = 'none'; ready(); }
-      });
-      if (im.complete && im.naturalWidth) { ready(); return; }
-      im.addEventListener('load', ready);
-    });
-    /* never leave the previous outfit on screen while layers decode: the
-       frame is swapped quickly and any slow layer simply appears on arrival */
-    setTimeout(show, 550);
+
+    next.onerror = function () {
+      if (token !== currentSrc) return;
+      if (src !== FIT_BASE) {
+        next.onerror = function () {
+          next.onerror = null;
+          next.src = PLACEHOLDER;
+        };
+        next.src = FIT_BASE;
+        currentSrc = FIT_BASE;
+        token = FIT_BASE;
+        return;
+      }
+      next.onerror = null;
+      next.src = PLACEHOLDER;
+    };
+    next.onload = show;
+    next.src = src;
+    if (next.complete && next.naturalWidth) show();
   }
 
   /* ---------- fitting room chrome ---------- */
@@ -316,32 +268,20 @@
     syncOverlays();
   }
 
-  /* Leaving the fitting room ends the try-on: every pick, the mannequin, the
-     badges and the hangers go back to empty. Favourites and the cart are not
-     part of the outfit and are left alone. Zooming is not a dismissal. */
-  function dismissFit() {
-    setFitOpen(false);
-    if (state.picks.length) {
-      state.picks = [];
-      syncPicks();
-    }
-  }
-  $('#fitClose').addEventListener('click', dismissFit);
+  $('#fitClose').addEventListener('click', function () { setFitOpen(false); });
   $('#mFit').addEventListener('click', function () {
     var open = fit.classList.contains('is-open') || !fit.classList.contains('is-hidden');
-    if (open) dismissFit();
-    else setFitOpen(true);
+    setFitOpen(!open);
   });
   $('#fitReset').addEventListener('click', function () {
     state.picks = [];
     syncPicks();
   });
   $('#fitZoom').addEventListener('click', function () {
+    var img = layers[activeLayer];
     var box = document.createElement('div');
     box.className = 'zoom';
-    var shown = document.querySelector('.fit-frame.is-on') || frames[activeFrame];
-    box.innerHTML = '<div class="zoom-stack" role="img" aria-label="Mannequin wearing your picks">' +
-      shown.innerHTML + '</div>';
+    box.innerHTML = '<img src="' + img.src + '" alt="Mannequin wearing your picks">';
     document.body.appendChild(box);
     box.addEventListener('click', function () { box.remove(); });
   });
@@ -371,27 +311,30 @@
     fly.style.left = from.left + 'px';
     fly.style.top = from.top + 'px';
     fly.style.width = from.width + 'px';
+    fly.style.height = from.height + 'px';
     document.body.appendChild(fly);
     var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
     var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
-    var len = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-    var arc = Math.min(90, len * 0.16) * (dx > 0 ? -1 : 1);
-    fly.style.setProperty('--dx', dx + 'px');
-    fly.style.setProperty('--dy', dy + 'px');
-    fly.style.setProperty('--arc', arc + 'px');
+    var scale = Math.max(0.1, Math.min(0.5, (to.width * 0.5) / from.width));
+    var started = Date.now();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        fly.classList.add('is-flying');
+        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+      });
+    });
     var done = false;
-    function end() {
+    function end(e) {
       if (done) return;
+      if (e && e.propertyName && e.propertyName !== 'transform') return;
+      if (Date.now() - started < 450) return;
       done = true;
       if (fly.parentNode) fly.parentNode.removeChild(fly);
     }
-    fly.addEventListener('animationend', end);
-    setTimeout(end, 1400);
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { fly.classList.add('is-flying'); });
-    });
+    fly.addEventListener('transitionend', end);
+    setTimeout(function () { end(); }, 900);
     target.classList.add('is-hit');
-    setTimeout(function () { target.classList.remove('is-hit'); }, 560);
+    setTimeout(function () { target.classList.remove('is-hit'); }, 420);
   }
 
   grid.addEventListener('click', function (e) {
@@ -468,13 +411,10 @@
   document.addEventListener('click', function (e) {
     if (!window.matchMedia('(max-width:720px)').matches) return;
     if (!e.target.closest) return;
-    /* A tap on the grid is a pick or a product, not a dismissal: with the
-       sheet open the grid stays live so pieces can be added one after
-       another. Only a tap on empty page area closes it. */
-    if (e.target.closest('#fit') || e.target.closest('#grid') || e.target.closest('#mobilebar') || e.target.closest('#filterPanel') || e.target.closest('.pdp')) return;
+    if (e.target.closest('#fit') || e.target.closest('#mobilebar') || e.target.closest('#filterPanel')) return;
     var fp = document.getElementById('filterPanel');
     var changed = false;
-    if (isSheetOpen()) { dismissFit(); changed = true; }
+    if (isSheetOpen()) { setFitOpen(false); changed = true; }
     if (fp && !fp.hidden) { fp.hidden = true; changed = true; }
     if (changed) {
       syncOverlays();
