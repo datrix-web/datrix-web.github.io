@@ -1462,16 +1462,17 @@
     if (!(tw > 0) || !(th > 0) || !src) { flyLog('bail:no-box-or-src', 'tw=' + tw + ' th=' + th + ' src=' + String(src).slice(0, 40)); flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
-    /* the garment is as tall on the card as its own box within the shot */
-    var startScale = (g[3] * sr.height) / th;
+    var startScale = Math.min(sr.width / (g[2] * tw), sr.height / (g[3] * th));
     if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', 'ss=' + startScale + ' sr=' + sr.width + 'x' + sr.height + ' g2=' + g[2] + ' g3=' + g[3] + ' tw=' + tw + ' th=' + th + ' slot=' + slotS); flushMannequin(); return; }
 
     /* The peak must show the WHOLE garment with a margin: the reference overflows
        into the neighbouring cards, it never crops the piece. */
     var vwP = window.innerWidth || 390, vhP = window.innerHeight || 800;
     var fitScale = Math.min((vwP * 0.78) / tw, (vhP * 0.70) / th);
-    /* the reference's flying garment is about 40% of the viewport height at the
-       middle of the crossing; aim a little under it so nothing crops */
+    /* The reference's flying garment is about 40% of the viewport height at the
+       middle of the crossing. The element box is much taller than the garment
+       inside it, so the scale is derived from the garment's own drawn height,
+       which needs the decoded image: refined in onload, this is the safe start. */
     var targetScale = (vhP * 0.35) / th;
     /* EMERGE_K is declared further down (var hoisting gives undefined), so the
        literal 1.8 is used here: startScale * undefined was the NaN that froze it. */
@@ -1506,7 +1507,21 @@
       mc.width = el.width; mc.height = el.height;
       mctx = mc.getContext('2d');
       meshImg = new Image();
-      meshImg.onload = function () { meshReady = true; drawMesh(0, 0, 0, 0); };
+      meshImg.onload = function () {
+        meshReady = true;
+        var bb = alphaBox(meshImg);
+        if (bb) {
+          var iw0 = meshImg.naturalWidth, ih0 = meshImg.naturalHeight;
+          var r0 = Math.min(tw / iw0, th / ih0);
+          var gH = bb.h * ih0 * r0, gW = bb.w * iw0 * r0;
+          if (gH > 2 && gW > 2) {
+            var tgt = Math.min((window.innerHeight || 800) * 0.35 / gH,
+                               (window.innerWidth || 390) * 0.78 / gW);
+            if (isFinite(tgt) && tgt > 0) peakScale = Math.max(startScale, Math.min(tgt, fitScale));
+          }
+        }
+        drawMesh(0, 0, 0, 0);
+      };
       meshImg.onerror = function () { bailGhost(String(src).slice(0, 44)); };
       meshImg.src = src;
     } else {
@@ -1528,13 +1543,10 @@
       var tctx = mctx;
       var iw = meshImg.naturalWidth, ih = meshImg.naturalHeight;
       if (!iw || !ih) return;
-      /* draw the garment's own alpha box, so the canvas holds the garment and
-         not the empty margins of the cut-out: the element box is then the
-         garment box and the numbers mean what they say */
-      var bb = alphaBox(meshImg) || { x: 0, y: 0, w: 1, h: 1 };
-      var sx0 = bb.x * iw, sy0 = bb.y * ih, sw0 = bb.w * iw, sh0 = bb.h * ih;
-      var r = Math.min(tw / sw0, th / sh0);
-      var dw = sw0 * r, dh = sh0 * r;
+      /* the same contain placement the worn layer paints, so the landing frame
+         is the composite's own pixels */
+      var r = Math.min(tw / iw, th / ih);
+      var dw = iw * r, dh = ih * r;
       var ox = (tw - dw) / 2, oy = (th - dh) / 2;
       var px = W / tw, py = H / th;
       var N = MESH, i, j;
@@ -1582,10 +1594,10 @@
           var xb = xs[j][i + 1], yb = ys[j][i + 1];
           var xc = xs[j + 1][i + 1], yc = ys[j + 1][i + 1];
           var xd = xs[j + 1][i], yd = ys[j + 1][i];
-          var ua = sx0 + sw0 * (i / N), va = sy0 + sh0 * (j / N);
-          var ub = sx0 + sw0 * ((i + 1) / N), vb = sy0 + sh0 * (j / N);
-          var uc = sx0 + sw0 * ((i + 1) / N), vc = sy0 + sh0 * ((j + 1) / N);
-          var ud = sx0 + sw0 * (i / N), vd = sy0 + sh0 * ((j + 1) / N);
+          var ua = iw * (i / N), va = ih * (j / N);
+          var ub = iw * ((i + 1) / N), vb = ih * (j / N);
+          var uc = iw * ((i + 1) / N), vc = ih * ((j + 1) / N);
+          var ud = iw * (i / N), vd = ih * ((j + 1) / N);
           tri(xa, ya, xb, yb, xc, yc, ua, va, ub, vb, uc, vc);
           tri(xa, ya, xc, yc, xd, yd, ua, va, uc, vc, ud, vd);
         }
