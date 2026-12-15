@@ -47,6 +47,7 @@
   };
   /* closed out the fitting-room slot gap: sand-linen-overshirt is a real overshirt and
      earns an outer slot; the other names are repairs to layer files that 404'd. */
+  SLOT['sand-linen-overshirt'] = 'outer';
   LAYER_FILE['sand-linen-overshirt'] = '2-sand-linen-overshirt.webp';
   LAYER_FILE['grey-tracksuit-jacket'] = '2-grey-tracksuit-jacket.webp';
   LAYER_FILE['beige-harrington-jacket'] = 'beige-harrington-jacket.webp';
@@ -583,33 +584,49 @@
     stopFlight();
 
     var g = geoOf(p);
-    var scx = sr.left + (g[0] + g[2] / 2) * sr.width;
-    var scy = sr.top + (g[1] + g[3] / 2) * sr.height;
-    var tx = imgRect.left + g[4] * imgRect.width;
-    var ty = imgRect.top + g[5] * imgRect.height;
-    var endScale = (g[6] * imgRect.width) / (g[2] * sr.width);
-    if (!isFinite(endScale) || endScale <= 0) { flushMannequin(); return; }
+    /* Where the piece will actually be drawn once the composite takes over.
+       A piece worn on its own is the shop photo filling the whole stage; a piece
+       worn over another is its cut-out at g[4..7] of the stage image. The ghost
+       is built at that box and animated back to identity, so its last frame and
+       the composite are the same box by construction, not by arithmetic. */
+    var byS = slotPicks();
+    var topsS = SLOT_ORDER.filter(function (sl) { return sl !== 'bottom' && byS[sl]; });
+    var alone = !byS.bottom && topsS.length === 1;
+    var slotS = SLOT[p.id] || 'outer';
+    var src, tw, th, tleft, ttop;
+    if (alone) {
+      src = fitFile(p);
+      tw = imgRect.width; th = imgRect.height;
+      tleft = imgRect.left; ttop = imgRect.top;
+    } else {
+      src = (slotS === 'inner' && byS.outer) ? layerUrl(p.id + '-under') : layerSrc(p.id);
+      tw = g[6] * imgRect.width; th = g[7] * imgRect.height;
+      tleft = imgRect.left + g[4] * imgRect.width;
+      ttop = imgRect.top + g[5] * imgRect.height;
+    }
+    if (!(tw > 0) || !(th > 0) || !src) { flushMannequin(); return; }
+    var tcx = tleft + tw / 2, tcy = ttop + th / 2;
+    var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
+    var startScale = Math.min(sr.width / tw, sr.height / th);
+    if (!isFinite(startScale) || startScale <= 0) { flushMannequin(); return; }
 
-    var dx = tx - scx, dy = ty - scy;
-    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    /* the arc bows up and away from the grid, the way the reel's does */
+    var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
+    var dist = Math.sqrt(bx * bx + byv * byv) || 1;
     var amp = Math.min(150, Math.max(50, dist * 0.32));
-    var nx = -dy / dist, ny = dx / dist;
-    if (ny > 0) { nx = -nx; ny = -ny; }   /* the arc always bulges upward */
-    var cx = dx * 0.5 + nx * amp * 2;
-    var cy = dy * 0.5 + ny * amp * 2;
+    var nx = -byv / dist, ny = bx / dist;
+    if (ny > 0) { nx = -nx; ny = -ny; }       /* the arc always bulges upward */
 
     var el = document.createElement('img');
     el.className = 'fly';
-    el.src = shot.currentSrc || shot.src;
+    el.src = src;
     el.alt = '';
     el.setAttribute('aria-hidden', 'true');
-    el.style.left = sr.left + 'px';
-    el.style.top = sr.top + 'px';
-    el.style.width = sr.width + 'px';
-    el.style.height = sr.height + 'px';
-    el.style.transformOrigin = ((g[0] + g[2] / 2) * 100).toFixed(2) + '% ' +
-      ((g[1] + g[3] / 2) * 100).toFixed(2) + '%';
+    el.style.left = tleft + 'px';
+    el.style.top = ttop + 'px';
+    el.style.width = tw + 'px';
+    el.style.height = th + 'px';
+    el.style.objectFit = 'fill';
+    el.style.transformOrigin = '50% 50%';
     document.body.appendChild(el);
     cardEl.classList.add('is-flying-out');
     flight.el = el;
@@ -618,27 +635,30 @@
     var mobile = window.matchMedia('(max-width:720px)').matches;
     var dur = mobile ? 420 : 480;
 
-    /* one quadratic arc, sampled into keyframes, so the piece travels a real
-       curve instead of two straight lines joined at a corner */
-    var N = 12, frames = [];
+    /* On a phone the destination is already several times the card, so the piece
+       grows straight into the panel and lands dead-on: no swell. The desktop grid
+       keeps the reel's swell. */
+    var peak = mobile ? 1 : Math.min(1.9, Math.max(1.2, startScale * 1.7));
+
+    var N = 16, frames = [];
     for (var i = 0; i <= N; i++) {
       var t = i / N;
       var u = 1 - Math.pow(1 - t, 2.35);           /* quick off the card, long settle */
-      var mx = 2 * (1 - u) * u * cx + u * u * dx;
-      var my = 2 * (1 - u) * u * cy + u * u * dy;
-      var rot = FLY_TILT * (1 - Math.pow(u, 2.6));
+      var bow = 4 * u * (1 - u);                   /* 0 at both ends, widest mid-arc */
+      var mx = bx * (1 - u) + nx * amp * bow;
+      var my = byv * (1 - u) + ny * amp * bow;
+      var rot = FLY_TILT * Math.pow(1 - u, 2.6);
       var sc;
-      /* the reel's move: the piece swells to nearly twice its card size as it
-         crosses the grid, then contracts into the worn position */
-      if (u < 0.34) sc = 0.92 + (FLY_PEAK - 0.92) * Math.pow(u / 0.34, 0.72);
-      else sc = FLY_PEAK + (endScale * 0.97 - FLY_PEAK) * Math.pow((u - 0.34) / 0.66, 1.35);
+      if (u < 0.34) sc = startScale + (peak - startScale) * Math.pow(u / 0.34, 0.72);
+      else sc = peak + (1 - peak) * Math.pow((u - 0.34) / 0.66, 1.35);
       frames.push({
         offset: t,
-        opacity: (u < 0.86 ? 0.9 : 0.9 + 0.1 * ((u - 0.86) / 0.14)).toFixed(3),
+        opacity: (u < 0.6 ? 0.9 : 0.9 + 0.1 * Math.min(1, (u - 0.6) / 0.25)).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' +
-          rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')'
+          rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')'
       });
     }
+
     var anim = el.animate(frames, { duration: dur, fill: 'both', easing: 'linear' });
     flight.anim = anim;
 
@@ -651,19 +671,17 @@
       if (token !== flight.token) return;
       stage.classList.add('is-settling');
       flushMannequin();
-    }, Math.round(dur * 0.5)));
+    }, Math.round(dur * 0.75)));
 
     function land() {
       if (landed || token !== flight.token) return;
       landed = true;
-      el.classList.add('is-landing');
       if (flight.card) { flight.card.classList.remove('is-flying-out'); flight.card = null; }
       flushMannequin();
-      flight.timers.push(setTimeout(function () {
-        stage.classList.remove('is-settling');
-        if (el.parentNode) el.parentNode.removeChild(el);
-        if (flight.el === el) { flight.el = null; flight.anim = null; }
-      }, 190));
+      /* the ghost goes in the same frame it lands: no crossfade over the worn image */
+      stage.classList.remove('is-settling');
+      if (el.parentNode) el.parentNode.removeChild(el);
+      if (flight.el === el) { flight.el = null; flight.anim = null; }
     }
 
     /* the animation's own end, not a stopwatch: this stays correct when the
