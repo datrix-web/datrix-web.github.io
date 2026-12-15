@@ -5,6 +5,24 @@
   var ASSET = 'products/';
   var FIT = 'fitting/';
   var FIT_BASE = FIT + 'base.webp';
+  var LAYER = 'fitting/layer/';
+
+  var SLOT = {
+    'white-linen-trousers': 'bottom',
+    'grey-wool-trousers': 'bottom',
+    'olive-chino-trousers': 'bottom',
+    'black-tee': 'inner',
+    'grey-marl-sweatshirt': 'inner',
+    'navy-vneck-sweater': 'inner',
+    'cream-cable-knit-sweater': 'inner',
+    'beige-harrington-jacket': 'outer',
+    'olive-bomber-jacket': 'outer',
+    'indigo-denim-trucker-jacket': 'outer',
+    'army-green-puffer-jacket': 'outer',
+    'black-quilted-jacket': 'outer'
+  };
+  var SLOT_ORDER = ['bottom', 'inner', 'outer'];
+  function hasLayer(id) { return !!SLOT[id]; }
 
   var PRODUCTS = (window.KHEET_PRODUCTS || []).slice();
 
@@ -19,6 +37,7 @@
     sort: 'new',
     filters: {},
     picks: [],
+    soloId: null,
     cart: 2,
     fitOpen: true
   };
@@ -85,6 +104,7 @@
     var price = '<span class="price-note">Price on WhatsApp</span>';
     return '' +
       '<article class="card" data-id="' + p.id + '">' +
+        (!hasLayer(p.id) ? '<span class="solo-tag">Worn alone</span>' : '') +
         '<div class="card-clip">' +
           '<img class="shot" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="' + p.name + '"' + fx + '>' +
           '<span class="corner" aria-hidden="true"></span>' +
@@ -106,9 +126,18 @@
     var list = visibleProducts();
     grid.innerHTML = list.map(cardHTML).join('');
     sectionTitle.textContent = SECTIONS[state.section].title;
-    sectionCount.textContent = list.length + (list.length === 1 ? ' product' : ' products');
+    if (state.section === 'new') {
+      sectionCount.innerHTML = '<button id="allProducts" type="button" aria-label="Browse all products">' +
+        list.length + ' of ' + PRODUCTS.length + ' products</button>';
+    } else {
+      sectionCount.textContent = list.length + ' products';
+    }
     applyHoverHook();
   }
+
+  sectionCount.addEventListener('click', function () {
+    if (state.section === 'new') $('.nav-link[data-section="shop"]').click();
+  });
 
   /* ---------- picks ---------- */
   function productById(id) {
@@ -116,14 +145,32 @@
     return null;
   }
 
+  function slotOf(id) { return SLOT[id] || 'outer'; }
+
+  /* One piece per slot. Picking inside a slot swaps that slot only. A piece
+     with no clean layer is worn on its own: it joins the strip and the
+     mannequin shows it alone, but nothing else is thrown away, so coming back
+     to a layered pick restores the outfit. */
   function togglePick(id, deferMannequin) {
     var i = state.picks.indexOf(id);
-    if (i > -1) state.picks.splice(i, 1);
-    else state.picks.push(id);
-    syncPicks(deferMannequin);
+    if (i > -1) {
+      state.picks.splice(i, 1);
+      if (state.soloId === id) state.soloId = null;
+    } else if (!hasLayer(id)) {
+      /* only one piece can be worn alone at a time */
+      state.picks = state.picks.filter(function (pid) { return hasLayer(pid); });
+      state.picks.push(id);
+      state.soloId = id;
+    } else {
+      var slot = slotOf(id);
+      state.picks = state.picks.filter(function (pid) { return hasLayer(pid) && slotOf(pid) !== slot; });
+      state.picks.push(id);
+      state.soloId = null;
+    }
+    syncPicks(deferMannequin, id);
   }
 
-  function syncPicks(deferMannequin) {
+  function syncPicks(deferMannequin, pickId) {
     $$('[data-hanger]').forEach(function (btn) {
       var id = btn.getAttribute('data-hanger');
       var on = state.picks.indexOf(id) > -1;
@@ -141,12 +188,14 @@
          let it fade in when the garment lands */
       mannequinDeferred = true;
       var warm = new Image();
-      warm.src = fittingSrc(state.picks);
+      var wp = pickId ? productById(pickId) : null;
+      var wsrc = wp && state.picks.length === 1 ? FIT + (wp.fit || wp.id) + '.webp' : layerSrc(pickId) || (wp ? FIT + (wp.fit || wp.id) + '.webp' : '');
+      if (wsrc) warm.src = wsrc;
     } else {
       mannequinDeferred = false;
       updateMannequin();
     }
-    var n = state.picks.length;
+    var n = isSolo() ? 1 : state.picks.length;
     $('#fitCount').textContent = n + (n === 1 ? ' piece' : ' pieces');
     $('#mFitCount').textContent = n;
   }
@@ -157,7 +206,11 @@
       wrap.innerHTML = '<p class="thumb-empty">Nothing picked yet.</p>';
       return;
     }
-    wrap.innerHTML = state.picks.map(function (id) {
+    var ordered = state.picks.slice().sort(function (a, b) {
+      function rank(id) { return hasLayer(id) ? SLOT_ORDER.indexOf(slotOf(id)) : SLOT_ORDER.length; }
+      return rank(a) - rank(b);
+    });
+    wrap.innerHTML = ordered.map(function (id) {
       var p = productById(id);
       if (!p) return '';
       var fx = p.fx ? ' style="--shot-f:' + p.fx + '"' : '';
@@ -167,91 +220,88 @@
   }
 
   /* ---------- mannequin ----------
-     One place decides which composite shows:
-       nothing picked -> base.webp
-       one piece      -> that piece's file
-       two or more    -> the topmost (last picked) piece's file
-     Swap COMPOSITE_MODE to 'key' to load the joined-slug composites instead. */
-  var COMPOSITE_MODE = 'topmost';
+     Single picks use the original previews. For outfits, the selected
+     trousers preview is the base and the hand-traced top layers sit above. */
 
-  function compositeFile(picks) {
-    if (!picks.length) return 'base.webp';
-    if (COMPOSITE_MODE === 'key') {
-      return picks.map(function (id) {
-        var p = productById(id);
-        return (p && p.fit) || id;
-      }).join('+') + '.webp';
-    }
-    for (var i = picks.length - 1; i >= 0; i--) {
-      var p = productById(picks[i]);
-      if (p && p.fit) return p.fit + '.webp';
-    }
-    return 'base.webp';
+  function layerSrc(id) {
+    if (!id || !hasLayer(id) || slotOf(id) === 'bottom') return '';
+    return LAYER + id + '.webp';
   }
 
-  function fittingSrc(picks) {
-    return FIT + compositeFile(picks);
+  function slotPicks() {
+    var out = {};
+    state.picks.forEach(function (id) {
+      if (!hasLayer(id)) return;
+      out[slotOf(id)] = id;
+    });
+    return out;
   }
 
-  var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="354" height="510" viewBox="0 0 354 510">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="#b9bcc0"/><stop offset="1" stop-color="#8d9094"/></linearGradient></defs>' +
-    '<rect width="354" height="510" fill="#e9e3d6"/>' +
-    '<g fill="url(#g)">' +
-    '<ellipse cx="177" cy="70" rx="26" ry="32"/>' +
-    '<path d="M150 104h54l16 26 22 78-24 8-10-38v96h-62v-96l-10 38-24-8 22-78z"/>' +
-    '<rect x="150" y="268" width="24" height="150" rx="11"/>' +
-    '<rect x="180" y="268" width="24" height="150" rx="11"/>' +
-    '<rect x="146" y="424" width="32" height="18" rx="9"/>' +
-    '<rect x="176" y="424" width="32" height="18" rx="9"/>' +
-    '</g></svg>'
-  );
+  function isSolo() {
+    return !!(state.soloId && state.picks.indexOf(state.soloId) > -1);
+  }
 
-  var layers = [$('#fitA'), $('#fitB')];
-  var activeLayer = 0;
-  var currentSrc = '';
-  /* true while a garment is still flying to the mannequin: the composite is
-     held back until it lands, and any cancel flushes it straight away */
   var mannequinDeferred = false;
 
-  function updateMannequin(instant) {
-    mannequinDeferred = false;
-    var src = fittingSrc(state.picks);
-    if (src === currentSrc && !instant) return;
-    currentSrc = src;
-    var next = layers[1 - activeLayer];
-    var prev = layers[activeLayer];
-    var token = src;
-    var stage = $('#fitStage');
-    if (stage) stage.classList.add('is-loading');
-
+  var foundationSrc = FIT_BASE;
+  var foundationToken = 0;
+  function swapFoundation(src) {
+    if (src === foundationSrc) return;
+    foundationSrc = src;
+    var token = ++foundationToken;
+    var images = $$('.fit-foundation', $('#fitStage'));
+    var old = images.filter(function (img) { return img.classList.contains('is-on'); })[0] || images[0];
+    var next = images[0] === old ? images[1] : images[0];
     function show() {
-      if (token !== currentSrc) return;
+      if (token !== foundationToken) return;
       next.classList.add('is-on');
-      prev.classList.remove('is-on');
-      activeLayer = 1 - activeLayer;
-      if (stage) stage.classList.remove('is-loading');
+      old.classList.remove('is-on');
     }
-
-    next.onerror = function () {
-      if (token !== currentSrc) return;
-      if (src !== FIT_BASE) {
-        next.onerror = function () {
-          next.onerror = null;
-          next.src = PLACEHOLDER;
-        };
-        next.src = FIT_BASE;
-        currentSrc = FIT_BASE;
-        token = FIT_BASE;
-        return;
-      }
-      next.onerror = null;
-      next.src = PLACEHOLDER;
-    };
     next.onload = show;
     next.src = src;
     if (next.complete && next.naturalWidth) show();
+  }
+
+  function renderFit() {
+    var stage = $('#fitStage');
+    if (!stage) return;
+    var solo = isSolo() ? state.soloId : null;
+    var by = solo ? {} : slotPicks();
+    var active = solo || (state.picks.length === 1 && state.picks[0]) || by.bottom;
+    var want = active ? FIT + ((productById(active) || {}).fit || active) + '.webp' : FIT_BASE;
+    if (!solo && state.picks.length > 1 && (by.inner || by.outer)) {
+      want = LAYER.replace('/layer/', '/') + (by.bottom || 'base') + '-bare.webp';
+    }
+    swapFoundation(want);
+    if (solo || state.picks.length === 1) by = {};
+    SLOT_ORDER.forEach(function (slot) {
+      var img = stage.querySelector('.fit-layer[data-slot="' + slot + '"]');
+      if (!img) return;
+      var id = slot === 'bottom' ? null : by[slot];
+      if (!id) {
+        img.classList.remove('is-on');
+        img.removeAttribute('src');
+        return;
+      }
+      var src = slot === 'inner' && by.outer ? LAYER + id + '-under.webp' : layerSrc(id);
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      img.classList.add('is-on');
+    });
+    var st = $('#fitStage');
+    if (st) st.classList.remove('is-loading');
+    var note = $('#fitNote');
+    if (note) {
+      var soloP = solo ? productById(solo) : null;
+      $('#fitPicksLabel').textContent = soloP && state.picks.length > 1 ? 'Solo preview • outfit kept' : 'Your picks';
+      note.textContent = soloP
+        ? soloP.name + ' is worn on its own. Your other picks are kept.'
+        : 'One bottom, one top, one jacket. A new pick swaps its own layer.';
+    }
+  }
+
+  function updateMannequin() {
+    mannequinDeferred = false;
+    renderFit();
   }
 
   /* ---------- fitting room chrome ---------- */
@@ -295,13 +345,20 @@
   $('#fitReset').addEventListener('click', function () {
     cancelFlight(false);
     state.picks = [];
+    state.soloId = null;
     syncPicks();
   });
   $('#fitZoom').addEventListener('click', function () {
-    var img = layers[activeLayer];
+    var stage = $('#fitStage');
+    if (!stage) return;
     var box = document.createElement('div');
     box.className = 'zoom';
-    box.innerHTML = '<img src="' + img.src + '" alt="Mannequin wearing your picks">';
+    var clone = stage.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    var z = clone.querySelector('.fit-zoom');
+    if (z) z.remove();
+    box.appendChild(clone);
     document.body.appendChild(box);
     box.addEventListener('click', function () { box.remove(); });
   });
@@ -316,8 +373,6 @@
      images, so the flight ends exactly where the piece appears once the
      composite takes over: no jump and no slide at the hand-off. */
 
-  /* [ax, ay, aw, ah, cx, cy, w] — generated from products/g/*.webp and
-     fitting/*.webp; regenerate if the images change. */
   var FIT_GEO = {
     'beige-harrington-jacket':[0.05,0.105,0.9,0.851,0.51,0.349,0.348],
     'black-quilted-jacket':[0.05,0.14,0.9,0.816,0.499,0.349,0.385],
@@ -678,7 +733,7 @@
       params[parts[0]] = decodeURIComponent(parts[1] || '');
     });
     if (params.picks !== undefined) {
-      state.picks = params.picks ? params.picks.split(',').filter(productById) : [];
+      if (params.picks) params.picks.split(',').filter(productById).forEach(function (id) { if (state.picks.indexOf(id) < 0) togglePick(id, false); });
     }
     if (params.hover) window.__hover = params.hover;
     if (params.pdp) window.__pdp = params.pdp;
