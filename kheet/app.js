@@ -1279,51 +1279,92 @@
     flight.card = cardEl;
 
     var mobile = window.matchMedia('(max-width:720px)').matches;
-    var dur = mobile ? 420 : 480;
+    /* One beat from the card to the mannequin: 0.9s, the same at both widths,
+       because the reel is shot at phone width and the move has to read there. */
+    var landAt = 900;
 
-    /* On a phone the destination is already several times the card, so the piece
-       grows straight into the panel and lands dead-on: no swell. The desktop grid
-       keeps the reel's swell. */
-    var peak = mobile ? 1.14 : Math.min(2.15, Math.max(1.35, startScale * 1.85));
-
-    var N = 16, frames = [];
+    var N = 36, frames = [];
+    /* leaves the card under acceleration and settles into the mannequin: the
+       piece spends its speed where it travels, not in a linear slide */
+    function bezierEase(x1, y1, x2, y2) {
+      function bx(t, a, b) {
+        return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+      }
+      return function (x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        var lo = 0, hi = 1, t = x, i;
+        for (i = 0; i < 24; i++) {
+          var xv = bx(t, x1, x2);
+          if (Math.abs(xv - x) < 1e-4) break;
+          if (xv < x) lo = t; else hi = t;
+          t = (lo + hi) / 2;
+        }
+        return bx(t, y1, y2);
+      };
+    }
+    var easeInOut = bezierEase(0.34, 0.02, 0.16, 1);
     for (var i = 0; i <= N; i++) {
       var t = i / N;
-      var u = 1 - Math.pow(1 - t, 2.35);           /* quick off the card, long settle */
+      var u = easeInOut(t);
       var bow = 4 * u * (1 - u);                   /* 0 at both ends, widest mid-arc */
-      var mx = bx * (1 - u) + nx * amp * bow;
-      var my = byv * (1 - u) + ny * amp * bow;
-      var rot = FLY_TILT * Math.pow(1 - u, 2.6);
-      var sc;
-      if (u < 0.34) sc = startScale + (peak - startScale) * Math.pow(u / 0.34, 0.72);
-      else sc = peak + (1 - peak) * Math.pow((u - 0.34) / 0.66, 1.35);
+      var mx = bx * u + nx * amp * bow;
+      var my = byv * u + ny * amp * bow;
+      /* cloth, not a sticker: the piece leans into the direction it travels,
+         flutters a few degrees through the arc, and turns a little in the air
+         (rotateY and rotateX under perspective) so it catches the air on the way.
+         All of them are zero on the landing frame. */
+      var lean = 7 * (bx >= 0 ? 1 : -1) * Math.sin(Math.PI * Math.min(1, u * 1.12));
+      var flutter = 2.4 * Math.sin(u * Math.PI * 3.2) * (1 - u) * (1 - u);
+      var yaw = 12 * Math.sin(u * Math.PI * 1.6) * (1 - u);
+      var pitch = 6 * Math.sin(u * Math.PI * 2.2) * (1 - u);
+      var skew = 2.4 * Math.sin(u * Math.PI * 2.7) * (1 - u);
+      /* size: card size -> the size it has to be on the mannequin, with one
+         breath of swell as it lifts, so the landing never pops */
+      var swell = 1 + 0.09 * Math.sin(Math.PI * Math.min(1, u * 1.06));
+      var sc = (startScale + (1 - startScale) * Math.pow(u, 0.88)) * swell;
+      var lift = Math.max(0, Math.min(1, bow * 1.3));   /* how high it is off the line */
+      if (u >= 0.999) { sc = 1; lift = 0; }
       frames.push({
         offset: t,
-        /* the flying piece carries a soft shadow; it is gone by the landing frame,
-           so the ghost's last frame is the composite's pixels and nothing else */
+        /* shadow and brightness follow the height: higher up, a longer softer
+           shadow and a touch more light. Both are gone on the landing frame, so
+           the ghost's last frame is the composite's pixels and nothing else. */
         filter: u >= 0.999 ? 'none'
-          : 'brightness(' + (1 + 0.1 * (1 - u)).toFixed(3) + ') saturate(' + (1 + 0.06 * (1 - u)).toFixed(3) + ') ' +
-            'drop-shadow(0 ' + (10 * (1 - u)).toFixed(1) + 'px ' + (16 * (1 - u)).toFixed(1) + 'px rgba(0,0,0,' +
-            (0.26 * (1 - u)).toFixed(3) + '))',
-        opacity: (u < 0.6 ? 0.9 : 0.9 + 0.1 * Math.min(1, (u - 0.6) / 0.25)).toFixed(3),
-        transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' +
-          rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')'
+          : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
+            'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
+            (0.18 + 0.18 * lift).toFixed(3) + '))',
+        opacity: (u >= 0.999 ? 1 : 0.92 + 0.08 * Math.min(1, u * 2)).toFixed(3),
+        transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) ' +
+          'perspective(900px) ' +
+          'rotate(' + (lean + flutter).toFixed(2) + 'deg) ' +
+          'rotateY(' + yaw.toFixed(2) + 'deg) ' +
+          'rotateX(' + pitch.toFixed(2) + 'deg) ' +
+          'skewX(' + skew.toFixed(2) + 'deg) ' +
+          'scale(' + sc.toFixed(4) + ')'
       });
     }
 
-    var landAt = Math.round(dur * 0.75);
     var anim = el.animate(frames, { duration: landAt, fill: 'both', easing: 'linear' });
     flight.anim = anim;
 
     var token = flight.token;
     var landed = false;
 
-    /* the worn image is already in place when the piece arrives: it comes up
-       under the last half of the move, not after the landing */
-    flight.timers.push(setTimeout(function () {
+    function settle() {
       if (token !== flight.token) return;
       stage.classList.add('is-settling');
       flushMannequin();
+    }
+
+    /* the worn image is already in place when the piece arrives, not after it.
+       A paused animation (the video capture steps it frame by frame) must not be
+       landed by the wall clock, so this timer steps aside when it is paused and
+       the controller below lands it on its own time. */
+    flight.timers.push(setTimeout(function () {
+      if (token !== flight.token) return;
+      if (anim.playState === 'paused') return;
+      settle();
     }, landAt));
 
     function land() {
@@ -1347,6 +1388,23 @@
       if (token !== flight.token || landed) return;
       if (anim.playState === 'finished' || (anim.currentTime || 0) >= landAt - 16) land();
     }, 4000));
+
+    /* The flight can be driven from outside, frame by frame: setTime(ms) pauses
+       it at that exact millisecond and puts the worn image up only once the time
+       is at or past the landing, so every frame is a distinct state and the
+       landing frame is the real one. Nothing else on the page reads this. */
+    window.__kheetFlightCtl = {
+      el: el, anim: anim, landAt: landAt, mobile: mobile, frames: frames.length,
+      setTime: function (ms) {
+        var at = Math.max(0, Math.min(landAt, Number(ms) || 0));
+        anim.pause();
+        anim.currentTime = at;
+        if (at >= landAt) { settle(); land(); }
+        return at;
+      },
+      play: function () { anim.play(); return anim.currentTime; },
+      cancel: function () { stopFlight(); }
+    };
   }
 
   /* A test entry point that runs the same path a hanger click runs - the same
