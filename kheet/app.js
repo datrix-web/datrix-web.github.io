@@ -1477,6 +1477,9 @@
        settles back into its slot when the page comes back. Its own product image
        is hidden only while the piece is out of it, and is back before the card
        lands, exactly as the reference does it. */
+    /* the phase table has to exist before the card animation below reads it */
+    var landAt = 1900;
+    var PH = { lift: 120, zoomIn: 420, emerge: 620, zoomOut: 820, land: landAt };
     var cr0 = cardEl.getBoundingClientRect();
     var cardLift = null;
     var LIFT = 'perspective(1100px) translateY(-20px) scale(1.06) rotateX(-6deg) rotateY(8deg)';
@@ -1536,8 +1539,7 @@
        page is still zoomed, the page comes back and the card settles, and the
        piece crosses to the fitting room and lands. Every beat is a number of
        milliseconds on this one clock, so the capture can step it. */
-    var PH = { lift: 120, zoomIn: 420, emerge: 620, zoomOut: 820, land: 1900 };
-    var landAt = PH.land;
+    /* (the phase table is declared above, before the card animation) */
 
     var N = 72, frames = [];
     /* leaves the card under acceleration and settles into the mannequin: the
