@@ -6,14 +6,7 @@
   var FIT = 'fitting/';
   var FIT_BASE = FIT + 'base.webp';
 
-  var PRODUCTS = [
-    { id: 'camel-wool-trench-coat', name: 'Camel Wool Trench Coat', price: 449, was: null, rating: 3.9, img: 'camel-wool-trench-coat', fit: 'camel-wool-trench-coat', isNew: true },
-    { id: 'army-green-puffer-jacket', name: 'Army Green Puffer Jacket', price: 189, was: 229, rating: 4.1, img: 'army-green-puffer-jacket', fit: 'army-green-puffer-jacket', isNew: true },
-    { id: 'indigo-denim-trucker-jacket', name: 'Indigo Denim Trucker Jacket', price: 119, was: null, rating: 3.6, img: 'indigo-denim-trucker-jacket', fit: 'indigo-denim-trucker-jacket', isNew: true },
-    { id: 'olive-bomber-jacket', name: 'Olive Bomber Jacket', price: 159, was: null, rating: 4.4, img: 'olive-bomber-jacket', fit: 'olive-bomber-jacket', isNew: true },
-    { id: 'dark-brown-leather-biker-jacket', name: 'Dark Brown Leather Biker Jacket', price: 349, was: 429, rating: 3.8, img: 'dark-brown-leather-biker-jacket', fit: 'dark-brown-leather-biker-jacket', isNew: true },
-    { id: 'black-tee', name: 'Heavyweight Black Tee', price: 79, was: 99, rating: 4.6, img: 'black-tee', fit: 'black-tee' }
-  ];
+  var PRODUCTS = (window.KHEET_PRODUCTS || []).slice();
 
   var SECTIONS = {
     home: { title: 'All Pieces', filter: function () { return true; } },
@@ -43,11 +36,24 @@
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.3-4.5-7.3-9.7A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 7.3 3.5c0 5.2-7.3 9.7-7.3 9.7z"/></svg>',
     hanger: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 6.4a2 2 0 1 0-3.9.5c0 .6.3 1.1.7 1.5v1.3L3.3 14.6v1.6h17.4v-1.6l-7.4-4.9V8.4"/></svg>',
     cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 8.6h12.8l-.9 10.2a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M9.2 8.6V6.8a2.8 2.8 0 0 1 5.6 0v1.8"/><path d="M12 12.4v4M10 14.4h4"/></svg>',
-    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+    wa: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 4.2c-6.5 0-11.78 5.27-11.78 11.77 0 2.07.54 4.1 1.57 5.88L4.2 27.8l6.1-1.6a11.75 11.75 0 0 0 5.74 1.47h.01c6.49 0 11.77-5.28 11.77-11.78 0-3.14-1.22-6.1-3.45-8.32a11.7 11.7 0 0 0-8.33-3.45zm0 21.5c-1.8 0-3.56-.48-5.1-1.4l-.36-.21-3.79.99 1.01-3.7-.24-.38a9.77 9.77 0 0 1-1.5-5.22c0-5.4 4.4-9.79 9.8-9.79 2.62 0 5.07 1.02 6.92 2.87a9.72 9.72 0 0 1 2.87 6.93c0 5.4-4.4 9.79-9.8 9.79zm5.37-7.33c-.29-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.66.15-.2.29-.77.95-.94 1.15-.17.19-.35.22-.64.07-.29-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.19.05-.36-.02-.51-.07-.15-.66-1.6-.9-2.18-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.36-.27.29-1.02 1-1.02 2.44s1.05 2.83 1.19 3.02c.15.19 2.06 3.15 5 4.42.7.3 1.24.48 1.67.61.7.22 1.34.19 1.84.12.56-.08 1.74-.71 1.98-1.4.24-.68.24-1.27.17-1.39-.07-.12-.27-.19-.56-.34z"/></svg>'
   };
 
   /* ---------- render ---------- */
   function money(n) { return '$' + n; }
+
+  var WA_NUMBER = '201091870978';
+
+  /* Per-piece order link: opens WhatsApp with the name, the price and the
+     piece code already written, so the shop knows exactly what is wanted. */
+  function orderHref(p) {
+    var code = p.code || ('KHEET-' + p.id.toUpperCase());
+    var msg = "Hi KHEET, I'd like to order: " + p.name + '\n' +
+      'Price: ' + money(p.price) + (p.was ? ' (was ' + money(p.was) + ')' : '') + '\n' +
+      'Item code: ' + code;
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+  }
 
   function visibleProducts() {
     var list = PRODUCTS.filter(SECTIONS[state.section].filter);
@@ -68,7 +74,8 @@
   function cardHTML(p) {
     var picked = state.picks.indexOf(p.id) > -1;
     var fx = p.fx ? ' style="--shot-f:' + p.fx + '"' : '';
-    var price = '<span>' + money(p.price) + '</span>' +
+    var price = p.price == null ? '' :
+      '<span>' + money(p.price) + '</span>' +
       (p.was ? '<s>' + money(p.was) + '</s><em class="tag">Sale</em>' : '');
     return '' +
       '<article class="card" data-id="' + p.id + '">' +
@@ -82,7 +89,7 @@
           '<button class="chip chip-hanger' + (picked ? ' is-on' : '') + '" type="button" aria-pressed="' + picked + '" data-hanger="' + p.id + '" aria-label="' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '">' + ICON.hanger + '</button>' +
           '<span class="tip" role="tooltip">' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '</span>' +
         '</div>' +
-        '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>' + p.rating.toFixed(1) + '</span>' +
+        (p.rating ? '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>' + Number(p.rating).toFixed(1) + '</span>' : '') +
         '<div class="meta">' +
           '<div><h3 class="pname">' + p.name + '</h3><p class="price">' + price + '</p></div>' +
           '<button class="addcart" type="button" data-cart="' + p.id + '" aria-label="Add ' + p.name + ' to cart">' + ICON.cart + '</button>' +
@@ -161,8 +168,11 @@
         return (p && p.fit) || id;
       }).join('+') + '.webp';
     }
-    var top = productById(picks[picks.length - 1]);
-    return ((top && top.fit) || picks[picks.length - 1]) + '.webp';
+    for (var i = picks.length - 1; i >= 0; i--) {
+      var p = productById(picks[i]);
+      if (p && p.fit) return p.fit + '.webp';
+    }
+    return 'base.webp';
   }
 
   function fittingSrc(picks) {
@@ -290,7 +300,10 @@
     if (heart) {
       var on = heart.classList.toggle('is-on');
       heart.setAttribute('aria-pressed', String(on));
+      return;
     }
+    var card = e.target.closest('.card');
+    if (card && !e.target.closest('button,a')) openPdp(card.getAttribute('data-id'));
   });
 
   $('#thumbs').addEventListener('click', function (e) {
@@ -356,6 +369,61 @@
     render();
   });
 
+  /* ---------- product window ----------
+     The one place to order a piece. The card grid stays exactly as designed;
+     tapping a card opens this panel with a single WhatsApp order button. */
+  var pdp = null;
+
+  function pdpHTML(p) {
+    var price = p.price == null ? '' :
+      '<p class="pdp-price"><span>' + money(p.price) + '</span>' +
+      (p.was ? '<s>' + money(p.was) + '</s><em class="tag">Sale</em>' : '') + '</p>';
+    var rating = p.rating ? '<span class="rating pdp-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>' + Number(p.rating).toFixed(1) + '</span>' : '';
+    return '<div class="pdp-panel" role="dialog" aria-modal="true" aria-label="' + p.name + '">' +
+        '<button class="pdp-close" type="button" aria-label="Close">' + ICON.x + '</button>' +
+        '<div class="pdp-stage"><img src="' + ASSET + p.img + '.webp" alt="' + p.name + '"></div>' +
+        '<div class="pdp-info">' +
+          rating +
+          '<h2 class="pdp-name">' + p.name + '</h2>' +
+          price +
+          '<p class="pdp-code">' + (p.code || '') + '</p>' +
+          '<a class="pdp-order" href="' + orderHref(p) + '" target="_blank" rel="noopener">' +
+            ICON.wa + '<span>اطلب على واتساب</span>' +
+          '</a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function ensurePdp() {
+    if (pdp) return pdp;
+    pdp = document.createElement('div');
+    pdp.className = 'pdp';
+    document.body.appendChild(pdp);
+    pdp.addEventListener('click', function (e) {
+      if (e.target === pdp || e.target.closest('.pdp-close')) closePdp();
+    });
+    return pdp;
+  }
+
+  function openPdp(id) {
+    var p = productById(id);
+    if (!p) return;
+    ensurePdp().innerHTML = pdpHTML(p);
+    pdp.classList.add('is-on');
+    document.body.classList.add('pdp-open');
+  }
+
+  function closePdp() {
+    if (!pdp) return;
+    pdp.classList.remove('is-on');
+    pdp.innerHTML = '';
+    document.body.classList.remove('pdp-open');
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePdp();
+  });
+
   /* ---------- screenshot / deep-link hooks ---------- */
   function applyHash() {
     var h = window.location.hash.replace(/^#/, '');
@@ -369,6 +437,7 @@
       state.picks = params.picks ? params.picks.split(',').filter(productById) : [];
     }
     if (params.hover) window.__hover = params.hover;
+    if (params.pdp) window.__pdp = params.pdp;
     if (params.fit === 'closed') setFitOpen(false);
     if (params.fit === 'open') { setFitOpen(true); }
     if (params.section && SECTIONS[params.section]) state.section = params.section;
@@ -392,6 +461,7 @@
   render();
   syncPicks();
   updateMannequin(true);
+  if (window.__pdp) openPdp(window.__pdp);
   if (window.matchMedia('(max-width:720px)').matches && !fit.classList.contains('is-open')) {
     fit.classList.remove('is-open');
     fit.classList.add('is-hidden');
