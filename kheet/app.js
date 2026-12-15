@@ -776,7 +776,16 @@
        both sides in its own row, left and right, within a twelfth of the garment's
        width each way: in the opening the two front panels are close, so it stays;
        under the hem the nearest cloth is a sleeve edge far away, so it falls out. */
-    var lim2 = Math.round(gw * 0.12);
+    /* How far the nearest cloth on each side may be for a pixel to count as
+       inside the opening. A twelfth of the garment's width is enough for a coat
+       whose front panels nearly meet, but an open jacket leaves a gap wider than
+       that: a pixel in the middle of the gap then has no cloth within reach on
+       either side, so only a thin band in the very middle survived and the worn
+       top was cut to a strip. The widest gap measured above is the opening this
+       garment actually has, so reach past it; under the hem the nearest cloth is
+       a sleeve edge far wider away than that, which is what keeps the inner from
+       hanging below the hem. */
+    var lim2 = Math.max(Math.round(gw * 0.12), Math.round(widest * 1.15));
     var side = new Uint8Array(n);
     var lastx;
     for (y = miny; y <= maxy; y++) {
