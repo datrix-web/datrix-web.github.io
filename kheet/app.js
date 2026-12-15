@@ -388,7 +388,7 @@
           price +
           '<p class="pdp-code">' + (p.code || '') + '</p>' +
           '<a class="pdp-order" href="' + orderHref(p) + '" target="_blank" rel="noopener">' +
-            ICON.wa + '<span>اطلب على واتساب</span>' +
+            ICON.wa + '<span>Order on WhatsApp</span>' +
           '</a>' +
         '</div>' +
       '</div>';
