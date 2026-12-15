@@ -579,7 +579,15 @@
     var byS = slotPicks();
     var slotS = SLOT[p.id] || 'outer';
     var src = (slotS === 'inner' && byS.outer) ? layerUrl(p.id + '-under') : layerSrc(p.id);
-    var tw = imgRect.width, th = imgRect.height, tleft = imgRect.left, ttop = imgRect.top;
+    /* the destination is the layer element's own box, not a box computed from the
+       image: same element geometry, same object-fit, same file, so the landing
+       frame and the composite are the same pixels */
+    var slotEl = stage.querySelector('.fit-layer[data-slot="' + slotS + '"]');
+    var lr = slotEl ? slotEl.getBoundingClientRect() : null;
+    var tw = (lr && lr.width) ? lr.width : imgRect.width;
+    var th = (lr && lr.height) ? lr.height : imgRect.height;
+    var tleft = (lr && lr.width) ? lr.left : imgRect.left;
+    var ttop = (lr && lr.height) ? lr.top : imgRect.top;
     if (!(tw > 0) || !(th > 0) || !src) { flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
@@ -601,7 +609,7 @@
     el.style.top = ttop + 'px';
     el.style.width = tw + 'px';
     el.style.height = th + 'px';
-    el.style.objectFit = 'fill';
+    el.style.objectFit = 'contain';
     el.style.transformOrigin = '50% 50%';
     document.body.appendChild(el);
     cardEl.classList.add('is-flying-out');
