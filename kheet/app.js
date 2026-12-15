@@ -25,8 +25,7 @@
     'black-quilted-jacket': 'outer',
     'black-zip-hoodie': 'outer',
     'brown-corduroy-shirt': 'outer',
-    'navy-quilted-gilet': 'outer',
-    'grey-tracksuit-jacket': 'outer'
+    'navy-quilted-gilet': 'outer'
   };
   var SLOT_ORDER = ['bottom', 'inner', 'outer'];
   function hasLayer(id) { return !!SLOT[id]; }
