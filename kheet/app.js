@@ -287,6 +287,8 @@
     if (mBtn) mBtn.addEventListener('click', function () {
       setFilterOpen(panel.hidden);
     });
+    var closeBtn = $('#filterClose');
+    if (closeBtn) closeBtn.addEventListener('click', function () { setFilterOpen(false); });
     if (reset) reset.addEventListener('click', function () {
       state.filters = { type: {}, colour: {}, sale: false };
       syncFilters();
@@ -670,7 +672,13 @@
   }
 
   function buildOpening(img, boxW, boxH) {
-    var W = Math.max(1, Math.round(boxW)), H = Math.max(1, Math.round(boxH));
+    /* The mask is measured at twice the box it is drawn into. At the box's own
+       size one mask pixel is one stage pixel, and a stage pixel blown up by the
+       magnifier turns the coat's front edge into a staircase of square steps.
+       Twice the resolution puts the edge on a half pixel, and the browser scales
+       the mask back down to the image, which smooths it. */
+    var SS = 2;
+    var W = Math.max(1, Math.round(boxW)) * SS, H = Math.max(1, Math.round(boxH)) * SS;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
     var g = c.getContext('2d');
@@ -765,7 +773,7 @@
         else if (lastx - x <= lim2) side[k] |= 2;
       }
     }
-    var lim = ERODE_PX * 3;
+    var lim = ERODE_PX * 3 * SS;
     var raw = new Uint8Array(n);
     for (i = 0; i < n; i++) if (side[i] === 3 && !opaque[i] && d[i] > lim) raw[i] = 1;
     /* Only the opening that belongs to the front survives: a scrap trapped between
@@ -804,7 +812,7 @@
       for (y = maxy; y >= miny; y--) { if (keep[y * W + x]) { low = y; break; } }
       if (low < 0) continue;
       for (y = low + 1; y <= maxy; y++) { if (opaque[y * W + x]) { hemY = y; break; } }
-      if (hemY > low && hemY - low <= 8) for (y = low + 1; y < hemY; y++) keep[y * W + x] = 1;
+      if (hemY > low && hemY - low <= 8 * SS) for (y = low + 1; y < hemY; y++) keep[y * W + x] = 1;
     }
     var m = new Float32Array(n);
     for (i = 0; i < n; i++) m[i] = keep[i] ? 255 : 0;
