@@ -15,7 +15,7 @@
   function fitFile(id) { return FIT + (FIT_FILE[id] || (productById(id) || {}).fit || id) + '.webp'; }
   function layerUrl(id) { return LAYER_DATA[id] || LAYER + (LAYER_FILE[id] || id + '.webp'); }
   /* the retraced edge set is stored under its upload names */
-  var LAYER_FILE = {"army-green-puffer-jacket": "1-3-18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "10-harr-v4.webp", "black-quilted-jacket": "7-6-black-quilted-jacket.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "9-tee-crisp.webp", "black-zip-hoodie": "8-7-black-zip-hoodie.webp", "brown-corduroy-shirt": "1-cord-crisp3.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "1-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "2-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "3-5-14-indigo-denim-trucker-jacket.webp", "navy-quilted-gilet": "2-gilet-cut2.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "2-4-17-olive-bomber-jacket.webp", "grey-tracksuit-jacket": "11-track-v4.webp"};
+  var LAYER_FILE = { "burgundy-flannel-shirt": "1-burgundy-flannel-shirt.webp", "charcoal-wool-overcoat": "2-charcoal-wool-overcoat.webp", "olive-field-jacket": "3-olive-field-jacket.webp", "camel-wool-trench-coat": "4-camel-wool-trench-coat.webp","army-green-puffer-jacket": "1-3-18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "10-harr-v4.webp", "black-quilted-jacket": "7-6-black-quilted-jacket.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "9-tee-crisp.webp", "black-zip-hoodie": "8-7-black-zip-hoodie.webp", "brown-corduroy-shirt": "1-cord-crisp3.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "1-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "2-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "3-5-14-indigo-denim-trucker-jacket.webp", "navy-quilted-gilet": "2-gilet-cut2.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "2-4-17-olive-bomber-jacket.webp", "grey-tracksuit-jacket": "11-track-v4.webp"};
 
   var SLOT = {
     'white-linen-trousers': 'bottom',
@@ -36,6 +36,10 @@
     'black-zip-hoodie': 'outer',
     'brown-corduroy-shirt': 'outer',
     'navy-quilted-gilet': 'outer',
+    'burgundy-flannel-shirt': 'outer',
+    'charcoal-wool-overcoat': 'outer',
+    'olive-field-jacket': 'outer',
+    'camel-wool-trench-coat': 'outer',
     'grey-tracksuit-jacket': 'outer'
   };
   var SLOT_ORDER = ['bottom', 'inner', 'outer'];
