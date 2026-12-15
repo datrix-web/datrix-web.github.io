@@ -43,16 +43,25 @@
   /* ---------- render ---------- */
   function money(n) { return '$' + n; }
 
-  var WA_NUMBER = '201091870978';
-
   /* Per-piece order link: opens WhatsApp with the name, the price and the
      piece code already written, so the shop knows exactly what is wanted. */
-  function orderHref(p) {
-    var code = p.code || ('KHEET-' + p.id.toUpperCase());
-    var msg = "Hi KHEET, I'd like to order: " + p.name + '\n' +
-      'Price: ' + money(p.price) + (p.was ? ' (was ' + money(p.was) + ')' : '') + '\n' +
-      'Item code: ' + code;
-    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+  /* Ordering is paused until the shop confirms its order number and whether
+     this catalogue is real stock. Nothing is collected or sent from here. */
+  var ORDER_PAUSED = 'Ordering opens soon — the shop is confirming its order line.';
+
+  function orderNotice() {
+    var t = document.getElementById('toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = ORDER_PAUSED;
+    t.classList.add('is-on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('is-on'); }, 3200);
   }
 
   function visibleProducts() {
@@ -246,27 +255,28 @@
   /* ---------- fitting room chrome ---------- */
   var fit = $('#fit');
 
+  function isSheetOpen() {
+    return fit.classList.contains('is-open') && !fit.classList.contains('is-hidden');
+  }
+
+  /* The dim layer is not a stateful overlay any more. It is a plain element
+     whose visibility is derived from the body classes below, so a closed sheet
+     cannot leave a blocking backdrop behind, whatever path closed it, and it
+     never intercepts a tap. */
+  function syncOverlays() {
+    var fp = document.getElementById('filterPanel');
+    var mobile = window.matchMedia('(max-width:720px)').matches;
+    document.body.classList.toggle('fit-open', mobile && isSheetOpen());
+    document.body.classList.toggle('filters-open', mobile && !!(fp && !fp.hidden));
+  }
+
   function setFitOpen(open) {
     var mobile = window.matchMedia('(max-width:720px)').matches;
     state.fitOpen = open;
     fit.classList.toggle('is-open', open && mobile);
     fit.classList.toggle('is-hidden', !open);
     document.body.classList.toggle('fit-closed', !open);
-    setScrim(open && mobile);
-  }
-
-  function setScrim(on) {
-    var s = $('.scrim');
-    if (!s) {
-      s = document.createElement('div');
-      s.className = 'scrim';
-      document.body.appendChild(s);
-      s.addEventListener('click', function () {
-        setFitOpen(false);
-        $('#filterPanel').hidden = true;
-      });
-    }
-    s.classList.toggle('is-on', !!on);
+    syncOverlays();
   }
 
   $('#fitClose').addEventListener('click', function () { setFitOpen(false); });
@@ -274,12 +284,11 @@
     var open = fit.classList.contains('is-open') || !fit.classList.contains('is-hidden');
     setFitOpen(!open);
   });
+  var waBtn = $('#waBtn');
+  if (waBtn) waBtn.addEventListener('click', orderNotice);
   $('#fitReset').addEventListener('click', function () {
     state.picks = [];
     syncPicks();
-  });
-  $('#fitApi').addEventListener('click', function () {
-    window.open('https://wa.me/201091870978?text=' + encodeURIComponent('Hi KHEET, I would like an API key for the fitting room.'), '_blank', 'noopener');
   });
   $('#fitZoom').addEventListener('click', function () {
     var img = layers[activeLayer];
@@ -291,9 +300,65 @@
   });
 
   /* ---------- grid events ---------- */
+  /* ---------- pick flight ----------
+     The picked garment visibly travels from its card into the fitting room,
+     so a pick reads as "this piece goes in there". One throwaway element,
+     removed on transition end and on a timeout, so it can never be left
+     behind or block a tap. */
+  function flyToFit(cardEl, p) {
+    if (!cardEl || !p) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var shot = cardEl.querySelector('.shot');
+    var target = window.matchMedia('(max-width:720px)').matches
+      ? document.getElementById('mFit')
+      : document.getElementById('fitStage');
+    if (!shot || !target) return;
+    var from = shot.getBoundingClientRect();
+    var to = target.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+    var fly = document.createElement('img');
+    fly.className = 'fly';
+    fly.src = shot.currentSrc || shot.src;
+    fly.alt = '';
+    fly.setAttribute('aria-hidden', 'true');
+    fly.style.left = from.left + 'px';
+    fly.style.top = from.top + 'px';
+    fly.style.width = from.width + 'px';
+    fly.style.height = from.height + 'px';
+    document.body.appendChild(fly);
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    var scale = Math.max(0.1, Math.min(0.5, (to.width * 0.5) / from.width));
+    var started = Date.now();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        fly.classList.add('is-flying');
+        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+      });
+    });
+    var done = false;
+    function end(e) {
+      if (done) return;
+      if (e && e.propertyName && e.propertyName !== 'transform') return;
+      if (Date.now() - started < 450) return;
+      done = true;
+      if (fly.parentNode) fly.parentNode.removeChild(fly);
+    }
+    fly.addEventListener('transitionend', end);
+    setTimeout(function () { end(); }, 900);
+    target.classList.add('is-hit');
+    setTimeout(function () { target.classList.remove('is-hit'); }, 420);
+  }
+
   grid.addEventListener('click', function (e) {
     var hanger = e.target.closest('[data-hanger]');
-    if (hanger) { togglePick(hanger.getAttribute('data-hanger')); return; }
+    if (hanger) {
+      var pickId = hanger.getAttribute('data-hanger');
+      var adding = state.picks.indexOf(pickId) === -1;
+      togglePick(pickId);
+      if (adding) flyToFit(hanger.closest('.card'), productById(pickId));
+      return;
+    }
     var unpick = e.target.closest('[data-unpick]');
     if (unpick) { togglePick(unpick.getAttribute('data-unpick')); return; }
     var cart = e.target.closest('[data-cart]');
@@ -362,8 +427,8 @@
   $('#mFilters').addEventListener('click', function () {
     filterPanel.hidden = false;
     setFitOpen(false);
-    setScrim(true);
     filterPanel.classList.add('sheet');
+    syncOverlays();
   });
   filterPanel.addEventListener('click', function (e) {
     var chip = e.target.closest('[data-filter]');
@@ -378,6 +443,24 @@
     $$('.fchip').forEach(function (c) { c.classList.remove('is-on'); });
     render();
   });
+
+  /* Tapping anywhere outside closes the sheet and the filter sheet. The dim
+     layer never catches taps, so this keeps working even with a stale
+     stylesheet or an older script in play. */
+  document.addEventListener('click', function (e) {
+    if (!window.matchMedia('(max-width:720px)').matches) return;
+    if (!e.target.closest) return;
+    if (e.target.closest('#fit') || e.target.closest('#mobilebar') || e.target.closest('#filterPanel')) return;
+    var fp = document.getElementById('filterPanel');
+    var changed = false;
+    if (isSheetOpen()) { setFitOpen(false); changed = true; }
+    if (fp && !fp.hidden) { fp.hidden = true; changed = true; }
+    if (changed) {
+      syncOverlays();
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
 
   /* ---------- product window ----------
      The one place to order a piece. The card grid stays exactly as designed;
@@ -397,9 +480,10 @@
           '<h2 class="pdp-name">' + p.name + '</h2>' +
           price +
           '<p class="pdp-code">' + (p.code || '') + '</p>' +
-          '<a class="pdp-order" href="' + orderHref(p) + '" target="_blank" rel="noopener">' +
-            ICON.wa + '<span>Order on WhatsApp</span>' +
-          '</a>' +
+          '<p class="pdp-demo">Preview piece — not on sale yet.</p>' +
+          '<button class="pdp-order is-off" type="button" id="orderPaused">' +
+            ICON.wa + '<span>Ordering opens soon</span>' +
+          '</button>' +
         '</div>' +
       '</div>';
   }
@@ -411,6 +495,9 @@
     document.body.appendChild(pdp);
     pdp.addEventListener('click', function (e) {
       if (e.target === pdp || e.target.closest('.pdp-close')) closePdp();
+    });
+    pdp.addEventListener('click', function (e) {
+      if (e.target.closest('#orderPaused')) orderNotice();
     });
     return pdp;
   }
@@ -469,6 +556,13 @@
   if (window.matchMedia('(hover:none)').matches && 'ontouchstart' in window) {
     document.documentElement.classList.add('touch');
   }
+  /* Returning from the Android back button or a bfcache restore must never
+     land on a dimmed page. */
+  window.addEventListener('pageshow', syncOverlays);
+  window.addEventListener('resize', syncOverlays);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) syncOverlays();
+  });
   if (/static/.test(window.location.hash)) document.documentElement.classList.add('no-anim');
   applyHash();
   render();
