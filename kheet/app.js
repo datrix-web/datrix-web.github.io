@@ -374,10 +374,14 @@
     return { left: left + (w - cw) / 2, top: top + (h - ch) / 2, width: cw, height: ch };
   }
 
-  var flight = { el: null, anim: null, card: null, token: 0 };
+  var flight = { el: null, anim: null, card: null, token: 0, timers: [] };
 
   function stopFlight() {
     flight.token++;
+    flight.timers.forEach(function (t) { clearTimeout(t); });
+    flight.timers = [];
+    var st = $('#fitStage');
+    if (st) st.classList.remove('is-settling');
     if (flight.anim) { try { flight.anim.cancel(); } catch (err) {} flight.anim = null; }
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
     flight.el = null;
@@ -397,13 +401,28 @@
     updateMannequin();
   }
 
+  /* The move the shop's reference reel uses: the piece leaves its card
+     already tilted and a touch small, lifts, arcs across the grid while the
+     fitting room slides open in the same beat, and shrinks into the panel so
+     it arrives just as the panel settles, with the worn image already there. */
+  var FLY_TILT = -21;          /* degrees the piece carries out of the card */
+  var flyOpenTimer = 0;
+
+  function openForFlight() {
+    fit.classList.add('is-flying-open');
+    setFitOpen(true);
+    if (fit.scrollTop) fit.scrollTop = 0;
+    clearTimeout(flyOpenTimer);
+    flyOpenTimer = setTimeout(function () { fit.classList.remove('is-flying-open'); }, 1000);
+  }
+
   function flyToFit(cardEl, p) {
     var stage = $('#fitStage');
     var shot = cardEl && cardEl.querySelector('.shot');
     if (!stage) { flushMannequin(); return; }
     /* the fitting room is where the piece is going, so it has to be on screen:
        on a phone that is the sheet, on a desktop it is the panel */
-    if (!isFitVisible()) setFitOpen(true);
+    if (!isFitVisible()) openForFlight();
     if (!shot || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) {
       flushMannequin();
       return;
@@ -425,10 +444,12 @@
 
     var dx = tx - scx, dy = ty - scy;
     var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    var amp = Math.min(40, dist * 0.1);
+    /* the arc bows up and away from the grid, the way the reel's does */
+    var amp = Math.min(80, Math.max(30, dist * 0.26));
     var nx = -dy / dist, ny = dx / dist;
     if (ny > 0) { nx = -nx; ny = -ny; }   /* the arc always bulges upward */
-    var arcX = nx * amp, arcY = ny * amp;
+    var cx = dx * 0.5 + nx * amp * 2;
+    var cy = dy * 0.5 + ny * amp * 2;
 
     var el = document.createElement('img');
     el.className = 'fly';
@@ -447,36 +468,51 @@
     flight.card = cardEl;
 
     var mobile = window.matchMedia('(max-width:720px)').matches;
-    var dur = mobile ? 660 : 560;
-    /* the garment keeps shrinking as it descends: a full-size jacket floating
-       over the mannequin reads as a mistake, a settling one reads as a fit */
-    var midScale = 1 + (endScale - 1) * 0.34;
-    var anim = el.animate([
-      { offset: 0, transform: 'translate(0px,0px) rotate(0deg) scale(1)',
-        easing: 'cubic-bezier(.25,.6,.35,1)' },
-      { offset: 0.2, transform: 'translate(' + (dx * 0.14).toFixed(1) + 'px,' + (dy * 0.14 - 14).toFixed(1) + 'px) rotate(-4deg) scale(1.05)',
-        easing: 'cubic-bezier(.32,.45,.45,1)' },
-      { offset: 0.66, transform: 'translate(' + (dx * 0.62 + arcX).toFixed(1) + 'px,' + (dy * 0.62 + arcY).toFixed(1) + 'px) rotate(-4deg) scale(' + midScale.toFixed(3) + ')',
-        easing: 'cubic-bezier(.16,.82,.24,1)' },
-      { offset: 1, transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(0deg) scale(' + endScale.toFixed(3) + ')' }
-    ], { duration: dur, fill: 'both' });
+    var dur = mobile ? 280 : 300;
+
+    /* one quadratic arc, sampled into keyframes, so the piece travels a real
+       curve instead of two straight lines joined at a corner */
+    var N = 12, frames = [];
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var u = 1 - Math.pow(1 - t, 2.35);           /* quick off the card, long settle */
+      var mx = 2 * (1 - u) * u * cx + u * u * dx;
+      var my = 2 * (1 - u) * u * cy + u * u * dy;
+      var rot = FLY_TILT * (1 - Math.pow(u, 1.7));
+      var sc;
+      if (u < 0.16) sc = 0.9 + 0.12 * (u / 0.16);   /* the lift: a touch larger */
+      else sc = 1.02 + (endScale * 0.97 - 1.02) * Math.pow((u - 0.16) / 0.84, 1.25);
+      frames.push({
+        offset: t,
+        transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' +
+          rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')'
+      });
+    }
+    var anim = el.animate(frames, { duration: dur, fill: 'both', easing: 'linear' });
     flight.anim = anim;
 
     var token = flight.token;
     var landed = false;
+
+    /* the worn image is already in place when the piece arrives: it comes up
+       under the last half of the move, not after the landing */
+    flight.timers.push(setTimeout(function () {
+      if (token !== flight.token) return;
+      stage.classList.add('is-settling');
+      flushMannequin();
+    }, Math.round(dur * 0.5)));
 
     function land() {
       if (landed || token !== flight.token) return;
       landed = true;
       el.classList.add('is-landing');
       if (flight.card) { flight.card.classList.remove('is-flying-out'); flight.card = null; }
-      stage.classList.add('is-hit', 'is-settling');
-      setTimeout(function () { stage.classList.remove('is-hit', 'is-settling'); }, 520);
-      flushMannequin();        /* the composite fades in underneath the garment */
-      setTimeout(function () {
+      flushMannequin();
+      flight.timers.push(setTimeout(function () {
+        stage.classList.remove('is-settling');
         if (el.parentNode) el.parentNode.removeChild(el);
         if (flight.el === el) { flight.el = null; flight.anim = null; }
-      }, 260);
+      }, 190));
     }
 
     /* the animation's own end, not a stopwatch: this stays correct when the
@@ -485,10 +521,10 @@
     /* last resort: only when the animation itself has reached its end but the
        promise never reported it. A paused or slowed animation is never cut
        short, and a suspended tab lands as soon as it runs again. */
-    setTimeout(function () {
+    flight.timers.push(setTimeout(function () {
       if (token !== flight.token || landed) return;
       if (anim.playState === 'finished' || (anim.currentTime || 0) >= dur - 16) land();
-    }, 4000);
+    }, 4000));
   }
 
   grid.addEventListener('click', function (e) {
