@@ -293,6 +293,17 @@ svg{display:block;overflow:visible}
    when the device really is a coarse, hover-less pointer. */
 .touch .chip-hanger{opacity:1;transform:none}
 .touch .chip-hanger + .tip{display:none}
+/* Touch: a tap leaves a sticky :hover state behind, which kept the ghost
+   garment and the orange corner stuck on the card after the sheet closed. */
+.touch .card:hover,.touch .card.is-hover{
+  transform:none;box-shadow:none;border-color:var(--card-line);z-index:auto;
+}
+.touch .card:hover .shot,.touch .card.is-hover .shot{transform:translate(-50%,-50%)}
+.touch .card:hover .ghost,.touch .card.is-hover .ghost{
+  opacity:0;transform:translate(-50%,-50%) rotate(0deg) scale(.94);
+}
+.touch .card:hover .corner,.touch .card.is-hover .corner{opacity:0;transform:scale(.55)}
+.touch .card:hover .addcart,.touch .card.is-hover .addcart{color:#b9b5bf}
 
 .chip-hanger.is-on:hover{background:#f0804a}
 
