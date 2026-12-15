@@ -1242,6 +1242,14 @@
     flight.el = null;
     if (flight.card) { setCardHidden(flight.card, false); flight.card.classList.remove('is-flying-out'); }
     flight.card = null;
+    /* the card and the grid are part of the pick now, so a cancelled pick has to
+       put them back: an inline transform or a stuck pick class would leave the
+       grid scaled and every tooltip hidden */
+    document.body.classList.remove('is-picking');
+    var gz = document.querySelector('#grid') || document.querySelector('.grid') || document.querySelector('#products');
+    if (gz) { gz.style.transform = ''; gz.style.transformOrigin = ''; gz.style.willChange = ''; }
+    var cards = document.querySelectorAll('.card');
+    for (var ci = 0; ci < cards.length; ci++) { cards[ci].style.transform = ''; cards[ci].style.filter = ''; }
   }
 
   function cancelFlight(flush) {
@@ -1452,16 +1460,86 @@
       flushMannequin();
     });
     cardEl.classList.add('is-flying-out');
-    setCardHidden(cardEl, true);
+    /* the card's tooltip would sit over the piece for the whole pick, as it does
+       in the take; suppress it while anything is in the air */
+    document.body.classList.add('is-picking');
+    if (!document.getElementById('kheetPickCss')) {
+      var pcs = document.createElement('style');
+      pcs.id = 'kheetPickCss';
+      pcs.textContent = '.is-picking .tip{opacity:0 !important;visibility:hidden !important}.is-picking{overflow-x:hidden}';
+      document.head.appendChild(pcs);
+    }
     flight.el = el;
     flight.card = cardEl;
 
-    var mobile = window.matchMedia('(max-width:720px)').matches;
-    /* One beat from the card to the mannequin: 0.9s, the same at both widths,
-       because the reel is shot at phone width and the move has to read there. */
-    var landAt = 900;
+    /* The card itself is part of the pick now: it lifts off the grid with a real
+       3D attitude and a deeper shadow, holds while the piece comes out of it, and
+       settles back into its slot when the page comes back. Its own product image
+       is hidden only while the piece is out of it, and is back before the card
+       lands, exactly as the reference does it. */
+    var cr0 = cardEl.getBoundingClientRect();
+    var cardLift = null;
+    var LIFT = 'perspective(1100px) translateY(-20px) scale(1.06) rotateX(-6deg) rotateY(8deg)';
+    var LIFTSHADOW = 'drop-shadow(0 26px 42px rgba(0,0,0,0.55))';
+    if (cardEl.animate) {
+      cardLift = cardEl.animate([
+        { transform: 'none', filter: 'none' },
+        { transform: LIFT, filter: LIFTSHADOW, offset: PH.lift / landAt },
+        { transform: LIFT, filter: LIFTSHADOW, offset: PH.emerge / landAt },
+        { transform: 'none', filter: 'none', offset: PH.zoomOut / landAt },
+        { transform: 'none', filter: 'none' }
+      ], { duration: landAt, fill: 'both', easing: 'linear' });
+      cardLift.pause();
+    }
 
-    var N = 36, frames = [];
+    /* The page zooms in on that card: the grid is scaled about the card's own
+       centre, so the card grows to fill about half the frame without the rig
+       moving a camera. The header stays put, as it does in the reference. */
+    var gridEl = document.querySelector('#grid') || document.querySelector('.grid') || document.querySelector('#products');
+    var gridZoom = null;
+    var ZOOM = 2.0;
+    if (gridEl && gridEl.animate) {
+      var gr0 = gridEl.getBoundingClientRect();
+      var gox = (cr0.left + cr0.width / 2) - gr0.left;
+      var goy = (cr0.top + cr0.height / 2) - gr0.top;
+      gridEl.style.transformOrigin = gox.toFixed(1) + 'px ' + goy.toFixed(1) + 'px';
+      /* a scaled grid overflows the page: clip it for the pick so the page never
+         scrolls sideways while the card is filling the frame */
+      document.body.classList.add('is-picking');
+      gridEl.style.willChange = 'transform';
+      gridZoom = gridEl.animate([
+        { transform: 'none' },
+        { transform: 'none', offset: PH.lift / landAt },
+        { transform: 'scale(' + ZOOM + ')', offset: PH.zoomIn / landAt },
+        { transform: 'scale(' + ZOOM + ')', offset: PH.emerge / landAt },
+        { transform: 'none', offset: PH.zoomOut / landAt },
+        { transform: 'none' }
+      ], { duration: landAt, fill: 'both', easing: 'cubic-bezier(0.16,0.84,0.32,1)' });
+      gridZoom.pause();
+    }
+    /* the card's own image leaves with the piece and is back before the card
+       settles, so the grid never shows an empty card at rest */
+    flight.timers.push(setTimeout(function () {
+      if (token !== flight.token) return;
+      if (cardLift && cardLift.playState === 'paused') return;
+      setCardHidden(cardEl, true);
+    }, PH.emerge));
+    flight.timers.push(setTimeout(function () {
+      if (token !== flight.token) return;
+      if (cardLift && cardLift.playState === 'paused') return;
+      setCardHidden(cardEl, false);
+    }, PH.zoomOut));
+
+    var mobile = window.matchMedia('(max-width:720px)').matches;
+    /* One timeline for the whole pick, in the reference's own beats: the card
+       lifts, the page zooms in on it, the piece grows out of the card while the
+       page is still zoomed, the page comes back and the card settles, and the
+       piece crosses to the fitting room and lands. Every beat is a number of
+       milliseconds on this one clock, so the capture can step it. */
+    var PH = { lift: 120, zoomIn: 420, emerge: 620, zoomOut: 820, land: 1900 };
+    var landAt = PH.land;
+
+    var N = 72, frames = [];
     /* leaves the card under acceleration and settles into the mannequin: the
        piece spends its speed where it travels, not in a linear slide */
     function bezierEase(x1, y1, x2, y2) {
@@ -1482,54 +1560,64 @@
       };
     }
     var easeInOut = bezierEase(0.32, 0.02, 0.42, 1);
+    var easeOut = bezierEase(0.16, 0.84, 0.32, 1);
+    function lerp(a, b, k) { return a + (b - a) * k; }
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    /* the piece at its biggest, while it is out of the card: the reference's
+       garment is nearly twice the card it came out of */
+    var EMERGE_K = 1.8;
     for (var i = 0; i <= N; i++) {
-      var t = i / N;
-      var u = easeInOut(t);
-      var bow = 4 * u * (1 - u);                   /* 0 at both ends, widest mid-arc */
-      var mx = bx * (1 - u) + nx * amp * bow;
-      var my = byv * (1 - u) + ny * amp * bow;
-      /* The user's note: no swinging out to one side and hanging there, and no
-         leaning out either. The piece grows out of its card, travels the straight
-         line to the mannequin and settles. What makes it read as cloth is the
-         crumple in the filter above, not the frame it is drawn in, so the tilt
-         here is only a few degrees and the arc is almost flat. Everything below
-         is zero on the landing frame. */
-      var dir = bx >= 0 ? 1 : -1;                     /* which way it travels */
-      var tilt = -dir * 5 * Math.sin(Math.PI * u);   /* 0 at the tap and 0 on the landing */
-      var flutter = 2 * dir * Math.sin(u * Math.PI * 1.6) * (1 - u);
-      var yaw = 8 * Math.sin(u * Math.PI * 1.5) * (1 - u);
-      var pitch = 4 * Math.sin(u * Math.PI * 1.9) * (1 - u);
-      var skew = 2 * Math.sin(u * Math.PI * 2.4) * (1 - u);
-      /* size: it grows out of the card up to the mannequin's size, with one small
-         swell on the way, and the hem lags a touch behind the body of the piece */
-      var base = startScale + (1 - startScale) * Math.pow(u, 0.55);
-      var over = 1 + 0.10 * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.28) / 0.72)));
-      var sc = base * over;
+      var ms = landAt * i / N;
+      var tA = clamp01(ms / PH.lift);                       /* card lift */
+      var tC = clamp01((ms - PH.zoomIn) / (PH.emerge - PH.zoomIn));   /* growth out of the card */
+      var tD = clamp01((ms - PH.emerge) / (PH.zoomOut - PH.emerge));  /* page coming back */
+      var tE = clamp01((ms - PH.zoomOut) / (PH.land - PH.zoomOut));   /* the crossing */
+      var u = easeInOut(tE);
+      var bow = 4 * u * (1 - u);
+      var travel = u;
+      /* position: on the card until the page has come back, then the straight
+         line to the mannequin with a shallow upward bow */
+      var mx = bx * travel + nx * amp * bow;
+      var my = byv * travel + ny * amp * bow;
+      /* size: card size, then out to EMERGE_K times the card while the page is
+         still zoomed, then in to the worn size on the landing frame */
+      var sc;
+      if (ms < PH.zoomIn) sc = startScale;
+      else if (ms < PH.emerge) sc = lerp(startScale, startScale * EMERGE_K, easeOut(tC));
+      else if (ms < PH.zoomOut) sc = startScale * EMERGE_K;
+      else sc = lerp(startScale * EMERGE_K, 1, easeInOut(tE));
+      var over = 1 + 0.06 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
+      sc = sc * over;
       var scY = sc * (1 - 0.035 * Math.sin(Math.PI * u));
-      var lift = Math.max(0, Math.min(1, bow * 1.3));   /* how high it is off the line */
-      if (u >= 0.999) { sc = 1; scY = 1; lift = 0; }
+      /* attitude: it turns fastest just after it leaves the card and settles
+         square on the landing frame. The old 4-5 degrees read flat, so the yaw
+         and pitch are an order of magnitude up, and they are zero at both ends. */
+      var att = Math.sin(Math.PI * Math.pow(clamp01((ms - PH.zoomOut) / (PH.land - PH.zoomOut)), 0.7));
+      var dir = bx >= 0 ? 1 : -1;
+      var yaw = -dir * 20 * att;
+      var pitch = 14 * att;
+      var roll = -dir * 5 * att;
+      /* one coherent bend: the hem lags the shoulders and one corner leads, so
+         the piece folds along its own body instead of wobbling all over */
+      var bend = 1 + 0.10 * Math.sin(Math.PI * clamp01((u - 0.1) / 0.9));
+      var lead = 3.5 * att;
+      var lift = Math.max(0, Math.min(1, bow * 1.3));
+      if (u >= 0.999) { sc = 1; scY = 1; lift = 0; att = 0; bend = 1; lead = 0; }
       frames.push({
-        offset: t,
-        /* shadow and brightness follow the height: higher up, a longer softer
-           shadow and a touch more light. Both are gone on the landing frame, so
-           the ghost's last frame is the composite's pixels and nothing else. */
+        offset: i / N,
         filter: u >= 0.999 ? 'none'
           : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
             'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
             (0.18 + 0.18 * lift).toFixed(3) + ')) ' +
-            /* a dark garment crossing the dark page is nearly invisible: the page
-               is about 27 mean luminance and a black tee about 24, so only the
-               fold highlights read. This is a rim light along the silhouette, and
-               it helps every dark product rather than being a special case. */
             'drop-shadow(0 0 3px rgba(255,255,255,0.30)) drop-shadow(0 0 1px rgba(255,255,255,0.35))',
-        opacity: (u >= 0.999 ? 1 : 0.92 + 0.08 * Math.min(1, u * 2)).toFixed(3),
+        opacity: (ms < PH.lift ? 0 : (u >= 0.999 ? 1 : 0.94 + 0.06 * Math.min(1, u * 2))).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) ' +
-          'perspective(900px) ' +
-          'rotate(' + (tilt + flutter).toFixed(2) + 'deg) ' +
+          'perspective(1050px) ' +
+          'rotate(' + roll.toFixed(2) + 'deg) ' +
           'rotateY(' + yaw.toFixed(2) + 'deg) ' +
           'rotateX(' + pitch.toFixed(2) + 'deg) ' +
-          'skewX(' + skew.toFixed(2) + 'deg) ' +
-          'scale(' + sc.toFixed(4) + ',' + scY.toFixed(4) + ')'
+          'skewY(' + lead.toFixed(2) + 'deg) ' +
+          'scale(' + sc.toFixed(4) + ',' + (scY * bend).toFixed(4) + ')'
       });
     }
 
@@ -1570,6 +1658,9 @@
       if (landed || token !== flight.token) return;
       landed = true;
       flightPending = false;
+      document.body.classList.remove('is-picking');
+      if (cardLift) { try { cardLift.cancel(); } catch (e) {} cardLift = null; }
+      if (gridZoom) { try { gridZoom.cancel(); } catch (e) {} gridZoom = null; }
       if (flight.card) { setCardHidden(flight.card, false); flight.card.classList.remove('is-flying-out'); flight.card = null; }
       flushMannequin();
       /* the ghost goes in the same frame it lands: no crossfade over the worn image */
@@ -1602,7 +1693,15 @@
         var at = Math.max(0, Math.min(landAt, Number(ms) || 0));
         anim.pause();
         anim.currentTime = at;
+        if (cardLift) { cardLift.pause(); cardLift.currentTime = at; }
+        if (gridZoom) { gridZoom.pause(); gridZoom.currentTime = at; }
         clothAt(at / landAt);
+        /* the card's own image leaves with the piece and is back before the card
+           settles; the stepped capture must see the same card state the live run
+           does, so the same two thresholds apply here */
+        if (flight.card) {
+          setCardHidden(flight.card, at >= PH.emerge && at < PH.zoomOut);
+        }
         if (at >= landAt) { settle(); land(); }
         return at;
       },
