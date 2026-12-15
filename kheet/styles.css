@@ -269,7 +269,7 @@ svg{display:block;overflow:visible}
 }
 
 .corner{
-  position:absolute;right:0;bottom:0;width:86px;height:86px;
+  position:absolute;right:0;bottom:0;width:56px;height:56px;
   border-radius:100% 0 0 0;
   background:radial-gradient(120% 120% at 100% 100%,#ea7a3f 0%,#d8611f 70%,#c9561f 100%);
   opacity:0;transform:scale(.55);transform-origin:100% 100%;
@@ -655,7 +655,7 @@ body.pdp-open{overflow:hidden}
   .addcart{width:26px;height:26px}
   .addcart svg{width:17px;height:17px}
   .shot,.ghost{height:66%;top:41.5%}
-  .corner{width:68px;height:68px}
+  .corner{width:48px;height:48px}
   .tip{font-size:11px;top:40px}
   .mobilebar{
     display:flex;gap:9px;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;
