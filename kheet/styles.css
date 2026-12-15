@@ -288,6 +288,12 @@ svg{display:block;overflow:visible}
 .chip-hanger{opacity:0;transform:scale(.75) translateY(-4px)}
 .card:hover .chip-hanger,.card.is-hover .chip-hanger,.chip-hanger.is-on{opacity:1;transform:none}
 .chip-hanger.is-on{background:var(--accent);border-color:transparent;color:#fff}
+/* Touch devices have no hover: the hanger would stay invisible and the
+   fitting room could not be used on a phone. The class is set from JS only
+   when the device really is a coarse, hover-less pointer. */
+.touch .chip-hanger{opacity:1;transform:none}
+.touch .chip-hanger + .tip{display:none}
+
 .chip-hanger.is-on:hover{background:#f0804a}
 
 .tip{

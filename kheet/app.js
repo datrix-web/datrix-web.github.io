@@ -456,6 +456,9 @@
   }
 
   /* ---------- boot ---------- */
+  if (window.matchMedia('(hover:none)').matches && 'ontouchstart' in window) {
+    document.documentElement.classList.add('touch');
+  }
   if (/static/.test(window.location.hash)) document.documentElement.classList.add('no-anim');
   applyHash();
   render();
