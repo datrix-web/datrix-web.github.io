@@ -306,7 +306,8 @@
 
   function layerSrc(id) {
     if (!id || !hasLayer(id) || slotOf(id) === 'bottom') return '';
-    return layerUrl(id);
+    var raw = layerUrl(id);
+    return cleanLayer(raw) || raw;
   }
 
   /* One rule for the composite and for the flying ghost: an inner draws its
@@ -320,7 +321,7 @@
     if (!byOuter) return layerSrc(id);
     var under = layerUrl(id + '-under');
     if (UNDER_MISSING[under]) return layerSrc(id);
-    return under;
+    return cleanLayer(under) || under;
   }
   function markUnderMissing(url) { if (url) UNDER_MISSING[url] = 1; }
 
@@ -359,6 +360,121 @@
     next.onload = show;
     next.src = src;
     if (next.complete && next.naturalWidth) show();
+  }
+
+  /* ---------- clean cut-outs ----------
+     The cut-outs were traced off a light studio backdrop, so their outer ring is a
+     pale fringe that shows as a glow around a dark garment on the cream wall, and
+     a few of them carry tiny transparent specks where a buttonhole was cut. Both
+     are fixed once per file, in a canvas, before the piece is ever drawn: the faint
+     ring is dropped and any speck smaller than a buttonhole is filled with the
+     cloth around it. The result is cached and used by the composite, by the flying
+     ghost and by the opening mask, so all three see the same pixels. */
+  var CLEAN_CACHE = {}, CLEAN_WAIT = {};
+
+  function buildClean(img) {
+    var W = img.naturalWidth, H = img.naturalHeight;
+    if (!W || !H) return null;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    if (!g) return null;
+    g.drawImage(img, 0, 0);
+    var d;
+    try { d = g.getImageData(0, 0, W, H); } catch (e) { return null; }
+    var px = d.data, n = W * H, i, p, x, y;
+    var sum = 0, cnt = 0;
+    for (i = 0, p = 0; i < n; i++, p += 4) {
+      if (px[p + 3] > 250) { sum += (px[p] + px[p + 1] + px[p + 2]) / 3; cnt++; }
+    }
+    var cap = (cnt ? sum / cnt : 0) + 25;
+    /* drop the faint ring, and pull any edge pixel that is brighter than the
+       cloth back down to it: that is the halo */
+    for (i = 0, p = 0; i < n; i++, p += 4) {
+      var a = px[p + 3];
+      if (a < 64) { px[p + 3] = 0; continue; }
+      px[p + 3] = Math.min(255, Math.round((a - 64) * 255 / 191));
+      if (a < 200) {
+        var L = (px[p] + px[p + 1] + px[p + 2]) / 3;
+        if (L > cap) {
+          var k = cap / L;
+          px[p] = Math.round(px[p] * k);
+          px[p + 1] = Math.round(px[p + 1] * k);
+          px[p + 2] = Math.round(px[p + 2] * k);
+        }
+      }
+    }
+    /* fill transparent specks that are not open to the outside */
+    var seen = new Uint8Array(n), stack = [], comp = [];
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        var k0 = y * W + x;
+        if (seen[k0] || px[k0 * 4 + 3] !== 0) continue;
+        comp.length = 0; stack.length = 0; stack.push(k0); seen[k0] = 1;
+        var touches = false;
+        while (stack.length) {
+          var q = stack.pop(); comp.push(q);
+          var qx = q % W, qy = (q - qx) / W;
+          if (qx === 0 || qy === 0 || qx === W - 1 || qy === H - 1) touches = true;
+          if (qx > 0 && !seen[q - 1] && px[(q - 1) * 4 + 3] === 0) { seen[q - 1] = 1; stack.push(q - 1); }
+          if (qx < W - 1 && !seen[q + 1] && px[(q + 1) * 4 + 3] === 0) { seen[q + 1] = 1; stack.push(q + 1); }
+          if (qy > 0 && !seen[q - W] && px[(q - W) * 4 + 3] === 0) { seen[q - W] = 1; stack.push(q - W); }
+          if (qy < H - 1 && !seen[q + W] && px[(q + W) * 4 + 3] === 0) { seen[q + W] = 1; stack.push(q + W); }
+        }
+        if (touches || comp.length > 150) continue;
+        var r = 0, gg = 0, bb = 0, m = 0;
+        for (var j = 0; j < comp.length; j++) {
+          var q2 = comp[j], q2x = q2 % W, q2y = (q2 - q2x) / W;
+          for (var dy = -2; dy <= 2; dy++) {
+            for (var dx = -2; dx <= 2; dx++) {
+              var nx2 = q2x + dx, ny2 = q2y + dy;
+              if (nx2 < 0 || ny2 < 0 || nx2 >= W || ny2 >= H) continue;
+              var nk = (ny2 * W + nx2) * 4;
+              if (px[nk + 3] > 200) { r += px[nk]; gg += px[nk + 1]; bb += px[nk + 2]; m++; }
+            }
+          }
+        }
+        if (!m) continue;
+        for (j = 0; j < comp.length; j++) {
+          var q3 = comp[j] * 4;
+          px[q3] = Math.round(r / m); px[q3 + 1] = Math.round(gg / m); px[q3 + 2] = Math.round(bb / m); px[q3 + 3] = 255;
+        }
+      }
+    }
+    g.putImageData(d, 0, 0);
+    try { return c.toDataURL('image/png'); } catch (e) { return null; }
+  }
+
+  /* clean every cut-out once the room opens, one at a time, so the first pick of
+     a piece never flashes the raw file for a frame */
+  var PREWARMED = false;
+  function prewarmLayers() {
+    if (PREWARMED) return;
+    PREWARMED = true;
+    var ids = Object.keys(SLOT), i = 0;
+    (function step() {
+      if (i >= ids.length) return;
+      var id = ids[i++];
+      if (hasLayer(id) && slotOf(id) !== 'bottom') cleanLayer(layerUrl(id));
+      setTimeout(step, 90);
+    })();
+  }
+
+  function cleanLayer(src) {
+    if (!src) return null;
+    if (CLEAN_CACHE[src]) return CLEAN_CACHE[src];
+    if (CLEAN_WAIT[src]) return null;
+    CLEAN_WAIT[src] = 1;
+    var img = new Image();
+    img.onload = function () {
+      var url = null;
+      try { url = buildClean(img); } catch (e) { url = null; }
+      delete CLEAN_WAIT[src];
+      if (url) { CLEAN_CACHE[src] = url; renderFit(); }
+    };
+    img.onerror = function () { delete CLEAN_WAIT[src]; };
+    img.src = src;
+    return null;
   }
 
   /* ---------- the outer's opening ----------
@@ -462,9 +578,23 @@
         d[k] = v;
       }
     }
+    /* the region the outer's own body encloses: the inner may show only inside
+       it, never below the hem or beside the sleeves, where a pale band of inner
+       wider than the outer would read as a mistake */
+    var outside = new Uint8Array(n), st = [];
+    function seed(k) { if (!opaque[k] && !outside[k]) { outside[k] = 1; st.push(k); } }
+    for (x = 0; x < W; x++) { seed(x); seed((H - 1) * W + x); }
+    for (y = 0; y < H; y++) { seed(y * W); seed(y * W + W - 1); }
+    while (st.length) {
+      var kk = st.pop(), kx = kk % W, ky = (kk - kx) / W;
+      if (kx > 0) seed(kk - 1);
+      if (kx < W - 1) seed(kk + 1);
+      if (ky > 0) seed(kk - W);
+      if (ky < H - 1) seed(kk + W);
+    }
     var lim = ERODE_PX * 3;
     var m = new Float32Array(n);
-    for (i = 0; i < n; i++) m[i] = d[i] > lim ? 255 : 0;
+    for (i = 0; i < n; i++) m[i] = (d[i] > lim && !outside[i] && !opaque[i]) ? 255 : 0;
     /* feather the edge so the inner never bites a hard notch into the coat */
     var tmp = new Float32Array(n), rad = 1;
     for (var pass = 0; pass < 2; pass++) {
@@ -623,6 +753,7 @@
     fit.classList.toggle('is-open', open && mobile);
     fit.classList.toggle('is-hidden', !open);
     document.body.classList.toggle('fit-closed', !open);
+    if (open) prewarmLayers();
     syncOverlays();
   }
 
