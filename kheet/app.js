@@ -1400,7 +1400,10 @@
        image: same element geometry, same object-fit, same file, so the landing
        frame and the composite are the same pixels */
     var slotEl = stage.querySelector('.fit-layer[data-slot="' + slotS + '"]');
-    var lr = slotEl ? slotEl.getBoundingClientRect() : null;
+    /* the worn garment's own rect, not the layer's outer box: if the layer holds
+       its own img, that img is what the composite actually paints */
+    var slotImg = slotEl ? slotEl.querySelector('img') : null;
+    var lr = (slotImg || slotEl) ? (slotImg || slotEl).getBoundingClientRect() : null;
     var tw = (lr && lr.width) ? lr.width : imgRect.width;
     var th = (lr && lr.height) ? lr.height : imgRect.height;
     var tleft = (lr && lr.width) ? lr.left : imgRect.left;
@@ -1426,8 +1429,8 @@
        into the neighbouring cards, it never crops the piece. */
     var vwP = window.innerWidth || 390, vhP = window.innerHeight || 800;
     var fitScale = Math.min((vwP * 0.78) / tw, (vhP * 0.70) / th);
-    /* EMERGE_K is declared further down (var hoists as undefined), so the literal
-       1.8 is used here: startScale * undefined was the NaN that froze the piece. */
+    /* EMERGE_K is declared further down (var hoisting gives undefined), so the
+       literal 1.8 is used here: startScale * undefined was the NaN that froze it. */
     var peakScale = Math.min(startScale * 1.8, Math.max(startScale, fitScale));
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
@@ -1435,16 +1438,130 @@
     var nx = -byv / dist, ny = bx / dist;
     if (ny > 0) { nx = -nx; ny = -ny; }       /* the arc always bulges upward */
 
-    var el = document.createElement('img');
-    el.className = 'fly';
-    el.src = src;
-    el.alt = '';
-    el.setAttribute('aria-hidden', 'true');
+    /* The piece flies as cloth, not as a picture: a 10x10 mesh drawn through
+       canvas 2D, its vertices driven by a travelling sine, on the same timeline.
+       The CSS tilt stays on the element itself. If canvas is unavailable the
+       picture path runs unchanged. */
+    var MESH = 10;
+    var el, c2d = null, mc = null, mctx = null, meshImg = null, meshReady = false;
+    var canMesh = (function () { try { return !!document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
+    function bailGhost(why) {
+      flyLog('bail:ghost-404', why);
+      markUnderMissing(src);
+      stopFlight();
+      flushMannequin();
+    }
+    if (canMesh) {
+      el = document.createElement('canvas');
+      el.className = 'fly';
+      el.setAttribute('aria-hidden', 'true');
+      el.width = Math.max(2, Math.round(tw * 2));
+      el.height = Math.max(2, Math.round(th * 2));
+      c2d = el.getContext('2d');
+      mc = document.createElement('canvas');
+      mc.width = el.width; mc.height = el.height;
+      mctx = mc.getContext('2d');
+      meshImg = new Image();
+      meshImg.onload = function () { meshReady = true; drawMesh(0, 0, 0, 0); };
+      meshImg.onerror = function () { bailGhost(String(src).slice(0, 44)); };
+      meshImg.src = src;
+    } else {
+      el = document.createElement('img');
+      el.className = 'fly';
+      el.src = src;
+      el.alt = '';
+      el.setAttribute('aria-hidden', 'true');
+      el.style.objectFit = 'contain';
+    }
+    /* Source image placed the way object-fit:contain would place it, then pulled
+       through the mesh. amp 0 is the flat picture, so the first and last frames
+       are the card's own crop and the landing box. */
+    function drawMesh(amp, k, dx, dy) {
+      if (!c2d || !meshReady) return;
+      var W = el.width, H = el.height;
+      c2d.clearRect(0, 0, W, H);
+      mctx.clearRect(0, 0, W, H);
+      var tctx = mctx;
+      var iw = meshImg.naturalWidth, ih = meshImg.naturalHeight;
+      if (!iw || !ih) return;
+      var r = Math.min(tw / iw, th / ih);
+      var dw = iw * r, dh = ih * r;
+      var ox = (tw - dw) / 2, oy = (th - dh) / 2;
+      var px = W / tw, py = H / th;
+      var N = MESH, i, j;
+      var xs = [], ys = [];
+      for (j = 0; j <= N; j++) {
+        xs[j] = []; ys[j] = [];
+        for (i = 0; i <= N; i++) {
+          var u0 = i / N, v0 = j / N;
+          var X = (ox + dw * u0) * px;
+          var Y = (oy + dh * v0) * py;
+          if (amp > 0.0001) {
+            var sx = Math.sin(v0 * Math.PI * 2 + k * 5.2) * Math.sin(Math.PI * u0);
+            var sy = Math.cos(u0 * Math.PI * 2.4 + k * 4.1) * Math.sin(Math.PI * v0);
+            /* a second, finer wave on top so the surface ripples instead of
+               bending as one sheet */
+            var fx2 = Math.sin(v0 * Math.PI * 5.0 - k * 7.6) * Math.sin(Math.PI * u0);
+            var fy2 = Math.cos(u0 * Math.PI * 5.6 + k * 6.2) * Math.sin(Math.PI * v0);
+            X += (sx * 0.14 + fx2 * 0.045) * amp * dw * px;
+            Y += (sy * 0.11 + fy2 * 0.035) * amp * dh * py;
+          }
+          xs[j][i] = X; ys[j][i] = Y;
+        }
+      }
+      function tri(x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+        var den = u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1);
+        if (Math.abs(den) < 1e-6) return;
+        var a = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / den;
+        var b = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / den;
+        var c = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / den;
+        var d = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / den;
+        var e = x0 - a * u0 - c * v0;
+        var f = y0 - b * u0 - d * v0;
+        tctx.save();
+        tctx.beginPath();
+        tctx.moveTo(x0, y0); tctx.lineTo(x1, y1); tctx.lineTo(x2, y2);
+        tctx.closePath();
+        tctx.clip();
+        tctx.transform(a, b, c, d, e, f);
+        tctx.drawImage(meshImg, 0, 0);
+        tctx.restore();
+      }
+      for (j = 0; j < N; j++) {
+        for (i = 0; i < N; i++) {
+          var xa = xs[j][i], ya = ys[j][i];
+          var xb = xs[j][i + 1], yb = ys[j][i + 1];
+          var xc = xs[j + 1][i + 1], yc = ys[j + 1][i + 1];
+          var xd = xs[j + 1][i], yd = ys[j + 1][i];
+          var ua = iw * (i / N), va = ih * (j / N);
+          var ub = iw * ((i + 1) / N), vb = ih * (j / N);
+          var uc = iw * ((i + 1) / N), vc = ih * ((j + 1) / N);
+          var ud = iw * (i / N), vd = ih * ((j + 1) / N);
+          tri(xa, ya, xb, yb, xc, yc, ua, va, ub, vb, uc, vc);
+          tri(xa, ya, xc, yc, xd, yd, ua, va, uc, vc, ud, vd);
+        }
+      }
+      /* Separation on a dark page as an EDGE, not a bloom: the silhouette is
+         re-drawn white, blurred by about a CSS pixel and laid under the piece at
+         30%, so a 2-3px rim reads as a lit edge rather than a halo. The leading
+         edge gets a second, slightly brighter pass. */
+      c2d.save();
+      c2d.filter = 'blur(2.4px) brightness(0) invert(1)';
+      c2d.globalAlpha = 0.30;
+      c2d.drawImage(mc, 0, 0);
+      c2d.restore();
+      var ldx = Math.round((dx || 0) * 3), ldy = Math.round((dy || 0) * 3);
+      c2d.save();
+      c2d.filter = 'blur(1.2px) brightness(0) invert(1)';
+      c2d.globalAlpha = 0.42;
+      c2d.drawImage(mc, ldx, ldy);
+      c2d.restore();
+      c2d.drawImage(mc, 0, 0);
+    }
     el.style.left = tleft + 'px';
     el.style.top = ttop + 'px';
     el.style.width = tw + 'px';
     el.style.height = th + 'px';
-    el.style.objectFit = 'contain';
     el.style.transformOrigin = '50% 50%';
     var wrap = document.createElement('div');
     wrap.className = 'fly-wrap';
@@ -1455,17 +1572,6 @@
     el.style.top = '0px';
     el.style.width = '100%';
     el.style.height = '100%';
-    /* Separation on a dark page as an EDGE, not a bloom: the same cut-out drawn
-       white, blurred about a pixel and laid just behind the piece, so a black
-       garment keeps a 2-3px lit edge instead of a halo. */
-    var rimEl = document.createElement('img');
-    rimEl.className = 'fly-rim';
-    rimEl.src = src;
-    rimEl.alt = '';
-    rimEl.setAttribute('aria-hidden', 'true');
-    rimEl.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;' +
-      'filter:brightness(0) invert(1) blur(1.1px);opacity:0;pointer-events:none;transform-origin:50% 50%;';
-    wrap.appendChild(rimEl);
     wrap.appendChild(el);
     document.body.appendChild(wrap);
     flightWrap = wrap;
@@ -1483,13 +1589,8 @@
       if (om && om.open) setInnerMask(el, om.mask);
       else if (om && !om.open) flyLog('ghost:closed-outer');
     }
-    flyLog('built', el.getAttribute('src'));
-    el.addEventListener('error', function () {
-      flyLog('bail:ghost-404', String(src).slice(0, 44));
-      markUnderMissing(src);
-      stopFlight();
-      flushMannequin();
-    });
+    flyLog('built', canMesh ? 'mesh:' + String(src).slice(0, 36) : String(src).slice(0, 44));
+    if (!canMesh) el.addEventListener('error', function () { bailGhost(String(src).slice(0, 44)); });
     cardEl.classList.add('is-flying-out');
     /* the card's tooltip would sit over the piece for the whole pick, as it does
        in the take; suppress it while anything is in the air */
@@ -1583,7 +1684,13 @@
       if (ms < PH.zoomIn) sc = startScale;
       else if (ms < PH.emerge) sc = lerp(startScale, startScale * EMERGE_K, easeOut(tC));
       else if (ms < PH.zoomOut) sc = peakScale;
-      else sc = lerp(peakScale, 1, u);
+      else {
+        /* hold the piece near its peak through the crossing and bring it down to
+           the landing size only in the last 15%, so it reads big in the air */
+        var k2 = Math.max(0, Math.min(1, (u - 0.85) / 0.15));
+        k2 = k2 * k2 * (3 - 2 * k2);
+        sc = lerp(peakScale, 1, k2);
+      }
       var over = 1 + 0.03 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
       sc = sc * over;
       var att = Math.sin(Math.PI * Math.pow(tE, 0.7));
@@ -1594,31 +1701,28 @@
       var lead = 3.5 * att;
       var lift = Math.max(0, Math.min(1, bow * 1.3));
       if (ms >= landAt) { sc = 1; att = 0; bend = 1; lead = 0; lift = 0; yaw = 0; pitch = 0; roll = 0; }
-      /* A transform string holding NaN or Infinity is rejected whole by the
-         browser, which silently freezes the piece at its last good pose. Refuse
-         to write one and say so in the log instead. */
-      var tstr = 'translate(' + mx.toFixed(2) + 'px,' + my.toFixed(2) + 'px) ' +
+      el.style.transform = 'translate(' + mx.toFixed(2) + 'px,' + my.toFixed(2) + 'px) ' +
         'perspective(1050px) ' +
         'rotate(' + roll.toFixed(2) + 'deg) ' +
         'rotateY(' + yaw.toFixed(2) + 'deg) ' +
         'rotateX(' + pitch.toFixed(2) + 'deg) ' +
         'skewY(' + lead.toFixed(2) + 'deg) ' +
         'scale(' + sc.toFixed(4) + ',' + (sc * (1 - 0.035 * Math.sin(Math.PI * u)) * bend).toFixed(4) + ')';
-      if (tstr.indexOf('NaN') >= 0 || tstr.indexOf('Infinity') >= 0) {
-        flyLog('bail:nan-transform', tstr.slice(0, 150));
-      } else {
-        el.style.transform = tstr;
-      }
       el.style.opacity = ms < PH.lift ? '0' : '1';
-      /* dark shadow only: no light behind the piece */
+      /* No light halo: on a near-black page a white glow turns the piece into a
+         sticker. It sits in the page with a soft dark shadow under it instead. */
       el.style.filter = ms >= landAt ? 'none'
         : 'brightness(' + (1 + 0.05 * lift).toFixed(3) + ') saturate(' + (1 + 0.04 * lift).toFixed(3) + ') ' +
           'drop-shadow(0 ' + (16 + 30 * lift).toFixed(1) + 'px ' + (22 + 34 * lift).toFixed(1) + 'px rgba(0,0,0,' +
           (0.45 + 0.20 * lift).toFixed(3) + ')) ' +
           'drop-shadow(0 3px 8px rgba(0,0,0,0.40))';
-      if (rimEl) {
-        rimEl.style.transform = tstr + ' scale(1.02)';
-        rimEl.style.opacity = ms < PH.lift ? '0' : (ms >= landAt ? '0' : (0.30 + 0.14 * att).toFixed(3));
+      /* the cloth itself: strongest as it leaves the card and just before it
+         lands, quiet through the middle of the crossing, and exactly 0 on the
+         landing frame so the hand-off is the composite's own pixels */
+      if (c2d) {
+        var wAmp = (0.30 + 0.70 * Math.abs(Math.cos(Math.PI * u))) * Math.min(1, att * 2.4);
+        if (ms >= landAt) wAmp = 0;
+        drawMesh(wAmp, u, -bx / dist, -byv / dist);
       }
       clothAt(u);
       return ms;
