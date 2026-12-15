@@ -614,8 +614,8 @@
     if (!(tw > 0) || !(th > 0) || !src) { flyLog('bail:no-box-or-src', 'tw=' + tw + ' th=' + th + ' src=' + String(src).slice(0, 40)); flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
-    var startScale = Math.min(sr.width / (g[6] * tw), sr.height / (g[7] * th));
-    if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', startScale); flushMannequin(); return; }
+    var startScale = Math.min(sr.width / (g[2] * tw), sr.height / (g[3] * th));
+    if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', 'ss=' + startScale + ' sr=' + sr.width + 'x' + sr.height + ' g2=' + g[2] + ' g3=' + g[3] + ' tw=' + tw + ' th=' + th + ' slot=' + slotS); flushMannequin(); return; }
 
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
