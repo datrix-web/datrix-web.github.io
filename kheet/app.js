@@ -159,12 +159,6 @@
       return;
     }
     var slot = slotOf(id);
-    if (slot !== 'inner' && !slotPicked('inner')) {
-      /* the one dead tap: a bottom or a jacket with no top would show the studio tee */
-      nudgeCard(id);
-      showFitHint('Pick a top first.');
-      return;
-    }
     state.picks = state.picks.filter(function (pid) { return slotOf(pid) !== slot; });
     state.picks.push(id);
     syncPicks(deferMannequin, id);
@@ -203,10 +197,11 @@
     return state.picks.some(function (pid) { return slotOf(pid) === name; });
   }
   function outfitComplete() {
-    return slotPicked('inner');
+    /* the mannequin wears whatever is picked: the dummy's own tee is part of the shop */
+    return true;
   }
   function roomLine() {
-    if (!slotPicked('inner')) return 'Pick a top to start.';
+    if (!state.picks.length) return 'Tap any piece to wear it.';
     if (!slotPicked('bottom')) return 'Trousers are the shop mannequin\u2019s own.';
     return 'One bottom, one top, one jacket. A new pick swaps its own layer.';
   }
@@ -664,7 +659,18 @@
       return;
     }
     var card = e.target.closest('.card');
-    if (card && !e.target.closest('button,a')) openPdp(card.getAttribute('data-id'));
+    if (card && !e.target.closest('button,a')) {
+      var cardId = card.getAttribute('data-id');
+      if (hasLayer(cardId)) {
+        /* anywhere on a wearable card wears it */
+        if (state.picks.indexOf(cardId) === -1) {
+          togglePick(cardId, true);
+          flyToFit(card, productById(cardId));
+        }
+        return;
+      }
+      openPdp(cardId);
+    }
   });
 
   $('#thumbs').addEventListener('click', function (e) {
