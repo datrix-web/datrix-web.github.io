@@ -252,21 +252,40 @@
     applyHoverHook();
   }
 
+  /* The panel lives in the left column on a desktop, and that column is hidden
+     on a phone. Opening it there moves it to the body so it can be the sheet the
+     stylesheet draws, and closing puts it back where it came from. */
+  function setFilterOpen(show) {
+    var panel = $('#filterPanel');
+    if (!panel) return;
+    var mobile = window.matchMedia('(max-width:720px)').matches;
+    if (show && mobile) {
+      if (panel.parentNode !== document.body) {
+        panel.__home = panel.parentNode;
+        panel.__next = panel.nextSibling;
+        document.body.appendChild(panel);
+      }
+    } else if (!show && panel.__home && panel.parentNode === document.body) {
+      panel.__home.insertBefore(panel, panel.__next || null);
+      panel.__home = null;
+      panel.__next = null;
+    }
+    panel.hidden = !show;
+    renderFilters();
+    syncOverlays();
+  }
+
   /* filter wiring: the bar opens the panel in place, a chip toggles one value,
      Reset clears all three facets */
   (function wireFilters() {
     var panel = $('#filterPanel'), openBtn = $('#filterOpen'), reset = $('#filterReset');
     if (!panel || !openBtn) return;
     openBtn.addEventListener('click', function () {
-      panel.hidden = !panel.hidden;
-      renderFilters();
-      syncOverlays();
+      setFilterOpen(panel.hidden);
     });
     var mBtn = $('#mFilters');
     if (mBtn) mBtn.addEventListener('click', function () {
-      panel.hidden = !panel.hidden;
-      renderFilters();
-      syncOverlays();
+      setFilterOpen(panel.hidden);
     });
     if (reset) reset.addEventListener('click', function () {
       state.filters = { type: {}, colour: {}, sale: false };
@@ -1418,7 +1437,7 @@
     var fp = document.getElementById('filterPanel');
     var changed = false;
     if (isSheetOpen()) { setFitOpen(false); changed = true; }
-    if (fp && !fp.hidden) { fp.hidden = true; changed = true; }
+    if (fp && !fp.hidden) { setFilterOpen(false); changed = true; }
     if (changed) {
       syncOverlays();
       e.stopPropagation();
