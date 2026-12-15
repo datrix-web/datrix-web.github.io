@@ -110,8 +110,89 @@
     return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
   }
 
+  /* ---------- filters ----------
+     Three facets over the catalogue: type, taken from the fitting room's own slot
+     map so a piece filters where it can be worn; colour family, read from the
+     names; and on sale, a product that carries a was price. Counts are worked out
+     against the other active facets, so a number never promises something the
+     grid will not show. */
+  var TYPE_LABEL = { bottom: 'Bottoms', inner: 'Layers', outer: 'Jackets' };
+  var TYPE_OF = { 'cream-linen-shirt': 'inner', 'sand-linen-overshirt': 'inner' };
+  var COLOUR_OF = {
+    'beige-harrington-jacket': 'Cream', 'black-quilted-jacket': 'Black', 'black-zip-hoodie': 'Black',
+    'brown-corduroy-shirt': 'Brown', 'burgundy-flannel-shirt': 'Burgundy', 'charcoal-wool-overcoat': 'Black',
+    'cream-cable-knit-sweater': 'Cream', 'cream-linen-shirt': 'Cream', 'ecru-knit-polo': 'Cream',
+    'grey-marl-sweatshirt': 'Grey', 'grey-tracksuit-jacket': 'Grey', 'grey-wool-trousers': 'Grey',
+    'navy-quilted-gilet': 'Navy', 'navy-shorts': 'Navy', 'navy-vneck-sweater': 'Navy',
+    'olive-chino-trousers': 'Olive', 'olive-field-jacket': 'Olive', 'olive-military-shirt': 'Olive',
+    'sand-linen-overshirt': 'Cream', 'stone-cargo-shorts': 'Cream', 'tan-leather-jacket': 'Brown',
+    'white-linen-trousers': 'Cream', 'camel-wool-trench-coat': 'Brown', 'army-green-puffer-jacket': 'Olive',
+    'indigo-denim-trucker-jacket': 'Navy', 'olive-bomber-jacket': 'Olive',
+    'dark-brown-leather-biker-jacket': 'Brown', 'black-tee': 'Black'
+  };
+  var COLOUR_ORDER = ['Black', 'Grey', 'Cream', 'Navy', 'Olive', 'Brown', 'Burgundy'];
+  var TYPE_ORDER = ['bottom', 'inner', 'outer'];
+  state.filters = { type: {}, colour: {}, sale: false };
+
+  function typeOfProduct(p) { return TYPE_OF[p.id] || slotOf(p.id); }
+  function colourOfProduct(p) { return COLOUR_OF[p.id] || 'Cream'; }
+  function activeValues(map) {
+    return Object.keys(map).filter(function (k) { return map[k]; });
+  }
+  function filterCount() {
+    return activeValues(state.filters.type).length +
+      activeValues(state.filters.colour).length + (state.filters.sale ? 1 : 0);
+  }
+  function matchesFilters(p, skip) {
+    var f = state.filters;
+    if (skip !== 'type') {
+      var ts = activeValues(f.type);
+      if (ts.length && ts.indexOf(typeOfProduct(p)) < 0) return false;
+    }
+    if (skip !== 'colour') {
+      var cs = activeValues(f.colour);
+      if (cs.length && cs.indexOf(colourOfProduct(p)) < 0) return false;
+    }
+    if (skip !== 'sale' && f.sale && !p.was) return false;
+    return true;
+  }
+  function countFor(skip, test) {
+    return PRODUCTS.filter(function (p) {
+      return matchesFilters(p, skip) && test(p);
+    }).length;
+  }
+  function chipHTML(group, value, label, on, n) {
+    return '<button class="fchip' + (on ? ' is-on' : '') + '" type="button" data-fgroup="' + group +
+      '" data-fval="' + value + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label +
+      ' <span class="fcount">' + n + '</span></button>';
+  }
+  function renderFilters() {
+    var typeEl = $('#fType'), colEl = $('#fColour'), saleEl = $('#fSale');
+    if (!typeEl || !colEl || !saleEl) return;
+    typeEl.innerHTML = TYPE_ORDER.map(function (t) {
+      return chipHTML('type', t, TYPE_LABEL[t], !!state.filters.type[t],
+        countFor('type', function (p) { return typeOfProduct(p) === t; }));
+    }).join('');
+    colEl.innerHTML = COLOUR_ORDER.map(function (c) {
+      return chipHTML('colour', c, c, !!state.filters.colour[c],
+        countFor('colour', function (p) { return colourOfProduct(p) === c; }));
+    }).join('');
+    saleEl.innerHTML = chipHTML('sale', '1', 'On sale', state.filters.sale,
+      countFor('sale', function (p) { return !!p.was; }));
+    var n = filterCount();
+    var countEl = $('#filterCount');
+    if (countEl) countEl.textContent = n ? String(n) : '';
+    var reset = $('#filterReset');
+    if (reset) reset.hidden = !n;
+    var open = $('#filterOpen');
+    if (open) open.setAttribute('aria-expanded', String(!$('#filterPanel').hidden));
+  }
+  function syncFilters() { renderFilters(); render(); }
+
   function visibleProducts() {
-    var list = PRODUCTS.filter(SECTIONS[state.section].filter);
+    var list = PRODUCTS.filter(SECTIONS[state.section].filter).filter(function (p) {
+      return matchesFilters(p, null);
+    });
     var by = {
       new: function (a, b) { return PRODUCTS.indexOf(a) - PRODUCTS.indexOf(b); },
       name: function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }
@@ -166,6 +247,32 @@
     }
     applyHoverHook();
   }
+
+  /* filter wiring: the bar opens the panel in place, a chip toggles one value,
+     Reset clears all three facets */
+  (function wireFilters() {
+    var panel = $('#filterPanel'), openBtn = $('#filterOpen'), reset = $('#filterReset');
+    if (!panel || !openBtn) return;
+    openBtn.addEventListener('click', function () {
+      panel.hidden = !panel.hidden;
+      renderFilters();
+      syncOverlays();
+    });
+    if (reset) reset.addEventListener('click', function () {
+      state.filters = { type: {}, colour: {}, sale: false };
+      syncFilters();
+    });
+    panel.addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('.fchip') : null;
+      if (!chip) return;
+      var group = chip.getAttribute('data-fgroup'), val = chip.getAttribute('data-fval');
+      if (group === 'sale') state.filters.sale = !state.filters.sale;
+      else if (group === 'type') state.filters.type[val] = !state.filters.type[val];
+      else if (group === 'colour') state.filters.colour[val] = !state.filters.colour[val];
+      syncFilters();
+    });
+    renderFilters();
+  })();
 
   sectionCount.addEventListener('click', function () {
     if (state.section === 'new') $('.nav-link[data-section="shop"]').click();
