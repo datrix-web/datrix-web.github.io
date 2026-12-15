@@ -7,7 +7,7 @@
   var FIT_BASE = FIT + 'base.webp';
   var LAYER = 'fitting/layer/';
   /* the retraced edge set is stored under its upload names */
-  var LAYER_FILE = {"army-green-puffer-jacket": "3-18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "2-4-beige-harrington-jacket.webp", "black-quilted-jacket": "1-19-black-quilted-jacket.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "6-black-tee-under.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "1-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "2-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "5-14-indigo-denim-trucker-jacket.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "4-17-olive-bomber-jacket.webp"};
+  var LAYER_FILE = {"army-green-puffer-jacket": "3-18-army-green-puffer-jacket.webp", "beige-harrington-jacket": "2-4-beige-harrington-jacket.webp", "black-quilted-jacket": "6-black-quilted-jacket.webp", "black-zip-hoodie": "7-black-zip-hoodie.webp", "brown-corduroy-shirt": "8-brown-corduroy-shirt.webp", "black-tee": "7-black-tee.webp", "black-tee-under": "6-black-tee-under.webp", "cream-cable-knit-sweater": "9-cream-cable-knit-sweater.webp", "cream-cable-knit-sweater-under": "8-cream-cable-knit-sweater-under.webp", "ecru-knit-polo": "11-ecru-knit-polo.webp", "ecru-knit-polo-under": "10-ecru-knit-polo-under.webp", "grey-marl-sweatshirt": "1-grey-marl-sweatshirt.webp", "grey-marl-sweatshirt-under": "2-grey-marl-sweatshirt-under.webp", "indigo-denim-trucker-jacket": "5-14-indigo-denim-trucker-jacket.webp", "navy-vneck-sweater": "16-navy-vneck-sweater.webp", "navy-vneck-sweater-under": "15-navy-vneck-sweater-under.webp", "olive-bomber-jacket": "4-17-olive-bomber-jacket.webp"};
 
   var SLOT = {
     'white-linen-trousers': 'bottom',
@@ -22,7 +22,9 @@
     'olive-bomber-jacket': 'outer',
     'indigo-denim-trucker-jacket': 'outer',
     'army-green-puffer-jacket': 'outer',
-    'black-quilted-jacket': 'outer'
+    'black-quilted-jacket': 'outer',
+    'black-zip-hoodie': 'outer',
+    'brown-corduroy-shirt': 'outer'
   };
   var SLOT_ORDER = ['bottom', 'inner', 'outer'];
   function hasLayer(id) { return !!SLOT[id]; }
@@ -323,24 +325,6 @@
       var n0 = $('#fitNote');
       if (n0) n0.textContent = roomLine();
       return;
-    }
-    var onlyPick = state.picks.length === 1 ? state.picks[0] : null;
-    if (onlyPick && SLOT[onlyPick] === 'outer') {
-      /* A jacket on its own is shown the way the shop photographed it: its own
-         product render. No cut-out edge, no doubled collar, and no studio tee
-         showing through an open placket. */
-      var onlyProduct = productById(onlyPick) || {};
-      if (onlyProduct.fit) {
-        swapFoundation(FIT + onlyProduct.fit + '.webp');
-        stage.querySelectorAll('.fit-layer').forEach(function (img) {
-          img.classList.remove('is-on');
-          img.removeAttribute('src');
-        });
-        stage.classList.remove('is-loading');
-        var n1 = $('#fitNote');
-        if (n1) { $('#fitPicksLabel').textContent = 'Your picks'; n1.textContent = roomLine(); }
-        return;
-      }
     }
     /* Everything is built from the bare-torso foundation: the mannequin's own body,
        so nothing shows that the visitor did not pick, whether that is one piece or
