@@ -363,12 +363,14 @@ svg{display:block;overflow:visible}
   position:relative;width:100%;aspect-ratio:232/334;
   border-radius:12px;overflow:hidden;background:#e9e3d6;
 }
+/* one frame per outfit: every layer sits in the same box, so a garment can be
+   cut at its own hem line and line up exactly with the mannequin under it */
+.fit-frame{position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease);pointer-events:none}
+.fit-frame.is-on{opacity:1}
 .fit-img{
-  position:absolute;inset:0;width:100%;height:100%;
-  object-fit:contain;object-position:50% 50%;
-  opacity:0;transition:opacity .5s var(--ease);
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:100%;height:auto;display:block;
 }
-.fit-img.is-on{opacity:1}
 /* small spinner while a composite is on its way: composites load on demand,
    never up front */
 .fit-stage.is-loading::after{
@@ -419,7 +421,8 @@ svg{display:block;overflow:visible}
   background:rgba(6,5,8,.82);backdrop-filter:blur(6px);cursor:zoom-out;
   animation:fade .22s var(--ease);
 }
-.zoom img{max-height:88vh;max-width:min(88vw,700px);border-radius:14px;box-shadow:0 34px 90px rgba(0,0,0,.6)}
+.zoom > img{max-height:88vh;max-width:min(88vw,700px);border-radius:14px;box-shadow:0 34px 90px rgba(0,0,0,.6)}
+.zoom-stack{position:relative;width:min(88vw,700px,calc(88vh*0.8));aspect-ratio:520/650;border-radius:14px;overflow:hidden;background:#e9e3d6;box-shadow:0 34px 90px rgba(0,0,0,.6)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* desktop: reopened fitting room pill when the panel is closed */
@@ -532,12 +535,21 @@ body.fit-open .scrim,body.filters-open .scrim{opacity:1}
 
 /* the garment that travels from a card into the fitting room */
 .fly{
-  position:fixed;z-index:90;pointer-events:none;object-fit:contain;
-  filter:drop-shadow(0 16px 26px rgba(0,0,0,.55));
-  transition:transform .55s cubic-bezier(.22,.7,.3,1),opacity .55s ease;
-  will-change:transform,opacity;
+  position:fixed;z-index:90;pointer-events:none;object-fit:contain;height:auto;
+  filter:drop-shadow(0 24px 40px rgba(0,0,0,.58));
+  transform-origin:50% 50%;will-change:transform,opacity;
 }
-.fly.is-flying{opacity:.16}
+/* the piece lifts out of its card, swings wide and tilts, then drops into the
+   fitting room: --dx/--dy come from the real card and target boxes, --arc bows
+   the path sideways so it never travels in a straight line */
+.fly.is-flying{animation:kfly .58s cubic-bezier(.3,.5,.25,1) forwards}
+@keyframes kfly{
+  0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+  12%{transform:translate(calc(var(--dx)*.04),calc(var(--dy)*.02 - 22px)) rotate(-12deg) scale(1.55);opacity:1}
+  55%{transform:translate(calc(var(--dx)*.5 + var(--arc)),calc(var(--dy)*.46 - 30px)) rotate(-30deg) scale(2);opacity:.98}
+  88%{transform:translate(calc(var(--dx)*.94),calc(var(--dy)*.9)) rotate(-14deg) scale(.72);opacity:.9}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(-8deg) scale(.6);opacity:0}
+}
 .mpill.is-hit{border-color:rgba(224,112,58,.8);box-shadow:0 0 0 2px rgba(224,112,58,.22)}
 .fit-stage.is-hit{box-shadow:inset 0 0 0 2px rgba(224,112,58,.6)}
 body.pdp-open{overflow:hidden}

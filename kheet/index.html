@@ -6,9 +6,9 @@
 <title>KHEET — Store</title>
 <meta name="description" content="KHEET: outerwear in limited runs. Try pieces on the fitting-room mannequin before you buy.">
 <meta name="theme-color" content="#0f0c10">
-<link rel="icon" href="assets/favicon.svg?v=20261215k9" type="image/svg+xml">
-<link rel="preload" href="fonts/inter.woff2?v=20261215k9" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261215k9">
+<link rel="icon" href="assets/favicon.svg?v=20261215k12" type="image/svg+xml">
+<link rel="preload" href="fonts/inter.woff2?v=20261215k12" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20261215k12">
 </head>
 <body>
 <div class="wall" aria-hidden="true"></div>
@@ -107,8 +107,8 @@
     <p class="fit-sub">Tap the hanger on any product to wear it.</p>
 
     <div class="fit-stage" id="fitStage">
-      <img class="fit-img" id="fitA" alt="Mannequin wearing your picks">
-      <img class="fit-img" id="fitB" alt="" aria-hidden="true">
+      <div class="fit-frame is-on" id="fitA"><img class="fit-img" src="fitting/base.webp" alt="Mannequin wearing your picks"></div>
+      <div class="fit-frame" id="fitB" aria-hidden="true"></div>
       <button class="fit-zoom" id="fitZoom" type="button" aria-label="Zoom the mannequin">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.2"/><path d="m15.6 15.6 4.2 4.2M8.6 11h4.8M11 8.6v4.8"/></svg>
       </button>
@@ -119,7 +119,7 @@
       <span id="fitCount">0 pieces</span>
     </div>
     <div class="thumbs" id="thumbs"></div>
-    <p class="fit-note">Add another piece and it goes on top.</p>
+    <p class="fit-note">Tops stack. A new bottom replaces the last one.</p>
     <div class="fit-foot">
       <button class="fit-pill fit-pill-accent" id="fitReset" type="button">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.2h-4.2"/></svg>
@@ -142,7 +142,7 @@
   </a>
 </div>
 
-<script src="catalogue.js?v=20261215k9"></script>
-  <script src="app.js?v=20261215k9"></script>
+<script src="catalogue.js?v=20261215k12"></script>
+  <script src="app.js?v=20261215k12"></script>
 </body>
 </html>
