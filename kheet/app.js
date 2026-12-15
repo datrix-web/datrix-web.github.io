@@ -703,10 +703,20 @@
     try { data = g.getImageData(0, 0, W, H); } catch (e) { return null; }
     var px = data.data, n = W * H, i, p, x, y, k;
     var opaque = new Uint8Array(n);
+    /* Solid cloth, for measuring the opening. A cut-out's edge fades over a few
+       pixels, and at the silhouette's own threshold (24) those faint pixels count
+       as cloth, so the two front panels of an open coat close on each other: the
+       olive field jacket's panels leave a 30px gap that measured as a 15px slit,
+       which cut the worn top to a strip and let the shop's tee show through the
+       rest of the opening. The silhouette keeps the soft threshold (the outer's
+       own edge, the erosion and the feather all still use it); only the opening
+       is measured against cloth that is actually there. */
+    var solid = new Uint8Array(n);
     var minx = W, maxx = -1, miny = H, maxy = -1;
     for (i = 0, p = 3; i < n; i++, p += 4) {
       if (px[p] > 24) {
         opaque[i] = 1;
+        if (px[p] >= 120) solid[i] = 1;
         x = i % W; y = (i - x) / W;
         if (x < minx) minx = x;
         if (x > maxx) maxx = x;
@@ -722,7 +732,7 @@
       y = miny + Math.round(gh * f);
       var run = 0, best = 0;
       for (x = lo; x <= hi; x++) {
-        if (!opaque[y * W + x]) { run++; if (run > best) best = run; } else run = 0;
+        if (!solid[y * W + x]) { run++; if (run > best) best = run; } else run = 0;
       }
       if (best > widest) widest = best;
       if (best < 3) pinched++;
@@ -773,19 +783,19 @@
       lastx = -1e9;
       for (x = minx; x <= maxx; x++) {
         k = y * W + x;
-        if (opaque[k]) lastx = x;
+        if (solid[k]) lastx = x;
         else if (x - lastx <= lim2) side[k] |= 1;
       }
       lastx = 1e9;
       for (x = maxx; x >= minx; x--) {
         k = y * W + x;
-        if (opaque[k]) lastx = x;
+        if (solid[k]) lastx = x;
         else if (lastx - x <= lim2) side[k] |= 2;
       }
     }
     var lim = ERODE_PX * 3 * SS;
     var raw = new Uint8Array(n);
-    for (i = 0; i < n; i++) if (side[i] === 3 && !opaque[i] && d[i] > lim) raw[i] = 1;
+    for (i = 0; i < n; i++) if (side[i] === 3 && !solid[i] && d[i] > lim) raw[i] = 1;
     /* Only the opening that belongs to the front survives: a scrap trapped between
        a sleeve and the body, or a notch at the hem, is its own island, and every
        island under a quarter of the biggest is dropped. */
@@ -821,7 +831,7 @@
       var low = -1, hemY = -1;
       for (y = maxy; y >= miny; y--) { if (keep[y * W + x]) { low = y; break; } }
       if (low < 0) continue;
-      for (y = low + 1; y <= maxy; y++) { if (opaque[y * W + x]) { hemY = y; break; } }
+      for (y = low + 1; y <= maxy; y++) { if (solid[y * W + x]) { hemY = y; break; } }
       if (hemY > low && hemY - low <= 8 * SS) for (y = low + 1; y < hemY; y++) keep[y * W + x] = 1;
     }
     var m = new Float32Array(n);
@@ -1093,6 +1103,56 @@
   }
 
   var flight = { el: null, anim: null, card: null, token: 0, timers: [] };
+  var flightWrap = null;
+
+  /* ---------- cloth ----------
+     The flying piece has to read as fabric, not as a picture sliding across the
+     screen. The ghost is rendered inside a wrapper that carries a turbulence
+     displacement filter, so the whole silhouette ripples and its edges and hem
+     wander as it travels. The displacement is a pure function of the flight's
+     own clock: the live path reads animation.currentTime every frame and the
+     step control writes that same time, so a stepped capture sees exactly the
+     frame the time says. Amplitude is zero on the landing frame, so the hand-off
+     to the worn composite is untouched, and neither the opening mask nor the
+     layer's own alpha is read or written here. */
+  var CLOTH_ID = 'kheetCloth';
+  function clothDefs() {
+    var have = document.getElementById(CLOTH_ID);
+    if (have) return have;
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('id', CLOTH_ID);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;left:-9999px;top:0;width:0;height:0;overflow:hidden;pointer-events:none';
+    svg.innerHTML =
+      '<filter id="kheetClothF" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">' +
+        '<feTurbulence id="kheetClothT" type="fractalNoise" baseFrequency="0.012 0.019" numOctaves="2" seed="7" result="n"/>' +
+        '<feDisplacementMap id="kheetClothD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/>' +
+      '</filter>';
+    document.body.appendChild(svg);
+    return svg;
+  }
+  function clothOn(wrap) {
+    clothDefs();
+    wrap.style.filter = 'url(#kheetClothF)';
+  }
+  /* t is the flight's progress: 0 on the card, 1 on the landing frame */
+  function clothAt(t) {
+    var T = document.getElementById('kheetClothT');
+    var D = document.getElementById('kheetClothD');
+    if (!T || !D) return;
+    var k = Math.max(0, Math.min(1, Number(t) || 0));
+    var decay = Math.pow(1 - k, 1.7);          /* exactly 0 on the landing frame */
+    /* the field travels: the frequency breathes through the flight, so the ripple
+       moves across the fabric instead of shimmering in one place */
+    var fx = 0.0085 + 0.0058 * Math.sin(k * 5.1 + 0.4);
+    var fy = 0.0135 + 0.0080 * Math.sin(k * 7.3 + 1.9);
+    T.setAttribute('baseFrequency', fx.toFixed(5) + ' ' + fy.toFixed(5));
+    T.setAttribute('numOctaves', k < 0.12 ? '1' : '2');
+    /* stronger displacement makes the outline wander further, which is what makes
+       the edges and the hem read as lagging behind the body of the piece */
+    D.setAttribute('scale', (7 * decay).toFixed(2));
+  }
 
   function stopFlight() {
     flight.token++;
@@ -1101,6 +1161,8 @@
     var st = $('#fitStage');
     if (st) st.classList.remove('is-settling');
     if (flight.anim) { try { flight.anim.cancel(); } catch (err) {} flight.anim = null; }
+    if (flightWrap && flightWrap.parentNode) flightWrap.parentNode.removeChild(flightWrap);
+    flightWrap = null;
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
     flight.el = null;
     if (flight.card) flight.card.classList.remove('is-flying-out');
@@ -1252,7 +1314,7 @@
 
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
-    var amp = Math.min(150, Math.max(50, dist * 0.32));
+    var amp = Math.min(230, Math.max(95, dist * 0.46));
     var nx = -byv / dist, ny = bx / dist;
     if (ny > 0) { nx = -nx; ny = -ny; }       /* the arc always bulges upward */
 
@@ -1267,7 +1329,19 @@
     el.style.height = th + 'px';
     el.style.objectFit = 'contain';
     el.style.transformOrigin = '50% 50%';
-    document.body.appendChild(el);
+    var wrap = document.createElement('div');
+    wrap.className = 'fly-wrap';
+    wrap.style.cssText = 'position:fixed;z-index:90;pointer-events:none;left:' + tleft + 'px;top:' + ttop +
+      'px;width:' + tw + 'px;height:' + th + 'px;';
+    el.style.position = 'absolute';
+    el.style.left = '0px';
+    el.style.top = '0px';
+    el.style.width = '100%';
+    el.style.height = '100%';
+    wrap.appendChild(el);
+    document.body.appendChild(wrap);
+    flightWrap = wrap;
+    clothOn(wrap);
     /* The ghost carries the same opening mask as the composite, so its last frame
        and the composite are the same pixels and the landing does not shrink the
        visible area. A closed coat has no opening to carry: the piece flies and
@@ -1321,19 +1395,24 @@
       var bow = 4 * u * (1 - u);                   /* 0 at both ends, widest mid-arc */
       var mx = bx * (1 - u) + nx * amp * bow;
       var my = byv * (1 - u) + ny * amp * bow;
-      /* cloth, not a sticker: the piece leans into the direction it travels,
-         flutters a few degrees through the arc, and turns a little in the air
-         (rotateY and rotateX under perspective) so it catches the air on the way.
-         All of them are zero on the landing frame. */
-      var lean = -7 * (bx >= 0 ? 1 : -1) * Math.sin(Math.PI * Math.min(1, u * 1.12));
-      var flutter = 2.4 * Math.sin(u * Math.PI * 3.2) * (1 - u) * (1 - u);
-      var yaw = 12 * Math.sin(u * Math.PI * 1.6) * (1 - u);
-      var pitch = 6 * Math.sin(u * Math.PI * 2.2) * (1 - u);
-      var skew = 2.4 * Math.sin(u * Math.PI * 2.7) * (1 - u);
-      /* size: card size -> the size it has to be on the mannequin, with one
-         breath of swell as it lifts, so the landing never pops */
-      var swell = 1 + 0.09 * Math.sin(Math.PI * Math.min(1, u * 1.06));
-      var sc = (startScale + (1 - startScale) * Math.pow(u, 0.88)) * swell;
+      /* The shop's own reference reel is the model here: the piece leaves its
+         card LARGE and strongly tilted, tumbles through a long arc, comes down in
+         size and settles onto the mannequin with one small overshoot. The tilt is
+         what makes it read as cloth in the air, so it holds 20 to 32 degrees for
+         most of the flight and only straightens in the last third. Everything
+         below is zero on the landing frame. */
+      var dir = bx >= 0 ? 1 : -1;                     /* which way it travels */
+      var tilt = -dir * 32 * (1 - Math.pow(u, 2.2));
+      var flutter = 5 * dir * Math.sin(u * Math.PI * 2.1) * (1 - u);
+      var yaw = 14 * Math.sin(u * Math.PI * 1.5) * (1 - u);
+      var pitch = 7 * Math.sin(u * Math.PI * 1.9) * (1 - u);
+      var skew = 3.5 * Math.sin(u * Math.PI * 2.4) * (1 - u);
+      /* size: large beside its card -> exactly the mannequin's size, with one
+         small overshoot just before it settles */
+      var START_BIG = 1.55;
+      var base = START_BIG + (1 - START_BIG) * Math.pow(u, 0.72);
+      var over = 1 + 0.055 * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.66) / 0.34)));
+      var sc = base * over;
       var lift = Math.max(0, Math.min(1, bow * 1.3));   /* how high it is off the line */
       if (u >= 0.999) { sc = 1; lift = 0; }
       frames.push({
@@ -1348,7 +1427,7 @@
         opacity: (u >= 0.999 ? 1 : 0.92 + 0.08 * Math.min(1, u * 2)).toFixed(3),
         transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) ' +
           'perspective(900px) ' +
-          'rotate(' + (lean + flutter).toFixed(2) + 'deg) ' +
+          'rotate(' + (tilt + flutter).toFixed(2) + 'deg) ' +
           'rotateY(' + yaw.toFixed(2) + 'deg) ' +
           'rotateX(' + pitch.toFixed(2) + 'deg) ' +
           'skewX(' + skew.toFixed(2) + 'deg) ' +
@@ -1361,6 +1440,17 @@
 
     var token = flight.token;
     var landed = false;
+
+    /* the live path: the cloth reads the animation's own clock every frame, so a
+       real pick and a stepped capture run through the same function of time */
+    var clothRaf = 0;
+    function clothTick() {
+      if (landed || token !== flight.token) { clothRaf = 0; return; }
+      clothAt((anim.currentTime || 0) / landAt);
+      clothRaf = requestAnimationFrame(clothTick);
+    }
+    clothAt(0);
+    clothRaf = requestAnimationFrame(clothTick);
 
     function settle() {
       if (token !== flight.token) return;
@@ -1385,7 +1475,10 @@
       flushMannequin();
       /* the ghost goes in the same frame it lands: no crossfade over the worn image */
       stage.classList.remove('is-settling');
-      if (el.parentNode) el.parentNode.removeChild(el);
+      if (clothRaf) { cancelAnimationFrame(clothRaf); clothRaf = 0; }
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      else if (el.parentNode) el.parentNode.removeChild(el);
+      if (flightWrap === wrap) flightWrap = null;
       if (flight.el === el) { flight.el = null; flight.anim = null; }
     }
 
@@ -1410,6 +1503,7 @@
         var at = Math.max(0, Math.min(landAt, Number(ms) || 0));
         anim.pause();
         anim.currentTime = at;
+        clothAt(at / landAt);
         if (at >= landAt) { settle(); land(); }
         return at;
       },
