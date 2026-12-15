@@ -658,7 +658,8 @@
       });
     }
 
-    var anim = el.animate(frames, { duration: dur, fill: 'both', easing: 'linear' });
+    var landAt = Math.round(dur * 0.75);
+    var anim = el.animate(frames, { duration: landAt, fill: 'both', easing: 'linear' });
     flight.anim = anim;
 
     var token = flight.token;
@@ -670,7 +671,7 @@
       if (token !== flight.token) return;
       stage.classList.add('is-settling');
       flushMannequin();
-    }, Math.round(dur * 0.75)));
+    }, landAt));
 
     function land() {
       if (landed || token !== flight.token) return;
@@ -691,7 +692,7 @@
        short, and a suspended tab lands as soon as it runs again. */
     flight.timers.push(setTimeout(function () {
       if (token !== flight.token || landed) return;
-      if (anim.playState === 'finished' || (anim.currentTime || 0) >= dur - 16) land();
+      if (anim.playState === 'finished' || (anim.currentTime || 0) >= landAt - 16) land();
     }, 4000));
   }
 
