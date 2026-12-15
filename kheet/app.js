@@ -404,6 +404,33 @@
         }
       }
     }
+    /* a pale seam also sits a pixel or two inside the cloth, along the placket of
+       an open front, where the alpha is already solid: pull those edge pixels back
+       to the cloth too, or the coat carries a light line down its own opening */
+    var clear = new Uint8Array(n), d2 = new Uint8Array(n), i3, x3, y3, k3;
+    for (i3 = 0; i3 < n; i3++) clear[i3] = px[i3 * 4 + 3] === 0 ? 1 : 0;
+    for (y3 = 0; y3 < H; y3++) {
+      for (x3 = 0; x3 < W; x3++) {
+        k3 = y3 * W + x3;
+        if (clear[k3]) { d2[k3] = 1; continue; }
+        if ((x3 > 0 && clear[k3 - 1]) || (x3 < W - 1 && clear[k3 + 1]) ||
+            (y3 > 0 && clear[k3 - W]) || (y3 < H - 1 && clear[k3 + W])) d2[k3] = 1;
+      }
+    }
+    for (y3 = 0; y3 < H; y3++) {
+      for (x3 = 0; x3 < W; x3++) {
+        k3 = y3 * W + x3;
+        if (!d2[k3] || px[k3 * 4 + 3] === 0) continue;
+        var p3 = k3 * 4;
+        var L3 = (px[p3] + px[p3 + 1] + px[p3 + 2]) / 3;
+        if (L3 > cap) {
+          var kk3 = cap / L3;
+          px[p3] = Math.round(px[p3] * kk3);
+          px[p3 + 1] = Math.round(px[p3 + 1] * kk3);
+          px[p3 + 2] = Math.round(px[p3 + 2] * kk3);
+        }
+      }
+    }
     /* fill transparent specks that are not open to the outside */
     var seen = new Uint8Array(n), stack = [], comp = [];
     for (y = 0; y < H; y++) {
@@ -485,7 +512,7 @@
      front pinches shut is a closed coat and the inner is not drawn at all.
      Measured in the layer's own box, so the same mask lines up with the composite
      and with the flying ghost at any window width. */
-  var ERODE_PX = 3;
+  var ERODE_PX = 1;
   var OPENING_CACHE = {};
   var OPENING_WAIT = {};
 
@@ -578,23 +605,73 @@
         d[k] = v;
       }
     }
-    /* the region the outer's own body encloses: the inner may show only inside
-       it, never below the hem or beside the sleeves, where a pale band of inner
-       wider than the outer would read as a mistake */
-    var outside = new Uint8Array(n), st = [];
-    function seed(k) { if (!opaque[k] && !outside[k]) { outside[k] = 1; st.push(k); } }
-    for (x = 0; x < W; x++) { seed(x); seed((H - 1) * W + x); }
-    for (y = 0; y < H; y++) { seed(y * W); seed(y * W + W - 1); }
-    while (st.length) {
-      var kk = st.pop(), kx = kk % W, ky = (kk - kx) / W;
-      if (kx > 0) seed(kk - 1);
-      if (kx < W - 1) seed(kk + 1);
-      if (ky > 0) seed(kk - W);
-      if (ky < H - 1) seed(kk + W);
+    /* The opening is the gap the outer's own front leaves, and a row span is not
+       it: under the hem the leftmost and rightmost cloth in the row are the two
+       sleeve bottoms, so a span counts the whole gap under the jacket as body and
+       the inner hangs below the hem. A pixel counts only if it has cloth close on
+       both sides in its own row, left and right, within a twelfth of the garment's
+       width each way: in the opening the two front panels are close, so it stays;
+       under the hem the nearest cloth is a sleeve edge far away, so it falls out. */
+    var lim2 = Math.round(gw * 0.12);
+    var side = new Uint8Array(n);
+    var lastx;
+    for (y = miny; y <= maxy; y++) {
+      lastx = -1e9;
+      for (x = minx; x <= maxx; x++) {
+        k = y * W + x;
+        if (opaque[k]) lastx = x;
+        else if (x - lastx <= lim2) side[k] |= 1;
+      }
+      lastx = 1e9;
+      for (x = maxx; x >= minx; x--) {
+        k = y * W + x;
+        if (opaque[k]) lastx = x;
+        else if (lastx - x <= lim2) side[k] |= 2;
+      }
     }
     var lim = ERODE_PX * 3;
+    var raw = new Uint8Array(n);
+    for (i = 0; i < n; i++) if (side[i] === 3 && !opaque[i] && d[i] > lim) raw[i] = 1;
+    /* Only the opening that belongs to the front survives: a scrap trapped between
+       a sleeve and the body, or a notch at the hem, is its own island, and every
+       island under a quarter of the biggest is dropped. */
+    var seen = new Uint8Array(n), keep = new Uint8Array(n);
+    var stack = [], comps = [], bestc = 0;
+    for (i = 0; i < n; i++) {
+      if (!raw[i] || seen[i]) continue;
+      var cpx = [];
+      stack.length = 0; stack.push(i); seen[i] = 1;
+      while (stack.length) {
+        var q = stack.pop(); cpx.push(q);
+        var qx = q % W, qy = (q - qx) / W;
+        for (var dy = -1; dy <= 1; dy++) {
+          for (var dx = -1; dx <= 1; dx++) {
+            var nx = qx + dx, ny = qy + dy;
+            if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+            var nk = ny * W + nx;
+            if (raw[nk] && !seen[nk]) { seen[nk] = 1; stack.push(nk); }
+          }
+        }
+      }
+      comps.push(cpx);
+      if (cpx.length > bestc) bestc = cpx.length;
+    }
+    for (var ci = 0; ci < comps.length; ci++) {
+      if (comps[ci].length * 4 < bestc) continue;
+      for (k = 0; k < comps[ci].length; k++) keep[comps[ci][k]] = 1;
+    }
+    /* The opening runs down to the hem: a column that stops a few pixels short of
+       the cloth below it is filled to that cloth, so the base never shows in a slot
+       at the bottom of the opening. */
+    for (x = minx; x <= maxx; x++) {
+      var low = -1, hemY = -1;
+      for (y = maxy; y >= miny; y--) { if (keep[y * W + x]) { low = y; break; } }
+      if (low < 0) continue;
+      for (y = low + 1; y <= maxy; y++) { if (opaque[y * W + x]) { hemY = y; break; } }
+      if (hemY > low && hemY - low <= 8) for (y = low + 1; y < hemY; y++) keep[y * W + x] = 1;
+    }
     var m = new Float32Array(n);
-    for (i = 0; i < n; i++) m[i] = (d[i] > lim && !outside[i] && !opaque[i]) ? 255 : 0;
+    for (i = 0; i < n; i++) m[i] = keep[i] ? 255 : 0;
     /* feather the edge so the inner never bites a hard notch into the coat */
     var tmp = new Float32Array(n), rad = 1;
     for (var pass = 0; pass < 2; pass++) {
