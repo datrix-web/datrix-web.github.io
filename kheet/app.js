@@ -675,6 +675,17 @@
     img.style.webkitMaskPosition = '0 0';
     img.style.maskPosition = '0 0';
   }
+  /* The card must never show its own copy of the piece while the ghost is in the
+     air: two copies at the card, one of them tilted, is exactly what the user
+     saw. The card's image is hidden for the length of the flight and comes back
+     when the piece lands, and the card itself is only scaled by its own hover
+     rule, never rotated. */
+  function setCardHidden(cardEl, hidden) {
+    if (!cardEl) return;
+    var shot = cardEl.querySelector('.shot');
+    if (shot) shot.style.opacity = hidden ? '0' : '';
+  }
+
   function clearInnerMask(img) {
     img.style.zIndex = '';
     ['webkitMaskImage','maskImage','webkitMaskSize','maskSize','webkitMaskRepeat','maskRepeat',
@@ -1134,9 +1145,11 @@
     svg.setAttribute('aria-hidden', 'true');
     svg.style.cssText = 'position:absolute;left:-9999px;top:0;width:0;height:0;overflow:hidden;pointer-events:none';
     svg.innerHTML =
-      '<filter id="kheetClothF" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">' +
-        '<feTurbulence id="kheetClothT" type="fractalNoise" baseFrequency="0.012 0.019" numOctaves="2" seed="7" result="n"/>' +
-        '<feDisplacementMap id="kheetClothD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/>' +
+      '<filter id="kheetClothF" x="-70%" y="-70%" width="240%" height="240%" color-interpolation-filters="sRGB">' +
+        '<feTurbulence id="kheetClothT" type="fractalNoise" baseFrequency="0.018 0.024" numOctaves="3" seed="7" result="n1"/>' +
+        '<feDisplacementMap id="kheetClothD" in="SourceGraphic" in2="n1" scale="0" xChannelSelector="R" yChannelSelector="G" result="w1"/>' +
+        '<feTurbulence id="kheetClothT2" type="fractalNoise" baseFrequency="0.052 0.068" numOctaves="2" seed="23" result="n2"/>' +
+        '<feDisplacementMap id="kheetClothD2" in="w1" in2="n2" scale="0" xChannelSelector="R" yChannelSelector="G"/>' +
       '</filter>';
     document.body.appendChild(svg);
     return svg;
@@ -1148,19 +1161,26 @@
   /* t is the flight's progress: 0 on the card, 1 on the landing frame */
   function clothAt(t) {
     var T = document.getElementById('kheetClothT');
+    var T2 = document.getElementById('kheetClothT2');
     var D = document.getElementById('kheetClothD');
-    if (!T || !D) return;
+    var D2 = document.getElementById('kheetClothD2');
+    if (!T || !D || !T2 || !D2) return;
     var k = Math.max(0, Math.min(1, Number(t) || 0));
-    var decay = Math.pow(1 - k, 1.7);          /* exactly 0 on the landing frame */
-    /* the field travels: the frequency breathes through the flight, so the ripple
-       moves across the fabric instead of shimmering in one place */
-    var fx = 0.0085 + 0.0058 * Math.sin(k * 5.1 + 0.4);
-    var fy = 0.0135 + 0.0080 * Math.sin(k * 7.3 + 1.9);
+    /* The creases are there while it is in the air and gone the instant it lands:
+       this is exactly 0 on the landing frame, so the hand-off is untouched. */
+    var decay = Math.pow(1 - k, 1.35);
+    /* Two fields at different rates. The coarse one folds the whole piece and
+       moves the silhouette; the fine one is the wrinkle on the surface. Both
+       breathe through the flight, so the creases travel across the cloth and keep
+       reshaping instead of sitting still. */
+    var fx = 0.016 + 0.013 * Math.sin(k * 4.4 + 0.3);
+    var fy = 0.021 + 0.017 * Math.sin(k * 6.1 + 1.7);
     T.setAttribute('baseFrequency', fx.toFixed(5) + ' ' + fy.toFixed(5));
-    T.setAttribute('numOctaves', k < 0.12 ? '1' : '2');
-    /* stronger displacement makes the outline wander further, which is what makes
-       the edges and the hem read as lagging behind the body of the piece */
-    D.setAttribute('scale', (7 * decay).toFixed(2));
+    var fx2 = 0.048 + 0.030 * Math.sin(k * 7.9 + 2.2);
+    var fy2 = 0.062 + 0.034 * Math.sin(k * 9.4 + 0.6);
+    T2.setAttribute('baseFrequency', fx2.toFixed(5) + ' ' + fy2.toFixed(5));
+    D.setAttribute('scale', (30 * decay).toFixed(2));
+    D2.setAttribute('scale', (15 * decay * (0.55 + 0.45 * Math.sin(k * 9.1))).toFixed(2));
   }
 
   function stopFlight() {
@@ -1174,7 +1194,7 @@
     flightWrap = null;
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
     flight.el = null;
-    if (flight.card) flight.card.classList.remove('is-flying-out');
+    if (flight.card) { setCardHidden(flight.card, false); flight.card.classList.remove('is-flying-out'); }
     flight.card = null;
   }
 
@@ -1323,7 +1343,7 @@
 
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
-    var amp = Math.min(230, Math.max(95, dist * 0.46));
+    var amp = Math.min(40, Math.max(12, dist * 0.06));
     var nx = -byv / dist, ny = bx / dist;
     if (ny > 0) { nx = -nx; ny = -ny; }       /* the arc always bulges upward */
 
@@ -1369,6 +1389,7 @@
       flushMannequin();
     });
     cardEl.classList.add('is-flying-out');
+    setCardHidden(cardEl, true);
     flight.el = el;
     flight.card = cardEl;
 
@@ -1404,26 +1425,26 @@
       var bow = 4 * u * (1 - u);                   /* 0 at both ends, widest mid-arc */
       var mx = bx * (1 - u) + nx * amp * bow;
       var my = byv * (1 - u) + ny * amp * bow;
-      /* The shop's own reference reel is the model here: the piece leaves its
-         card LARGE and strongly tilted, tumbles through a long arc, comes down in
-         size and settles onto the mannequin with one small overshoot. The tilt is
-         what makes it read as cloth in the air, so it holds 20 to 32 degrees for
-         most of the flight and only straightens in the last third. Everything
-         below is zero on the landing frame. */
+      /* The user's note: no swinging out to one side and hanging there, and no
+         leaning out either. The piece grows out of its card, travels the straight
+         line to the mannequin and settles. What makes it read as cloth is the
+         crumple in the filter above, not the frame it is drawn in, so the tilt
+         here is only a few degrees and the arc is almost flat. Everything below
+         is zero on the landing frame. */
       var dir = bx >= 0 ? 1 : -1;                     /* which way it travels */
-      var tilt = -dir * 32 * (1 - Math.pow(u, 2.2));
-      var flutter = 5 * dir * Math.sin(u * Math.PI * 2.1) * (1 - u);
-      var yaw = 14 * Math.sin(u * Math.PI * 1.5) * (1 - u);
-      var pitch = 7 * Math.sin(u * Math.PI * 1.9) * (1 - u);
-      var skew = 3.5 * Math.sin(u * Math.PI * 2.4) * (1 - u);
-      /* size: large beside its card -> exactly the mannequin's size, with one
-         small overshoot just before it settles */
-      var START_BIG = 1.55;
-      var base = START_BIG + (1 - START_BIG) * Math.pow(u, 0.72);
-      var over = 1 + 0.055 * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.66) / 0.34)));
+      var tilt = -dir * 5 * Math.sin(Math.PI * u);   /* 0 at the tap and 0 on the landing */
+      var flutter = 2 * dir * Math.sin(u * Math.PI * 1.6) * (1 - u);
+      var yaw = 8 * Math.sin(u * Math.PI * 1.5) * (1 - u);
+      var pitch = 4 * Math.sin(u * Math.PI * 1.9) * (1 - u);
+      var skew = 2 * Math.sin(u * Math.PI * 2.4) * (1 - u);
+      /* size: it grows out of the card up to the mannequin's size, with one small
+         swell on the way, and the hem lags a touch behind the body of the piece */
+      var base = startScale + (1 - startScale) * Math.pow(u, 0.55);
+      var over = 1 + 0.10 * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.28) / 0.72)));
       var sc = base * over;
+      var scY = sc * (1 - 0.035 * Math.sin(Math.PI * u));
       var lift = Math.max(0, Math.min(1, bow * 1.3));   /* how high it is off the line */
-      if (u >= 0.999) { sc = 1; lift = 0; }
+      if (u >= 0.999) { sc = 1; scY = 1; lift = 0; }
       frames.push({
         offset: t,
         /* shadow and brightness follow the height: higher up, a longer softer
@@ -1440,7 +1461,7 @@
           'rotateY(' + yaw.toFixed(2) + 'deg) ' +
           'rotateX(' + pitch.toFixed(2) + 'deg) ' +
           'skewX(' + skew.toFixed(2) + 'deg) ' +
-          'scale(' + sc.toFixed(4) + ')'
+          'scale(' + sc.toFixed(4) + ',' + scY.toFixed(4) + ')'
       });
     }
 
@@ -1480,7 +1501,7 @@
     function land() {
       if (landed || token !== flight.token) return;
       landed = true;
-      if (flight.card) { flight.card.classList.remove('is-flying-out'); flight.card = null; }
+      if (flight.card) { setCardHidden(flight.card, false); flight.card.classList.remove('is-flying-out'); flight.card = null; }
       flushMannequin();
       /* the ghost goes in the same frame it lands: no crossfade over the worn image */
       stage.classList.remove('is-settling');
