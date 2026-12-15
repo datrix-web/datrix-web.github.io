@@ -283,7 +283,7 @@ window.KHEET_PRODUCTS = [
     "rating": 4.6,
     "img": "black-tee",
     "fit": "black-tee",
-    "isNew": false,
+    "isNew": true,
     "code": "KHEET-BT-72"
   }
 ];
