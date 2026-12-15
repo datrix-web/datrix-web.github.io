@@ -356,6 +356,14 @@ svg{display:block;overflow:visible}
   opacity:0;transition:opacity .5s var(--ease);
 }
 .fit-img.is-on{opacity:1}
+/* small spinner while a composite is on its way: composites load on demand,
+   never up front */
+.fit-stage.is-loading::after{
+  content:"";position:absolute;left:50%;bottom:14px;width:16px;height:16px;margin-left:-8px;
+  border-radius:50%;border:2px solid rgba(255,255,255,.16);border-top-color:var(--accent);
+  animation:kspin .8s linear infinite;
+}
+@keyframes kspin{to{transform:rotate(360deg)}}
 .fit-zoom{
   position:absolute;right:8px;bottom:8px;z-index:3;
   width:25px;height:25px;border-radius:50%;

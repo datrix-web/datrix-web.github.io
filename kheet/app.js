@@ -71,19 +71,26 @@
     return list.slice().sort(by);
   }
 
-  function cardHTML(p) {
+  function cardHTML(p, i) {
     var picked = state.picks.indexOf(p.id) > -1;
     var fx = p.fx ? ' style="--shot-f:' + p.fx + '"' : '';
+    /* the grid never needs the full-size file: a 420px thumb covers a phone
+       card at 2x, and retina desktop still picks the 700px file via srcset */
+    var srcset = ' srcset="' + ASSET + 't/' + p.img + '.webp 420w, ' + ASSET + 'g/' + p.img + '.webp 600w"' +
+      ' sizes="(max-width:720px) 46vw, 318px" width="700" height="875"';
+    var loading = (typeof i === 'number' && i < 3)
+      ? ' loading="eager" fetchpriority="high" decoding="async"'
+      : ' loading="lazy" decoding="async"';
     var price = p.price == null ? '' :
       '<span>' + money(p.price) + '</span>' +
       (p.was ? '<s>' + money(p.was) + '</s><em class="tag">Sale</em>' : '');
     return '' +
       '<article class="card" data-id="' + p.id + '">' +
         '<div class="card-clip">' +
-          '<img class="shot" src="' + ASSET + p.img + '.webp" alt="' + p.name + '"' + fx + '>' +
+          '<img class="shot" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="' + p.name + '"' + fx + '>' +
           '<span class="corner" aria-hidden="true"></span>' +
         '</div>' +
-        '<img class="ghost" src="' + ASSET + p.img + '.webp" alt="" aria-hidden="true"' + fx + '>' +
+        '<img class="ghost" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="" aria-hidden="true"' + fx + '>' +
         '<div class="chips">' +
           '<button class="chip chip-heart" type="button" aria-label="Save ' + p.name + ' to favourites" aria-pressed="false">' + ICON.heart + '</button>' +
           '<button class="chip chip-hanger' + (picked ? ' is-on' : '') + '" type="button" aria-pressed="' + picked + '" data-hanger="' + p.id + '" aria-label="' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '">' + ICON.hanger + '</button>' +
@@ -147,7 +154,7 @@
       var p = productById(id);
       if (!p) return '';
       var fx = p.fx ? ' style="--shot-f:' + p.fx + '"' : '';
-      return '<div class="thumb"><img src="' + ASSET + p.img + '.webp" alt="' + p.name + '"' + fx + '>' +
+      return '<div class="thumb"><img src="' + ASSET + 't/' + p.img + '.webp" alt="' + p.name + '" width="420" height="525" loading="lazy" decoding="async"' + fx + '>' +
         '<button type="button" data-unpick="' + id + '" aria-label="Remove ' + p.name + '">' + ICON.x + '</button></div>';
     }).join('');
   }
@@ -205,12 +212,15 @@
     var next = layers[1 - activeLayer];
     var prev = layers[activeLayer];
     var token = src;
+    var stage = $('#fitStage');
+    if (stage) stage.classList.add('is-loading');
 
     function show() {
       if (token !== currentSrc) return;
       next.classList.add('is-on');
       prev.classList.remove('is-on');
       activeLayer = 1 - activeLayer;
+      if (stage) stage.classList.remove('is-loading');
     }
 
     next.onerror = function () {
