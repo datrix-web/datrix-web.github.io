@@ -163,6 +163,17 @@ window.KHEET_PRODUCTS = [
     "code": "KHEET-OCT-95"
   },
   {
+    "id": "black-tee",
+    "name": "Heavyweight Black Tee",
+    "price": 79,
+    "was": 99,
+    "rating": 4.6,
+    "img": "black-tee",
+    "fit": "black-tee",
+    "isNew": true,
+    "code": "KHEET-BT-72"
+  },
+  {
     "id": "olive-field-jacket",
     "name": "Olive Field Jacket",
     "price": 229,
@@ -275,15 +286,5 @@ window.KHEET_PRODUCTS = [
     "isNew": true,
     "code": "KHEET-DBL-82"
   },
-  {
-    "id": "black-tee",
-    "name": "Heavyweight Black Tee",
-    "price": 79,
-    "was": 99,
-    "rating": 4.6,
-    "img": "black-tee",
-    "fit": "black-tee",
-    "isNew": true,
-    "code": "KHEET-BT-72"
-  }
+
 ];
