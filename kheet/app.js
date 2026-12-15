@@ -1472,78 +1472,25 @@
     flight.el = el;
     flight.card = cardEl;
 
-    /* The card itself is part of the pick now: it lifts off the grid with a real
-       3D attitude and a deeper shadow, holds while the piece comes out of it, and
-       settles back into its slot when the page comes back. Its own product image
-       is hidden only while the piece is out of it, and is back before the card
-       lands, exactly as the reference does it. */
-    /* the phase table has to exist before the card animation below reads it */
-    var landAt = 1900;
-    var PH = { lift: 120, zoomIn: 420, emerge: 620, zoomOut: 820, land: landAt };
-    var cr0 = cardEl.getBoundingClientRect();
-    var cardLift = null;
-    var LIFT = 'perspective(1100px) translateY(-20px) scale(1.06) rotateX(-6deg) rotateY(8deg)';
-    var LIFTSHADOW = 'drop-shadow(0 26px 42px rgba(0,0,0,0.55))';
-    if (cardEl.animate) {
-      cardLift = cardEl.animate([
-        { transform: 'none', filter: 'none' },
-        { transform: LIFT, filter: LIFTSHADOW, offset: PH.lift / landAt },
-        { transform: LIFT, filter: LIFTSHADOW, offset: PH.emerge / landAt },
-        { transform: 'none', filter: 'none', offset: PH.zoomOut / landAt },
-        { transform: 'none', filter: 'none' }
-      ], { duration: landAt, fill: 'both', easing: 'linear' });
-      cardLift.pause();
-    }
-
-    /* The page zooms in on that card: the grid is scaled about the card's own
-       centre, so the card grows to fill about half the frame without the rig
-       moving a camera. The header stays put, as it does in the reference. */
-    var gridEl = document.querySelector('#grid') || document.querySelector('.grid') || document.querySelector('#products');
-    var gridZoom = null;
-    var ZOOM = 2.0;
-    if (gridEl && gridEl.animate) {
-      var gr0 = gridEl.getBoundingClientRect();
-      var gox = (cr0.left + cr0.width / 2) - gr0.left;
-      var goy = (cr0.top + cr0.height / 2) - gr0.top;
-      gridEl.style.transformOrigin = gox.toFixed(1) + 'px ' + goy.toFixed(1) + 'px';
-      /* a scaled grid overflows the page: clip it for the pick so the page never
-         scrolls sideways while the card is filling the frame */
-      document.body.classList.add('is-picking');
-      gridEl.style.willChange = 'transform';
-      gridZoom = gridEl.animate([
-        { transform: 'none' },
-        { transform: 'none', offset: PH.lift / landAt },
-        { transform: 'scale(' + ZOOM + ')', offset: PH.zoomIn / landAt },
-        { transform: 'scale(' + ZOOM + ')', offset: PH.emerge / landAt },
-        { transform: 'none', offset: PH.zoomOut / landAt },
-        { transform: 'none' }
-      ], { duration: landAt, fill: 'both', easing: 'cubic-bezier(0.16,0.84,0.32,1)' });
-      gridZoom.pause();
-    }
-    /* the card's own image leaves with the piece and is back before the card
-       settles, so the grid never shows an empty card at rest */
-    flight.timers.push(setTimeout(function () {
-      if (token !== flight.token) return;
-      if (cardLift && cardLift.playState === 'paused') return;
-      setCardHidden(cardEl, true);
-    }, PH.emerge));
-    flight.timers.push(setTimeout(function () {
-      if (token !== flight.token) return;
-      if (cardLift && cardLift.playState === 'paused') return;
-      setCardHidden(cardEl, false);
-    }, PH.zoomOut));
-
+    /* The card, the page and the piece are ONE clock. Nothing in the pick is a
+       CSS animation or a transition any more: every value below is computed from
+       the timeline millisecond and written in the same call, so the live run and
+       a stepped capture see exactly the same page at the same time. The beats are
+       the reference's own, measured off the reel. */
+    var landAt = 1000;
     var mobile = window.matchMedia('(max-width:720px)').matches;
-    /* One timeline for the whole pick, in the reference's own beats: the card
-       lifts, the page zooms in on it, the piece grows out of the card while the
-       page is still zoomed, the page comes back and the card settles, and the
-       piece crosses to the fitting room and lands. Every beat is a number of
-       milliseconds on this one clock, so the capture can step it. */
-    /* (the phase table is declared above, before the card animation) */
+    var PH = { lift: 100, zoomIn: 260, emerge: 420, zoomOut: 520, land: landAt };
+    var ZOOM = 2.0;
+    var EMERGE_K = 1.8;
+    var cr0 = cardEl.getBoundingClientRect();
+    var gridEl = document.querySelector('#grid') || document.querySelector('.grid') || document.querySelector('#products');
+    if (gridEl) {
+      var gr0 = gridEl.getBoundingClientRect();
+      gridEl.style.transformOrigin = ((cr0.left + cr0.width / 2) - gr0.left).toFixed(1) + 'px ' +
+        ((cr0.top + cr0.height / 2) - gr0.top).toFixed(1) + 'px';
+      gridEl.style.willChange = 'transform';
+    }
 
-    var N = 72, frames = [];
-    /* leaves the card under acceleration and settles into the mannequin: the
-       piece spends its speed where it travels, not in a linear slide */
     function bezierEase(x1, y1, x2, y2) {
       function bx(t, a, b) {
         return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
@@ -1565,80 +1512,90 @@
     var easeOut = bezierEase(0.16, 0.84, 0.32, 1);
     function lerp(a, b, k) { return a + (b - a) * k; }
     function clamp01(v) { return Math.max(0, Math.min(1, v)); }
-    /* the piece at its biggest, while it is out of the card: the reference's
-       garment is nearly twice the card it came out of */
-    var EMERGE_K = 1.8;
-    for (var i = 0; i <= N; i++) {
-      var ms = landAt * i / N;
-      var tA = clamp01(ms / PH.lift);                       /* card lift */
-      var tC = clamp01((ms - PH.zoomIn) / (PH.emerge - PH.zoomIn));   /* growth out of the card */
-      var tD = clamp01((ms - PH.emerge) / (PH.zoomOut - PH.emerge));  /* page coming back */
-      var tE = clamp01((ms - PH.zoomOut) / (PH.land - PH.zoomOut));   /* the crossing */
+    var dir = bx >= 0 ? 1 : -1;
+
+    /* everything the pick moves, as a pure function of the timeline */
+    function applyTime(msRaw) {
+      var ms = Math.max(0, Math.min(landAt, Number(msRaw) || 0));
+      var tA = clamp01(ms / PH.lift);
+      var tB = clamp01((ms - PH.lift) / (PH.zoomIn - PH.lift));
+      var tC = clamp01((ms - PH.zoomIn) / (PH.emerge - PH.zoomIn));
+      var tD = clamp01((ms - PH.emerge) / (PH.zoomOut - PH.emerge));
+      var tE = clamp01((ms - PH.zoomOut) / (PH.land - PH.zoomOut));
+
+      /* the card lifts with real perspective and a deeper shadow, holds while the
+         piece comes out of it, and settles back into its slot */
+      if (cardEl) {
+        var lk = easeOut(tA) * (ms < PH.zoomOut ? 1 : (1 - easeOut(tD)));
+        cardEl.style.transform = lk > 0.0005
+          ? 'perspective(1100px) translateY(' + (-20 * lk).toFixed(2) + 'px) scale(' + (1 + 0.06 * lk).toFixed(4) +
+            ') rotateX(' + (-6 * lk).toFixed(2) + 'deg) rotateY(' + (8 * lk).toFixed(2) + 'deg)'
+          : '';
+        cardEl.style.filter = lk > 0.0005
+          ? 'drop-shadow(0 ' + (26 * lk).toFixed(1) + 'px ' + (42 * lk).toFixed(1) + 'px rgba(0,0,0,' + (0.55 * lk).toFixed(3) + '))'
+          : '';
+        setCardHidden(cardEl, ms >= PH.emerge && ms < PH.zoomOut);
+      }
+
+      /* the page zooms in on that card and comes back */
+      if (gridEl) {
+        var zk = ms < PH.lift ? 0 : (ms < PH.zoomIn ? easeOut(tB) : (ms < PH.emerge ? 1 : (ms < PH.zoomOut ? 1 - easeOut(tD) : 0)));
+        gridEl.style.transform = zk > 0.0005 ? 'scale(' + (1 + (ZOOM - 1) * zk).toFixed(4) + ')' : '';
+      }
+
+      /* the piece: out of its card, then across the page to the mannequin */
       var u = easeInOut(tE);
       var bow = 4 * u * (1 - u);
-      var travel = u;
-      /* position: on the card until the page has come back, then the straight
-         line to the mannequin with a shallow upward bow */
-      var mx = bx * travel + nx * amp * bow;
-      var my = byv * travel + ny * amp * bow;
-      /* size: card size, then out to EMERGE_K times the card while the page is
-         still zoomed, then in to the worn size on the landing frame */
+      var mx = bx * (1 - u) + nx * amp * bow;
+      var my = byv * (1 - u) + ny * amp * bow;
       var sc;
       if (ms < PH.zoomIn) sc = startScale;
       else if (ms < PH.emerge) sc = lerp(startScale, startScale * EMERGE_K, easeOut(tC));
       else if (ms < PH.zoomOut) sc = startScale * EMERGE_K;
-      else sc = lerp(startScale * EMERGE_K, 1, easeInOut(tE));
+      else sc = lerp(startScale * EMERGE_K, 1, u);
       var over = 1 + 0.06 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
       sc = sc * over;
-      var scY = sc * (1 - 0.035 * Math.sin(Math.PI * u));
-      /* attitude: it turns fastest just after it leaves the card and settles
-         square on the landing frame. The old 4-5 degrees read flat, so the yaw
-         and pitch are an order of magnitude up, and they are zero at both ends. */
-      var att = Math.sin(Math.PI * Math.pow(clamp01((ms - PH.zoomOut) / (PH.land - PH.zoomOut)), 0.7));
-      var dir = bx >= 0 ? 1 : -1;
+      var att = Math.sin(Math.PI * Math.pow(tE, 0.7));
       var yaw = -dir * 20 * att;
       var pitch = 14 * att;
       var roll = -dir * 5 * att;
-      /* one coherent bend: the hem lags the shoulders and one corner leads, so
-         the piece folds along its own body instead of wobbling all over */
       var bend = 1 + 0.10 * Math.sin(Math.PI * clamp01((u - 0.1) / 0.9));
       var lead = 3.5 * att;
       var lift = Math.max(0, Math.min(1, bow * 1.3));
-      if (u >= 0.999) { sc = 1; scY = 1; lift = 0; att = 0; bend = 1; lead = 0; }
-      frames.push({
-        offset: i / N,
-        filter: u >= 0.999 ? 'none'
-          : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
-            'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
-            (0.18 + 0.18 * lift).toFixed(3) + ')) ' +
-            'drop-shadow(0 0 3px rgba(255,255,255,0.30)) drop-shadow(0 0 1px rgba(255,255,255,0.35))',
-        opacity: (ms < PH.lift ? 0 : (u >= 0.999 ? 1 : 0.94 + 0.06 * Math.min(1, u * 2))).toFixed(3),
-        transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) ' +
-          'perspective(1050px) ' +
-          'rotate(' + roll.toFixed(2) + 'deg) ' +
-          'rotateY(' + yaw.toFixed(2) + 'deg) ' +
-          'rotateX(' + pitch.toFixed(2) + 'deg) ' +
-          'skewY(' + lead.toFixed(2) + 'deg) ' +
-          'scale(' + sc.toFixed(4) + ',' + (scY * bend).toFixed(4) + ')'
-      });
+      if (ms >= landAt) { sc = 1; att = 0; bend = 1; lead = 0; lift = 0; yaw = 0; pitch = 0; roll = 0; }
+      el.style.transform = 'translate(' + mx.toFixed(2) + 'px,' + my.toFixed(2) + 'px) ' +
+        'perspective(1050px) ' +
+        'rotate(' + roll.toFixed(2) + 'deg) ' +
+        'rotateY(' + yaw.toFixed(2) + 'deg) ' +
+        'rotateX(' + pitch.toFixed(2) + 'deg) ' +
+        'skewY(' + lead.toFixed(2) + 'deg) ' +
+        'scale(' + sc.toFixed(4) + ',' + (sc * (1 - 0.035 * Math.sin(Math.PI * u)) * bend).toFixed(4) + ')';
+      el.style.opacity = ms < PH.lift ? '0' : '1';
+      el.style.filter = ms >= landAt ? 'none'
+        : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
+          'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
+          (0.18 + 0.18 * lift).toFixed(3) + ')) ' +
+          'drop-shadow(0 0 3px rgba(255,255,255,0.30)) drop-shadow(0 0 1px rgba(255,255,255,0.35))';
+      clothAt(u);
+      return ms;
     }
-
-    var anim = el.animate(frames, { duration: landAt, fill: 'both', easing: 'linear' });
-    flight.anim = anim;
+    applyTime(0);
 
     var token = flight.token;
     var landed = false;
+    var rafId = 0;
+    var stepped = false;
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
 
-    /* the live path: the cloth reads the animation's own clock every frame, so a
-       real pick and a stepped capture run through the same function of time */
-    var clothRaf = 0;
-    function clothTick() {
-      if (landed || token !== flight.token) { clothRaf = 0; return; }
-      clothAt((anim.currentTime || 0) / landAt);
-      clothRaf = requestAnimationFrame(clothTick);
+    function tick() {
+      if (landed || token !== flight.token || stepped) { rafId = 0; return; }
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var ms = now - t0;
+      applyTime(ms);
+      if (ms >= landAt) { land(); return; }
+      rafId = requestAnimationFrame(tick);
     }
-    clothAt(0);
-    clothRaf = requestAnimationFrame(clothTick);
+    rafId = requestAnimationFrame(tick);
 
     function settle() {
       if (token !== flight.token) return;
@@ -1646,68 +1603,39 @@
       flushMannequin();
     }
 
-    /* the worn image is already in place when the piece arrives, not after it.
-       A paused animation (the video capture steps it frame by frame) must not be
-       landed by the wall clock, so this timer steps aside when it is paused and
-       the controller below lands it on its own time. */
-    flight.timers.push(setTimeout(function () {
-      if (token !== flight.token) return;
-      if (anim.playState === 'paused') return;
-      settle();
-    }, landAt));
-
     function land() {
       if (landed || token !== flight.token) return;
       landed = true;
       flightPending = false;
       document.body.classList.remove('is-picking');
-      if (cardLift) { try { cardLift.cancel(); } catch (e) {} cardLift = null; }
-      if (gridZoom) { try { gridZoom.cancel(); } catch (e) {} gridZoom = null; }
+      if (cardEl) { cardEl.style.transform = ''; cardEl.style.filter = ''; setCardHidden(cardEl, false); cardEl.classList.remove('is-flying-out'); }
+      if (gridEl) { gridEl.style.transform = ''; gridEl.style.willChange = ''; }
       if (flight.card) { setCardHidden(flight.card, false); flight.card.classList.remove('is-flying-out'); flight.card = null; }
       flushMannequin();
       /* the ghost goes in the same frame it lands: no crossfade over the worn image */
       stage.classList.remove('is-settling');
-      if (clothRaf) { cancelAnimationFrame(clothRaf); clothRaf = 0; }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
       else if (el.parentNode) el.parentNode.removeChild(el);
       if (flightWrap === wrap) flightWrap = null;
       if (flight.el === el) { flight.el = null; flight.anim = null; }
     }
 
-    /* the animation's own end, not a stopwatch: this stays correct when the
-       browser runs animations at another rate */
-    anim.finished.then(land, function () {});
-    /* last resort: only when the animation itself has reached its end but the
-       promise never reported it. A paused or slowed animation is never cut
-       short, and a suspended tab lands as soon as it runs again. */
-    flight.timers.push(setTimeout(function () {
-      if (token !== flight.token || landed) return;
-      if (anim.playState === 'finished' || (anim.currentTime || 0) >= landAt - 16) land();
-    }, 4000));
-
-    /* The flight can be driven from outside, frame by frame: setTime(ms) pauses
-       it at that exact millisecond and puts the worn image up only once the time
-       is at or past the landing, so every frame is a distinct state and the
-       landing frame is the real one. Nothing else on the page reads this. */
+    /* The whole pick can be driven from outside, frame by frame: setTime(ms)
+       stops the live clock and writes that exact millisecond, and puts the worn
+       image up only once the time is at or past the landing. Every value it
+       writes is a pure function of ms, so a stepped capture and the live run are
+       the same page. Nothing else on the page reads this. */
     window.__kheetFlightCtl = {
-      el: el, anim: anim, landAt: landAt, mobile: mobile, frames: frames.length,
+      el: el, landAt: landAt, mobile: mobile, phases: PH,
       setTime: function (ms) {
-        var at = Math.max(0, Math.min(landAt, Number(ms) || 0));
-        anim.pause();
-        anim.currentTime = at;
-        if (cardLift) { cardLift.pause(); cardLift.currentTime = at; }
-        if (gridZoom) { gridZoom.pause(); gridZoom.currentTime = at; }
-        clothAt(at / landAt);
-        /* the card's own image leaves with the piece and is back before the card
-           settles; the stepped capture must see the same card state the live run
-           does, so the same two thresholds apply here */
-        if (flight.card) {
-          setCardHidden(flight.card, at >= PH.emerge && at < PH.zoomOut);
-        }
+        stepped = true;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        var at = applyTime(ms);
         if (at >= landAt) { settle(); land(); }
         return at;
       },
-      play: function () { anim.play(); return anim.currentTime; },
+      play: function () { stepped = false; t0 = ((window.performance && performance.now) ? performance.now() : Date.now()) - 0; rafId = requestAnimationFrame(tick); return 0; },
       cancel: function () { stopFlight(); }
     };
   }
