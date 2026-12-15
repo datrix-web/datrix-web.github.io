@@ -601,7 +601,9 @@
     var d0 = stage.querySelector('.fit-layer[data-slot="' + s0 + '"]');
     var st0 = stage.getBoundingClientRect();
     var dr0 = d0 ? d0.getBoundingClientRect() : null;
-    var dstOk = dr0 && dr0.width > 0 && dr0.top >= st0.top - 6 && dr0.bottom <= st0.bottom + 6;
+    /* the layer is inside the stage whether the sheet is open or closed, so the
+       stage box proves nothing: the destination has to be inside the viewport. */
+    var dstOk = dr0 && dr0.width > 0 && dr0.top >= 0 && dr0.bottom <= (window.innerHeight || 0);
     if (!dstOk) {
       cardEl.__flyTries = (cardEl.__flyTries || 0) + 1;
       if (cardEl.__flyTries <= 40) {
