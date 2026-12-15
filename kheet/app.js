@@ -953,6 +953,7 @@
       img.classList.add('is-on');
       img.style.transform = nudgeTransform(id);
       img.style.transformOrigin = nudgeOrigin(id);
+      img.style.filter = rimShadowOf(id);
     });
     /* The outer is the top layer across its whole body. Where the coat is open the
        inner is drawn over it, so the coat's own placket and buttons can never sit
@@ -1134,6 +1135,15 @@
   function nudgeOrigin(id) {
     return nudgeOf(id) ? '50% 0' : '';
   }
+
+  /* The tee's cut-out carries a soft rim, and the base photo's white collar reads
+     through it as a thin pale halo just inside the neckline. No scale or lift
+     closes it: the halo sits behind the cut-out's own soft edge, so the cloth has
+     to reach into it. A hairline shadow follows the cut-out's alpha, so it paints
+     black into that rim without moving a single garment pixel. Per product, art
+     only: the fit numbers are untouched. */
+  var RIM_SHADOW = { 'black-tee': 'drop-shadow(0 0 1.2px rgba(0,0,0,0.95))' };
+  function rimShadowOf(id) { return RIM_SHADOW[id] || ''; }
 
   function geoOf(p) {
     return (p && FIT_GEO[p.id]) || GEO_DEFAULT;
