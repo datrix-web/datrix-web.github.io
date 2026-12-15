@@ -1,119 +1,148 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>خيط — هدوم بحس</title>
-<meta name="description" content="خيط: قطع هدوم محدودة، قطن مصري وخامات نضيفة. اطلب على واتساب وشحن لكل المحافظات.">
-<meta property="og:title" content="خيط — هدوم بحس">
-<meta property="og:description" content="قطع محدودة من خيط: قطن مصري وخامات نضيفة. اطلب على واتساب.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#f4f0e7">
-<link rel="icon" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<title>KHEET — Store</title>
+<meta name="description" content="KHEET: outerwear in limited runs. Try pieces on the fitting-room mannequin before you buy.">
+<meta name="theme-color" content="#0f0c10">
+<link rel="icon" href="assets/favicon.svg?v=20261215k9" type="image/svg+xml">
+<link rel="preload" href="fonts/inter.woff2?v=20261215k9" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=20261215k9">
 </head>
 <body>
-
 <div class="wall" aria-hidden="true"></div>
+<div class="scrim" aria-hidden="true"></div>
 
-<header class="top">
-  <button class="link-btn start" type="button" data-panel="about">عننا</button>
-  <a class="brand" href="./" aria-label="خيط">
-    <b>خيط</b><i>KHEET</i>
-  </a>
-  <div class="top-end">
-    <button class="link-btn" type="button" data-panel="contact">تواصل</button>
-  </div>
-</header>
+<div class="app" id="app">
+  <header class="nav">
+    <nav class="nav-left" aria-label="Sections">
+      <button class="nav-link" data-section="home" type="button">Home</button>
+      <button class="nav-link" data-section="shop" type="button">Shop</button>
+      <button class="nav-link is-active" data-section="new" type="button">New Arrivals</button>
+    </nav>
 
-<main>
-  <h1 class="sr-only">خيط — قطع هدوم محدودة</h1>
+    <div class="brand" aria-label="KHEET">KHEET</div>
 
-  <div class="rack">
-    <div class="rail" aria-hidden="true">
-      <div class="rail-tube"></div>
-      <span class="rail-end l"></span>
-      <span class="rail-end r"></span>
+    <div class="nav-right">
+      <div class="locale">
+        <button class="locale-btn" type="button" aria-label="Language and region: English, United States">
+          <svg class="flag" viewBox="0 0 20 14" aria-hidden="true">
+            <rect width="20" height="14" fill="#f2f2f4"/>
+            <g fill="#d2413f">
+              <rect y="0" width="20" height="2"/><rect y="4" width="20" height="2"/>
+              <rect y="8" width="20" height="2"/><rect y="12" width="20" height="2"/>
+            </g>
+            <rect width="9" height="7.6" fill="#3b4a8c"/>
+            <g fill="#f2f2f4">
+              <circle cx="1.6" cy="1.4" r=".55"/><circle cx="4" cy="1.4" r=".55"/><circle cx="6.4" cy="1.4" r=".55"/>
+              <circle cx="2.8" cy="2.8" r=".55"/><circle cx="5.2" cy="2.8" r=".55"/>
+              <circle cx="1.6" cy="4.2" r=".55"/><circle cx="4" cy="4.2" r=".55"/><circle cx="6.4" cy="4.2" r=".55"/>
+              <circle cx="2.8" cy="5.6" r=".55"/><circle cx="5.2" cy="5.6" r=".55"/>
+            </g>
+          </svg>
+          <span>EN</span>
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+        </button>
+      </div>
+
+      <button class="pill pill-icon" type="button" id="btnTheme" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+
+      <button class="search" type="button" id="btnSearch">
+        <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.4 4.4"/></svg>
+        <span class="search-label">Search</span>
+        <span class="kbd" aria-hidden="true">⌘K</span>
+      </button>
+
+      <button class="pill pill-icon" type="button" id="btnAccount" aria-label="Account">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.4"/><path d="M5.6 20c.7-3.4 3.3-5.2 6.4-5.2s5.7 1.8 6.4 5.2"/></svg>
+      </button>
+
+      <button class="pill pill-icon pill-cart" type="button" id="btnCart" aria-label="Cart">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 8.4h13.2l-1 11a1.6 1.6 0 0 1-1.6 1.5H8a1.6 1.6 0 0 1-1.6-1.5z"/><path d="M9 8.4V6.6a3 3 0 0 1 6 0v1.8"/></svg>
+        <i class="badge" id="cartCount">2</i>
+      </button>
     </div>
-    <div class="slots" id="slots"></div>
-  </div>
+  </header>
 
-  <p class="tagline">٧ قطع على العلاقة · مجموعة الشتاء</p>
+  <main class="page">
+    <div class="page-head">
+      <h1 class="h1" id="sectionTitle">New Arrivals</h1>
+      <p class="count" id="sectionCount">5 products</p>
+      <div class="sortwrap">
+        <button class="sort" id="btnSort" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span id="sortLabel">Newest</span>
+          <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+        </button>
+        <ul class="sortmenu" id="sortMenu" role="listbox">
+          <li role="option" data-sort="new" aria-selected="true">Newest</li>
+          <li role="option" data-sort="name">Name A–Z</li>
+        </ul>
+      </div>
+    </div>
+    <p class="demo-note">Prices and availability are confirmed with you on WhatsApp before anything ships.</p>
 
-  <p class="hint" id="hint">
-    <span class="hint-desk">حرّك الماوس على القطعة تشوف اسمها وسعرها</span>
-    <span class="hint-touch">اسحب لتشوف باقي القطع، ودوس على أي قطعة</span>
-  </p>
-</main>
+    <div class="cols">
+      <aside class="side">
+        <div class="searchfield" aria-hidden="true">
+          <svg class="mag" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.4 4.4"/></svg>
+          <span>Search products</span>
+        </div>
+      </aside>
 
-<footer class="marquee" aria-hidden="true">
-  <div class="marquee-track" id="marquee"></div>
-</footer>
+      <section class="grid" id="grid" aria-live="polite"></section>
+    </div>
+  </main>
 
-<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
-  <div class="detail-top">
-    <div class="counter"><span id="dIndex">01</span><i>/</i><span id="dTotal">07</span></div>
-    <button class="close" id="dClose" type="button" aria-label="إغلاق">
-      <span>إغلاق</span><em aria-hidden="true">✕</em>
+  <!-- Fitting room -->
+  <section class="fit" id="fit" aria-label="Fitting room">
+    <div class="fit-head">
+      <h2 class="fit-title">Fitting room</h2>
+      <button class="fit-close" id="fitClose" type="button" aria-label="Close the fitting room">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="fit-sub">Tap the hanger on any product to wear it.</p>
+
+    <div class="fit-stage" id="fitStage">
+      <img class="fit-img" id="fitA" alt="Mannequin wearing your picks">
+      <img class="fit-img" id="fitB" alt="" aria-hidden="true">
+      <button class="fit-zoom" id="fitZoom" type="button" aria-label="Zoom the mannequin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.2"/><path d="m15.6 15.6 4.2 4.2M8.6 11h4.8M11 8.6v4.8"/></svg>
+      </button>
+    </div>
+
+    <div class="fit-meta">
+      <span>Your picks</span>
+      <span id="fitCount">0 pieces</span>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="fit-note">Add another piece and it goes on top.</p>
+    <div class="fit-foot">
+      <button class="fit-pill fit-pill-accent" id="fitReset" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.2h-4.2"/></svg>
+        Start over
+      </button>
+    </div>
+  </section>
+
+  <!-- Mobile controls -->
+  <div class="mobilebar" id="mobilebar">
+    <button class="mpill mpill-fit" id="mFit" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a2 2 0 1 1 2-2M12 8.4v1.9L3 15.2V17h18v-1.8L12 10.3"/></svg>
+      Fitting room <b id="mFitCount">0</b>
     </button>
   </div>
 
-  <div class="detail-grid">
-    <div class="stage-wrap">
-      <button class="nav prev" id="dPrev" type="button" aria-label="القطعة السابقة"></button>
-      <div class="stage" id="dStage">
-        <span class="plinth" aria-hidden="true"></span>
-        <img class="shot" id="dShot" alt="" decoding="async">
-      </div>
-      <button class="nav next" id="dNext" type="button" aria-label="القطعة التالية"></button>
-      <div class="seg" id="dSeg" role="group" aria-label="أمامي أو ظهر">
-        <button type="button" data-face="front" class="on">أمامي</button>
-        <button type="button" data-face="back">ظهر</button>
-      </div>
-    </div>
-
-    <div class="detail-info">
-      <p class="eyebrow" id="dKind"></p>
-      <h2 id="dTitle"></h2>
-      <p class="price"><b id="dPrice"></b><s id="dOld" hidden></s><i class="off" id="dOff" hidden></i></p>
-      <p class="ddesc" id="dDesc"></p>
-
-      <div class="opt" id="optSizes">
-        <span class="opt-label">المقاس</span>
-        <div class="chips" id="dSizes"></div>
-      </div>
-
-      <div class="opt" id="optColors">
-        <span class="opt-label">اللون: <b id="dColorName"></b></span>
-        <div class="dots" id="dColors"></div>
-      </div>
-
-      <a class="cta" id="dOrder" href="#" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="currentColor"><path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.64-1.03-5.13-2.9-7A9.82 9.82 0 0 0 12.04 2zm0 18.02h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.26.86 5.81 2.42a8.16 8.16 0 0 1 2.41 5.82c0 4.54-3.7 8.21-8.24 8.21zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.98-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.47c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
-        <span>اطلب على واتساب</span>
-      </a>
-      <p class="note">الشحن لكل المحافظات · الدفع عند الاستلام · استبدال خلال 14 يوم</p>
-    </div>
-  </div>
+  <a class="wa" href="https://wa.me/201091870978" aria-label="Chat with KHEET on WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 4.2c-6.5 0-11.78 5.27-11.78 11.77 0 2.07.54 4.1 1.57 5.88L4.2 27.8l6.1-1.6a11.75 11.75 0 0 0 5.74 1.47h.01c6.49 0 11.77-5.28 11.77-11.78 0-3.14-1.22-6.1-3.45-8.32a11.7 11.7 0 0 0-8.33-3.45zm0 21.5c-1.8 0-3.56-.48-5.1-1.4l-.36-.21-3.79.99 1.01-3.7-.24-.38a9.77 9.77 0 0 1-1.5-5.22c0-5.4 4.4-9.79 9.8-9.79 2.62 0 5.07 1.02 6.92 2.87a9.72 9.72 0 0 1 2.87 6.93c0 5.4-4.4 9.79-9.8 9.79zm5.37-7.33c-.29-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.66.15-.2.29-.77.95-.94 1.15-.17.19-.35.22-.64.07-.29-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.19.05-.36-.02-.51-.07-.15-.66-1.6-.9-2.18-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.36-.27.29-1.02 1-1.02 2.44s1.05 2.83 1.19 3.02c.15.19 2.06 3.15 5 4.42.7.3 1.24.48 1.67.61.7.22 1.34.19 1.84.12.56-.08 1.74-.71 1.98-1.4.24-.68.24-1.27.17-1.39-.07-.12-.27-.19-.56-.34z"/></svg>
+    <span>WhatsApp</span>
+  </a>
 </div>
 
-<div class="panel" id="panel" hidden>
-  <div class="panel-card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
-    <button class="close" id="pClose" type="button" aria-label="إغلاق"><span>إغلاق</span><em aria-hidden="true">✕</em></button>
-    <h2 id="pTitle"></h2>
-    <div id="pBody"></div>
-  </div>
-</div>
-
-<noscript>
-  <style>#slots,.hint{display:none}</style>
-  <div class="nojs"><p>خيط — قطع هدوم محدودة. للطلب: <a href="https://wa.me/201000000000">واتساب</a></p></div>
-</noscript>
-
-<script src="app.js"></script>
+<script src="catalogue.js?v=20261215k9"></script>
+  <script src="app.js?v=20261215k9"></script>
 </body>
 </html>

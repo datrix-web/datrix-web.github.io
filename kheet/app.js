@@ -1,334 +1,533 @@
-/* خيط — the rail */
+/* KHEET store — catalogue, grid, fitting room */
 (function () {
-  "use strict";
+  'use strict';
 
-  var WA = "201000000000"; /* shop WhatsApp number */
+  var ASSET = 'products/';
+  var FIT = 'fitting/';
+  var FIT_BASE = FIT + 'base.webp';
 
-  var PRODUCTS = [
-    {
-      id: "tee", slug: "tee",
-      name: "تيشيرت أوفرسايز",
-      kind: "قطن مصري 240 جرام · قصة أوفرسايز",
-      price: 450, old: 550,
-      desc: "تيشيرت قطن تقيل بحس ناعم، كتف مسدول وقصة واسعة مريحة. مغسول قبل الشحن، فمش بيقصر بعد الغسيل.",
-      sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "أوف وايت", h: "#efe9dc" }, { n: "أسود", h: "#1b1a18" }]
-    },
-    {
-      id: "hoodie", slug: "hoodie",
-      name: "هودي قطن ثقيل",
-      kind: "قطن مبطن 380 جرام · قصة عادية",
-      price: 950, old: 1150,
-      desc: "هودي تقيل بجيب قدامي ورباط كابوشة، دفا من غير ما يبقى تخين. الكم والوسط مظبوطين على القصة العادية.",
-      sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "رمادي", h: "#a9a7a2" }, { n: "كحلي", h: "#2b3550" }]
-    },
-    {
-      id: "shirt", slug: "shirt",
-      name: "قميص كتان",
-      kind: "كتان مغسول 100% · قصة مريحة",
-      price: 780, old: null,
-      desc: "قميص كتان خفيف للصيف والشغل. الكتان بيتكرمش شوية وده طبيعي فيه، وبيبقى أنعم بعد كل غسلة.",
-      sizes: ["S", "M", "L", "XL"],
-      colors: [{ n: "أزرق", h: "#9dbcd6" }, { n: "أوف وايت", h: "#efeade" }]
-    },
-    {
-      id: "denim", slug: "denim",
-      name: "جاكيت دنيم",
-      kind: "دنيم 12 أونصة · قصة كلاسيك",
-      price: 1250, old: 1450,
-      desc: "جاكيت دنيم بلون نيلة غامق، زراير معدنية وجيوب صدر. بيفتح لونه شوية مع الوقت وده أحلى فيه.",
-      sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "نيلة غامق", h: "#2f4258" }, { n: "أسود", h: "#232323" }]
-    },
-    {
-      id: "cardigan", slug: "cardigan",
-      name: "كارديجان صوف",
-      kind: "خليط صوف · تريكو تخين",
-      price: 1100, old: null,
-      desc: "كارديجان تريكو دافي بزرار قدامي وجيبين. واسع شوية، فخد مقاسك العادي ومش محتاج تكبّر.",
-      sizes: ["S", "M", "L", "XL"],
-      colors: [{ n: "بيج", h: "#cdbb9b" }, { n: "رمادي", h: "#9a9a96" }]
-    },
-    {
-      id: "cargo", slug: "cargo",
-      name: "بنطلون كارغو",
-      kind: "قطن متين · قصة مستقيمة",
-      price: 690, old: 820,
-      desc: "بنطلون كارغو بجيوب جانبية كبيرة وحزام بيتظبط من جوه. طويل شوية وبيتقصر بسهولة عند أي ترزي.",
-      sizes: ["30", "32", "34", "36", "38"],
-      colors: [{ n: "زيتي", h: "#5b5f42" }, { n: "بيج", h: "#c2b393" }]
-    },
-    {
-      id: "polo", slug: "polo",
-      name: "بولو بيكيه",
-      kind: "بيكيه قطن · قصة كلاسيك",
-      price: 520, old: null,
-      desc: "بولو بيكيه ناعم بيتهندم لوحده من غير كوي زيادة، يصلح للشغل والخروج.",
-      sizes: ["S", "M", "L", "XL", "XXL"],
-      colors: [{ n: "أسود", h: "#1b1b1b" }, { n: "أوف وايت", h: "#f2efe6" }, { n: "كحلي", h: "#2c3a55" }]
-    }
-  ];
+  var PRODUCTS = (window.KHEET_PRODUCTS || []).slice();
 
-  var PANELS = {
-    about: {
-      title: "عننا",
-      html:
-        "<p>خيط براند مصري صغير. بنعمل قطع محدودة كل شهر بخامات نضيفة، وبنصوّرها زي ما هي من غير فلاتر ولا تعديل.</p>" +
-        "<p>القطع اللي على العلاقة هي اللي متاحة دلوقتي، وكل مقاس مكتوب جنبه لو خلص.</p>" +
-        "<table><thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th></tr></thead><tbody>" +
-        "<tr><td>S</td><td>96</td><td>66</td></tr>" +
-        "<tr><td>M</td><td>102</td><td>68</td></tr>" +
-        "<tr><td>L</td><td>108</td><td>70</td></tr>" +
-        "<tr><td>XL</td><td>114</td><td>72</td></tr>" +
-        "<tr><td>XXL</td><td>120</td><td>74</td></tr>" +
-        "</tbody></table>" +
-        "<p>الاستبدال خلال 14 يوم بشرط إن القطعة ما اتلبستش ومكتوب عليها تاجها.</p>"
-    },
-    contact: {
-      title: "تواصل",
-      html:
-        "<p>كل الطلبات والأسئلة على واتساب: <a href=\"https://wa.me/" + WA + "\" target=\"_blank\" rel=\"noopener\">كلمنا من هنا</a></p>" +
-        "<p>الشحن 60 ج.م لكل المحافظات، ومجاني فوق 1500 ج.م. الدفع عند الاستلام.</p>" +
-        "<p>الطلب بيتبعت في نفس اليوم لو اتحجز قبل 3 العصر، والتوصيل من يومين لأربعة أيام عمل.</p>"
-    }
+  var SECTIONS = {
+    home: { title: 'All Pieces', filter: function () { return true; } },
+    shop: { title: 'Shop', filter: function () { return true; } },
+    new: { title: 'New Arrivals', filter: function (p) { return !!p.isNew; } }
+  };
+
+  var state = {
+    section: 'new',
+    sort: 'new',
+    filters: {},
+    picks: [],
+    cart: 2,
+    fitOpen: true
   };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var state = { id: PRODUCTS[0].id, face: "front", size: null, color: 0 };
+  var grid = $('#grid');
+  var sectionTitle = $('#sectionTitle');
+  var sectionCount = $('#sectionCount');
 
-  /* hover only where a real pointer exists; touch devices open the detail instead */
-  var touchOnly = window.matchMedia("(hover: none)").matches &&
-    ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0);
-  if (touchOnly) document.documentElement.classList.add("touch");
+  /* ---------- icons ---------- */
+  var ICON = {
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.3-4.5-7.3-9.7A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 7.3 3.5c0 5.2-7.3 9.7-7.3 9.7z"/></svg>',
+    hanger: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 6.4a2 2 0 1 0-3.9.5c0 .6.3 1.1.7 1.5v1.3L3.3 14.6v1.6h17.4v-1.6l-7.4-4.9V8.4"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.6 8.6h12.8l-.9 10.2a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M9.2 8.6V6.8a2.8 2.8 0 0 1 5.6 0v1.8"/><path d="M12 12.4v4M10 14.4h4"/></svg>',
+    x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+    wa: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 4.2c-6.5 0-11.78 5.27-11.78 11.77 0 2.07.54 4.1 1.57 5.88L4.2 27.8l6.1-1.6a11.75 11.75 0 0 0 5.74 1.47h.01c6.49 0 11.77-5.28 11.77-11.78 0-3.14-1.22-6.1-3.45-8.32a11.7 11.7 0 0 0-8.33-3.45zm0 21.5c-1.8 0-3.56-.48-5.1-1.4l-.36-.21-3.79.99 1.01-3.7-.24-.38a9.77 9.77 0 0 1-1.5-5.22c0-5.4 4.4-9.79 9.8-9.79 2.62 0 5.07 1.02 6.92 2.87a9.72 9.72 0 0 1 2.87 6.93c0 5.4-4.4 9.79-9.8 9.79zm5.37-7.33c-.29-.15-1.74-.86-2.01-.96-.27-.1-.47-.15-.66.15-.2.29-.77.95-.94 1.15-.17.19-.35.22-.64.07-.29-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.19.05-.36-.02-.51-.07-.15-.66-1.6-.9-2.18-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.36-.27.29-1.02 1-1.02 2.44s1.05 2.83 1.19 3.02c.15.19 2.06 3.15 5 4.42.7.3 1.24.48 1.67.61.7.22 1.34.19 1.84.12.56-.08 1.74-.71 1.98-1.4.24-.68.24-1.27.17-1.39-.07-.12-.27-.19-.56-.34z"/></svg>'
+  };
 
-  var slots = $("#slots");
-  var detail = $("#detail");
-  var stage = $("#dStage");
-  var shot = $("#dShot");
-  var hint = $("#hint");
-  var panel = $("#panel");
-  var lastFocus = null;
+  /* ---------- render ---------- */
+  function money(n) { return '$' + n; }
 
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function money(n) { return n + " ج.م"; }
-  function byId(id) {
+  var WA_NUMBER = '201091870978';
+
+  /* Per-piece order link: opens WhatsApp with the name, the price and the
+     piece code already written, so the shop knows exactly what is wanted. */
+  /* The order message carries the piece and its code, and asks the shop to
+     confirm price and availability. The customer fills their own name, phone
+     and address inside WhatsApp, so no personal detail ever travels in the
+     link, the browser history or any log. */
+  function orderHref(p) {
+    var code = p.code || ('KHEET-' + p.id.toUpperCase());
+    var msg = "Hi KHEET, I'd like to order: " + p.name + '\n' +
+      'Item code: ' + code + '\n' +
+      'Please confirm the price and availability.\n\n' +
+      'Name: \n' +
+      'Phone: \n' +
+      'Delivery address: ';
+    return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+  }
+
+  function visibleProducts() {
+    var list = PRODUCTS.filter(SECTIONS[state.section].filter);
+    var by = {
+      new: function (a, b) { return PRODUCTS.indexOf(a) - PRODUCTS.indexOf(b); },
+      name: function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }
+    }[state.sort] || function (a, b) { return PRODUCTS.indexOf(a) - PRODUCTS.indexOf(b); };
+    return list.slice().sort(by);
+  }
+
+  function cardHTML(p, i) {
+    var picked = state.picks.indexOf(p.id) > -1;
+    var fx = p.fx ? ' style="--shot-f:' + p.fx + '"' : '';
+    /* the grid never needs the full-size file: a 420px thumb covers a phone
+       card at 2x, and retina desktop still picks the 700px file via srcset */
+    var srcset = ' srcset="' + ASSET + 't/' + p.img + '.webp 420w, ' + ASSET + 'g/' + p.img + '.webp 600w"' +
+      ' sizes="(max-width:720px) 46vw, 318px" width="700" height="875"';
+    var loading = (typeof i === 'number' && i < 3)
+      ? ' loading="eager" fetchpriority="high" decoding="async"'
+      : ' loading="lazy" decoding="async"';
+    /* Prices, prior prices and ratings are not shown: the shop quotes the
+       price and confirms availability on WhatsApp. */
+    var price = '<span class="price-note">Price on WhatsApp</span>';
+    return '' +
+      '<article class="card" data-id="' + p.id + '">' +
+        '<div class="card-clip">' +
+          '<img class="shot" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="' + p.name + '"' + fx + '>' +
+          '<span class="corner" aria-hidden="true"></span>' +
+        '</div>' +
+        '<img class="ghost" src="' + ASSET + 't/' + p.img + '.webp"' + srcset + loading + ' alt="" aria-hidden="true"' + fx + '>' +
+        '<div class="chips">' +
+          '<button class="chip chip-heart" type="button" aria-label="Save ' + p.name + ' to favourites" aria-pressed="false">' + ICON.heart + '</button>' +
+          '<button class="chip chip-hanger' + (picked ? ' is-on' : '') + '" type="button" aria-pressed="' + picked + '" data-hanger="' + p.id + '" aria-label="' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '">' + ICON.hanger + '</button>' +
+          '<span class="tip" role="tooltip">' + (picked ? 'Remove from the fitting room' : 'Add to fitting room') + '</span>' +
+        '</div>' +
+        '<div class="meta">' +
+          '<div><h3 class="pname">' + p.name + '</h3><p class="price">' + price + '</p></div>' +
+          '<button class="addcart" type="button" data-cart="' + p.id + '" aria-label="Add ' + p.name + ' to cart">' + ICON.cart + '</button>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function render() {
+    var list = visibleProducts();
+    grid.innerHTML = list.map(cardHTML).join('');
+    sectionTitle.textContent = SECTIONS[state.section].title;
+    sectionCount.textContent = list.length + (list.length === 1 ? ' product' : ' products');
+    applyHoverHook();
+  }
+
+  /* ---------- picks ---------- */
+  function productById(id) {
     for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
-    return PRODUCTS[0];
-  }
-  function pos(id) {
-    for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return i;
-    return 0;
+    return null;
   }
 
-  /* ---------- rail ---------- */
-  function buildRail() {
-    slots.innerHTML = "";
-    PRODUCTS.forEach(function (p, i) {
-      var slot = document.createElement("div");
-      slot.className = "slot";
-
-      var item = document.createElement("article");
-      item.className = "item";
-      item.style.setProperty("--i", i);
-      item.innerHTML =
-        '<div class="piece">' +
-          '<img src="assets/' + p.slug + '-front.webp" alt="' + p.name + '" ' +
-            'decoding="async" width="900" height="1200" tabindex="0" role="button" ' +
-            'aria-label="' + p.name + ' — ' + money(p.price) + '">' +
-        "</div>" +
-        '<div class="caption"><b>' + p.name + "</b><span>" + money(p.price) + "</span></div>";
-
-      slot.appendChild(item);
-      slots.appendChild(slot);
-
-      var img = $("img", item);
-      img.addEventListener("click", function () { openDetail(p.id); });
-      img.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(p.id); }
-      });
-    });
-    slots.style.setProperty("--n", PRODUCTS.length);
+  function togglePick(id) {
+    var i = state.picks.indexOf(id);
+    if (i > -1) state.picks.splice(i, 1);
+    else state.picks.push(id);
+    syncPicks();
   }
 
-  /* ---------- detail ---------- */
-  function openDetail(id) {
-    state.id = id;
-    state.face = "front";
-    state.size = byId(id).sizes[1] || byId(id).sizes[0];
-    state.color = 0;
-    renderDetail(true);
-    lastFocus = document.activeElement;
-    detail.hidden = false;
-    requestAnimationFrame(function () { detail.classList.add("in"); });
-    setTimeout(function () { $("#dClose").focus(); }, 60);
-  }
-  function closeDetail() {
-    detail.classList.remove("in");
-    setTimeout(function () { detail.hidden = true; }, 280);
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-
-  function orderHref() {
-    var p = byId(state.id);
-    var c = p.colors[state.color] ? p.colors[state.color].n : "";
-    var txt = "أهلاً خيط، عايز أطلب: " + p.name + " — مقاس " + state.size + " — لون " + c + " — السعر " + money(p.price);
-    return "https://wa.me/" + WA + "?text=" + encodeURIComponent(txt);
-  }
-
-  function renderDetail(reset) {
-    var p = byId(state.id);
-    var i = pos(p.id);
-
-    $("#dIndex").textContent = pad(i + 1);
-    $("#dTotal").textContent = pad(PRODUCTS.length);
-    $("#dKind").textContent = p.kind;
-    $("#dTitle").textContent = p.name;
-    $("#dPrice").textContent = money(p.price);
-    var oldEl = $("#dOld");
-    var offEl = $("#dOff");
-    if (p.old) {
-      oldEl.textContent = money(p.old);
-      oldEl.hidden = false;
-      offEl.textContent = "-" + Math.round((1 - p.price / p.old) * 100) + "%";
-      offEl.hidden = false;
-    } else {
-      oldEl.hidden = true;
-      offEl.hidden = true;
-    }
-    $("#dDesc").textContent = p.desc;
-
-    var sizes = $("#dSizes");
-    sizes.innerHTML = "";
-    p.sizes.forEach(function (s) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip" + (s === state.size ? " on" : "");
-      b.textContent = s;
-      b.addEventListener("click", function () {
-        state.size = s;
-        $$("#dSizes .chip").forEach(function (x) { x.classList.toggle("on", x.textContent === s); });
-        $("#dOrder").href = orderHref();
-      });
-      sizes.appendChild(b);
-    });
-
-    var colors = $("#dColors");
-    colors.innerHTML = "";
-    p.colors.forEach(function (c, ci) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "dot" + (ci === state.color ? " on" : "");
-      b.style.background = c.h;
-      b.setAttribute("aria-label", c.n);
-      b.title = c.n;
-      b.addEventListener("click", function () {
-        state.color = ci;
-        $$("#dColors .dot").forEach(function (x, xi) { x.classList.toggle("on", xi === ci); });
-        $("#dColorName").textContent = c.n;
-        $("#dOrder").href = orderHref();
-      });
-      colors.appendChild(b);
-    });
-    $("#dColorName").textContent = p.colors[state.color] ? p.colors[state.color].n : "";
-
-    $("#dOrder").href = orderHref();
-
-    var src = "assets/" + p.slug + (state.face === "back" ? "-back.webp" : "-front.webp");
-    if (shot.getAttribute("src") !== src) {
-      if (!reset) {
-        stage.classList.add("swap");
-        setTimeout(function () {
-          shot.src = src;
-          shot.alt = p.name + (state.face === "back" ? " — من ورا" : "");
-          stage.classList.remove("swap");
-        }, 150);
-      } else {
-        shot.src = src;
-        shot.alt = p.name + (state.face === "back" ? " — من ورا" : "");
+  function syncPicks() {
+    $$('[data-hanger]').forEach(function (btn) {
+      var id = btn.getAttribute('data-hanger');
+      var on = state.picks.indexOf(id) > -1;
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? 'Remove from the fitting room' : 'Add to fitting room');
+      var tip = btn.nextElementSibling;
+      if (tip && tip.classList.contains('tip')) {
+        tip.textContent = on ? 'Remove from the fitting room' : 'Add to fitting room';
       }
-    }
-    $$("#dSeg button").forEach(function (b) {
-      b.classList.toggle("on", b.getAttribute("data-face") === state.face);
     });
+    renderThumbs();
+    updateMannequin();
+    var n = state.picks.length;
+    $('#fitCount').textContent = n + (n === 1 ? ' piece' : ' pieces');
+    $('#mFitCount').textContent = n;
   }
 
-  function step(dir) {
-    var i = (pos(state.id) + dir + PRODUCTS.length) % PRODUCTS.length;
-    state.id = PRODUCTS[i].id;
-    state.face = "front";
-    state.size = byId(state.id).sizes[1] || byId(state.id).sizes[0];
-    state.color = 0;
-    renderDetail(true);
+  function renderThumbs() {
+    var wrap = $('#thumbs');
+    if (!state.picks.length) {
+      wrap.innerHTML = '<p class="thumb-empty">Nothing picked yet.</p>';
+      return;
+    }
+    wrap.innerHTML = state.picks.map(function (id) {
+      var p = productById(id);
+      if (!p) return '';
+      var fx = p.fx ? ' style="--shot-f:' + p.fx + '"' : '';
+      return '<div class="thumb"><img src="' + ASSET + 't/' + p.img + '.webp" alt="' + p.name + '" width="420" height="525" loading="lazy" decoding="async"' + fx + '>' +
+        '<button type="button" data-unpick="' + id + '" aria-label="Remove ' + p.name + '">' + ICON.x + '</button></div>';
+    }).join('');
   }
 
-  /* ---------- panel ---------- */
-  function openPanel(key) {
-    var d = PANELS[key];
-    $("#pTitle").textContent = d.title;
-    $("#pBody").innerHTML = d.html;
-    lastFocus = document.activeElement;
-    panel.hidden = false;
-    requestAnimationFrame(function () { panel.classList.add("in"); });
-    setTimeout(function () { $("#pClose").focus(); }, 60);
-  }
-  function closePanel() {
-    panel.classList.remove("in");
-    setTimeout(function () { panel.hidden = true; }, 260);
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  /* ---------- mannequin ----------
+     One place decides which composite shows:
+       nothing picked -> base.webp
+       one piece      -> that piece's file
+       two or more    -> the topmost (last picked) piece's file
+     Swap COMPOSITE_MODE to 'key' to load the joined-slug composites instead. */
+  var COMPOSITE_MODE = 'topmost';
+
+  function compositeFile(picks) {
+    if (!picks.length) return 'base.webp';
+    if (COMPOSITE_MODE === 'key') {
+      return picks.map(function (id) {
+        var p = productById(id);
+        return (p && p.fit) || id;
+      }).join('+') + '.webp';
+    }
+    for (var i = picks.length - 1; i >= 0; i--) {
+      var p = productById(picks[i]);
+      if (p && p.fit) return p.fit + '.webp';
+    }
+    return 'base.webp';
   }
 
-  /* ---------- marquee ---------- */
-  function buildMarquee() {
-    var txt = "خيط · قطع محدودة كل شهر · شحن لكل المحافظات · استبدال خلال 14 يوم · الدفع عند الاستلام";
-    var out = "";
-    for (var i = 0; i < 9; i++) out += "<i>" + txt + "</i>";
-    $("#marquee").innerHTML = out + out;
+  function fittingSrc(picks) {
+    return FIT + compositeFile(picks);
   }
 
-  /* ---------- events ---------- */
-  $$("[data-panel]").forEach(function (b) {
-    b.addEventListener("click", function () { openPanel(b.getAttribute("data-panel")); });
+  var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="354" height="510" viewBox="0 0 354 510">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#b9bcc0"/><stop offset="1" stop-color="#8d9094"/></linearGradient></defs>' +
+    '<rect width="354" height="510" fill="#e9e3d6"/>' +
+    '<g fill="url(#g)">' +
+    '<ellipse cx="177" cy="70" rx="26" ry="32"/>' +
+    '<path d="M150 104h54l16 26 22 78-24 8-10-38v96h-62v-96l-10 38-24-8 22-78z"/>' +
+    '<rect x="150" y="268" width="24" height="150" rx="11"/>' +
+    '<rect x="180" y="268" width="24" height="150" rx="11"/>' +
+    '<rect x="146" y="424" width="32" height="18" rx="9"/>' +
+    '<rect x="176" y="424" width="32" height="18" rx="9"/>' +
+    '</g></svg>'
+  );
+
+  var layers = [$('#fitA'), $('#fitB')];
+  var activeLayer = 0;
+  var currentSrc = '';
+
+  function updateMannequin(instant) {
+    var src = fittingSrc(state.picks);
+    if (src === currentSrc && !instant) return;
+    currentSrc = src;
+    var next = layers[1 - activeLayer];
+    var prev = layers[activeLayer];
+    var token = src;
+    var stage = $('#fitStage');
+    if (stage) stage.classList.add('is-loading');
+
+    function show() {
+      if (token !== currentSrc) return;
+      next.classList.add('is-on');
+      prev.classList.remove('is-on');
+      activeLayer = 1 - activeLayer;
+      if (stage) stage.classList.remove('is-loading');
+    }
+
+    next.onerror = function () {
+      if (token !== currentSrc) return;
+      if (src !== FIT_BASE) {
+        next.onerror = function () {
+          next.onerror = null;
+          next.src = PLACEHOLDER;
+        };
+        next.src = FIT_BASE;
+        currentSrc = FIT_BASE;
+        token = FIT_BASE;
+        return;
+      }
+      next.onerror = null;
+      next.src = PLACEHOLDER;
+    };
+    next.onload = show;
+    next.src = src;
+    if (next.complete && next.naturalWidth) show();
+  }
+
+  /* ---------- fitting room chrome ---------- */
+  var fit = $('#fit');
+
+  function isSheetOpen() {
+    return fit.classList.contains('is-open') && !fit.classList.contains('is-hidden');
+  }
+
+  /* The dim layer is not a stateful overlay any more. It is a plain element
+     whose visibility is derived from the body classes below, so a closed sheet
+     cannot leave a blocking backdrop behind, whatever path closed it, and it
+     never intercepts a tap. */
+  function syncOverlays() {
+    var fp = document.getElementById('filterPanel');
+    var mobile = window.matchMedia('(max-width:720px)').matches;
+    document.body.classList.toggle('fit-open', mobile && isSheetOpen());
+    document.body.classList.toggle('filters-open', mobile && !!(fp && !fp.hidden));
+  }
+
+  function setFitOpen(open) {
+    var mobile = window.matchMedia('(max-width:720px)').matches;
+    state.fitOpen = open;
+    fit.classList.toggle('is-open', open && mobile);
+    fit.classList.toggle('is-hidden', !open);
+    document.body.classList.toggle('fit-closed', !open);
+    syncOverlays();
+  }
+
+  $('#fitClose').addEventListener('click', function () { setFitOpen(false); });
+  $('#mFit').addEventListener('click', function () {
+    var open = fit.classList.contains('is-open') || !fit.classList.contains('is-hidden');
+    setFitOpen(!open);
   });
-  $("#pClose").addEventListener("click", closePanel);
-  panel.addEventListener("click", function (e) { if (e.target === panel) closePanel(); });
+  $('#fitReset').addEventListener('click', function () {
+    state.picks = [];
+    syncPicks();
+  });
+  $('#fitZoom').addEventListener('click', function () {
+    var img = layers[activeLayer];
+    var box = document.createElement('div');
+    box.className = 'zoom';
+    box.innerHTML = '<img src="' + img.src + '" alt="Mannequin wearing your picks">';
+    document.body.appendChild(box);
+    box.addEventListener('click', function () { box.remove(); });
+  });
 
-  $("#dClose").addEventListener("click", closeDetail);
-  $("#dPrev").addEventListener("click", function () { step(-1); });
-  $("#dNext").addEventListener("click", function () { step(1); });
-  $$("#dSeg button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      state.face = b.getAttribute("data-face");
-      renderDetail(false);
+  /* ---------- grid events ---------- */
+  /* ---------- pick flight ----------
+     The picked garment visibly travels from its card into the fitting room,
+     so a pick reads as "this piece goes in there". One throwaway element,
+     removed on transition end and on a timeout, so it can never be left
+     behind or block a tap. */
+  function flyToFit(cardEl, p) {
+    if (!cardEl || !p) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var shot = cardEl.querySelector('.shot');
+    var target = window.matchMedia('(max-width:720px)').matches
+      ? document.getElementById('mFit')
+      : document.getElementById('fitStage');
+    if (!shot || !target) return;
+    var from = shot.getBoundingClientRect();
+    var to = target.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+    var fly = document.createElement('img');
+    fly.className = 'fly';
+    fly.src = shot.currentSrc || shot.src;
+    fly.alt = '';
+    fly.setAttribute('aria-hidden', 'true');
+    fly.style.left = from.left + 'px';
+    fly.style.top = from.top + 'px';
+    fly.style.width = from.width + 'px';
+    fly.style.height = from.height + 'px';
+    document.body.appendChild(fly);
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    var scale = Math.max(0.1, Math.min(0.5, (to.width * 0.5) / from.width));
+    var started = Date.now();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        fly.classList.add('is-flying');
+        fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+      });
+    });
+    var done = false;
+    function end(e) {
+      if (done) return;
+      if (e && e.propertyName && e.propertyName !== 'transform') return;
+      if (Date.now() - started < 450) return;
+      done = true;
+      if (fly.parentNode) fly.parentNode.removeChild(fly);
+    }
+    fly.addEventListener('transitionend', end);
+    setTimeout(function () { end(); }, 900);
+    target.classList.add('is-hit');
+    setTimeout(function () { target.classList.remove('is-hit'); }, 420);
+  }
+
+  grid.addEventListener('click', function (e) {
+    var hanger = e.target.closest('[data-hanger]');
+    if (hanger) {
+      var pickId = hanger.getAttribute('data-hanger');
+      var adding = state.picks.indexOf(pickId) === -1;
+      togglePick(pickId);
+      if (adding) flyToFit(hanger.closest('.card'), productById(pickId));
+      return;
+    }
+    var unpick = e.target.closest('[data-unpick]');
+    if (unpick) { togglePick(unpick.getAttribute('data-unpick')); return; }
+    var cart = e.target.closest('[data-cart]');
+    if (cart) {
+      state.cart++;
+      $('#cartCount').textContent = state.cart;
+      cart.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }],
+        { duration: 320, easing: 'cubic-bezier(.2,.7,.3,1)' }
+      );
+      return;
+    }
+    var heart = e.target.closest('.chip-heart');
+    if (heart) {
+      var on = heart.classList.toggle('is-on');
+      heart.setAttribute('aria-pressed', String(on));
+      return;
+    }
+    var card = e.target.closest('.card');
+    if (card && !e.target.closest('button,a')) openPdp(card.getAttribute('data-id'));
+  });
+
+  $('#thumbs').addEventListener('click', function (e) {
+    var unpick = e.target.closest('[data-unpick]');
+    if (unpick) togglePick(unpick.getAttribute('data-unpick'));
+  });
+
+  /* ---------- nav / sort / filters ---------- */
+  $$('.nav-link').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      $$('.nav-link').forEach(function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      state.section = btn.getAttribute('data-section');
+      render();
     });
   });
-  detail.addEventListener("click", function (e) { if (e.target === detail) closeDetail(); });
 
-  document.addEventListener("keydown", function (e) {
-    if (!detail.hidden) {
-      if (e.key === "Escape") closeDetail();
-      if (e.key === "ArrowRight") step(-1);
-      if (e.key === "ArrowLeft") step(1);
-    } else if (!panel.hidden && e.key === "Escape") {
-      closePanel();
-    }
+  var sortBtn = $('#btnSort'), sortMenu = $('#sortMenu');
+  sortBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = sortMenu.classList.toggle('is-open');
+    sortBtn.setAttribute('aria-expanded', String(open));
+  });
+  sortMenu.addEventListener('click', function (e) {
+    var li = e.target.closest('li');
+    if (!li) return;
+    $$('#sortMenu li').forEach(function (n) { n.setAttribute('aria-selected', 'false'); });
+    li.setAttribute('aria-selected', 'true');
+    state.sort = li.getAttribute('data-sort');
+    $('#sortLabel').textContent = li.textContent;
+    sortMenu.classList.remove('is-open');
+    sortBtn.setAttribute('aria-expanded', 'false');
+    render();
+  });
+  document.addEventListener('click', function () {
+    sortMenu.classList.remove('is-open');
+    sortBtn.setAttribute('aria-expanded', 'false');
   });
 
-  var tx = 0, ty = 0;
-  $(".stage-wrap").addEventListener("touchstart", function (e) {
-    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
-  }, { passive: true });
-  $(".stage-wrap").addEventListener("touchend", function (e) {
-    var dx = e.changedTouches[0].clientX - tx;
-    var dy = e.changedTouches[0].clientY - ty;
-    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  /* Tapping anywhere outside closes the sheet and the filter sheet. The dim
+     layer never catches taps, so this keeps working even with a stale
+     stylesheet or an older script in play. */
+  document.addEventListener('click', function (e) {
+    if (!window.matchMedia('(max-width:720px)').matches) return;
+    if (!e.target.closest) return;
+    if (e.target.closest('#fit') || e.target.closest('#mobilebar') || e.target.closest('#filterPanel')) return;
+    var fp = document.getElementById('filterPanel');
+    var changed = false;
+    if (isSheetOpen()) { setFitOpen(false); changed = true; }
+    if (fp && !fp.hidden) { fp.hidden = true; changed = true; }
+    if (changed) {
+      syncOverlays();
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
 
-  slots.addEventListener("pointerenter", function () { if (hint) hint.classList.add("gone"); }, true);
-  slots.addEventListener("touchstart", function () { if (hint) hint.classList.add("gone"); }, { passive: true, capture: true });
+  /* ---------- product window ----------
+     The one place to order a piece. The card grid stays exactly as designed;
+     tapping a card opens this panel with a single WhatsApp order button. */
+  var pdp = null;
 
-  buildRail();
-  buildMarquee();
+  function pdpHTML(p) {
+    var price = '<p class="pdp-price"><span class="price-note">Price on WhatsApp</span></p>';
+    var rating = '';
+    return '<div class="pdp-panel" role="dialog" aria-modal="true" aria-label="' + p.name + '">' +
+        '<button class="pdp-close" type="button" aria-label="Close">' + ICON.x + '</button>' +
+        '<div class="pdp-stage"><img src="' + ASSET + p.img + '.webp" alt="' + p.name + '"></div>' +
+        '<div class="pdp-info">' +
+          rating +
+          '<h2 class="pdp-name">' + p.name + '</h2>' +
+          price +
+          '<p class="pdp-code">' + (p.code || '') + '</p>' +
+          '<a class="pdp-order" href="' + orderHref(p) + '">' +
+            ICON.wa + '<span>Order on WhatsApp</span>' +
+          '</a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function ensurePdp() {
+    if (pdp) return pdp;
+    pdp = document.createElement('div');
+    pdp.className = 'pdp';
+    document.body.appendChild(pdp);
+    pdp.addEventListener('click', function (e) {
+      if (e.target === pdp || e.target.closest('.pdp-close')) closePdp();
+    });
+
+    return pdp;
+  }
+
+  function openPdp(id) {
+    var p = productById(id);
+    if (!p) return;
+    ensurePdp().innerHTML = pdpHTML(p);
+    pdp.classList.add('is-on');
+    document.body.classList.add('pdp-open');
+  }
+
+  function closePdp() {
+    if (!pdp) return;
+    pdp.classList.remove('is-on');
+    pdp.innerHTML = '';
+    document.body.classList.remove('pdp-open');
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePdp();
+  });
+
+  /* ---------- screenshot / deep-link hooks ---------- */
+  function applyHash() {
+    var h = window.location.hash.replace(/^#/, '');
+    if (!h) return;
+    var params = {};
+    h.split('&').forEach(function (kv) {
+      var parts = kv.split('=');
+      params[parts[0]] = decodeURIComponent(parts[1] || '');
+    });
+    if (params.picks !== undefined) {
+      state.picks = params.picks ? params.picks.split(',').filter(productById) : [];
+    }
+    if (params.hover) window.__hover = params.hover;
+    if (params.pdp) window.__pdp = params.pdp;
+    if (params.fit === 'closed') setFitOpen(false);
+    if (params.fit === 'open') { setFitOpen(true); }
+    if (params.section && SECTIONS[params.section]) state.section = params.section;
+  }
+
+  function applyHoverHook() {
+    $$('.card').forEach(function (c) { c.classList.remove('is-hover'); });
+    $$('.chip-hanger').forEach(function (c) { c.classList.remove('is-hover'); });
+    var id = window.__hover;
+    if (!id) return;
+    var card = $('.card[data-id="' + id + '"]');
+    if (!card) return;
+    card.classList.add('is-hover');
+    var chip = $('.chip-hanger', card);
+    if (chip) chip.classList.add('is-hover');
+  }
+
+  /* ---------- boot ---------- */
+  if (window.matchMedia('(hover:none)').matches && 'ontouchstart' in window) {
+    document.documentElement.classList.add('touch');
+  }
+  /* Returning from the Android back button or a bfcache restore must never
+     land on a dimmed page. */
+  window.addEventListener('pageshow', syncOverlays);
+  window.addEventListener('resize', syncOverlays);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) syncOverlays();
+  });
+  if (/static/.test(window.location.hash)) document.documentElement.classList.add('no-anim');
+  applyHash();
+  render();
+  syncPicks();
+  updateMannequin(true);
+  if (window.__pdp) openPdp(window.__pdp);
+  if (window.matchMedia('(max-width:720px)').matches && !fit.classList.contains('is-open')) {
+    fit.classList.remove('is-open');
+    fit.classList.add('is-hidden');
+    document.body.classList.add('fit-closed');
+  }
 })();
