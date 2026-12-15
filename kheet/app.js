@@ -1233,6 +1233,17 @@
     var th = (lr && lr.height) ? lr.height : imgRect.height;
     var tleft = (lr && lr.width) ? lr.left : imgRect.left;
     var ttop = (lr && lr.height) ? lr.top : imgRect.top;
+    if (tw > 0 && th > 0 && !src) {
+      /* the cleaned layer is not built yet: the mask is measured from it, so the
+         flight waits a few frames rather than flying the raw matte or vanishing */
+      cardEl.__flyTries = (cardEl.__flyTries || 0) + 1;
+      if (cardEl.__flyTries <= 40) {
+        if (cardEl.__flyTries % 8 === 0) flyLog('wait-clean', 'try=' + cardEl.__flyTries);
+        requestAnimationFrame(function () { flyToFit(cardEl, p); });
+        return;
+      }
+      flyLog('bail:clean-never-ready', String(p && p.id));
+    }
     if (!(tw > 0) || !(th > 0) || !src) { flyLog('bail:no-box-or-src', 'tw=' + tw + ' th=' + th + ' src=' + String(src).slice(0, 40)); flushMannequin(); return; }
     var tcx = tleft + tw / 2, tcy = ttop + th / 2;
     var ccx = sr.left + sr.width / 2, ccy = sr.top + sr.height / 2;
@@ -1303,18 +1314,18 @@
         return bx(t, y1, y2);
       };
     }
-    var easeInOut = bezierEase(0.34, 0.02, 0.16, 1);
+    var easeInOut = bezierEase(0.32, 0.02, 0.42, 1);
     for (var i = 0; i <= N; i++) {
       var t = i / N;
       var u = easeInOut(t);
       var bow = 4 * u * (1 - u);                   /* 0 at both ends, widest mid-arc */
-      var mx = bx * u + nx * amp * bow;
-      var my = byv * u + ny * amp * bow;
+      var mx = bx * (1 - u) + nx * amp * bow;
+      var my = byv * (1 - u) + ny * amp * bow;
       /* cloth, not a sticker: the piece leans into the direction it travels,
          flutters a few degrees through the arc, and turns a little in the air
          (rotateY and rotateX under perspective) so it catches the air on the way.
          All of them are zero on the landing frame. */
-      var lean = 7 * (bx >= 0 ? 1 : -1) * Math.sin(Math.PI * Math.min(1, u * 1.12));
+      var lean = -7 * (bx >= 0 ? 1 : -1) * Math.sin(Math.PI * Math.min(1, u * 1.12));
       var flutter = 2.4 * Math.sin(u * Math.PI * 3.2) * (1 - u) * (1 - u);
       var yaw = 12 * Math.sin(u * Math.PI * 1.6) * (1 - u);
       var pitch = 6 * Math.sin(u * Math.PI * 2.2) * (1 - u);
