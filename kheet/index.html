@@ -90,6 +90,15 @@
           <svg class="mag" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.4 4.4"/></svg>
           <span>Search products</span>
         </div>
+        <div class="filterbar">
+          <button class="filter-open" id="filterOpen" type="button" aria-expanded="false" aria-controls="filterPanel">Filters<span id="filterCount"></span></button>
+          <button class="filter-reset" id="filterReset" type="button" hidden>Reset</button>
+        </div>
+        <div class="filterpanel" id="filterPanel" hidden>
+          <div class="fgroup"><span class="flabel">Type</span><div class="fchips" id="fType"></div></div>
+          <div class="fgroup"><span class="flabel">Colour</span><div class="fchips" id="fColour"></div></div>
+          <div class="fgroup"><span class="flabel">Offers</span><div class="fchips" id="fSale"></div></div>
+        </div>
       </aside>
 
       <section class="grid" id="grid" aria-live="polite"></section>
@@ -137,6 +146,7 @@
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.4a2 2 0 1 1 2-2M12 8.4v1.9L3 15.2V17h18v-1.8L12 10.3"/></svg>
       Fitting room <b id="mFitCount">0</b>
     </button>
+    <button class="mpill" id="mFilters" type="button">Filters<span id="mFilterCount"></span></button>
   </div>
 
   <a class="wa" href="https://wa.me/201091870978" aria-label="Chat with KHEET on WhatsApp">
@@ -146,6 +156,6 @@
 </div>
 
 <script src="catalogue.js?v=20261215slots27"></script>
-  <script src="app.js?v=20261215slots66"></script>
+  <script src="app.js?v=20261215slots68"></script>
 </body>
 </html>
