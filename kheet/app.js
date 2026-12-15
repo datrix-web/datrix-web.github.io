@@ -182,6 +182,10 @@
     var n = filterCount();
     var countEl = $('#filterCount');
     if (countEl) countEl.textContent = n ? String(n) : '';
+    /* the phone pill carries the same active count, and it is the only way in
+       to the panel there: the desktop bar is hidden at that width */
+    var mCountEl = $('#mFilterCount');
+    if (mCountEl) mCountEl.textContent = n ? ' ' + n : '';
     var reset = $('#filterReset');
     if (reset) reset.hidden = !n;
     var open = $('#filterOpen');
@@ -254,6 +258,12 @@
     var panel = $('#filterPanel'), openBtn = $('#filterOpen'), reset = $('#filterReset');
     if (!panel || !openBtn) return;
     openBtn.addEventListener('click', function () {
+      panel.hidden = !panel.hidden;
+      renderFilters();
+      syncOverlays();
+    });
+    var mBtn = $('#mFilters');
+    if (mBtn) mBtn.addEventListener('click', function () {
       panel.hidden = !panel.hidden;
       renderFilters();
       syncOverlays();
