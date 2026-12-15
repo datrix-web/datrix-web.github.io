@@ -1302,6 +1302,19 @@
        piece has even left the card */
     mannequinDeferred = true;
     flightPending = true;
+    /* A card below the fold has no visible flight: the ghost would be placed from
+       a rect the visitor cannot see. Bring the card on screen first, then measure
+       on the next frame, so the piece starts where the card actually is. */
+    if (cardEl && !cardEl.__flyScrolled) {
+      var crv = cardEl.getBoundingClientRect();
+      var vhF = window.innerHeight || 800;
+      if (crv.bottom < vhF * 0.18 || crv.top > vhF * 0.82) {
+        cardEl.__flyScrolled = 1;
+        try { cardEl.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e) { cardEl.scrollIntoView(); }
+        requestAnimationFrame(function () { flyToFit(cardEl, p); });
+        return;
+      }
+    }
     if (!cardEl.__flyTries) flyLog('enter', p && p.id);
     if (!stage) { flyLog('bail:no-stage'); flushMannequin(); return; }
     /* the fitting room is where the piece is going, so it has to be on screen:
@@ -1409,6 +1422,11 @@
     var startScale = Math.min(sr.width / (g[2] * tw), sr.height / (g[3] * th));
     if (!isFinite(startScale) || startScale <= 0) { flyLog('bail:start-scale', 'ss=' + startScale + ' sr=' + sr.width + 'x' + sr.height + ' g2=' + g[2] + ' g3=' + g[3] + ' tw=' + tw + ' th=' + th + ' slot=' + slotS); flushMannequin(); return; }
 
+    /* The peak must show the WHOLE garment with a margin: the reference overflows
+       into the neighbouring cards, it never crops the piece. */
+    var vwP = window.innerWidth || 390, vhP = window.innerHeight || 800;
+    var fitScale = Math.min((vwP * 0.78) / tw, (vhP * 0.70) / th);
+    var peakScale = Math.min(startScale * EMERGE_K, Math.max(startScale, fitScale));
     var bx = ccx - tcx, byv = ccy - tcy;      /* the piece starts on its card */
     var dist = Math.sqrt(bx * bx + byv * byv) || 1;
     var amp = Math.min(40, Math.max(12, dist * 0.06));
@@ -1435,6 +1453,17 @@
     el.style.top = '0px';
     el.style.width = '100%';
     el.style.height = '100%';
+    /* Separation on a dark page as an EDGE, not a bloom: the same cut-out drawn
+       white, blurred about a pixel and laid just behind the piece, so a black
+       garment keeps a 2-3px lit edge instead of a halo. */
+    var rimEl = document.createElement('img');
+    rimEl.className = 'fly-rim';
+    rimEl.src = src;
+    rimEl.alt = '';
+    rimEl.setAttribute('aria-hidden', 'true');
+    rimEl.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;' +
+      'filter:brightness(0) invert(1) blur(1.1px);opacity:0;pointer-events:none;transform-origin:50% 50%;';
+    wrap.appendChild(rimEl);
     wrap.appendChild(el);
     document.body.appendChild(wrap);
     flightWrap = wrap;
@@ -1551,9 +1580,9 @@
       var sc;
       if (ms < PH.zoomIn) sc = startScale;
       else if (ms < PH.emerge) sc = lerp(startScale, startScale * EMERGE_K, easeOut(tC));
-      else if (ms < PH.zoomOut) sc = startScale * EMERGE_K;
-      else sc = lerp(startScale * EMERGE_K, 1, u);
-      var over = 1 + 0.06 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
+      else if (ms < PH.zoomOut) sc = peakScale;
+      else sc = lerp(peakScale, 1, u);
+      var over = 1 + 0.03 * Math.sin(Math.PI * clamp01((u - 0.25) / 0.75));
       sc = sc * over;
       var att = Math.sin(Math.PI * Math.pow(tE, 0.7));
       var yaw = -dir * 20 * att;
@@ -1563,19 +1592,32 @@
       var lead = 3.5 * att;
       var lift = Math.max(0, Math.min(1, bow * 1.3));
       if (ms >= landAt) { sc = 1; att = 0; bend = 1; lead = 0; lift = 0; yaw = 0; pitch = 0; roll = 0; }
-      el.style.transform = 'translate(' + mx.toFixed(2) + 'px,' + my.toFixed(2) + 'px) ' +
+      /* A transform string holding NaN or Infinity is rejected whole by the
+         browser, which silently freezes the piece at its last good pose. Refuse
+         to write one and say so in the log instead. */
+      var tstr = 'translate(' + mx.toFixed(2) + 'px,' + my.toFixed(2) + 'px) ' +
         'perspective(1050px) ' +
         'rotate(' + roll.toFixed(2) + 'deg) ' +
         'rotateY(' + yaw.toFixed(2) + 'deg) ' +
         'rotateX(' + pitch.toFixed(2) + 'deg) ' +
         'skewY(' + lead.toFixed(2) + 'deg) ' +
         'scale(' + sc.toFixed(4) + ',' + (sc * (1 - 0.035 * Math.sin(Math.PI * u)) * bend).toFixed(4) + ')';
+      if (tstr.indexOf('NaN') >= 0 || tstr.indexOf('Infinity') >= 0) {
+        flyLog('bail:nan-transform', tstr.slice(0, 150));
+      } else {
+        el.style.transform = tstr;
+      }
       el.style.opacity = ms < PH.lift ? '0' : '1';
+      /* dark shadow only: no light behind the piece */
       el.style.filter = ms >= landAt ? 'none'
-        : 'brightness(' + (1 + 0.06 * lift).toFixed(3) + ') saturate(' + (1 + 0.05 * lift).toFixed(3) + ') ' +
-          'drop-shadow(0 ' + (5 + 22 * lift).toFixed(1) + 'px ' + (9 + 28 * lift).toFixed(1) + 'px rgba(0,0,0,' +
-          (0.18 + 0.18 * lift).toFixed(3) + ')) ' +
-          'drop-shadow(0 0 3px rgba(255,255,255,0.30)) drop-shadow(0 0 1px rgba(255,255,255,0.35))';
+        : 'brightness(' + (1 + 0.05 * lift).toFixed(3) + ') saturate(' + (1 + 0.04 * lift).toFixed(3) + ') ' +
+          'drop-shadow(0 ' + (16 + 30 * lift).toFixed(1) + 'px ' + (22 + 34 * lift).toFixed(1) + 'px rgba(0,0,0,' +
+          (0.45 + 0.20 * lift).toFixed(3) + ')) ' +
+          'drop-shadow(0 3px 8px rgba(0,0,0,0.40))';
+      if (rimEl) {
+        rimEl.style.transform = tstr + ' scale(1.02)';
+        rimEl.style.opacity = ms < PH.lift ? '0' : (ms >= landAt ? '0' : (0.30 + 0.14 * att).toFixed(3));
+      }
       clothAt(u);
       return ms;
     }
