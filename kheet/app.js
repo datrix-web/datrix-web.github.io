@@ -154,17 +154,46 @@
      not wearable in the fitting room at all, so it never joins the strip. */
   function togglePick(id, deferMannequin) {
     if (!hasLayer(id)) return;
+    if (state.picks.indexOf(id) > -1) {
+      /* a hanger only ever puts on: taking a piece off is the strip's job */
+      return;
+    }
+    var slot = slotOf(id);
+    if (slot !== 'inner' && !slotPicked('inner')) {
+      /* the one dead tap: a bottom or a jacket with no top would show the studio tee */
+      nudgeCard(id);
+      showFitHint('Pick a top first.');
+      return;
+    }
+    state.picks = state.picks.filter(function (pid) { return slotOf(pid) !== slot; });
+    state.picks.push(id);
+    syncPicks(deferMannequin, id);
+  }
+
+  /* taking a piece off is the strip's job only */
+  function removePick(id) {
     var i = state.picks.indexOf(id);
-    if (i > -1) {
-      /* the top is what the outfit hangs on: without it nothing can be worn */
+    if (i < 0) return;
+    if (slotOf(id) === 'inner') {
+      /* nothing can hang on a bare torso: the top takes the outfit with it */
+      state.picks = [];
+      showFitHint('Pick a top first.');
+    } else {
       state.picks.splice(i, 1);
       clearTimeout(hintTimer);
-    } else {
-      var slot = slotOf(id);
-      state.picks = state.picks.filter(function (pid) { return slotOf(pid) !== slot; });
-      state.picks.push(id);
     }
-    syncPicks(deferMannequin, id);
+    syncPicks(false, id);
+  }
+
+  /* the tapped card answers even when the tap cannot dress the mannequin */
+  function nudgeCard(id) {
+    var btn = document.querySelector('[data-hanger="' + id + '"]');
+    var card = btn && btn.closest('.card');
+    if (!card || !card.animate) return;
+    card.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }],
+      { duration: 260, easing: 'ease-in-out' }
+    );
   }
 
   /* A full outfit is a top plus a bottom; the jacket is optional. Half an outfit
@@ -174,16 +203,15 @@
     return state.picks.some(function (pid) { return slotOf(pid) === name; });
   }
   function outfitComplete() {
-    return slotPicked('inner') && slotPicked('bottom');
+    return slotPicked('inner');
   }
-  function missingLine() {
-    var top = slotPicked('inner'), bottom = slotPicked('bottom');
-    if (top && !bottom) return 'Add trousers to see the outfit.';
-    if (bottom && !top) return 'Add a top to see the outfit.';
-    return 'Pick a top and trousers.';
+  function roomLine() {
+    if (!slotPicked('inner')) return 'Pick a top to start.';
+    if (!slotPicked('bottom')) return 'Trousers are the shop mannequin\u2019s own.';
+    return 'One bottom, one top, one jacket. A new pick swaps its own layer.';
   }
   function shownPicks() {
-    return outfitComplete() ? state.picks : [];
+    return state.picks.slice();
   }
 
   var hintTimer = null;
@@ -193,9 +221,7 @@
     note.textContent = text;
     clearTimeout(hintTimer);
     hintTimer = setTimeout(function () {
-      note.textContent = outfitComplete()
-        ? 'One bottom, one top, one jacket. A new pick swaps its own layer.'
-        : missingLine();
+      note.textContent = roomLine();
     }, 2600);
   }
 
@@ -233,7 +259,7 @@
     var wrap = $('#thumbs');
     var picks = shownPicks();
     if (!picks.length) {
-      wrap.innerHTML = '<p class="thumb-empty">' + (state.picks.length ? 'Half an outfit is not worn yet.' : 'Nothing picked yet.') + '</p>';
+      wrap.innerHTML = '<p class="thumb-empty">' + (state.picks.length ? 'Nothing on the mannequin yet.' : 'Nothing picked yet.') + '</p>';
       return;
     }
     var ordered = picks.slice().sort(function (a, b) {
@@ -297,7 +323,7 @@
       swapFoundation(FIT + 'base.webp');
       stage.querySelectorAll('.fit-layer').forEach(function (img) { img.classList.remove('is-on'); img.removeAttribute('src'); });
       var n0 = $('#fitNote');
-      if (n0) n0.textContent = missingLine();
+      if (n0) n0.textContent = roomLine();
       return;
     }
     /* Everything is built from the bare-torso foundation: the mannequin's own body,
@@ -322,7 +348,7 @@
     var note = $('#fitNote');
     if (note) {
       $('#fitPicksLabel').textContent = 'Your picks';
-      note.textContent = 'One bottom, one top, one jacket. A new pick swaps its own layer.';
+      note.textContent = roomLine();
     }
   }
 
@@ -619,7 +645,7 @@
       return;
     }
     var unpick = e.target.closest('[data-unpick]');
-    if (unpick) { togglePick(unpick.getAttribute('data-unpick')); return; }
+    if (unpick) { removePick(unpick.getAttribute('data-unpick')); return; }
     var cart = e.target.closest('[data-cart]');
     if (cart) {
       state.cart++;
@@ -642,7 +668,7 @@
 
   $('#thumbs').addEventListener('click', function (e) {
     var unpick = e.target.closest('[data-unpick]');
-    if (unpick) { cancelFlight(true); togglePick(unpick.getAttribute('data-unpick')); }
+    if (unpick) { cancelFlight(true); removePick(unpick.getAttribute('data-unpick')); }
   });
 
   /* ---------- nav / sort / filters ---------- */
