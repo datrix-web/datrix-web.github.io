@@ -51,108 +51,155 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 
-/* ---------------- tower ---------------- */
-const towerEl   = $('#tower');
-const floorsEl  = $('#towerFloors');
-const wrapEl    = $('#towerWrap');
-const cardEl    = $('#floorCard');
-const heroEl    = $('#home');
-const floorNodes = [];
+/* ---------------- hero film: a rendered frame sequence scrubbed by scroll ---------------- */
+const FILM_DIR = 'film/1920';
+const FILM_COUNT = 240;
+const CACHE_MAX = 26;
+const AHEAD = 14;
+const heroEl = $('#home');
+const filmCanvas = $('#film');
 
-for (let n = FLOORS; n >= 1; n--) {
-  const b = document.createElement('div');
-  b.className = 'floor' + (RESIDENCES[n] ? ' is-res' : '');
-  b.dataset.floor = n;
-  const bp = `${((FLOORS - n) / (FLOORS - 1)) * 100}%`;
-  b.style.backgroundPositionY = bp;
-  b.style.setProperty('--bp', bp);
-  b.setAttribute('role', 'button');
-  b.setAttribute('tabindex', '-1');
-  b.setAttribute('aria-label', `Floor ${n}${RESIDENCES[n] ? ', ' + RESIDENCES[n].name : ''}`);
-  floorsEl.appendChild(b);
-  floorNodes.push(b);
+const cache = new Map();
+const pending = new Set();
+const order = [];
+let shown = -1;
+let wanted = 0;
+let smoothRaf = 0;
+let loading = false;
+
+function frameSrc(i) {
+  return `${FILM_DIR}/f${String(i + 1).padStart(3, '0')}.webp`;
 }
 
-/* the ground floor slice stays put under the stack */
-const baseEl = document.createElement('div');
-baseEl.className = 'floor floor--base';
-baseEl.style.backgroundPositionY = '100%';
-floorsEl.appendChild(baseEl);
-
-let hovered = null;
-
-function explode(index) {
-  /* the building stays whole: only the hovered floor lifts, the rest stay put */
-  floorNodes.forEach((el, i) => {
-    el.style.transform = i === index ? 'translate3d(16px,0,0)' : 'translate3d(0,0,0)';
-    el.classList.toggle('is-hot', i === index);
-  });
+function sizeCanvas() {
+  if (!filmCanvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = filmCanvas.clientWidth || window.innerWidth;
+  const h = filmCanvas.clientHeight || window.innerHeight;
+  filmCanvas.width = Math.round(w * dpr);
+  filmCanvas.height = Math.round(h * dpr);
+  shown = -1;
+  paint();
 }
 
-function reset() {
-  hovered = null;
-  floorNodes.forEach(el => {
-    el.style.transform = 'translate3d(0,0,0)';
-    el.classList.remove('is-hot');
-  });
-  cardEl.classList.remove('is-on');
-  wrapEl.classList.remove('is-exploring');
+function nearestCached(i) {
+  if (cache.has(i)) return i;
+  for (let d = 1; d < FILM_COUNT; d++) {
+    if (cache.has(i - d)) return i - d;
+    if (cache.has(i + d)) return i + d;
+  }
+  return -1;
 }
 
-function showCard(n) {
-  const res = RESIDENCES[n];
-  cardEl.hidden = false;
-  $('#cardFloor').textContent = `FLOOR ${n}`;
-  $('#cardStatus').textContent = res ? 'AVAILABLE' : 'BY ENQUIRY';
-  $('#cardName').textContent = res ? res.name : 'Enquire';
-  $('#cardMeta').textContent = res
-    ? `${res.beds} BED · ${res.baths} BATH · ${res.sqft} SQ FT`
-    : 'PRICE ON REQUEST';
-  $('#cardPrice').textContent = res ? res.short : '';
-  const link = $('#cardLink');
-  link.textContent = res ? 'Tour the residence →' : 'Request a private tour →';
-  link.dataset.floor = n;
-  link.href = res ? '#residence' : '#residence';
-
-  const heroRect = heroEl.getBoundingClientRect();
-  const node = floorNodes.find(el => +el.dataset.floor === n);
-  const r = node.getBoundingClientRect();
-  const cardH = cardEl.offsetHeight || 220;
-  const cardW = cardEl.offsetWidth || 300;
-
-  let top = r.top - heroRect.top + r.height / 2 - cardH / 2;
-  top = clamp(top, 96, heroRect.height - cardH - 90);
-
-  const towerRight = towerEl.getBoundingClientRect().right - heroRect.left;
-  let left = towerRight + 44;
-  if (left + cardW > heroRect.width - 24) left = towerRight - cardW - 260;
-  if (left < 24) left = 24;
-
-  cardEl.style.top = `${top}px`;
-  cardEl.style.left = `${left}px`;
-  cardEl.classList.add('is-on');
-  wrapEl.classList.add('is-exploring');
+function evict(keepFrom, keepTo) {
+  for (const key of [...order]) {
+    if (order.length <= CACHE_MAX) break;
+    if (key >= keepFrom && key <= keepTo) continue;
+    const bmp = cache.get(key);
+    if (bmp && bmp.close) bmp.close();
+    cache.delete(key);
+    order.splice(order.indexOf(key), 1);
+  }
 }
 
-const hoverable = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+function paint() {
+  if (!filmCanvas) return;
+  const idx = Math.round(wanted);
+  const use = nearestCached(idx);
+  if (use < 0 || use === shown) return;
+  const bmp = cache.get(use);
+  const ctx = filmCanvas.getContext('2d');
+  const cw = filmCanvas.width, ch = filmCanvas.height;
+  const narrow = ch > cw * 1.05;
+  let dw, dh, dx, dy;
+  if (narrow) {
+    dh = ch;
+    dw = bmp.width * (ch / bmp.height);
+    dx = cw / 2 - dw * 0.56;
+    dy = 0;
+  } else {
+    const s = Math.max(cw / bmp.width, ch / bmp.height);
+    dw = bmp.width * s; dh = bmp.height * s;
+    dx = (cw - dw) / 2; dy = (ch - dh) / 2;
+  }
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(bmp, dx, dy, dw, dh);
+  shown = use;
+}
 
-/* hover works wherever a mouse exists; taps fall through to the sheet on touch */
-floorNodes.forEach((el, i) => {
-  el.addEventListener('mouseenter', () => {
-    hovered = i;
-    explode(i);
-    showCard(+el.dataset.floor);
-  });
-  el.addEventListener('click', () => {
-    const n = +el.dataset.floor;
-    if (hoverable()) {
-      if (RESIDENCES[n]) openResidence(n);
-    } else {
-      openSheet(n);
-    }
-  });
-});
-wrapEl.addEventListener('mouseleave', reset);
+function heroProgress() {
+  const span = heroEl.offsetHeight - window.innerHeight;
+  if (span <= 0) return 0;
+  const top = heroEl.getBoundingClientRect().top;
+  return Math.min(1, Math.max(0, -top / span));
+}
+
+function syncFromScroll() {
+  wanted = heroProgress() * (FILM_COUNT - 1);
+  paint();
+  queueNearby();
+  if (!smoothRaf) smoothRaf = requestAnimationFrame(ease);
+}
+
+function ease() {
+  smoothRaf = 0;
+  const want = heroProgress() * (FILM_COUNT - 1);
+  wanted += (want - wanted) * 0.3;
+  paint();
+  if (Math.abs(want - wanted) > 0.35) smoothRaf = requestAnimationFrame(ease);
+  else { wanted = want; paint(); }
+}
+
+async function fetchFrame(i) {
+  if (i < 0 || i >= FILM_COUNT || cache.has(i) || pending.has(i)) return;
+  pending.add(i);
+  try {
+    const res = await fetch(frameSrc(i));
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const bmp = await createImageBitmap(blob);
+    cache.set(i, bmp);
+    order.push(i);
+    if (Math.abs(i - Math.round(wanted)) <= 2 || shown < 0) paint();
+  } catch (e) {
+  } finally {
+    pending.delete(i);
+  }
+}
+
+let lastQueued = -99;
+function queueNearby(force) {
+  const idx = Math.round(wanted);
+  if (!force && Math.abs(idx - lastQueued) < 2) return;
+  lastQueued = idx;
+  const behind = 5;
+  for (let i = idx - behind; i <= idx + AHEAD; i++) fetchFrame(i);
+  evict(idx - behind - 4, idx + AHEAD + 4);
+}
+
+async function loadFilm() {
+  if (loading) return;
+  loading = true;
+  for (let i = 0; i < 8; i++) await fetchFrame(i);
+  paint();
+  loading = false;
+  queueNearby();
+}
+
+if (filmCanvas) {
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+  window.addEventListener('scroll', syncFromScroll, { passive: true });
+  syncFromScroll();
+  loadFilm();
+}
+
+/* a real pointer: headless and touch devices report differently, so do not rely on hover alone */
+function hasFinePointer(ev) {
+  if (ev && typeof ev.pointerType === 'string' && ev.pointerType) return ev.pointerType !== 'touch';
+  if (window.matchMedia && window.matchMedia('(pointer:fine)').matches) return true;
+  return (navigator.maxTouchPoints || 0) === 0;
+}
 
 /* ---------------- residence / plan ---------------- */
 let currentFloor = 22;
@@ -214,7 +261,7 @@ const listEl = $('#floorList');
 const sheetEl = $('#sheet');
 let sheetFloor = null;
 
-[...Object.keys(RESIDENCES)].map(Number).sort((a, b) => b - a).forEach(n => {
+if (listEl) [...Object.keys(RESIDENCES)].map(Number).sort((a, b) => b - a).forEach(n => {
   const res = RESIDENCES[n];
   const li = document.createElement('li');
   li.innerHTML = `<button type="button">
@@ -227,6 +274,7 @@ let sheetFloor = null;
 });
 
 function openSheet(n) {
+  if (!sheetEl) { openResidence(n); return; }
   sheetFloor = n;
   const res = RESIDENCES[n];
   $('#sheetFloor').textContent = `FLOOR ${n}`;
@@ -239,9 +287,9 @@ function openSheet(n) {
   sheetEl.hidden = false;
 }
 function closeSheet() { sheetEl.hidden = true; }
-$('#sheetClose').addEventListener('click', closeSheet);
-sheetEl.addEventListener('click', e => { if (e.target === sheetEl) closeSheet(); });
-$('#sheetGo').addEventListener('click', () => {
+if ($('#sheetClose')) $('#sheetClose').addEventListener('click', closeSheet);
+if (sheetEl) sheetEl.addEventListener('click', e => { if (e.target === sheetEl) closeSheet(); });
+if ($('#sheetGo')) $('#sheetGo').addEventListener('click', () => {
   closeSheet();
   if (sheetFloor) openResidence(sheetFloor);
 });
@@ -270,18 +318,5 @@ document.addEventListener('transitionend', () => {}, { once: true });
 const styleReveal = document.createElement('style');
 styleReveal.textContent = '.is-in{opacity:1 !important;transform:none !important}';
 document.head.appendChild(styleReveal);
-
-/* deep link: #floor-14 opens that floor */
-function applyHash() {
-  const m = /^#floor-(\d+)$/.exec(location.hash);
-  if (!m) return;
-  const n = clamp(+m[1], 1, FLOORS);
-  const idx = floorNodes.findIndex(el => +el.dataset.floor === n);
-  if (idx < 0) return;
-  explode(idx);
-  showCard(n);
-}
-applyHash();
-window.addEventListener('hashchange', applyHash);
 
 setResidence(22);

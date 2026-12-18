@@ -29,47 +29,28 @@
 
   <!-- ============ HERO ============ -->
   <section class="hero" id="home">
-    <div class="hero__backdrop" aria-hidden="true"></div>
-    <div class="hero__vignette" aria-hidden="true"></div>
+    <div class="hero__pin">
+      <canvas class="hero__film" id="film" aria-hidden="true"></canvas>
+      <div class="hero__scrim" aria-hidden="true"></div>
 
-    <div class="hero__stage">
-      <div class="tower-wrap" id="towerWrap">
-        <div class="tower" id="tower">
-          <div class="tower__glow" aria-hidden="true"></div>
-          <img class="tower__solid" id="towerSolid" src="assets/tower.webp" alt="Datrix tower at dusk">
-        <div class="tower__floors" id="towerFloors"></div>
+      <div class="hero__copy">
+        <p class="eyebrow"><span class="dot"></span>NOW PRESENTING · NEW CAIRO, EGYPT</p>
+        <h1>Above the gardens,<br>the city goes quiet.</h1>
+        <p class="lede">Twenty-two residences in a single stone and glass tower, set inside four feddans of gardens in New Cairo. Oak, travertine and light that lasts until the evening.</p>
+        <div class="hero__cta">
+          <button class="btn btn--gold js-tour">Request a private tour</button>
+          <a class="btn btn--ghost" href="#residence">View the collection</a>
         </div>
-        <p class="tower__hint"><span class="dot"></span>Hover a floor to explore.</p>
+        <ul class="chips">
+          <li>Private gardens</li>
+          <li>Concierge on call</li>
+          <li>Underground parking</li>
+        </ul>
       </div>
+
+      <p class="scroll-cue" aria-hidden="true">SCROLL</p>
+      <p class="concept-tag">DATRIX CONCEPT · NOT A REAL OFFERING</p>
     </div>
-
-    <div class="hero__copy">
-      <p class="eyebrow"><span class="dot"></span>NOW PRESENTING · NEW CAIRO, EGYPT</p>
-      <h1>Above the gardens,<br>the city goes quiet.</h1>
-      <p class="lede">Twenty-two residences in a single stone and glass tower, set inside four feddans of gardens in New Cairo. Oak, travertine and light that lasts until the evening.</p>
-      <div class="hero__cta">
-        <button class="btn btn--gold js-tour">Request a private tour</button>
-        <a class="btn btn--ghost" href="#residence">View the collection</a>
-      </div>
-      <ul class="chips">
-        <li>Private gardens</li>
-        <li>Concierge on call</li>
-        <li>Underground parking</li>
-      </ul>
-    </div>
-
-    <div class="floor-card" id="floorCard" hidden>
-      <p class="floor-card__top"><span id="cardFloor">FLOOR 22</span><span class="floor-card__status" id="cardStatus">AVAILABLE</span></p>
-      <h3 id="cardName">Residence A</h3>
-      <p class="floor-card__meta" id="cardMeta">3 BED · 3 BATH · 1,499 SQ FT</p>
-      <p class="floor-card__price" id="cardPrice">FROM EGP 14.8M</p>
-      <a class="floor-card__link" id="cardLink" href="#residence">Tour the residence →</a>
-    </div>
-
-    <ul class="floor-list" id="floorList"></ul>
-
-    <p class="scroll-cue" aria-hidden="true">SCROLL</p>
-    <p class="concept-tag">DATRIX CONCEPT · NOT A REAL OFFERING</p>
   </section>
 
   <!-- ============ FLOOR PLAN / RESIDENCE ============ -->
