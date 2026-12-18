@@ -996,7 +996,7 @@ var state = {
   hx: 0.62, hy: 0.50, tx: 0.62, ty: 0.50,
   vx: 0, vy: 0, vpress: 0, roll: 0, vroll: 0, sway: 0, vsway: 0, held: false, pressUntil: 0,
   press: 0, tpress: 0,
-  frenzy: 0, tfrenzy: 0, frenzied: false,
+  frenzy: 0, tfrenzy: 0, frenzyT0: 0, agitation: 0, frenzied: false,
   glow: 0,
   live: false
 };
@@ -1066,7 +1066,12 @@ function tick(now){
   sp = springStep(state.roll || 0, state.vroll || 0, rt, 9, 0.8, dts); state.roll = sp[0]; state.vroll = sp[1];
   var sy = Math.max(-36, Math.min(36, -window.scrollY * 0.012));
   sp = springStep(state.sway || 0, state.vsway || 0, sy, 6, 0.6, dts); state.sway = sp[0]; state.vsway = sp[1];
-  state.frenzy += (state.tfrenzy - state.frenzy) * (1 - Math.exp(-dt / 260));
+  if(state.frenzyT0){
+    var fr = Math.min(1, (now - state.frenzyT0) / 1200);
+    state.frenzy = fr * fr * (3 - 2 * fr);
+  } else if(state.frenzy > 0.001){
+    state.frenzy += (0 - state.frenzy) * (1 - Math.exp(-dt / 260));
+  }
   state.glow += ((state.frenzied ? 1 : 0) - state.glow) * (1 - Math.exp(-dt / 400));
   if(Math.abs(state.tx - state.hx) < 4e-4) state.hx = state.tx;
   if(Math.abs(state.ty - state.hy) < 4e-4) state.hy = state.ty;
@@ -1358,12 +1363,27 @@ function makeSprite(blur){
   return o;
 }
 
+var stage = 'calm', stageAt = 0, angryAt = 0;
+var ST = { pound: 2.8, minAngry: 1.0, calmDown: 25, redRise: 1.2, trapFrom: 5.0,
+           pullBack: 0.2, stomp: 0.35, recede: 3.2, fade: 0.6, emptyAfter: 4.2 };
+function setStage(v){
+  stage = v; stageAt = performance.now();
+  document.body.setAttribute('data-stage', v);
+}
+function anger(){
+  setStage('angry'); angryAt = performance.now();
+  document.body.classList.add('is-angry');
+  state.tfrenzy = 0;
+  // the first press only angers it: prints slam for 2.8 s
+  state.agitation = 1;
+}
 function startFrenzy(){
-  if(state.frenzied) return;
+  if(stage !== 'angry' || performance.now() - angryAt < ST.minAngry * 1000) return;
+  setStage('frenzy');
   state.frenzied = true;
-  state.tfrenzy = 1;
-  document.body.classList.add('is-frenzy');
+  state.frenzyT0 = performance.now();
   frenzyStart = performance.now();
+  document.body.classList.add('is-frenzy');
   var cx = state.hx * W, cy = state.hy * H;
   ghosts = [];
   for(var i = 0; i < 6; i++){
@@ -1377,9 +1397,29 @@ function startFrenzy(){
       delay: i * 90
     });
   }
-  setTimeout(function(){ buildCracks(cx, cy); crackAt = performance.now(); }, 900);
-  setTimeout(shatter, 1650);
-  setTimeout(restore, 7200);
+  buildCracks(cx, cy); crackAt = performance.now();
+  setTimeout(trap, ST.trapFrom * 1000);
+}
+function trap(){
+  if(stage !== 'frenzy') return;
+  setStage('trapped');
+  document.body.classList.add('is-trapped');
+  setTimeout(breakGlass, ST.stomp * 1000);
+}
+function breakGlass(){
+  if(stage !== 'trapped') return;
+  setStage('broken');
+  shatter();
+  setTimeout(empty, ST.emptyAfter * 1000);
+}
+function empty(){
+  setStage('empty');
+  document.body.classList.add('is-empty');
+  stamps.length = 0;
+  if(inkCtx) inkCtx.clearRect(0, 0, ink.width, ink.height);
+  var hc = document.getElementById('hand');
+  if(hc) hc.style.display = 'none';
+  state.frenzied = false;
 }
 
 function drawFrenzy(now){
@@ -1550,7 +1590,11 @@ function restore(){
 
 /* ---------- wiring ---------- */
 var trigger = document.getElementById('trigger');
-trigger.addEventListener('click', function(e){ e.preventDefault(); startFrenzy(); });
+trigger.addEventListener('click', function(e){
+  e.preventDefault();
+  if(stage === 'calm'){ anger(); return; }
+  if(stage === 'angry'){ startFrenzy(); }
+});
 
 document.getElementById('letter').addEventListener('submit', function(e){
   e.preventDefault();
