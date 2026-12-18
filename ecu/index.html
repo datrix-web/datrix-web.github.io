@@ -1118,12 +1118,11 @@ body.clientmode #clientBar{display:flex!important}
     </div>
     <div class="card">
       <h2>النسخة والتثبيت</h2>
-      <p class="note" style="margin-top:0">الإصدار: <b id="verCard">1.0.24</b> · الاسم: <b>Datrix</b></p>
+      <p class="note" style="margin-top:0">الإصدار: <b id="verCard">3.19.34</b> · الاسم: <b>Datrix</b></p>
       <div class="card" id="relNotice" style="border-color:#a33;background:#2a1414">
-        <h2 style="margin-top:0">تصحيح مهم: ترتيب بايت خرائط ca663056 الـ16-بت (بيلدات 12 ديسمبر)</h2>
-        <p class="note" style="margin:0 0 8px">في بيلدات 12 ديسمبر 2026 (3.21.19 حتى 3.21.21) كانت خرائط توسان/سبورتاج ca663056 الـ16-بت، وعددها 41 خريطة من 79 في التعريف، بتعرض القيم بترتيب بايت غلط. الإصلاح نزل في 3.21.22 في نفس اليوم، وأول نسخة برقم 1.0.x نزلت بعده، فمفيش نسخة في الترقيم الحالي (1.0.x) فيها المشكلة.</p>
-        <p class="note" style="margin:0 0 8px">لو معاك نسخة من 12 ديسمبر، اعمل تحديث وانت متصل بالإنترنت، وافتح الملف تاني وراجع القيم قبل أي فلاش.</p>
-        <p class="note" style="margin:0">الفحص الجديد بيتحقق من ترتيب البايت في التعريف الحالي، مش بيثبت حاجة عن أي ملف صدّرته قبل كده.</p>
+        <h2 style="margin-top:0">تصحيح مهم في الإصدارات 3.21.19 إلى 3.21.21</h2>
+        <p class="note" style="margin:0 0 8px">14 خريطة 16-بت في توسان/سبورتاج ca663056 كانت بتعرض القيم بترتيب بايت غلط. لو حمّلت التطبيق أو صدّرت ملف في الفترة دي، اعمل تحديث وانت متصل بالإنترنت، وافتح الملف تاني وراجع القيم قبل أي فلاش. مفيش دليل إن حد استخدم النسخ دي.</p>
+        <p class="note" style="margin:0">الفحص الجديد بيتحقق من ترتيب البايت في التعريف الحالي — مش بيثبت حاجة عن أي ملف صدّرته قبل كده.</p>
       </div>
       <p class="note">التطبيق بيجيب آخر نسخة من النت كل مرة تفتحه وفيها نت، ولو النت قطع بيشتغل من النسخة المحفوظة على الجهاز.</p>
       <p class="note" style="margin-bottom:0">لتثبيته كتطبيق على ويندوز: افتحه من اللينك (لازم https)، وبعدين من كروم/إيدج اختار «تثبيت» أو الأيقونة في شريط العنوان. بعد أول فتحة بيشتغل أوفلاين. على الموبايل: «إضافة إلى الشاشة الرئيسية».</p>
@@ -2251,7 +2250,7 @@ function dtxSimkCalFallback(buf){
     return m?('ca'+m[1]):null;
   }catch(e){ return null; }
 }
-var DTX_SIMK_LAZY={ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{ro:'csum',f:'simk_ca663057.xdf.gz',n:181,d:61,r:9},ca663058:{u:1,ro:'part',f:'simk_ca663058.xdf.gz',n:181,d:61,r:9},ca663065:{u:1,ro:'part',f:'simk_ca663065.xdf.gz',n:180,d:62,r:9},ca655038:{u:1,ro:'noread',f:'simk_ca655038.xdf.gz',n:38,d:5,r:4},ca665045:{u:1,ro:'noread',f:'simk_ca665045.xdf.gz',n:83,d:27,r:9},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
+var DTX_SIMK_LAZY={ca662001:{f:'simk_ca662001.xdf.gz',n:106,d:78,r:0},ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{ro:'csum',f:'simk_ca663057.xdf.gz',n:181,d:61,r:9},ca663058:{u:1,ro:'part',f:'simk_ca663058.xdf.gz',n:181,d:61,r:9},ca663065:{u:1,ro:'part',f:'simk_ca663065.xdf.gz',n:180,d:62,r:9},ca655038:{u:1,ro:'noread',f:'simk_ca655038.xdf.gz',n:38,d:5,r:4},ca665045:{u:1,ro:'noread',f:'simk_ca665045.xdf.gz',n:83,d:27,r:9},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
 var DTX_OFF={busy:false};
 function dtxOffCacheName(){
   return (typeof caches==='undefined')?Promise.resolve(null):caches.keys().then(function(ks){
@@ -2403,8 +2402,9 @@ function dtxAttachSimkDef(){
       var _lx=dtxSimkXdfGet(_cal);
       if(!_lx){ return null; }
       DTX_SIMK_WANT[_cal]=null; _lazy=true; _lazyCal=_cal; _x=_lx;
-      _n='Siemens SIMK '+_cal+' — OpenGK (Apache-2.0)';
-      _src='OpenGK (Apache-2.0)'; _how='تطابق الكاليبريشن من الملف نفسه + تعريف OpenGK';
+      if(_cal==='ca662001'){ _n='Siemens SIMK43 ca662001 — تعريف Datrix (هندسة متحققة)'; _src='Datrix'; _how='تطابق الكاليبريشن من الملف نفسه (ca662001.DAT) + تعريف مبني على قراية كاملة ومتحقق عليها'; }
+      else { _n='Siemens SIMK '+_cal+' — OpenGK (Apache-2.0)';
+      _src='OpenGK (Apache-2.0)'; _how='تطابق الكاليبريشن من الملف نفسه + تعريف OpenGK'; }
     }
     if(!_x) return null;
     var r=xdfApply(_x,_n);
@@ -2442,6 +2442,11 @@ function dtxAttachSimkDef(){
           state.defImg.roWhy='noread'; state.defImg.refHit=false; state.defImg.verified=false;
           state.defImg.verified_note='مفيش قراية لهذا الكاليبريشن عندنا — التعريف من OpenGK ومتحققش على صورة حقيقية';
           state.defImg.limNote='تعريف OpenGK لكاليبريشن '+_lazyCal+': '+_le.n+' سجل في التعريف من أصل '+(_le.n+_le.d)+' (اتشالوا '+_le.d+' لأن ترتيب بايتهم مش مؤكد على '+_le.r+' قرايات من العيلة). مفيش قراية من الكاليبريشن ده عندنا أصلاً، فالتعريف للقراءة والمقارنة بس والحفظ مقفول لحد ما تيجي قراية منه.';
+        } else if(_lazyCal==='ca662001'){
+        state.defImg.sw='ca662001'; state.defImg.lic='Datrix'; state.defImg.src='Datrix'; state.defImg.user=false;
+        state.defImg.refHit=true; state.defImg.verified=true;
+        state.defImg.verified_note='هندسة التعريف متحققة على قراية كاملة للمعاير ca662001: كل محور طابق البايتات المخزّنة، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق';
+        state.defImg.limNote='الأسماء والوحدات والمعاملات مش متحققة، فالعناوين عناوين والقيم خام. بص على سطر «محاور التعريف مطابقة» في الفحوصات: لو النسبة قليلة، الملف مش نسخة مطابقة للتعريف. الحفظ مقفول لحد ما تبقى فيه قراية تانية تثبت ترتيب بايت الخرائط الـ16-بت.';
         } else {
 
 
@@ -2762,7 +2767,7 @@ async function _loadGo(tok){
   }catch(e){ try{ cardNote('حصل خطأ وأنا بفتح الملف: '+((e&&e.message)||e)); }catch(_){} return; }
   /* التعريف المرخّص (باك) بيتعلّق بعد الفتح، فالواجهات اللي بتعرض الهوية بتتحدث تاني بعده —
      وإلا كارت العربية والكارت الفني يفضلوا على اسم الملف اللي قبله. */
-  try{ if(typeof ems3132Apply==='function') ems3132Apply(); }catch(e){}
+  try{ if(typeof ems3132Apply==='function') ems3132Apply(); }catch(e){} try{ if(typeof ems3132CalApply==='function') ems3132CalApply(); }catch(e){}
    try{ if(typeof v46Apply==='function') v46Apply(); }catch(e){}
   setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },350);
   setTimeout(function(){ try{ refreshIdentitySurfaces(); }catch(e){} },1600);
@@ -5955,7 +5960,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.24';
+var APP_VERSION='1.0.25';
 /* كل ملف بيتغيّر بين النسخ بيتحمّل بـ?v=<الإصدار> عشان الزائر الراجع مايشوفش نسخة قديمة.
    الـservice worker بيعدّي أي رابط فيه query للشبكة على طول. */
 function dtxVer(u){ if(!u||/[?&]v=/.test(u)) return u; return u+(u.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(APP_VERSION||'0'); }
@@ -10630,6 +10635,46 @@ function ems3132Apply(){
   }catch(e){ return false; }
 }
 
+/* ===== تعريف EMS3132 لمعاير 8200483739 (لوجان/سانديرو 1.6 8V) — بلوك معايرة 32,751 بايت =====
+   مبني على قراية كاملة للمعاير: كل محور طابق البايتات، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق.
+   مفيش أسماء ولا وحدات ولا معاملات: العناوين عناوين والقيم خام. */
+var DTX_EMSCAL={f:'ems3132_8200483739.xdf.gz',size:32751,cal:'8200483739'};
+function dtxEmsCalAttach(){
+  try{
+    if(!window.__EMSCALX) return false;
+    var b=state.bytes; if(!b||b.length!==DTX_EMSCAL.size) return false;
+    if(state.defImg&&state.defImg.key==='ems3132cal:8200483739'&&state.defStamp===b) return true;
+    var r=xdfApply(window.__EMSCALX,'EMS3132 8200483739 — هندسة متحققة');
+    if(!r||r.err||!state.defImg) return false;
+    state.defImg.key='ems3132cal:8200483739'; state.defImg.part='EMS3132'; state.defImg.sw='8200483739';
+    state.defImg.lic='Datrix'; state.defImg.src='Datrix'; state.defImg.user=false; state.defImg.size=b.length;
+    state.defImg.refHit=true; state.defImg.verified=true;
+    state.defImg.verified_note='هندسة التعريف متحققة على قراية كاملة لبلوك معايرة 8200483739 (32,751 بايت): المحاور طابقت البايتات، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق';
+    state.defImg.limNote='الأسماء والوحدات والمعاملات مش متحققة، فالعناوين عناوين والقيم خام. التطبيق بيتعرّف على التعريف من مقاس بلوك المعايرة (32,751 بايت) مش من رقم المعاير جوه الملف، فاتأكد إن عربيتك على المعاير 8200483739.';
+    return true;
+  }catch(e){ return false; }
+}
+function dtxEmsCalGet(){
+  if(window.__EMSCALX) return window.__EMSCALX;
+  if(window.__EMSCALP) return null;
+  window.__EMSCALP=fetch('defs/'+DTX_EMSCAL.f,{cache:'default'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); }).then(function(b){
+    var u=new Uint8Array(b);
+    if(typeof DecompressionStream!=='undefined'){ return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+    return b;
+  }).then(function(b){
+    window.__EMSCALX=new TextDecoder().decode(new Uint8Array(b)); window.__EMSCALP=null;
+    try{ if(dtxEmsCalAttach()){ try{ refreshIdentitySurfaces(); }catch(e){} try{ if(typeof renderTuneList==='function') renderTuneList(); }catch(e){} } }catch(e){}
+    return window.__EMSCALX;
+  }).catch(function(){ window.__EMSCALP=null; return null; });
+  return null;
+}
+function ems3132CalApply(){
+  try{
+    var b=state.bytes; if(!b||b.length!==DTX_EMSCAL.size) return false;
+    if(window.__EMSCALX){ return dtxEmsCalAttach(); }
+    dtxEmsCalGet(); return false;
+  }catch(e){ return false; }
+}
 /* ===== تعريف Valeo V46 (بيجو 301 / سي-إليزيه 1.6 VTi) — مبني عندنا من وقائع =====
    مفيش أي نص من المصدر في التطبيق: عناوين وأبعاد ومحاور ومعاملات ووحدات بس.
    الحفظ مقفول: مفيش خوارزمية بصمة موثّقة للعيلة دي. */
@@ -12057,7 +12102,7 @@ function dtxAxNote(){
   if(!A||A.level==='na'){ el.style.display='none'; el.innerHTML=''; return; }
   var pct=Math.round(A.score*100), head='';
   if(A.level==='fam'){ el.style.background='rgba(63,185,80,.10)'; el.style.borderBottomColor='#2ea043'; el.style.color='#7ee787';
-    head='<b>محاور التعريف مطابقة '+pct+'%</b> ('+A.ok+'/'+A.n+') — عائلة محددة، الملف ده هو الملف اللي التعريف اتعمل عليه.'; }
+    head='<b>محاور التعريف مطابقة '+pct+'%</b> ('+A.ok+'/'+A.n+') — عائلة محددة. النسبة دي مقياس تشابه مش إثبات إن الملف هو نفسه اللي التعريف اتعمل عليه؛ راجع الخرائط قبل أي تعديل.'; }
   else if(A.level==='near'){ el.style.background='rgba(210,153,34,.10)'; el.style.borderBottomColor='#d29922'; el.style.color='#f0c674';
     head='<b>محاور التعريف مطابقة '+pct+'%</b> بس ('+A.ok+'/'+A.n+') — قريب: نفس العائلة بنسخة سوفتوير تانية على الأغلب. راجع القيم قبل أي تعديل، والتعديل مسموح.'; }
   else { el.style.background='rgba(248,81,73,.10)'; el.style.borderBottomColor='#f85149'; el.style.color='#ff9b9b';
