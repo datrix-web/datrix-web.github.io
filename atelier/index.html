@@ -886,6 +886,7 @@ void main(){
     return {t:t,f:f,w:w,h:h}; }
   var T = {}, mw = 0, mh = 0;
   var maskScale = 0.5;
+  function setMaskScale(v){ if(Math.abs(v-maskScale) > 1e-3){ maskScale = v; mw = 0; mh = 0; } }
   function alloc(w,h){
     T.mask = tex(Math.max(1, Math.round(w*maskScale)), Math.max(1, Math.round(h*maskScale)));
     T.A = tex(Math.max(1,w>>1), Math.max(1,h>>1)); T.A2 = tex(Math.max(1,w>>1), Math.max(1,h>>1));
@@ -910,6 +911,7 @@ void main(){
   function draw(p){
     var w = cv.width, h = cv.height;
     if(!w || !h) return;
+    setMaskScale(W < 700 ? 0.35 : 0.45);
     if(w !== mw || h !== mh) alloc(w, h);
     var pxPerCm = Math.min(H*0.5/18.8, W*0.85/14);
     var press = Math.min(1.35, Math.max(0, p.press));
