@@ -610,7 +610,7 @@ function makeHandSprite(curl){
   var x = c.getContext('2d');
   var s = (S * 0.98) / 430;
 
-  var bp = 34 - 26 * curl, bf = 16 - 11 * curl;
+  var bp = 22 - 10 * curl, bf = 11 - 4 * curl;
   var far = document.createElement('canvas');
   far.width = c.width; far.height = c.height;
   var fx2 = far.getContext('2d');
@@ -637,7 +637,7 @@ function makeHandSprite(curl){
   fade.addColorStop(0.40, 'rgba(0,0,0,' + (0.92 + 0.07 * curl).toFixed(3) + ')');
   fade.addColorStop(0.55, 'rgba(0,0,0,1)');
   fade.addColorStop(0.72, 'rgba(0,0,0,0.62)');
-  fade.addColorStop(0.88, 'rgba(0,0,0,0.30)');
+  fade.addColorStop(0.86, 'rgba(0,0,0,0.22)');
   fade.addColorStop(1.00, 'rgba(0,0,0,0)');
   x.globalCompositeOperation = 'destination-in';
   x.fillStyle = fade;
@@ -715,7 +715,7 @@ function render(){
   handCtx.clearRect(0, 0, handCv.width, handCv.height);
   var sp = handSprites[idx];
   if(sp){
-    var size = f.sc * (1.35 + 0.28 * Math.min(1, Math.max(0, state.press)));
+    var size = f.sc * (1.35 + 0.45 * Math.min(1, Math.max(0, state.press)));
     handCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     handCtx.translate(f.cx, f.cy);
     handCtx.rotate(f.rot);
@@ -1244,7 +1244,7 @@ buildSprites();
 sizeGL();
 state.dirty = true;
 sizeInk();
-setHand(W * (W < 700 ? 0.55 : 0.62), H * (W < 700 ? 0.50 : 0.50));
+setHand(W * (W < 700 ? 0.55 : 0.72), H * (W < 700 ? 0.50 : 0.50));
 state.hx = state.tx; state.hy = state.ty;
 document.body.classList.add('is-live');
 requestAnimationFrame(tick);
