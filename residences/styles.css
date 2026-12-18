@@ -99,7 +99,7 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
 /* ---------- hero (scroll-scrubbed film) ---------- */
 .hero{
   position:relative;
-  height:280svh;
+  height:calc(100svh + 9600px);
   background:#0a1119;
 }
 .hero__pin{
@@ -117,6 +117,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   width:100%;
   height:100%;
   display:block;
+  object-fit:cover;
+  object-position:59% 50%;
   background:#0a1119;
 }
 .hero__scrim{
@@ -125,8 +127,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   z-index:1;
   pointer-events:none;
   background:
-    linear-gradient(90deg,rgba(9,18,29,.94) 0%,rgba(9,18,29,.78) 32%,rgba(9,18,29,.18) 58%,rgba(9,18,29,.12) 78%,rgba(9,18,29,.42) 100%),
-    linear-gradient(180deg,rgba(9,18,29,.72) 0%,rgba(9,18,29,.05) 20%,rgba(9,18,29,0) 62%,rgba(9,18,29,.82) 100%);
+    linear-gradient(90deg,rgba(9,18,29,.92) 0%,rgba(9,18,29,.72) 30%,rgba(9,18,29,.10) 54%,rgba(9,18,29,.03) 80%,rgba(9,18,29,.14) 100%),
+    linear-gradient(180deg,rgba(9,18,29,.46) 0%,rgba(9,18,29,.02) 22%,rgba(9,18,29,0) 64%,rgba(9,18,29,.52) 100%);
 }
 .hero__copy{
   position:relative;
@@ -337,7 +339,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   .site-nav{display:none}
   .brand__place{display:none}
 
-  .hero{height:230svh}
+  .hero{height:calc(100svh + 7200px)}
+  .hero__film{transform:translateY(-9%) scale(1.1); transform-origin:59% 50%}
   .hero__pin{align-items:flex-end}
   .hero__copy{
     width:100%;

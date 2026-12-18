@@ -51,81 +51,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 
-/* ---------------- hero film: a rendered frame sequence scrubbed by scroll ---------------- */
-const FILM_DIR = 'film/1920';
-const FILM_COUNT = 240;
-const CACHE_MAX = 26;
-const AHEAD = 14;
+/* ---------------- hero film: one all-intra video, scrubbed by scroll ---------------- */
 const heroEl = $('#home');
-const filmCanvas = $('#film');
+const film = $('#film');
 
-const cache = new Map();
-const pending = new Set();
-const order = [];
-let shown = -1;
-let wanted = 0;
-let smoothRaf = 0;
-let loading = false;
-
-function frameSrc(i) {
-  return `${FILM_DIR}/f${String(i + 1).padStart(3, '0')}.webp`;
-}
-
-function sizeCanvas() {
-  if (!filmCanvas) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = filmCanvas.clientWidth || window.innerWidth;
-  const h = filmCanvas.clientHeight || window.innerHeight;
-  filmCanvas.width = Math.round(w * dpr);
-  filmCanvas.height = Math.round(h * dpr);
-  shown = -1;
-  paint();
-}
-
-function nearestCached(i) {
-  if (cache.has(i)) return i;
-  for (let d = 1; d < FILM_COUNT; d++) {
-    if (cache.has(i - d)) return i - d;
-    if (cache.has(i + d)) return i + d;
-  }
-  return -1;
-}
-
-function evict(keepFrom, keepTo) {
-  for (const key of [...order]) {
-    if (order.length <= CACHE_MAX) break;
-    if (key >= keepFrom && key <= keepTo) continue;
-    const bmp = cache.get(key);
-    if (bmp && bmp.close) bmp.close();
-    cache.delete(key);
-    order.splice(order.indexOf(key), 1);
-  }
-}
-
-function paint() {
-  if (!filmCanvas) return;
-  const idx = Math.round(wanted);
-  const use = nearestCached(idx);
-  if (use < 0 || use === shown) return;
-  const bmp = cache.get(use);
-  const ctx = filmCanvas.getContext('2d');
-  const cw = filmCanvas.width, ch = filmCanvas.height;
-  const narrow = ch > cw * 1.05;
-  let dw, dh, dx, dy;
-  if (narrow) {
-    dh = ch;
-    dw = bmp.width * (ch / bmp.height);
-    dx = cw / 2 - dw * 0.44;
-    dy = 0;
-  } else {
-    const s = Math.max(cw / bmp.width, ch / bmp.height);
-    dw = bmp.width * s; dh = bmp.height * s;
-    dx = (cw - dw) / 2 + cw * 0.10; dy = (ch - dh) / 2;
-  }
-  ctx.clearRect(0, 0, cw, ch);
-  ctx.drawImage(bmp, dx, dy, dw, dh);
-  shown = use;
-}
+let filmReady = false;
+let targetTime = 0;
+let lastSet = -1;
+let seeking = false;
 
 function heroProgress() {
   const span = heroEl.offsetHeight - window.innerHeight;
@@ -134,64 +67,46 @@ function heroProgress() {
   return Math.min(1, Math.max(0, -top / span));
 }
 
+function filmDuration() {
+  return film && isFinite(film.duration) && film.duration > 0 ? film.duration : 0;
+}
+
+function seekTo(t) {
+  if (!film || !filmReady) return;
+  targetTime = t;
+  if (seeking) return;
+  if (Math.abs(t - lastSet) < 0.02) return;
+  seeking = true;
+  lastSet = t;
+  try { film.currentTime = t; } catch (e) { seeking = false; return; }
+  const done = () => {
+    if (!seeking) return;
+    seeking = false;
+    if (Math.abs(targetTime - lastSet) > 0.03) seekTo(targetTime);
+  };
+  film.addEventListener('seeked', done, { once: true });
+  setTimeout(done, 260);          /* a seek that never reports still releases the lock */
+}
+
 function syncFromScroll() {
-  wanted = heroProgress() * (FILM_COUNT - 1);
-  paint();
-  queueNearby();
-  if (!smoothRaf) smoothRaf = requestAnimationFrame(ease);
+  const d = filmDuration();
+  if (!d) return;
+  seekTo(heroProgress() * d);
 }
 
-function ease() {
-  smoothRaf = 0;
-  const want = heroProgress() * (FILM_COUNT - 1);
-  wanted += (want - wanted) * 0.3;
-  paint();
-  if (Math.abs(want - wanted) > 0.35) smoothRaf = requestAnimationFrame(ease);
-  else { wanted = want; paint(); }
-}
-
-async function fetchFrame(i) {
-  if (i < 0 || i >= FILM_COUNT || cache.has(i) || pending.has(i)) return;
-  pending.add(i);
-  try {
-    const res = await fetch(frameSrc(i));
-    if (!res.ok) return;
-    const blob = await res.blob();
-    const bmp = await createImageBitmap(blob);
-    cache.set(i, bmp);
-    order.push(i);
-    if (Math.abs(i - Math.round(wanted)) <= 2 || shown < 0) paint();
-  } catch (e) {
-  } finally {
-    pending.delete(i);
-  }
-}
-
-let lastQueued = -99;
-function queueNearby(force) {
-  const idx = Math.round(wanted);
-  if (!force && Math.abs(idx - lastQueued) < 2) return;
-  lastQueued = idx;
-  const behind = 5;
-  for (let i = idx - behind; i <= idx + AHEAD; i++) fetchFrame(i);
-  evict(idx - behind - 4, idx + AHEAD + 4);
-}
-
-async function loadFilm() {
-  if (loading) return;
-  loading = true;
-  for (let i = 0; i < 8; i++) await fetchFrame(i);
-  paint();
-  loading = false;
-  queueNearby();
-}
-
-if (filmCanvas) {
-  sizeCanvas();
-  window.addEventListener('resize', sizeCanvas);
+if (film) {
+  const markReady = () => {
+    if (filmReady) return;
+    filmReady = true;
+    syncFromScroll();
+  };
+  if (film.readyState >= 4) markReady();
+  film.addEventListener('canplaythrough', markReady);
+  film.addEventListener('loadeddata', () => { if (film.readyState >= 3) syncFromScroll(); });
   window.addEventListener('scroll', syncFromScroll, { passive: true });
+  window.addEventListener('resize', syncFromScroll);
+  setTimeout(() => { if (!filmReady && film.readyState >= 3) markReady(); }, 4000);
   syncFromScroll();
-  loadFilm();
 }
 
 /* a real pointer: headless and touch devices report differently, so do not rely on hover alone */
