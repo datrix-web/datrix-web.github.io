@@ -13,8 +13,8 @@ const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
 const RESIDENCES = {
   23: {
     name: 'Residence A', status: 'Available',
-    beds: 3, baths: 3, sqft: '1,464', price: '$1,800,000', short: 'FROM $1.8M',
-    body: 'A three-bedroom wrapped around a glass corner, an open kitchen in oak, and a terrace facing the gardens.'
+    beds: 2, baths: 2, sqft: '1,499', price: 'FROM $1.58M', short: 'FROM $1.58M',
+    body: 'A two-bedroom with a wall of glass, an open kitchen in oak, and a terrace facing the gardens.'
   },
   21: {
     name: 'The Penthouse', status: 'Available',
@@ -38,11 +38,14 @@ function residenceFor(floor) {
   return RESIDENCES[floor] || RESIDENCES[23];
 }
 
-const ROOMS = {
-  living:  { title: 'Living &amp; Kitchen' },
-  bedroom: { title: 'Primary Bedroom' },
-  bath:    { title: 'Primary Bath' }
-};
+/* the rooms sequence, in the order the reference runs it:
+   the living room, the plan closing in on the bedroom, the bedroom, the bath */
+const BEATS = [
+  { key: 'living',  title: 'Living & Kitchen', tab: 0 },
+  { key: 'close',   title: '',                tab: 0 },
+  { key: 'bedroom', title: 'Primary Bedroom', tab: 1 },
+  { key: 'bath',    title: 'Primary Bath',    tab: 2 }
+];
 
 /* ---------------- the stage: hero → facade ---------------- */
 const stage   = $('#home');
@@ -55,6 +58,7 @@ const heroFloors = $('#heroFloors');
 const facFloors  = $('#facadeFloors');
 const pop     = $('#floorPop');
 const hint    = $('#heroHint');
+const cue     = $('#scrollCue');
 const veil    = $('#stageVeil');
 
 /* geometry of the tower inside hero.jpg (fractions of the image) */
@@ -80,13 +84,15 @@ let heroGlows = [];
 let heroSrc = '', facSrc = '';
 const towerCentre = { x: 0, y: 0 };
 const towerSpan = { w: 1, h: 1 };
+let heroRect = null;
 let facadeBands = [];
 let facadeGlows = [];
 
 function coverRect(img, box) {
+  /* the photos are object-position:100% 50%, so the cover box is right-aligned */
   const iw = img.naturalWidth || 16, ih = img.naturalHeight || 9;
   const s = Math.max(box.w / iw, box.h / ih);
-  return { w: iw * s, h: ih * s, x: (box.w - iw * s) / 2, y: (box.h - ih * s) / 2 };
+  return { w: iw * s, h: ih * s, x: box.w - iw * s, y: (box.h - ih * s) / 2 };
 }
 
 function buildBands() {
@@ -137,6 +143,7 @@ function layoutFloors() {
 
   /* hero: the tower box inside the photo */
   const hr = coverRect(heroImg, { w: W, h: H });
+  heroRect = hr;
   const tx = hr.x + hr.w * TOWER.l;
   const ty = hr.y + hr.h * TOWER.t;
   const tw = hr.w * (TOWER.r - TOWER.l);
@@ -227,17 +234,26 @@ function placePop(band, host) {
 
 function hidePop() {
   active = null;
-  pop.classList.remove('is-on');
+  pop.classList.remove('is-on', 'is-rest');
   pop.hidden = true;
   [...heroBands, ...facadeBands].forEach(b => b.classList.remove('is-hot'));
 }
 
+/* the reference opens with a card already on the tower: floor 23, its name,
+   its figures. It sits there until the first scroll starts the move. */
+function showRest() {
+  const band = heroBands[HERO_TOP_FLOOR - 23];
+  if (!band || active) return;
+  showPop(band, heroFloors, null);
+  pop.classList.add('is-rest');
+}
+
 function wireBand(b, host) {
-  b.addEventListener('mouseenter', ev => { if (interactive(b)) showPop(b, host, ev); });
+  b.addEventListener('mouseenter', ev => { if (interactive(b)) { pop.classList.remove('is-rest'); showPop(b, host, ev); } });
   b.addEventListener('mousemove', ev => { if (active === b) { lastPointerX = ev.clientX; placePop(b, host); } });
   b.addEventListener('focus', () => { if (interactive(b)) showPop(b, host); });
-  b.addEventListener('mouseleave', hidePop);
-  b.addEventListener('blur', hidePop);
+  b.addEventListener('mouseleave', () => { hidePop(); if (progress < 0.02) showRest(); });
+  b.addEventListener('blur', () => { hidePop(); if (progress < 0.02) showRest(); });
   b.addEventListener('click', () => {
     const floor = Number(b.dataset.floor);
     hidePop();
@@ -261,7 +277,8 @@ function paintStage() {
   const heroFade = 1 - seg(progress, 0.42, 0.52);
   const facIn = seg(progress, 0.46, 0.56);
   const veilOn = seg(progress, 0.44, 0.49) * (1 - seg(progress, 0.49, 0.56));
-  const facSettle = 1 - 0.10 * (1 - easeOut(seg(progress, 0.46, 0.80)));
+  /* the facade always covers the frame edge to edge; it only settles a touch */
+  const facSettle = 1 + 0.07 * (1 - easeOut(seg(progress, 0.46, 0.92)));
 
   /* the camera: scale the whole layer and drift it until the tower fills the frame */
   const sEnd = Math.max(1, (pin.clientWidth / towerSpan.w) * 1.06);
@@ -277,7 +294,10 @@ function paintStage() {
   if (veil) veil.style.opacity = (veilOn * 0.55).toFixed(3);
 
   if (hint) hint.style.opacity = (1 - seg(progress, 0.02, 0.12)).toFixed(3);
-  if (active) hidePop();
+  if (cue) cue.style.opacity = (1 - seg(progress, 0.02, 0.12)).toFixed(3);
+
+  if (progress > 0.02 && active) hidePop();
+  if (progress <= 0.02 && !active) showRest();
 }
 
 window.addEventListener('scroll', paintStage, { passive: true });
@@ -325,29 +345,100 @@ $$('[data-open]').forEach(el => {
 /* ---------------- plan stage: click through to the rooms ---------------- */
 const planStage = $('#planStage');
 if (planStage) {
-  const goRooms = () => {
-    setRoom('living');
-    $('#rooms').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const goRooms = () => goBeat(0);
   planStage.addEventListener('click', goRooms);
   planStage.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRooms(); }
   });
 }
 
-/* ---------------- rooms ---------------- */
-function setRoom(key) {
-  const room = ROOMS[key];
-  if (!room) return;
-  $$('.rooms__img').forEach(img => img.classList.toggle('is-active', img.dataset.room === key));
-  $$('#roomTabs button').forEach(b => b.classList.toggle('is-active', b.dataset.room === key));
-  $('#roomTitle').innerHTML = room.title;
+/* ---------------- the plan: two beats over one pinned frame ---------------- */
+const planEl = $('#residence');
+const planStatement = $('#planStatement');
+let planOpen = null;
+
+function paintPlan() {
+  if (!planEl) return;
+  const top = planEl.getBoundingClientRect().top + window.scrollY;
+  const span = Math.max(1, planEl.offsetHeight - window.innerHeight);
+  const p = clamp((window.scrollY - top) / span, 0, 1);
+  const open = p > 0.45;
+  if (open !== planOpen) {
+    planOpen = open;
+    planEl.classList.toggle('is-open', open);
+  }
+}
+window.addEventListener('scroll', paintPlan, { passive: true });
+window.addEventListener('resize', paintPlan);
+
+/* ---------------- rooms: four beats over one pinned frame ---------------- */
+const roomsEl   = $('#rooms');
+const roomsPlan = $('#roomsPlan');
+const roomImgs  = $$('.rooms__img');
+const roomClose = $('.rooms__close');
+const roomsLabel = $('#roomsLabel');
+const tabBtns   = $$('#roomTabs button');
+let roomsBeat = -1;
+let roomsProgress = 0;
+
+function roomsSpan() {
+  return Math.max(1, roomsEl.offsetHeight - window.innerHeight);
 }
 
-$$('#roomTabs button').forEach(b => b.addEventListener('click', () => setRoom(b.dataset.room)));
+function roomsTarget(beat) {
+  const span = roomsSpan();
+  const top = roomsEl.getBoundingClientRect().top + window.scrollY;
+  /* beat 1 (the plan closing in) has no tab of its own */
+  const slot = beat === 0 ? 0.06 : beat === 1 ? 0.36 : beat === 2 ? 0.64 : 0.90;
+  return top + span * slot;
+}
+
+function goBeat(beat) {
+  window.scrollTo({ top: roomsTarget(beat), behavior: 'smooth' });
+}
+
+function paintRooms() {
+  const span = roomsSpan();
+  const p = clamp((window.scrollY - (roomsEl.getBoundingClientRect().top + window.scrollY)) / span, 0, 1);
+  roomsProgress = p;
+
+  const beat = clamp(Math.floor(p * 4), 0, 3);
+  const within = clamp(p * 4 - beat, 0, 1);
+
+  if (beat !== roomsBeat) {
+    roomsBeat = beat;
+    roomImgs.forEach(img => img.classList.toggle('is-active', Number(img.dataset.beat) === beat));
+    roomClose.classList.toggle('is-active', beat === 1);
+    const b = BEATS[beat];
+    tabBtns.forEach(t => t.classList.toggle('is-active', Number(t.dataset.beat) === b.tab));
+    roomsLabel.classList.toggle('is-off', beat === 1);
+    if (b.title) $('#roomTitle').textContent = b.title;
+  }
+
+  /* the plan closing in on the bedroom: a slow push across the beat */
+  if (beat === 1 && roomsPlan) {
+    const s = 2.55 + within * 0.55;
+    const W = roomsPlan.offsetWidth || 1, H = roomsPlan.offsetHeight || 1;
+    const fx = 0.70, fy = 0.32;          /* the primary bedroom in the plan */
+    roomsPlan.style.left = `${(window.innerWidth / 2 - fx * W * s).toFixed(1)}px`;
+    roomsPlan.style.top = `${(window.innerHeight / 2 - fy * H * s).toFixed(1)}px`;
+    roomsPlan.style.transform = `scale(${s.toFixed(3)})`;
+  }
+  /* the photo beats settle out of a small scale, the way the film does */
+  roomImgs.forEach(img => {
+    if (Number(img.dataset.beat) === beat && beat !== 1) {
+      img.style.transform = `scale(${(1.06 - within * 0.06).toFixed(4)})`;
+    }
+  });
+}
+
+window.addEventListener('scroll', paintRooms, { passive: true });
+window.addEventListener('resize', paintRooms);
+
+tabBtns.forEach(t => t.addEventListener('click', () => goBeat(Number(t.dataset.beat))));
 $$('#roomLinks button').forEach(b => b.addEventListener('click', () => {
-  setRoom(b.dataset.room);
-  $('#rooms').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const key = b.dataset.room;
+  goBeat(key === 'living' ? 0 : key === 'bedroom' ? 2 : 3);
 }));
 
 /* ---------------- misc ---------------- */
@@ -364,7 +455,7 @@ onScroll();
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
 }, { threshold: 0.16 });
-$$('.plan__panel, .plan__img, .rooms__bar').forEach(el => {
+$$('.plan__img').forEach(el => {
   el.style.opacity = '0';
   el.style.transform = 'translateY(18px)';
   el.style.transition = 'opacity 1s var(--ease),transform 1s var(--ease)';
@@ -386,3 +477,6 @@ if (heroImg.complete) { layoutFloors(); } else { heroImg.addEventListener('load'
 if (facImg.complete) { layoutFloors(); } else { facImg.addEventListener('load', layoutFloors); }
 layoutFloors();
 paintStage();
+paintRooms();
+paintPlan();
+showRest();

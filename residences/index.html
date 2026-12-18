@@ -15,15 +15,16 @@
 
 <header class="site-header" id="siteHeader">
   <a class="brand" href="#home">
+    <span class="brand__mark" aria-hidden="true">D</span>
     <span class="brand__name">DATRIX</span>
     <span class="brand__place">NEW CAIRO · EGYPT</span>
   </a>
   <nav class="site-nav">
-    <a href="#residence" data-open="penthouse">Penthouse</a>
-    <a href="#residence">Residence</a>
-    <a href="#collection">Collection</a>
+    <a href="#residence">RESIDENCES</a>
+    <a href="#residence" data-open="penthouse">PENTHOUSES</a>
+    <a href="#collection">AMENITIES</a>
   </nav>
-  <button class="btn btn--gold btn--sm js-tour">Private Tour</button>
+  <button class="btn btn--gold btn--sm js-tour">PRIVATE TOUR</button>
 </header>
 
 <main>
@@ -50,7 +51,7 @@
         <div class="floorpop__card">
           <p class="floorpop__floor"><span>FLOOR</span><b id="popFloor">23</b></p>
           <h3 id="popName">Residence A</h3>
-          <p class="floorpop__spec" id="popSpec">3 BED · 3 BATH · 1,464 SQ FT</p>
+          <p class="floorpop__spec" id="popSpec">2 BED · 2 BATH · 1,499 SQ FT</p>
           <p class="floorpop__avail" id="popAvail">AVAILABLE · FROM $1.8M</p>
         </div>
       </div>
@@ -58,30 +59,33 @@
       <div class="stage__veil" id="stageVeil" aria-hidden="true"></div>
 
       <p class="hint" id="heroHint"><span class="hint__dot" aria-hidden="true"></span>HOVER A FLOOR TO EXPLORE</p>
+      <p class="scroll-cue" id="scrollCue">SCROLL</p>
       <p class="concept-tag">DATRIX CONCEPT · NOT A REAL OFFERING</p>
     </div>
   </section>
 
   <!-- ============ FLOOR PLAN / RESIDENCE ============ -->
   <section class="plan" id="residence">
+    <div class="plan__pin">
+    <p class="plan__statement" id="planStatement">Every floor<br>earns its place.</p>
     <div class="plan__stage" id="planStage" role="button" tabindex="0" aria-label="Open the rooms of the residence">
       <img class="plan__img" id="planImg" src="assets/plan.webp" alt="Isometric cutaway plan of the residence">
-      <div class="plan__label">
-        <p class="plan__label-name" id="planLabelName">Residence A</p>
-        <p class="plan__hint"><span class="plan__cross" aria-hidden="true"></span>Click to navigate</p>
-      </div>
+      <span class="hotspot hotspot--bath" style="--x:52%;--y:14%" aria-hidden="true"></span>
+      <span class="hotspot hotspot--bed" style="--x:79%;--y:30%" aria-hidden="true"></span>
+      <span class="hotspot hotspot--living" style="--x:62%;--y:62%" aria-hidden="true"></span>
+      <p class="plan__hint"><span class="plan__cross" aria-hidden="true"></span>CLICK THE PLAN TO WALK THE ROOMS</p>
     </div>
 
     <aside class="plan__panel">
       <p class="eyebrow"><span class="dot"></span><span id="planFloor">FLOOR 23</span> · <span id="planStatus">AVAILABLE</span></p>
       <h2 id="planName">Residence A</h2>
       <dl class="stats">
-        <div><dt>Bedrooms</dt><dd id="planBeds">3</dd></div>
-        <div><dt>Baths</dt><dd id="planBaths">3</dd></div>
-        <div><dt>Interior</dt><dd id="planSqft">1,464</dd></div>
+        <div><dt>Bedrooms</dt><dd id="planBeds">2</dd></div>
+        <div><dt>Baths</dt><dd id="planBaths">2</dd></div>
+        <div><dt>Interior</dt><dd id="planSqft">1,499</dd></div>
       </dl>
-      <p class="price" id="planPrice">$1,800,000</p>
-      <p class="plan__body" id="planBody">A three-bedroom wrapped around a glass corner, an open kitchen in oak, and a terrace facing the gardens.</p>
+      <p class="price" id="planPrice">FROM $1.58M</p>
+      <p class="plan__body" id="planBody">A two-bedroom with a wall of glass, an open kitchen in oak, and a terrace facing the gardens.</p>
       <ul class="room-links" id="roomLinks">
         <li><button data-room="living"><span class="ring"></span>Living &amp; Kitchen</button></li>
         <li><button data-room="bedroom"><span class="ring"></span>Primary Bedroom</button></li>
@@ -92,27 +96,35 @@
         <button class="btn btn--gold btn--sm js-tour">Request a tour</button>
       </div>
     </aside>
+    </div>
   </section>
 
-  <!-- ============ ROOMS ============ -->
+  <!-- ============ ROOMS: living → the plan closing in → bedroom → bath ============ -->
   <section class="rooms" id="rooms">
-    <div class="rooms__media">
-      <img class="rooms__img is-active" data-room="living" src="assets/living.webp" alt="Living room and kitchen">
-      <img class="rooms__img" data-room="bedroom" src="assets/bedroom.webp" alt="Primary bedroom">
-      <img class="rooms__img" data-room="bath" src="assets/bath.webp" alt="Primary bath">
-      <div class="rooms__scrim" aria-hidden="true"></div>
-    </div>
-
-    <div class="rooms__bar">
-      <button class="rooms__back" id="backToPlan"><span aria-hidden="true">←</span> Back to floor plan</button>
-      <div class="rooms__label">
-        <p class="rooms__floor" id="roomEyebrow">FLOOR 23 · RESIDENCE A</p>
-        <h2 class="rooms__title" id="roomTitle">Living &amp; Kitchen</h2>
+    <div class="rooms__pin" id="roomsPin">
+      <div class="rooms__media">
+        <img class="rooms__img is-active" data-beat="0" src="assets/living.webp" alt="Living room and kitchen">
+        <div class="rooms__close" data-beat="1" aria-hidden="true">
+          <img class="rooms__plan" id="roomsPlan" src="assets/plan.webp" alt="The primary bedroom in the floor plan">
+          <span class="hotspot hotspot--bed" style="--x:79%;--y:30%" aria-hidden="true"></span>
+          <span class="hotspot hotspot--living" style="--x:62%;--y:62%" aria-hidden="true"></span>
+        </div>
+        <img class="rooms__img" data-beat="2" src="assets/bedroom.webp" alt="Primary bedroom">
+        <img class="rooms__img" data-beat="3" src="assets/bath.webp" alt="Primary bath">
+        <div class="rooms__scrim" aria-hidden="true"></div>
       </div>
-      <div class="tabs" id="roomTabs">
-        <button data-room="living" class="is-active">Living &amp; Kitchen</button>
-        <button data-room="bedroom">Primary Bedroom</button>
-        <button data-room="bath">Primary Bath</button>
+
+      <div class="rooms__bar">
+        <button class="rooms__back" id="backToPlan"><span aria-hidden="true">←</span> Back to floor plan</button>
+        <div class="rooms__label" id="roomsLabel">
+          <p class="rooms__floor" id="roomEyebrow">FLOOR 23 · RESIDENCE A</p>
+          <h2 class="rooms__title" id="roomTitle">Living &amp; Kitchen</h2>
+        </div>
+        <div class="tabs" id="roomTabs">
+          <button data-beat="0" class="is-active">Living &amp; Kitchen</button>
+          <button data-beat="2">Primary Bedroom</button>
+          <button data-beat="3">Primary Bath</button>
+        </div>
       </div>
     </div>
   </section>
