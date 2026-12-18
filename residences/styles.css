@@ -91,7 +91,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
 }
 .site-nav{display:flex;gap:34px;margin-left:auto;margin-right:8px}
 .site-nav a{
-  font-size:13.8px;letter-spacing:.06em;color:rgba(246,241,232,.78);
+  font-size:13.8px;letter-spacing:.06em;color:rgba(246,241,232,.88);
+  text-shadow:0 1px 12px rgba(0,0,0,.55);
   transition:color .3s ease;
 }
 .site-nav a:hover{color:var(--text)}
@@ -195,7 +196,7 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   pointer-events:none;
   background:
     linear-gradient(90deg,rgba(6,12,21,.95) 0%,rgba(6,12,21,.90) 18%,rgba(6,12,21,.78) 30%,rgba(6,12,21,.52) 40%,rgba(6,12,21,.20) 50%,rgba(6,12,21,.04) 60%,rgba(6,12,21,0) 68%,rgba(6,12,21,.08) 100%),
-    linear-gradient(180deg,rgba(6,12,21,.42) 0%,rgba(6,12,21,.04) 18%,rgba(6,12,21,0) 55%,rgba(6,12,21,.34) 82%,rgba(6,12,21,.74) 100%),
+    linear-gradient(180deg,rgba(6,12,21,.66) 0%,rgba(6,12,21,.42) 7%,rgba(6,12,21,.10) 17%,rgba(6,12,21,0) 55%,rgba(6,12,21,.34) 82%,rgba(6,12,21,.74) 100%),
     radial-gradient(ellipse at 100% 100%,rgba(6,12,21,.88) 0%,rgba(6,12,21,.55) 18%,rgba(6,12,21,0) 44%);
 }
 .hero__copy{
