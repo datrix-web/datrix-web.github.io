@@ -115,12 +115,12 @@ function paint() {
   if (narrow) {
     dh = ch;
     dw = bmp.width * (ch / bmp.height);
-    dx = cw / 2 - dw * 0.66;
+    dx = cw / 2 - dw * 0.44;
     dy = 0;
   } else {
     const s = Math.max(cw / bmp.width, ch / bmp.height);
     dw = bmp.width * s; dh = bmp.height * s;
-    dx = (cw - dw) / 2; dy = (ch - dh) / 2;
+    dx = (cw - dw) / 2 + cw * 0.10; dy = (ch - dh) / 2;
   }
   ctx.clearRect(0, 0, cw, ch);
   ctx.drawImage(bmp, dx, dy, dw, dh);
