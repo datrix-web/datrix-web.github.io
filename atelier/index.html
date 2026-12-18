@@ -129,7 +129,7 @@ body.is-frenzy .btn--danger{background:var(--ink);border-color:var(--ink);color:
   font-size:clamp(2rem,5.6vw,5.5rem);font-weight:300;line-height:1.04}
 .quote figcaption{font-size:var(--label);letter-spacing:.22em;text-transform:uppercase;
   color:var(--ink-soft);margin-top:clamp(1.5rem,3vw,2.5rem)}
-figure{margin:0}
+figure,blockquote{margin:0}
 
 .visit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem clamp(2rem,6vw,7rem)}
 .details{display:grid;justify-items:start;gap:1.5rem}
@@ -917,15 +917,15 @@ void main(){
     var press = Math.min(1.35, Math.max(0, p.press));
     var narrow = W < 700;
     var depth = (narrow ? 7.2 : 6.6) * (1 - Math.min(1,press));
-    var scl = (narrow ? 0.98 : 0.88) * (1 + (narrow ? 0.45 : 0.49)*Math.min(1,press));
-    var cx = (narrow ? (0.52 - 0.06*press) : (0.520 + 0.060*press)) * W;
-    var cyTop = (narrow ? (0.56 + 0.02*press) : (0.415 - 0.040*press)) * H;
+    var scl = (narrow ? 1.30 : 1.16) * (1 + (narrow ? 0.13 : 0.13)*Math.min(1,press));
+    var cx = (narrow ? (0.52 - 0.06*press) : (0.6075 + 0.020*press)) * W;
+    var cyTop = (narrow ? (0.56 + 0.02*press) : (0.427 - 0.010*press)) * H + (state.sway || 0);
     // pointer influence: the hand drifts with the pointer, clamped so it never leaves the hero
     var pdx = Math.max(-0.12, Math.min(0.12, (state.hx - 0.62))) * W * 0.25;
     var pdy = Math.max(-0.10, Math.min(0.10, (state.hy - 0.50))) * H * 0.18;
     if(!narrow){ cx += pdx; cyTop += pdy; }
     var out = rig.pose({x:0, y:0, press:press, presence:1, depth:depth, roll:0, heading:0,
-                        scale:scl, shape:{open:1-0.34*(1-Math.min(1,press)), claw:0.34*(1-Math.min(1,press))}, anchor:0, time:p.time||0, liveliness:1});
+                        scale:scl, shape:{open:1-0.55*(1-Math.min(1,press)), claw:0.55*(1-Math.min(1,press))}, anchor:0, time:p.time||0, liveliness:1});
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.mask.f); gl.viewport(0,0,T.mask.w,T.mask.h);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
     var dpr = mw / W;
@@ -994,6 +994,7 @@ void main(){
 var state = {
   t: 0, last: 0, dirty: true,
   hx: 0.62, hy: 0.50, tx: 0.62, ty: 0.50,
+  vx: 0, vy: 0, vpress: 0, roll: 0, vroll: 0, sway: 0, vsway: 0, held: false, pressUntil: 0,
   press: 0, tpress: 0,
   frenzy: 0, tfrenzy: 0, frenzied: false,
   glow: 0,
@@ -1026,7 +1027,7 @@ var drift = 0;
 function handFrame(){
   // the hand lags the pointer, drifts slowly and tilts a little
   var hx = state.hx, hy = state.hy;
-  var rot = (hx - 0.5) * 0.30 + Math.sin(drift * 0.7) * 0.035;
+  var rot = (state.roll || 0) + Math.sin(drift * 0.7) * 0.035;
   var narrow = W < 700;
   var sc = Math.min(Math.max(H * (narrow ? 0.50 : 0.42), narrow ? 340 : 290), narrow ? 900 : 640);
   var cx = hx * W + Math.sin(drift * 0.55) * W * 0.006;
@@ -1042,17 +1043,29 @@ function render(){
   if(!state.live){ state.live = true; document.body.classList.add('is-live'); }
 }
 
+var UT = 1/240;
+function springStep(cur, vel, target, omega, zeta, dt){
+  var n = Math.max(1, Math.ceil(dt/UT)), s = dt/n;
+  for(var i=0;i<n;i++){ vel += (omega*omega*(target-cur) - 2*zeta*omega*vel)*s; cur += vel*s; }
+  return [cur, vel];
+}
 function tick(now){
   if(!state.last) state.last = now;
   var dt = Math.min(now - state.last, 60);
   state.last = now;
   drift += dt / 1000;
-  var k = 1 - Math.exp(-dt / 110);
-  var kp = 1 - Math.exp(-dt / (state.tpress > state.press ? 60 : 210));
+  var dts = dt / 1000;
+  var nowS = now / 1000;
   var before = state.hx + state.hy + state.press + state.frenzy + state.glow;
-  state.hx += (state.tx - state.hx) * k;
-  state.hy += (state.ty - state.hy) * k;
-  state.press += (state.tpress - state.press) * kp;
+  var ptar = (state.held || nowS < state.pressUntil) ? 1 : 0;
+  var sp = springStep(state.hx, state.vx, state.tx, 22, 1, dts); state.hx = sp[0]; state.vx = sp[1];
+  sp = springStep(state.hy, state.vy, state.ty, 22, 1, dts); state.hy = sp[0]; state.vy = sp[1];
+  var pw = state.press >= 0.95 ? 17 : 10, pz = state.press >= 0.95 ? 0.55 : 1;
+  sp = springStep(state.press, state.vpress, ptar, pw, pz, dts); state.press = Math.max(0, sp[0]); state.vpress = sp[1];
+  var rt = Math.max(-0.3, Math.min(0.3, (state.vx * W) * 1.8e-4));
+  sp = springStep(state.roll || 0, state.vroll || 0, rt, 9, 0.8, dts); state.roll = sp[0]; state.vroll = sp[1];
+  var sy = Math.max(-36, Math.min(36, -window.scrollY * 0.012));
+  sp = springStep(state.sway || 0, state.vsway || 0, sy, 6, 0.6, dts); state.sway = sp[0]; state.vsway = sp[1];
   state.frenzy += (state.tfrenzy - state.frenzy) * (1 - Math.exp(-dt / 260));
   state.glow += ((state.frenzied ? 1 : 0) - state.glow) * (1 - Math.exp(-dt / 400));
   if(Math.abs(state.tx - state.hx) < 4e-4) state.hx = state.tx;
@@ -1216,15 +1229,16 @@ function addPrint(clientX, clientY){
     rot: (Math.random() - 0.5) * 0.30,
     alpha: 0.9 + Math.random() * 0.1
   };
+  var cap = (state.frenzied || state.frenzy > 0.5) ? (coarse ? 6 : 10) : (coarse ? 3 : 6);
   stamps.push(s);
-  if(stamps.length > 90) stamps.shift();
-  // spread: grow the print over a few frames
+  while(stamps.length > cap) stamps.shift();
+  // reference deposit: h += (1-h)*(1-exp(-32*dt)) -> 95% in 94ms, then it stays
   var t0 = performance.now();
   (function grow(){
-    var p = Math.min(1, (performance.now() - t0) / 420);
-    var e = 1 - Math.pow(1 - p, 3);
-    drawStamp(inkCtx, s, 0.80 + 0.20 * e);
-    if(p < 1) requestAnimationFrame(grow);
+    var dt = performance.now() - t0;
+    var h = 1 - Math.exp(-32 * dt / 1000);
+    drawStamp(inkCtx, s, 0.0 + h);
+    if(dt < 130) requestAnimationFrame(grow);
   })();
 }
 
@@ -1239,9 +1253,12 @@ function setHand(x, y){
 
 function pressDown(){
   state.tpress = 1;
+  state.held = true;
+  state.pressUntil = performance.now() / 1000 + 0.34;
 }
 function pressUp(){
   state.tpress = 0;
+  state.held = false;
 }
 
 function stopScroll(){
