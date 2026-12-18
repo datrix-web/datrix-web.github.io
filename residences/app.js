@@ -200,7 +200,7 @@ function showPop(band, host, ev) {
   const res = residenceFor(floor);
   $('#popFloor').textContent = String(floor);
   $('#popName').textContent = res.name;
-  $('#popSpec').textContent = `${res.beds} BED · ${res.baths} BATH · ${res.sqft} SQ FT`;
+  $('#popSpec').textContent = `${res.beds} Bed · ${res.baths} Bath · ${res.sqft} SF`;
   $('#popAvail').textContent = `${res.status.toUpperCase()} · ${res.short}`;
   pop.hidden = false;
   pop.classList.toggle('floorpop--solid', !heroFloors.contains(band));

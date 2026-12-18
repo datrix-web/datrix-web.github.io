@@ -185,23 +185,29 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   background:rgba(9,17,27,.93);
   border:1px solid rgba(246,241,232,.16);
   box-shadow:0 18px 44px rgba(3,8,14,.55);
-  padding:15px 17px 14px;
-  min-width:212px;
+  padding:16px 18px 15px;
+  min-width:238px;
+  display:grid;grid-template-columns:auto 1fr;column-gap:15px;align-items:start;
 }
 .floorpop__floor{
-  display:flex;align-items:baseline;justify-content:space-between;gap:18px;
-  font-family:var(--font-mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--muted);margin:0 0 6px;
+  grid-column:1;grid-row:1 / span 3;
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  font-family:var(--font-mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);margin:2px 0 0;
 }
-.floorpop__floor b{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--text);font-weight:500}
-.floorpop__card h3{font-size:22px;line-height:1.1;margin:0 0 8px}
+.floorpop__floor b{
+  font-family:var(--font-head);font-size:34px;line-height:.95;letter-spacing:0;
+  color:var(--text);font-weight:400;
+}
+.floorpop__card h3{grid-column:2;font-size:21px;line-height:1.1;margin:0 0 6px}
 .floorpop__spec{
-  font-family:var(--font-mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;
-  color:rgba(246,241,232,.66);margin:0 0 10px;
+  grid-column:2;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;
+  color:rgba(246,241,232,.72);margin:0 0 10px;
 }
 .floorpop__avail{
-  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
-  color:var(--accent);margin:0;padding-top:9px;border-top:1px solid rgba(246,241,232,.12);
+  grid-column:2;justify-self:start;
+  font-family:var(--font-mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);margin:0;padding:4px 7px;border:1px solid rgba(240,203,138,.42);
 }
 
 /* the card over the bright facade: solid ground so the type never fights the balconies */
@@ -568,12 +574,36 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
 .plan__hint{opacity:0;transition:opacity .7s var(--ease) .2s}
 .plan.is-open .plan__hint{opacity:1}
 @media (max-width:860px){
-  .plan{height:auto;min-height:0}
+  .plan{height:auto;min-height:0;padding:88px var(--gutter) 72px;overflow:visible}
   .plan__pin{position:relative;height:auto;overflow:visible}
-  .plan__statement{position:static;margin:96px var(--gutter) 28px}
+  .plan__stage{position:relative;inset:auto;display:block;padding:0}
+  .plan__statement{
+    position:static;margin:0;
+    min-height:calc(100svh - 148px);display:flex;align-items:center;
+    font-size:clamp(30px,8vw,42px);
+  }
   .plan__img{width:100%;transform:none}
-  .plan__panel{opacity:1;transform:none}
-  .plan .hotspot,.plan__hint{opacity:1}
+  .plan__panel{
+    position:static;right:auto;top:auto;transform:none;opacity:1;
+    width:auto;margin:0;padding:26px 20px 22px;
+    background:#0f1d2e;border:1px solid rgba(246,241,232,.12);border-radius:2px;
+  }
+  .plan.is-open .plan__panel,.plan .plan__panel{transform:none;opacity:1}
+  .plan.is-open .plan__img,.plan .plan__img{transform:none}
+  .plan.is-open .plan__statement{opacity:1}
+  .plan .hotspot{opacity:0;display:none}
+  .plan__hint{position:static;right:auto;bottom:auto;opacity:1;margin:16px 0 0;justify-content:flex-start}
+  .plan__label{position:static;margin-top:10px}
+
+  /* resting hero card: keep it on the tower's right, not floating over its middle */
+  .floorpop.is-rest{
+    left:auto !important;right:16px !important;top:auto !important;bottom:118px !important;
+    transform:none;
+  }
+  .floorpop.is-rest .floorpop__ring,.floorpop.is-rest .floorpop__line{display:none}
+  .floorpop__card{min-width:0;width:min(268px,84vw);padding:14px 15px 13px;column-gap:13px}
+  .floorpop__floor b{font-size:30px}
+  .floorpop__card h3{font-size:19px}
 }
 
 /* the plan closing in on the primary bedroom */
