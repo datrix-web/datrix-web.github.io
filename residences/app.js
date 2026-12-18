@@ -68,14 +68,17 @@ const HERO_FLOOR_BOT = 0.965;   /* above the trees at the base */
 const HERO_BAND_COUNT = 15;
 const HERO_TOP_FLOOR = 32;
 
-/* the facade is a straight-on crop: six bands, measured off the photograph */
+/* the facade is a straight-on crop: nine bands, measured off the photograph */
 const FACADE_BANDS = [
-  { from: 0.000, to: 0.144 },
-  { from: 0.144, to: 0.321 },
-  { from: 0.321, to: 0.499 },
-  { from: 0.499, to: 0.677 },
-  { from: 0.677, to: 0.855 },
-  { from: 0.855, to: 1.000 }
+  { from: 0.000, to: 0.0542 },
+  { from: 0.0542, to: 0.1658 },
+  { from: 0.1658, to: 0.2775 },
+  { from: 0.2775, to: 0.3892 },
+  { from: 0.3892, to: 0.5008 },
+  { from: 0.5008, to: 0.6125 },
+  { from: 0.6125, to: 0.7242 },
+  { from: 0.7242, to: 0.8358 },
+  { from: 0.8358, to: 1.000 }
 ];
 const FACADE_TOP_FLOOR = 24;
 
@@ -270,7 +273,9 @@ function interactive(band) {
 }
 
 function paintStage() {
-  const span = stage.offsetHeight - window.innerHeight;
+  /* the move runs over two viewports; anything the stage carries beyond that
+     is a hold on the facade, so the beat sits as long as the reference's */
+  const span = Math.min(stage.offsetHeight - window.innerHeight, window.innerHeight * 2);
   progress = span > 0 ? clamp(-stage.getBoundingClientRect().top / span, 0, 1) : 0;
 
   const push = easeOut(seg(progress, 0.08, 0.52));      /* the camera into the tower */

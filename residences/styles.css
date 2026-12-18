@@ -98,7 +98,7 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
    ============================================================ */
 .stage{
   position:relative;
-  height:calc(100svh + 200svh);
+  height:calc(100svh + 320svh);
   background:#0a1119;
 }
 .stage__pin{
@@ -379,7 +379,7 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   .site-nav{display:none}
   .brand__place{display:none}
 
-  .stage{height:calc(100svh + 150svh)}
+  .stage{height:calc(100svh + 250svh)}
   .stage__photo{object-position:62% 50%}
 
   .hint{font-size:8.5px;letter-spacing:.18em;bottom:22px}
@@ -685,3 +685,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   text-shadow:0 1px 14px rgba(0,0,0,.6);
 }
 .site-header .brand__mark{border-color:rgba(246,241,232,.5)}
+
+/* pass 6 — the reference sets the plan on a flat navy field. Matching the
+   section to the render's own navy (#162b45) removes the render's box edge at
+   both widths and lets the model float, as in the reel. */
+.plan{background:#162b45}
