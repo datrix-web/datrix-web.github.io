@@ -63,7 +63,9 @@ for (let n = FLOORS; n >= 1; n--) {
   const b = document.createElement('div');
   b.className = 'floor' + (RESIDENCES[n] ? ' is-res' : '');
   b.dataset.floor = n;
-  b.style.backgroundPositionY = `${((FLOORS - n) / (FLOORS - 1)) * 100}%`;
+  const bp = `${((FLOORS - n) / (FLOORS - 1)) * 100}%`;
+  b.style.backgroundPositionY = bp;
+  b.style.setProperty('--bp', bp);
   b.setAttribute('role', 'button');
   b.setAttribute('tabindex', '-1');
   b.setAttribute('aria-label', `Floor ${n}${RESIDENCES[n] ? ', ' + RESIDENCES[n].name : ''}`);
@@ -82,7 +84,7 @@ let hovered = null;
 function explode(index) {
   /* the building stays whole: only the hovered floor lifts, the rest stay put */
   floorNodes.forEach((el, i) => {
-    el.style.transform = i === index ? 'translate3d(0,-7px,0)' : 'translate3d(0,0,0)';
+    el.style.transform = i === index ? 'translate3d(16px,0,0)' : 'translate3d(0,0,0)';
     el.classList.toggle('is-hot', i === index);
   });
 }
