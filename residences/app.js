@@ -115,7 +115,7 @@ function paint() {
   if (narrow) {
     dh = ch;
     dw = bmp.width * (ch / bmp.height);
-    dx = cw / 2 - dw * 0.56;
+    dx = cw / 2 - dw * 0.66;
     dy = 0;
   } else {
     const s = Math.max(cw / bmp.width, ch / bmp.height);
