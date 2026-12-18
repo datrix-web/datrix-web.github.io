@@ -916,16 +916,16 @@ void main(){
     var pxPerCm = Math.min(H*0.5/18.8, W*0.85/14);
     var press = Math.min(1.35, Math.max(0, p.press));
     var narrow = W < 700;
-    var depth = (narrow ? 6.6 : 6.0) * (1 - Math.min(1,press));
-    var scl = (narrow ? 1.18 : 1.06) * (1 + (narrow ? 0.06 : 0.24)*Math.min(1,press));
-    var cx = (narrow ? (0.52 - 0.06*press) : (0.635 - 0.04*press)) * W;
-    var cyTop = (narrow ? (0.52 + 0.10*press) : (0.375 - 0.03*press)) * H;
+    var depth = (narrow ? 7.2 : 6.6) * (1 - Math.min(1,press));
+    var scl = (narrow ? 0.98 : 0.88) * (1 + (narrow ? 0.45 : 0.49)*Math.min(1,press));
+    var cx = (narrow ? (0.52 - 0.06*press) : (0.520 + 0.060*press)) * W;
+    var cyTop = (narrow ? (0.56 + 0.02*press) : (0.415 - 0.040*press)) * H;
     // pointer influence: the hand drifts with the pointer, clamped so it never leaves the hero
     var pdx = Math.max(-0.12, Math.min(0.12, (state.hx - 0.62))) * W * 0.25;
     var pdy = Math.max(-0.10, Math.min(0.10, (state.hy - 0.50))) * H * 0.18;
     if(!narrow){ cx += pdx; cyTop += pdy; }
     var out = rig.pose({x:0, y:0, press:press, presence:1, depth:depth, roll:0, heading:0,
-                        scale:scl, shape:{open:1}, anchor:0, time:p.time||0, liveliness:1});
+                        scale:scl, shape:{open:1-0.34*(1-Math.min(1,press)), claw:0.34*(1-Math.min(1,press))}, anchor:0, time:p.time||0, liveliness:1});
     gl.bindFramebuffer(gl.FRAMEBUFFER, T.mask.f); gl.viewport(0,0,T.mask.w,T.mask.h);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
     var dpr = mw / W;
@@ -960,7 +960,9 @@ void main(){
       gl.uniform4f(u.lay, r[0], r[1], r[2]>=0?r[2]:-1, r[3]>=0?r[3]:-1);
       gl.drawArrays(gl.TRIANGLES,0,3);
       var sig = new Float32Array(4);
-      for(var i=0;i<4;i++) sig[i] = r[i]>=0 ? Math.min(Math.max(0.35, (0.035+0.13*LZ[r[i]])*pxPerCm*(k===0?0.5:(k===1?0.125:0.0625))), 64/3) : 1;
+      var rr = 1 - Math.min(1,press);
+      var softRest = k===0 ? 1 + 8.0*rr : (k===1 ? 1 + 3.0*rr : 1 + 1.5*rr);
+      for(var i=0;i<4;i++) sig[i] = r[i]>=0 ? Math.min(Math.max(0.35, (0.035+0.13*LZ[r[i]])*pxPerCm*(k===0?0.5:(k===1?0.125:0.0625))*softRest), 64/3) : 1;
       gl.useProgram(pBlur);
       gl.uniform4fv(u.sig, sig);
       gl.uniform1i(u.rad, Math.ceil(3*Math.max(sig[0],sig[1],sig[2],sig[3])));
@@ -979,8 +981,9 @@ void main(){
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.B.t); gl.uniform1i(u.lb, 2);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, T.C.t); gl.uniform1i(u.lc, 3);
     gl.uniform2f(u.cnv, mw, mh);
-    gl.uniform1f(u.f0, K(0));
-    gl.uniform4fv(u.fa, fogA); gl.uniform4fv(u.fb, fogB); gl.uniform1f(u.fc, fogC);
+    var restFog = 1 + 1.90*(1 - Math.min(1,press));
+    gl.uniform1f(u.f0, K(0)*(1 + 0.10*(1 - Math.min(1,press))));
+    gl.uniform4fv(u.fa, fogA.map(function(v){return v*restFog;})); gl.uniform4fv(u.fb, fogB.map(function(v){return v*restFog;})); gl.uniform1f(u.fc, fogC*restFog);
     gl.uniform3f(u.ink, 0.028, 0.030, 0.034);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES,0,3);
