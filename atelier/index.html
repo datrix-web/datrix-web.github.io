@@ -822,13 +822,13 @@ void main(){
   vec2 uv = gl_FragCoord.xy*uTexel;
   vec2 stepUv = uDirection*uTexel;
   vec4 inv = 1.0/(2.0*uSigma*uSigma);
+  float sg = max(max(uSigma.r, uSigma.g), max(uSigma.b, uSigma.a));
+  float stp = max(sg * 0.55, 0.35);
   vec4 sum = vec4(0.0); vec4 total = vec4(0.0);
-  for (int i = -64; i <= 64; i++){
-    if (i < -uRadius) continue;
-    if (i > uRadius) break;
+  for (int i = -4; i <= 4; i++){
     float x = float(i);
-    vec4 w = exp(-x*x*inv);
-    sum += w*texture(uSource, uv + stepUv*x);
+    vec4 w = exp(-x*x*stp*stp*inv);
+    sum += w*texture(uSource, uv + stepUv*x*stp);
     total += w;
   }
   fragColor = sum/total;
