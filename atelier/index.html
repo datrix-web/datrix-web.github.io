@@ -939,7 +939,8 @@ void main(){
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.disable(gl.SCISSOR_TEST);
     var sets = [[T.A,T.A2,0],[T.B,T.B2,1],[T.C,T.C2,2]];
-    for(var k=0;k<3;k++){
+    var nSets = narrow ? 2 : 3;
+    for(var k=0;k<nSets;k++){
       var t1 = sets[k][0], t2 = sets[k][1];
       gl.bindFramebuffer(gl.FRAMEBUFFER, t1.f); gl.viewport(0,0,t1.w,t1.h);
       gl.useProgram(pExt);
@@ -986,15 +987,18 @@ var state = {
   glow: 0,
   live: false
 };
+var perfAcc = 0, perfN = 0, goodRuns = 0;
 var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var coarse = matchMedia('(hover: none)').matches;
 var W = 1, H = 1;
 
 /* ---------- sizing ---------- */
 var W = 1, H = 1;
+var perfQ = 1;
 function sizeGL(){
   W = window.innerWidth; H = window.innerHeight;
-  var dpr = Math.min(devicePixelRatio || 1, 2);
+  var base = Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+  var dpr = Math.max(0.6, base * perfQ);
   var hw = Math.round(W * dpr), hh = Math.round(H * dpr);
   if(handCv.width !== hw || handCv.height !== hh){
     handCv.width = hw; handCv.height = hh;
@@ -1023,13 +1027,9 @@ var lastHandKey = '';
 function render(){
   var f = handFrame();
   HANDGL.draw({press: state.press, rot: f.rot, time: drift});
-  if(window.__still) state.done = true;
   if(!state.live){ state.live = true; document.body.classList.add('is-live'); }
-  if(window.__still) window.__drawn = (window.__drawn||0)+1;
 }
 
-window.__still = false;
-window.__noprints = false;
 function tick(now){
   if(!state.last) state.last = now;
   var dt = Math.min(now - state.last, 60);
@@ -1043,6 +1043,9 @@ function tick(now){
   state.press += (state.tpress - state.press) * kp;
   state.frenzy += (state.tfrenzy - state.frenzy) * (1 - Math.exp(-dt / 260));
   state.glow += ((state.frenzied ? 1 : 0) - state.glow) * (1 - Math.exp(-dt / 400));
+  if(Math.abs(state.tx - state.hx) < 4e-4) state.hx = state.tx;
+  if(Math.abs(state.ty - state.hy) < 4e-4) state.hy = state.ty;
+  if(Math.abs(state.tpress - state.press) < 2e-3) state.press = state.tpress;
   var after = state.hx + state.hy + state.press + state.frenzy + state.glow;
   var key = [Math.round(state.hx * 900), Math.round(state.hy * 900), Math.round(state.press * 20), Math.round(state.frenzy * 20)].join(',');
   if(key !== lastHandKey || state.dirty){
@@ -1051,7 +1054,15 @@ function tick(now){
     state.dirty = false;
   }
   if(state.frenzied || state.frenzy > 0.01) drawFrenzy(now);
-  if(!(window.__still && window.__drawn >= 2)) requestAnimationFrame(tick);
+  /* adaptive quality: drop render scale on slow devices, recover slowly */
+  perfAcc += dt; perfN++;
+  if(perfN >= 40){
+    var avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+    if(avg > 21 && perfQ > 0.62){ perfQ = Math.max(0.6, perfQ - 0.2); sizeGL(); }
+    else if(avg < 13 && perfQ < 1){ goodRuns++; if(goodRuns > 3){ perfQ = Math.min(1, perfQ + 0.1); goodRuns = 0; sizeGL(); } }
+    else { goodRuns = 0; }
+  }
+  requestAnimationFrame(tick);
 }
 
 /* ---------- fingerprints ---------- */
@@ -1184,7 +1195,6 @@ function redrawInk(){
 }
 
 function addPrint(clientX, clientY){
-  if(window.__noprints) return;
   if(!printTex) return;
   var size = Math.min(Math.max(window.innerHeight * 0.40, 180), 420, window.innerWidth * 0.62);
   var s = {
