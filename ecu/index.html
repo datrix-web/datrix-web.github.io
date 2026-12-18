@@ -2247,7 +2247,9 @@ function dtxSimkCalFallback(buf){
     var lim=Math.min(buf.length,0x20000), s='';
     for(var i=0;i<lim;i++){ var c=buf[i]; s+=(c>=32&&c<127)?String.fromCharCode(c):'.'; }
     var m=s.match(/ca(\d{6})\.DAT/);
-    return m?('ca'+m[1]):null;
+    if(m) return 'ca'+m[1];
+    if(buf.length===38912){ var h=s.slice(0,0x400), m2=h.match(/(\d{6})/); if(m2) return 'ca'+m2[1]; }
+    return null;
   }catch(e){ return null; }
 }
 var DTX_SIMK_LAZY={ca662001:{f:'simk_ca662001.xdf.gz',n:106,d:78,r:0},ca660066:{f:'simk_ca660066.xdf.gz',n:551,d:221,r:2},ca660079:{f:'simk_ca660079.xdf.gz',n:91,d:32,r:2},ca663032:{f:'simk_ca663032.xdf.gz',n:175,d:62,r:7},ca663050:{f:'simk_ca663050.xdf.gz',n:181,d:61,r:7},ca663057:{ro:'csum',f:'simk_ca663057.xdf.gz',n:181,d:61,r:9},ca663058:{u:1,ro:'part',f:'simk_ca663058.xdf.gz',n:181,d:61,r:9},ca663065:{u:1,ro:'part',f:'simk_ca663065.xdf.gz',n:180,d:62,r:9},ca655038:{u:1,ro:'noread',f:'simk_ca655038.xdf.gz',n:38,d:5,r:4},ca665045:{u:1,ro:'noread',f:'simk_ca665045.xdf.gz',n:83,d:27,r:9},ca652048:{f:'simk_ca652048.xdf.gz',n:572,d:153,r:4},ca654019:{f:'simk_ca654019.xdf.gz',n:36,d:6,r:4},ca654021:{f:'simk_ca654021.xdf.gz',n:37,d:5,r:4},ca655022:{f:'simk_ca655022.xdf.gz',n:38,d:5,r:4}};
@@ -2397,7 +2399,7 @@ function dtxAttachSimkDef(){
     var _cal=sk.cal;
     if(!DTX_SIMK_LAZY[_cal]){ try{ var _fb=dtxSimkCalFallback(state.orig||state.bytes); if(_fb&&DTX_SIMK_LAZY[_fb]) _cal=_fb; }catch(e){} }
     if(!_x&&DTX_SIMK_LAZY[_cal]){
-      if(state.bytes.length!==524288&&state.bytes.length!==262144) return null;
+      if(state.bytes.length!==524288&&state.bytes.length!==262144&&state.bytes.length!==38912) return null;
       DTX_SIMK_WANT[_cal]=state.bytes;   /* قبل ما نبدأ التحميل: الطلب ممكن يخلص قبل ما السطر اللي بعده */
       var _lx=dtxSimkXdfGet(_cal);
       if(!_lx){ return null; }
@@ -2407,6 +2409,7 @@ function dtxAttachSimkDef(){
       _src='OpenGK (Apache-2.0)'; _how='تطابق الكاليبريشن من الملف نفسه + تعريف OpenGK'; }
     }
     if(!_x) return null;
+    if(_cal==='ca662001'&&state.bytes.length===38912){ _x=dtxXdfShape(_x,0x10000,state.bytes.length-1); }
     var r=xdfApply(_x,_n);
     if(r&&!r.err&&state.defImg){
       state.defImg.part='Siemens SIMK43'; state.defImg.maker=''; state.defImg.fam='';
@@ -2445,7 +2448,7 @@ function dtxAttachSimkDef(){
         } else if(_lazyCal==='ca662001'){
         state.defImg.sw='ca662001'; state.defImg.lic='Datrix'; state.defImg.src='Datrix'; state.defImg.user=false;
         state.defImg.refHit=true; state.defImg.verified=true;
-        state.defImg.verified_note='هندسة التعريف متحققة على قراية كاملة للمعاير ca662001: كل محور طابق البايتات المخزّنة، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق';
+        state.defImg.verified_note='هندسة التعريف متحققة على قراية كاملة للمعاير ca662001: كل محور طابق البايتات المخزّنة، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق'+(state.bytes.length===38912?' · الملف ده قراية مقصوصة، والعناوين اتحسبت بإزاحة -0x10000':'');
         state.defImg.limNote='الأسماء والوحدات والمعاملات مش متحققة، فالعناوين عناوين والقيم خام. بص على سطر «محاور التعريف مطابقة» في الفحوصات: لو النسبة قليلة، الملف مش نسخة مطابقة للتعريف. الحفظ مقفول لحد ما تبقى فيه قراية تانية تثبت ترتيب بايت الخرائط الـ16-بت.';
         } else {
 
@@ -5960,7 +5963,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.25';
+var APP_VERSION='1.0.26';
 /* كل ملف بيتغيّر بين النسخ بيتحمّل بـ?v=<الإصدار> عشان الزائر الراجع مايشوفش نسخة قديمة.
    الـservice worker بيعدّي أي رابط فيه query للشبكة على طول. */
 function dtxVer(u){ if(!u||/[?&]v=/.test(u)) return u; return u+(u.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(APP_VERSION||'0'); }
@@ -10638,19 +10641,47 @@ function ems3132Apply(){
 /* ===== تعريف EMS3132 لمعاير 8200483739 (لوجان/سانديرو 1.6 8V) — بلوك معايرة 32,751 بايت =====
    مبني على قراية كاملة للمعاير: كل محور طابق البايتات، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق.
    مفيش أسماء ولا وحدات ولا معاملات: العناوين عناوين والقيم خام. */
-var DTX_EMSCAL={f:'ems3132_8200483739.xdf.gz',size:32751,cal:'8200483739'};
+var DTX_EMSCAL={f:'ems3132_8200483739.xdf.gz',size:32751,cal:'8200483739',sha:'421be44c30d613817293324760c37b83f542993d1ddf6aba61ba335e7ca1ef7a'};
+/* تعريف واحد لكل عائلة، والإزاحة بتتظبط حسب شكل الملف:
+   EMS3132 عنوانه من أول بلوك المعايرة، فالصورة الكاملة 262,144 تحتاج +0x8000.
+   ca662001 عنوانه من أول الصورة، فالقراية المقصوصة 38,912 تحتاج -0x10000. */
+function dtxXdfShape(x,base,size){
+  try{
+    x=String(x).replace(/<REGION([^>]*?)size="0x[0-9A-Fa-f]+"/,function(m,pre){ return '<REGION'+pre+'size="0x'+size.toString(16).toUpperCase()+'"'; });
+    x=x.replace(/<BASEOFFSET[^>]*\/>/,'<BASEOFFSET offset="0x'+base.toString(16).toUpperCase()+'" subtract="0" />');
+    return x;
+  }catch(e){ return x; }
+}
+function dtxEmsCalShape(b){
+  try{
+    if(!b||!b.length) return null;
+    if(b.length===32751){
+      if(typeof sha256hex!=='function') return null;
+      if(sha256hex(b)!==DTX_EMSCAL.sha) return null;
+      return {base:0,size:b.length-1,note:'بلوك المعايرة المقصوص'};
+    }
+    if(b.length===262144){
+      var n=Math.min(b.length,0x20000), txt='';
+      for(var i=0x8000;i<n;i++){ var c=b[i]; txt+=(c>=32&&c<127)?String.fromCharCode(c):'.'; }
+      if(txt.indexOf(DTX_EMSCAL.cal)<0) return null;
+      return {base:0x8000,size:b.length-1,note:'صورة كاملة، المعايرة عند 0x8000'};
+    }
+    return null;
+  }catch(e){ return null; }
+}
 function dtxEmsCalAttach(){
   try{
     if(!window.__EMSCALX) return false;
-    var b=state.bytes; if(!b||b.length!==DTX_EMSCAL.size) return false;
+    var b=state.bytes; if(!b) return false;
+    var shape=dtxEmsCalShape(b); if(!shape) return false;
     if(state.defImg&&state.defImg.key==='ems3132cal:8200483739'&&state.defStamp===b) return true;
-    var r=xdfApply(window.__EMSCALX,'EMS3132 8200483739 — هندسة متحققة');
+    var r=xdfApply(dtxXdfShape(window.__EMSCALX,shape.base,shape.size),'EMS3132 8200483739 — هندسة متحققة');
     if(!r||r.err||!state.defImg) return false;
     state.defImg.key='ems3132cal:8200483739'; state.defImg.part='EMS3132'; state.defImg.sw='8200483739';
     state.defImg.lic='Datrix'; state.defImg.src='Datrix'; state.defImg.user=false; state.defImg.size=b.length;
     state.defImg.refHit=true; state.defImg.verified=true;
     state.defImg.verified_note='هندسة التعريف متحققة على قراية كاملة لبلوك معايرة 8200483739 (32,751 بايت): المحاور طابقت البايتات، وكل بلوك بيانات جوه الملف، وعدد الخلايا مطابق';
-    state.defImg.limNote='الأسماء والوحدات والمعاملات مش متحققة، فالعناوين عناوين والقيم خام. التطبيق بيتعرّف على التعريف من مقاس بلوك المعايرة (32,751 بايت) مش من رقم المعاير جوه الملف، فاتأكد إن عربيتك على المعاير 8200483739.';
+    state.defImg.limNote='الأسماء والوحدات والمعاملات مش متحققة، فالعناوين عناوين والقيم خام. التعريف مربوط ببصمة قراية المعاير 8200483739'+(shape.note?(' ('+shape.note+')'):'')+'.';
     return true;
   }catch(e){ return false; }
 }
@@ -10670,7 +10701,7 @@ function dtxEmsCalGet(){
 }
 function ems3132CalApply(){
   try{
-    var b=state.bytes; if(!b||b.length!==DTX_EMSCAL.size) return false;
+    var b=state.bytes; if(!b||!dtxEmsCalShape(b)) return false;
     if(window.__EMSCALX){ return dtxEmsCalAttach(); }
     dtxEmsCalGet(); return false;
   }catch(e){ return false; }
@@ -12393,7 +12424,7 @@ function libVerdict(sha){
 }
 
 </script>
-<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px"><b>محرّك بصمات Siemens MS43</b> منقول من <a href="https://github.com/emdzej/ms43-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms43-wiki</a> — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. نص الرخصة كامل تحت.<div style="margin-top:10px"><b>تعريف SIMK43 (إلنترا · كاليبريشن ca662001)</b> مشتق من <a href="https://github.com/opengk-org/opengk-simk" target="_blank" rel="noopener noreferrer">opengk-org/opengk-simk</a> — رخصة Apache-2.0 · حقوق النشر: OpenGK.org contributors (chase206, dmg210, dante, kylem, kostas). تعريف ca663045 مأخوذ من مستودع OpenGK نفسه (XDF/Beta-20) وبيتفتح زي ما هو، وعناوين تعريف ca662001 اتنقلت بمطابقة البايت على صورتنا المرجعية. التعريفين مش من المصنّع. نص الرخصة كامل في ملف <a href="LICENCES/APACHE-2.0-opengk-simk.txt" target="_blank" rel="noopener noreferrer">LICENCES/APACHE-2.0-opengk-simk.txt</a>.</div><div style="margin-top:12px"><b>مصادر التعريفات المرخّصة في الملف ده</b> — القايمة دي بتتولّد من الباندل نفسه، فأي تعريف جديد بيظهر هنا لوحده.</div><div class="credrow"><b><a href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms42-wiki</a></b> — رخصة MIT · حقوق النشر: emdzej · <a class="mono credurl" href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">https://github.com/emdzej/ms42-wiki</a> · 2 تعريف + خريطة بصمات MS42 (docs/layout/checksums.md)<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
+<div class="dim" id="credits" style="font-size:11px;line-height:1.7;padding:16px 6px 24px"><b>محرّك بصمات Siemens MS43</b> منقول من <a href="https://github.com/emdzej/ms43-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms43-wiki</a> — رخصة MIT، حقوق النشر (c) 2024 emdzej ومساهمي توثيق مجتمع ms4x. نص الرخصة كامل تحت.<div style="margin-top:10px"><b>تعريف SIMK43 (إلنترا · كاليبريشن ca662001)</b> مشتق من <a href="https://github.com/opengk-org/opengk-simk" target="_blank" rel="noopener noreferrer">opengk-org/opengk-simk</a> — رخصة Apache-2.0 · حقوق النشر: OpenGK.org contributors (chase206, dmg210, dante, kylem, kostas). تعريف ca663045 مأخوذ من مستودع OpenGK نفسه (XDF/Beta-20) وبيتفتح زي ما هو. تعريف ca662001 اللي بيتفتح دلوقتي مش مبني على OpenGK: مسار قراءة الخرائط اتحل بفك تجميع كود المعايرة، وكل محور وكل جدول خلايا اتأكد على بايتات المعايرة نفسها. التعريفين مش من المصنّع. نص الرخصة كامل في ملف <a href="LICENCES/APACHE-2.0-opengk-simk.txt" target="_blank" rel="noopener noreferrer">LICENCES/APACHE-2.0-opengk-simk.txt</a>.</div><div style="margin-top:12px"><b>مصادر التعريفات المرخّصة في الملف ده</b> — القايمة دي بتتولّد من الباندل نفسه، فأي تعريف جديد بيظهر هنا لوحده.</div><div class="credrow"><b><a href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">emdzej/ms42-wiki</a></b> — رخصة MIT · حقوق النشر: emdzej · <a class="mono credurl" href="https://github.com/emdzej/ms42-wiki" target="_blank" rel="noopener noreferrer">https://github.com/emdzej/ms42-wiki</a> · 2 تعريف + خريطة بصمات MS42 (docs/layout/checksums.md)<details style="margin-top:4px"><summary>نص الرخصة كامل</summary><pre class="credtext">MIT License
 
 Copyright (c) 2026 emdzej
 
