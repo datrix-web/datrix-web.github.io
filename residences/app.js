@@ -6,24 +6,24 @@
 const FLOORS = 22;
 
 const RESIDENCES = {
-  22: {
+  23: {
     name: 'Residence A', status: 'Available',
-    beds: 3, baths: 3, sqft: '1,499', price: 'EGP 14,800,000', short: 'FROM EGP 14.8M',
+    beds: 3, baths: 3, sqft: '1,464', price: '$1,800,000', short: 'FROM $1.8M',
     body: 'A three-bedroom wrapped around a glass corner, an open kitchen in oak, and a terrace facing the gardens.'
   },
   21: {
     name: 'The Penthouse', status: 'Available',
-    beds: 4, baths: '4.5', sqft: '3,900', price: 'EGP 38,500,000', short: 'FROM EGP 38.5M',
+    beds: 4, baths: '4.5', sqft: '3,900', price: '$4,600,000', short: 'FROM $4.6M',
     body: 'Double height, a private lift lobby and a terrace on three sides, with the gardens below and the ridge on the horizon.'
   },
   18: {
     name: 'Residence B', status: 'Available',
-    beds: 2, baths: 2, sqft: '1,180', price: 'EGP 11,200,000', short: 'FROM EGP 11.2M',
+    beds: 2, baths: 2, sqft: '1,180', price: '$1,450,000', short: 'FROM $1.45M',
     body: 'A corner two-bedroom with a deep balcony, a kitchen that opens to the living room, and morning light from the east.'
   },
   12: {
     name: 'Residence C', status: 'Available',
-    beds: 2, baths: 2, sqft: '1,050', price: 'EGP 9,850,000', short: 'FROM EGP 9.85M',
+    beds: 2, baths: 2, sqft: '1,050', price: '$1,300,000', short: 'FROM $1.3M',
     body: 'Two bedrooms, a long living room, and a wall of glass to the north over the gardens.'
   }
 };
@@ -51,73 +51,37 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 
-/* ---------------- hero film: one all-intra video, scrubbed by scroll ---------------- */
+/* ---------------- hero photograph: one slow push-in, marker pinned on the tower ---------------- */
 const heroEl = $('#home');
-const film = $('#film');
-
-let filmReady = false;
-let targetTime = 0;
-let lastSet = -1;
-let seeking = false;
+const heroPhoto = $('#heroPhoto');
+const heroMarker = $('#heroMarker');
 
 function heroProgress() {
+  if (!heroEl) return 0;
   const span = heroEl.offsetHeight - window.innerHeight;
   if (span <= 0) return 0;
   const top = heroEl.getBoundingClientRect().top;
-  return Math.min(1, Math.max(0, -top / span));
+  return clamp(-top / span, 0, 1);
 }
 
-function filmDuration() {
-  return film && isFinite(film.duration) && film.duration > 0 ? film.duration : 0;
+function paintHero() {
+  const p = heroProgress();
+  if (heroPhoto) heroPhoto.style.transform = `scale(${(1 + 0.07 * p).toFixed(4)})`;
+  if (heroMarker) {
+    const a = p < 0.05 ? 0
+      : p < 0.15 ? (p - 0.05) / 0.10
+      : p > 0.66 ? Math.max(0, 1 - (p - 0.66) / 0.14)
+      : 1;
+    heroMarker.style.opacity = a.toFixed(3);
+  }
 }
 
-function seekTo(t) {
-  if (!film || !filmReady) return;
-  targetTime = t;
-  if (seeking) return;
-  if (Math.abs(t - lastSet) < 0.02) return;
-  seeking = true;
-  lastSet = t;
-  try { film.currentTime = t; } catch (e) { seeking = false; return; }
-  const done = () => {
-    if (!seeking) return;
-    seeking = false;
-    if (Math.abs(targetTime - lastSet) > 0.03) seekTo(targetTime);
-  };
-  film.addEventListener('seeked', done, { once: true });
-  setTimeout(done, 260);          /* a seek that never reports still releases the lock */
-}
-
-function syncFromScroll() {
-  const d = filmDuration();
-  if (!d) return;
-  seekTo(heroProgress() * d);
-}
-
-if (film) {
-  const markReady = () => {
-    if (filmReady) return;
-    filmReady = true;
-    syncFromScroll();
-  };
-  if (film.readyState >= 4) markReady();
-  film.addEventListener('canplaythrough', markReady);
-  film.addEventListener('loadeddata', () => { if (film.readyState >= 3) syncFromScroll(); });
-  window.addEventListener('scroll', syncFromScroll, { passive: true });
-  window.addEventListener('resize', syncFromScroll);
-  setTimeout(() => { if (!filmReady && film.readyState >= 3) markReady(); }, 4000);
-  syncFromScroll();
-}
-
-/* a real pointer: headless and touch devices report differently, so do not rely on hover alone */
-function hasFinePointer(ev) {
-  if (ev && typeof ev.pointerType === 'string' && ev.pointerType) return ev.pointerType !== 'touch';
-  if (window.matchMedia && window.matchMedia('(pointer:fine)').matches) return true;
-  return (navigator.maxTouchPoints || 0) === 0;
-}
+window.addEventListener('scroll', paintHero, { passive: true });
+window.addEventListener('resize', paintHero);
+paintHero();
 
 /* ---------------- residence / plan ---------------- */
-let currentFloor = 22;
+let currentFloor = 23;
 
 function setResidence(n) {
   const res = RESIDENCES[n];
@@ -131,6 +95,8 @@ function setResidence(n) {
   $('#planSqft').textContent = res.sqft;
   $('#planPrice').textContent = res.price;
   $('#planBody').textContent = res.body;
+  const label = $('#planLabelName');
+  if (label) label.textContent = res.name;
   $('#roomEyebrow').innerHTML = `<span class="dot"></span>FLOOR ${n} · ${res.name.toUpperCase()}`;
 }
 
@@ -151,9 +117,22 @@ $('#backToPlan').addEventListener('click', () => {
 $$('[data-open]').forEach(el => {
   el.addEventListener('click', e => {
     e.preventDefault();
-    openResidence(el.dataset.open === 'penthouse' ? 21 : 22);
+    openResidence(el.dataset.open === 'penthouse' ? 21 : 23);
   });
 });
+
+/* ---------------- plan stage: click to navigate into the rooms ---------------- */
+const planStage = $('#planStage');
+if (planStage) {
+  const goRooms = () => {
+    setRoom('living');
+    $('#rooms').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  planStage.addEventListener('click', goRooms);
+  planStage.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goRooms(); }
+  });
+}
 
 /* ---------------- rooms ---------------- */
 function setRoom(key) {
@@ -234,4 +213,4 @@ const styleReveal = document.createElement('style');
 styleReveal.textContent = '.is-in{opacity:1 !important;transform:none !important}';
 document.head.appendChild(styleReveal);
 
-setResidence(22);
+setResidence(23);

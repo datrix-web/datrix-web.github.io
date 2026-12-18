@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
 <title>DATRIX — New Cairo, Egypt</title>
 <meta name="description" content="A single tower of twenty-two residences inside four feddans of gardens in New Cairo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,21 +31,33 @@
   <!-- ============ HERO ============ -->
   <section class="hero" id="home">
     <div class="hero__pin">
-      <video class="hero__film" id="film" muted playsinline preload="auto" poster="film/poster.jpg" aria-hidden="true">
-        <source src="film/tower.mp4" type="video/mp4">
-      </video>
+      <div class="hero__photo-wrap" aria-hidden="true">
+        <img class="hero__photo" id="heroPhoto" src="assets/hero.jpg" alt="">
+      </div>
       <div class="hero__scrim" aria-hidden="true"></div>
+
+      <div class="hero__marker" id="heroMarker">
+        <span class="marker__dot" aria-hidden="true"></span>
+        <span class="marker__line" aria-hidden="true"></span>
+        <div class="marker__card">
+          <p class="marker__floor"><span>FLOOR</span><b>23</b></p>
+          <h3>Residence A</h3>
+          <p class="marker__spec">3 BED &middot; 3 BATH &middot; 1,464 SQ FT</p>
+          <p class="marker__avail">AVAILABLE &middot; FROM $1.8M</p>
+        </div>
+        <span class="marker__tag">FLOOR 23</span>
+      </div>
 
       <div class="hero__copy">
         <p class="eyebrow"><span class="dot"></span>NOW PRESENTING · NEW CAIRO, EGYPT</p>
-        <h1>Above the gardens,<br>the city goes quiet.</h1>
-        <p class="lede">Twenty-two residences in a single stone and glass tower, set inside four feddans of gardens in New Cairo. Oak, travertine and light that lasts until the evening.</p>
+        <h1>Across the water, <br class="br-desk">the city goes quiet.</h1>
+        <p class="lede">Twenty-two residences in a single stone and glass tower, rising across the water as the city settles into blue hour. Oak, travertine and windows that hold the last of the light.</p>
         <div class="hero__cta">
           <button class="btn btn--gold js-tour">Request a private tour</button>
           <a class="btn btn--ghost" href="#residence">View the collection</a>
         </div>
         <ul class="chips">
-          <li>Private gardens</li>
+          <li>Water views</li>
           <li>Concierge on call</li>
           <li>Underground parking</li>
         </ul>
@@ -57,19 +70,23 @@
 
   <!-- ============ FLOOR PLAN / RESIDENCE ============ -->
   <section class="plan" id="residence">
-    <div class="plan__stage">
+    <div class="plan__stage" id="planStage" role="button" tabindex="0" aria-label="Open the rooms of the residence">
       <img class="plan__img" id="planImg" src="assets/plan.webp" alt="Isometric cutaway plan of the residence">
+      <div class="plan__label">
+        <p class="plan__label-name" id="planLabelName">Residence A</p>
+        <p class="plan__hint"><span class="plan__cross" aria-hidden="true"></span>Click to navigate</p>
+      </div>
     </div>
 
     <aside class="plan__panel">
-      <p class="eyebrow"><span class="dot"></span><span id="planFloor">FLOOR 22</span> · <span id="planStatus">AVAILABLE</span></p>
+      <p class="eyebrow"><span class="dot"></span><span id="planFloor">FLOOR 23</span> · <span id="planStatus">AVAILABLE</span></p>
       <h2 id="planName">Residence A</h2>
       <dl class="stats">
         <div><dt>Bedrooms</dt><dd id="planBeds">3</dd></div>
         <div><dt>Baths</dt><dd id="planBaths">3</dd></div>
-        <div><dt>Interior</dt><dd id="planSqft">1,499</dd></div>
+        <div><dt>Interior</dt><dd id="planSqft">1,464</dd></div>
       </dl>
-      <p class="price" id="planPrice">EGP 14,800,000</p>
+      <p class="price" id="planPrice">$1,800,000</p>
       <p class="plan__body" id="planBody">A three-bedroom wrapped around a glass corner, an open kitchen in oak, and a terrace facing the gardens.</p>
       <ul class="room-links" id="roomLinks">
         <li><button data-room="living"><span class="ring"></span>Living &amp; Kitchen</button></li>
@@ -93,7 +110,7 @@
     </div>
 
     <div class="rooms__head">
-      <p class="eyebrow" id="roomEyebrow"><span class="dot"></span>FLOOR 22 · RESIDENCE A</p>
+      <p class="eyebrow" id="roomEyebrow"><span class="dot"></span>FLOOR 23 · RESIDENCE A</p>
       <h2 id="roomTitle">Living &amp; Kitchen</h2>
       <p class="rooms__copy" id="roomCopy">Oak, travertine and a long island. The living room turns to the terrace and the gardens beyond.</p>
     </div>
@@ -118,10 +135,10 @@
 <div class="sheet" id="sheet" hidden>
   <div class="sheet__inner">
     <button class="sheet__close" id="sheetClose" aria-label="Close">×</button>
-    <p class="eyebrow" id="sheetFloor">FLOOR 22</p>
+    <p class="eyebrow" id="sheetFloor">FLOOR 23</p>
     <h3 id="sheetName">Residence A</h3>
-    <p class="floor-card__meta" id="sheetMeta">3 BED · 3 BATH · 1,499 SQ FT</p>
-    <p class="floor-card__price" id="sheetPrice">FROM EGP 14.8M</p>
+    <p class="floor-card__meta" id="sheetMeta">3 BED · 3 BATH · 1,464 SQ FT</p>
+    <p class="floor-card__price" id="sheetPrice">FROM $1.8M</p>
     <button class="btn btn--gold btn--sm" id="sheetGo">View the residence</button>
   </div>
 </div>
