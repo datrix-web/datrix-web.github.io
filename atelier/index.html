@@ -400,13 +400,13 @@ var HANDMODEL = (function(){
   var F = {cmc:[-1.75,2],len:[4.5,3.15,2.65],r:[1.4,1.08,0.95,0.88]};
   var OPEN = {
     flex:[[-0.62,0.08,0.05],[-0.65,0.1,0.06],[-0.6,0.12,0.07],[-0.52,0.14,0.08]],
-    spread:[-0.16,-0.03,0.11,0.28],
+    spread:[-0.34,-0.12,0.18,0.46],
     thumb:{angle:0.34,curl:[0.12,0.15],lift:[-0.2,0,0]},
     pitch:0.68, roll:0
   };
   var PRESS = {
     flex:[[0.02,0,0],[0.02,0,0],[0.02,0,0],[0.02,0,0]],
-    spread:[-0.14,-0.03,0.10,0.24],
+    spread:[-0.32,-0.12,0.17,0.42],
     thumb:{angle:0.42,curl:[0.06,0.03],lift:[0.02,0,0]},
     pitch:0.3, roll:0
   };
@@ -631,8 +631,8 @@ function makeHandSprite(curl){
   var top = c.height * 0.035, bot = c.height * 0.775;
   var fade = x.createLinearGradient(0, top, 0, bot);
   fade.addColorStop(0.00, 'rgba(0,0,0,0)');
-  fade.addColorStop(0.03, 'rgba(0,0,0,' + (0.20 + 0.55 * curl).toFixed(3) + ')');
-  fade.addColorStop(0.10, 'rgba(0,0,0,' + (0.46 + 0.50 * curl).toFixed(3) + ')');
+  fade.addColorStop(0.03, 'rgba(0,0,0,' + (0.46 + 0.44 * curl).toFixed(3) + ')');
+  fade.addColorStop(0.10, 'rgba(0,0,0,' + (0.60 + 0.38 * curl).toFixed(3) + ')');
   fade.addColorStop(0.22, 'rgba(0,0,0,' + (0.70 + 0.26 * curl).toFixed(3) + ')');
   fade.addColorStop(0.40, 'rgba(0,0,0,' + (0.92 + 0.07 * curl).toFixed(3) + ')');
   fade.addColorStop(0.55, 'rgba(0,0,0,1)');
@@ -1244,7 +1244,7 @@ buildSprites();
 sizeGL();
 state.dirty = true;
 sizeInk();
-setHand(W * (W < 700 ? 0.55 : 0.72), H * (W < 700 ? 0.50 : 0.50));
+setHand(W * (W < 700 ? 0.55 : 0.72), H * (W < 700 ? 0.50 : 0.455));
 state.hx = state.tx; state.hy = state.ty;
 document.body.classList.add('is-live');
 requestAnimationFrame(tick);
