@@ -28,42 +28,36 @@
 
 <main>
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="home">
-    <div class="hero__pin">
-      <div class="hero__photo-wrap" aria-hidden="true">
-        <img class="hero__photo" id="heroPhoto" src="assets/hero.jpg" alt="">
-      </div>
-      <div class="hero__scrim" aria-hidden="true"></div>
+  <!-- ============ HERO → FACADE (one continuous move) ============ -->
+  <section class="stage" id="home">
+    <div class="stage__pin" id="stagePin">
 
-      <div class="hero__marker" id="heroMarker">
-        <span class="marker__dot" aria-hidden="true"></span>
-        <span class="marker__line" aria-hidden="true"></span>
-        <div class="marker__card">
-          <p class="marker__floor"><span>FLOOR</span><b>23</b></p>
-          <h3>Residence A</h3>
-          <p class="marker__spec">3 BED &middot; 3 BATH &middot; 1,464 SQ FT</p>
-          <p class="marker__avail">AVAILABLE &middot; FROM $1.8M</p>
+      <div class="stage__layer stage__layer--hero" id="heroLayer">
+        <img class="stage__photo" id="heroPhoto" src="assets/hero.jpg" alt="The tower across the water at blue hour">
+        <div class="floors" id="heroFloors" aria-label="Floors of the tower"></div>
+        <div class="stage__shade stage__shade--hero" aria-hidden="true"></div>
+      </div>
+
+      <div class="stage__layer stage__layer--facade" id="facadeLayer">
+        <img class="stage__photo" id="facadePhoto" src="assets/facade.jpg" alt="The facade of the tower, floor by floor">
+        <div class="floors" id="facadeFloors" aria-label="Floors of the facade"></div>
+        <div class="stage__shade stage__shade--facade" aria-hidden="true"></div>
+      </div>
+
+      <div class="floorpop" id="floorPop" hidden>
+        <span class="floorpop__ring" aria-hidden="true"></span>
+        <span class="floorpop__line" aria-hidden="true"></span>
+        <div class="floorpop__card">
+          <p class="floorpop__floor"><span>FLOOR</span><b id="popFloor">23</b></p>
+          <h3 id="popName">Residence A</h3>
+          <p class="floorpop__spec" id="popSpec">3 BED · 3 BATH · 1,464 SQ FT</p>
+          <p class="floorpop__avail" id="popAvail">AVAILABLE · FROM $1.8M</p>
         </div>
-        <span class="marker__tag">FLOOR 23</span>
       </div>
 
-      <div class="hero__copy">
-        <p class="eyebrow"><span class="dot"></span>NOW PRESENTING · NEW CAIRO, EGYPT</p>
-        <h1>Across the water, <br class="br-desk">the city goes quiet.</h1>
-        <p class="lede">Twenty-two residences in a single stone and glass tower, rising across the water as the city settles into blue hour. Oak, travertine and windows that hold the last of the light.</p>
-        <div class="hero__cta">
-          <button class="btn btn--gold js-tour">Request a private tour</button>
-          <a class="btn btn--ghost" href="#residence">View the collection</a>
-        </div>
-        <ul class="chips">
-          <li>Water views</li>
-          <li>Concierge on call</li>
-          <li>Underground parking</li>
-        </ul>
-      </div>
+      <div class="stage__veil" id="stageVeil" aria-hidden="true"></div>
 
-      <p class="scroll-cue" aria-hidden="true">SCROLL</p>
+      <p class="hint" id="heroHint"><span class="hint__dot" aria-hidden="true"></span>HOVER A FLOOR TO EXPLORE</p>
       <p class="concept-tag">DATRIX CONCEPT · NOT A REAL OFFERING</p>
     </div>
   </section>
@@ -109,14 +103,12 @@
       <div class="rooms__scrim" aria-hidden="true"></div>
     </div>
 
-    <div class="rooms__head">
-      <p class="eyebrow" id="roomEyebrow"><span class="dot"></span>FLOOR 23 · RESIDENCE A</p>
-      <h2 id="roomTitle">Living &amp; Kitchen</h2>
-      <p class="rooms__copy" id="roomCopy">Oak, travertine and a long island. The living room turns to the terrace and the gardens beyond.</p>
-    </div>
-
     <div class="rooms__bar">
-      <button class="rooms__back" id="backToPlan">← Back to floor plan</button>
+      <button class="rooms__back" id="backToPlan"><span aria-hidden="true">←</span> Back to floor plan</button>
+      <div class="rooms__label">
+        <p class="rooms__floor" id="roomEyebrow">FLOOR 23 · RESIDENCE A</p>
+        <h2 class="rooms__title" id="roomTitle">Living &amp; Kitchen</h2>
+      </div>
       <div class="tabs" id="roomTabs">
         <button data-room="living" class="is-active">Living &amp; Kitchen</button>
         <button data-room="bedroom">Primary Bedroom</button>
@@ -131,17 +123,6 @@
   <p>DATRIX · NEW CAIRO, EGYPT</p>
   <p class="foot__note">Marketing concept. Not a real offering.</p>
 </footer>
-
-<div class="sheet" id="sheet" hidden>
-  <div class="sheet__inner">
-    <button class="sheet__close" id="sheetClose" aria-label="Close">×</button>
-    <p class="eyebrow" id="sheetFloor">FLOOR 23</p>
-    <h3 id="sheetName">Residence A</h3>
-    <p class="floor-card__meta" id="sheetMeta">3 BED · 3 BATH · 1,464 SQ FT</p>
-    <p class="floor-card__price" id="sheetPrice">FROM $1.8M</p>
-    <button class="btn btn--gold btn--sm" id="sheetGo">View the residence</button>
-  </div>
-</div>
 
 <script src="app.js"></script>
 </body>
