@@ -885,8 +885,9 @@ void main(){
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
     return {t:t,f:f,w:w,h:h}; }
   var T = {}, mw = 0, mh = 0;
+  var maskScale = 0.5;
   function alloc(w,h){
-    T.mask = tex(w,h);
+    T.mask = tex(Math.max(1, Math.round(w*maskScale)), Math.max(1, Math.round(h*maskScale)));
     T.A = tex(Math.max(1,w>>1), Math.max(1,h>>1)); T.A2 = tex(Math.max(1,w>>1), Math.max(1,h>>1));
     T.B = tex(Math.max(1,w>>3), Math.max(1,h>>3)); T.B2 = tex(Math.max(1,w>>3), Math.max(1,h>>3));
     T.C = tex(Math.max(1,w>>4), Math.max(1,h>>4)); T.C2 = tex(Math.max(1,w>>4), Math.max(1,h>>4));
@@ -919,21 +920,23 @@ void main(){
     var cyTop = (narrow ? (0.52 + 0.10*press) : (0.40 - 0.02*press)) * H;
     var out = rig.pose({x:0, y:0, press:press, presence:1, depth:depth, roll:0, heading:0,
                         scale:scl, shape:{open:1}, anchor:0, time:p.time||0, liveliness:1});
-    gl.bindFramebuffer(gl.FRAMEBUFFER, T.mask.f); gl.viewport(0,0,mw,mh);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.mask.f); gl.viewport(0,0,T.mask.w,T.mask.h);
     gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
     var dpr = mw / W;
-    var rx = Math.max(0, Math.floor((cx - 14*pxPerCm) * dpr));
-    var rw = Math.min(mw - rx, Math.ceil(28*pxPerCm*dpr));
-    var ryTop = Math.max(0, Math.floor((cyTop - 15*pxPerCm) * dpr));
-    var ryBot = Math.min(mh, Math.ceil((cyTop + 24*pxPerCm) * dpr));
+    var mwM = T.mask.w, mhM = T.mask.h;
+    var ms = mwM / mw;
+    var rx = Math.max(0, Math.floor((cx - 14*pxPerCm) * dpr * ms));
+    var rw = Math.min(mwM - rx, Math.ceil(28*pxPerCm*dpr*ms));
+    var ryTop = Math.max(0, Math.floor((cyTop - 15*pxPerCm) * dpr * ms));
+    var ryBot = Math.min(mhM, Math.ceil((cyTop + 24*pxPerCm) * dpr * ms));
     var rh = Math.max(1, ryBot - ryTop);
     gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(rx, mh - (ryTop + rh), Math.max(1,rw), rh);
-    gl.viewport(rx, mh - (ryTop + rh), Math.max(1,rw), rh);
+    gl.scissor(rx, mhM - (ryTop + rh), Math.max(1,rw), rh);
+    gl.viewport(rx, mhM - (ryTop + rh), Math.max(1,rw), rh);
     gl.useProgram(pInk);
     gl.uniform4fv(u.a, out.a); gl.uniform4fv(u.b, out.b); gl.uniform4fv(u.bd, out.bounds);
-    gl.uniform1f(u.px, pxPerCm);
-    gl.uniform2f(u.c, cx, h - cyTop);
+    gl.uniform1f(u.px, pxPerCm * dpr * ms);
+    gl.uniform2f(u.c, cx * dpr * ms, mhM - cyTop * dpr * ms);
     gl.uniform1f(u.rot, (p.rot || 0) - 0.16*press);
     gl.uniform2f(u.off, 0, 4.0);
     gl.drawArrays(gl.TRIANGLES,0,3);
