@@ -176,8 +176,6 @@ figure{margin:0}
   .steps{grid-template-columns:minmax(0,1fr)}
   .wordmark{letter-spacing:.3em;font-size:.95rem}
   .hdr-actions{gap:.75rem}
-  .nav a{letter-spacing:.1em;font-size:.64rem}
-  .nav ul{flex-wrap:nowrap}
   .btn{letter-spacing:.14em;padding-inline:1rem}
   .hint{letter-spacing:.13em}
 }
@@ -205,7 +203,7 @@ figure{margin:0}
       </ul>
     </nav>
     <div class="hdr-actions">
-      <a class="back" href="#atelier">+ Studio</a>
+      <a class="back" href="#atelier">← Labs</a>
       <a class="btn" href="#visit"><span>Book a visit</span></a>
     </div>
   </header>
@@ -381,6 +379,130 @@ figure{margin:0}
 (function(){
 "use strict";
 
+/* Anatomical hand rebuilt from the reference's own joint tables (cm, y up).
+   Builds a capsule chain in 3D, tilts it with the pose pitch/roll, projects it
+   to 2D and returns segments with depth for layered blur. */
+var HANDMODEL = (function(){
+  // palm: [x1,y1,r1, x2,y2,r2] — second point only gives the direction of the bead
+  var J = [[-1.4,1.95,1.3,-2.6,8.55,1.25],[-0.3,2,1.35,-0.72,8.95,1.3],
+           [0.75,1.9,1.3,1.15,8.55,1.23],[1.7,1.7,1.25,2.95,7.6,1.12],
+           [-1.45,1.75,1.7,-3.05,4.5,1.4],[1.8,1.7,1.6,3.05,5.9,1.42],
+           [-2.55,8.7,0.8,2.85,8.0,0.72],[-2.1,4.7,1.5,2.5,4.5,1.45]];
+  // arm / wrist: [x1,y1,r1, dx,dy,r2]
+  var N = [[-1.45,-1.2,1.6,-1.4,-5,1.7],[1.45,-1.2,1.6,1.4,-5,1.7],
+           [-1.4,-5,1.7,-1.75,-17.5,2.45],[1.4,-5,1.7,1.8,-17.5,2.5],
+           [-1.75,-17.5,2.45,-1.5,-26.5,2.15],[1.8,-17.5,2.5,1.55,-26.5,2.2]];
+  // fingers: mcp, phalanx lengths, radii (4: base, 3 joints)
+  var P = [{mcp:[-2.6,8.55],len:[4.9,2.8,2.45],r:[0.89,0.79,0.72,0.68]},
+           {mcp:[-0.72,8.95],len:[5.4,3.3,2.6],r:[0.91,0.81,0.73,0.69]},
+           {mcp:[1.15,8.55],len:[5.0,3.05,2.45],r:[0.87,0.78,0.70,0.67]},
+           {mcp:[2.95,7.6],len:[3.85,2.2,2.2],r:[0.78,0.69,0.62,0.59]}];
+  var F = {cmc:[-1.75,2],len:[4.5,3.15,2.65],r:[1.4,1.08,0.95,0.88]};
+  var OPEN = {
+    flex:[[-0.62,0.08,0.05],[-0.65,0.1,0.06],[-0.6,0.12,0.07],[-0.52,0.14,0.08]],
+    spread:[-0.16,-0.03,0.11,0.28],
+    thumb:{angle:0.34,curl:[0.12,0.15],lift:[-0.2,0,0]},
+    pitch:0.68, roll:0
+  };
+  var PRESS = {
+    flex:[[0.02,0,0],[0.02,0,0],[0.02,0,0],[0.02,0,0]],
+    spread:[-0.14,-0.03,0.10,0.24],
+    thumb:{angle:0.42,curl:[0.06,0.03],lift:[0.02,0,0]},
+    pitch:0.3, roll:0
+  };
+
+  function lerp(a,b,t){ return a + (b - a) * t; }
+
+  function build(t, extra){
+    // t: 0 open .. 1 pressed
+    extra = extra || {};
+    var pose = {flex:[],spread:[],thumb:{},pitch:lerp(OPEN.pitch,PRESS.pitch,t)};
+    for(var i=0;i<4;i++){
+      pose.flex.push([lerp(OPEN.flex[i][0],PRESS.flex[i][0],t),
+                      lerp(OPEN.flex[i][1],PRESS.flex[i][1],t),
+                      lerp(OPEN.flex[i][2],PRESS.flex[i][2],t)]);
+      pose.spread.push(lerp(OPEN.spread[i],PRESS.spread[i],t));
+    }
+    pose.thumb.angle = lerp(OPEN.thumb.angle,PRESS.thumb.angle,t);
+    pose.thumb.curl = [lerp(OPEN.thumb.curl[0],PRESS.thumb.curl[0],t),
+                       lerp(OPEN.thumb.curl[1],PRESS.thumb.curl[1],t)];
+
+    var segs = [];   // {a:[x,y,z], b:[x,y,z], ra, rb, part}
+    var Z = 1.6;
+
+    // palm beads
+    J.forEach(function(s){
+      var a = [s[0], s[1], s[2]-Z], b = [s[3], s[4], s[5]-Z];
+      var d = [b[0]-a[0], b[1]-a[1], b[2]-a[2]];
+      var L = Math.hypot(d[0],d[1],d[2]) || 1;
+      var e = [a[0]+d[0]/L*s[2], a[1]+d[1]/L*s[2], a[2]+d[2]/L*s[2]];
+      segs.push({a:a, b:e, ra:s[2], rb:s[5], part:'palm'});
+    });
+    // arm
+    N.forEach(function(s){
+      var a = [s[0], s[1], 0.9], d = [s[3], s[4], 0];
+      var L = Math.hypot(d[0],d[1]) || 1;
+      var b = [a[0]+d[0]/L*s[2], a[1]+d[1]/L*s[2], 0.9];
+      segs.push({a:a, b:b, ra:s[2], rb:s[5], part:'arm'});
+    });
+    // thenar
+    segs.push({a:[-2.0,4.2,-0.2], b:[-2.0,4.2,-0.2], ra:1.55, rb:1.55, part:'palm'});
+
+    // fingers
+    for(var f=0; f<4; f++){
+      var p = P[f], sp = pose.spread[f], fl = pose.flex[f];
+      var px = p.mcp[0], py = p.mcp[1], pz = -Z;
+      var bend = 0;
+      var sx = Math.sin(sp), sy = Math.cos(sp);
+      for(var j=0; j<3; j++){
+        bend += fl[j];
+        var ang = bend;
+        var dir = [sx*Math.cos(ang), sy*Math.cos(ang), -Math.sin(ang)];
+        var len = p.len[j] * (j < 2 ? 1 : 1);
+        var nx = px + dir[0]*len, ny = py + dir[1]*len, nz = pz + dir[2]*len;
+        segs.push({a:[px,py,pz], b:[nx,ny,nz], ra:p.r[j], rb:p.r[j+1], part:'finger'});
+        px = nx; py = ny; pz = nz;
+      }
+    }
+
+    // thumb
+    (function(){
+      var px = F.cmc[0], py = F.cmc[1], pz = -Z;
+      var ang = pose.thumb.angle;
+      var bend = 0;
+      for(var j=0;j<3;j++){
+        bend += pose.thumb.curl[Math.min(j,1)];
+        var a = ang + bend;
+        var dir = [-Math.sin(a), Math.cos(a), -Math.sin(bend)*0.5];
+        var L = Math.hypot(dir[0],dir[1],dir[2]);
+        dir = [dir[0]/L, dir[1]/L, dir[2]/L];
+        var len = F.len[j];
+        var nx = px + dir[0]*len, ny = py + dir[1]*len, nz = pz + dir[2]*len;
+        segs.push({a:[px,py,pz], b:[nx,ny,nz], ra:F.r[j], rb:F.r[j+1], part:'thumb'});
+        px = nx; py = ny; pz = nz;
+      }
+    })();
+
+    // pose transform: tilt back by pitch, roll, then project
+    var pitch = pose.pitch + (extra.pitch || 0);
+    var roll = (extra.roll || 0);
+    var cp = Math.cos(-pitch), sp2 = Math.sin(-pitch);
+    var cr = Math.cos(roll), sr = Math.sin(roll);
+    segs.forEach(function(s){
+      [s.a, s.b].forEach(function(p){
+        // rotate about X (tilt the hand back), then about Z (roll)
+        var y1 = p[1]*cp - p[2]*sp2, z1 = p[1]*sp2 + p[2]*cp;
+        var x2 = p[0]*cr - y1*sr, y2 = p[0]*sr + y1*cr;
+        p[0] = x2; p[1] = y2; p[2] = z1;
+      });
+    });
+    return segs;
+  }
+
+  return {build:build, P:P, F:F, J:J, N:N};
+})();
+
+
 var handCv = document.getElementById('hand');
 var handCtx = handCv.getContext('2d');
 
@@ -414,64 +536,62 @@ function curvePts(p0, p1, p2, n){
   return out;
 }
 
-/* a hand in a 300 x 430 design box, curl 0 (open) .. 1 (pressed) */
-function handShape(x, s, curl, part){
-  x.save();
-  x.scale(s, s);
-  x.fillStyle = '#0c0d10';
-  x.strokeStyle = '#0c0d10';
-  var c = curl || 0;
-
-  function finger(bx, by, ang, len, w0, w1){
-    var a = ang * Math.PI / 180;
-    var L = len * (1 - 0.26 * c);
-    var tipA = a + 0.26 * c * (ang > -90 ? -1 : 1);
-    var tip = [bx + Math.cos(tipA) * L, by + Math.sin(tipA) * L + 13 * c];
-    var mid = [(bx + tip[0]) / 2 + Math.cos(a + 1.5708) * (2 + 6 * c),
-               (by + tip[1]) / 2 + Math.sin(a + 1.5708) * (2 + 6 * c)];
-    var spine = curvePts([bx, by], mid, tip, 10);
-    taper(x, spine, w0, w1);
-    for(var j = 0; j < 2; j++){
-      var t = j ? 0.66 : 0.36;
-      var pi = Math.round(t * 10);
-      var rr = (w0 + (w1 - w0) * t) * 0.60;
-      x.beginPath(); x.arc(spine[pi][0], spine[pi][1], rr, 0, 6.28318); x.fill();
+/* the hand, rebuilt in 3D from the reference's own joint tables, drawn as
+   tapered capsule chains inside a 300 x 430 design box */
+function drawSegs(x, segs, k, cx, cy){
+  segs.forEach(function(g){
+    var ax = g.a[0]*k + cx, ay = -g.a[1]*k + cy;
+    var bx = g.b[0]*k + cx, by = -g.b[1]*k + cy;
+    var ra = g.ra*k, rb = g.rb*k;
+    var L = Math.sqrt((bx-ax)*(bx-ax) + (by-ay)*(by-ay));
+    var n = Math.max(4, Math.round(L / 1.5));
+    for(var i = 0; i <= n; i++){
+      var t = i / n, r = ra + (rb - ra) * t;
+      x.beginPath(); x.arc(ax + (bx-ax)*t, ay + (by-ay)*t, r, 0, 6.2832); x.fill();
     }
-    x.beginPath(); x.arc(bx, by, w0 * 0.48, 0, 6.28318); x.fill();
+  });
+}
+var segCache = {};
+function handSegs(curl){
+  var key = Math.round(curl * 40);
+  if(segCache[key]) return segCache[key];
+  var CUT = -7.5;
+  var all = HANDMODEL.build(curl, {}).map(function(g){
+    if(g.a[1] < CUT) g.a[1] = CUT;
+    if(g.b[1] < CUT){
+      var t = (g.a[1] - CUT) / (g.a[1] - g.b[1]);
+      g.b = [g.a[0] + (g.b[0]-g.a[0]) * t, CUT, g.a[2] + (g.b[2]-g.a[2]) * t];
+    }
+    return g;
+  }).filter(function(g){ return Math.abs(g.a[0]-g.b[0]) + Math.abs(g.a[1]-g.b[1]) > 0.01; });
+  var minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
+  all.filter(function(g){ return g.a[1] >= -3.5 && g.b[1] >= -3.5; }).forEach(function(g){
+    [[g.a, g.ra], [g.b, g.rb]].forEach(function(p){
+      minY = Math.min(minY, p[0][1] - p[1]); maxY = Math.max(maxY, p[0][1] + p[1]);
+      minX = Math.min(minX, p[0][0] - p[1]); maxX = Math.max(maxX, p[0][0] + p[1]);
+    });
+  });
+  var k = 430 / (maxY - minY);
+  if((maxX - minX) * k > 300) k = 300 / (maxX - minX);
+  var out = {all: all, k: k, cx: 150 - (minX + maxX) / 2 * k, cy: 4 + maxY * k};
+  segCache[key] = out;
+  return out;
+}
+function handShape(x, s, curl, part){
+  var h = handSegs(curl), segs = h.all;
+  if(part && part !== 'all'){
+    segs = segs.filter(function(g){
+      if(part === 'fingers') return g.part === 'finger' || g.part === 'thumb';
+      if(part === 'palm') return g.part === 'palm' || g.part === 'arm';
+      return g.part === part;
+    });
   }
-
-  if(part !== 'fingers'){
-    /* palm: knuckle line slopes down toward the pinky, heel narrows to the wrist */
-    x.beginPath();
-    x.moveTo(80, 204);
-    x.quadraticCurveTo(74, 178, 108, 173);
-    x.lineTo(220, 191);
-    x.quadraticCurveTo(256, 202, 253, 236);
-    x.quadraticCurveTo(255, 278, 236, 314);
-    x.quadraticCurveTo(226, 338, 190, 339);
-    x.lineTo(124, 336);
-    x.quadraticCurveTo(90, 331, 85, 306);
-    x.quadraticCurveTo(68, 254, 80, 204);
-    x.closePath();
-    x.fill();
-    /* thenar bulge */
-    x.beginPath(); x.arc(102, 276, 30, 0, 6.28318); x.fill();
-    /* wrist */
-    taper(x, [[152, 306], [150, 366], [148, 430]], 106, 66);
-  }
-
-  if(part !== 'palm'){
-    finger(100, 176, -97, 138, 36, 22);   // index
-    finger(145, 166, -90, 152, 38, 23);   // middle
-    finger(190, 174, -83, 138, 35, 21);   // ring
-    finger(230, 202, -73, 104, 29, 17);   // little
-    /* thumb */
-    var ta = -123 * Math.PI / 180;
-    var tl = 116 * (1 - 0.14 * c);
-    var tipT = [108 + Math.cos(ta) * tl, 292 + Math.sin(ta) * tl + 6 * c];
-    var midT = [(108 + tipT[0]) / 2 - 11, (292 + tipT[1]) / 2 + 15];
-    taper(x, curvePts([108, 292], midT, tipT, 9), 50, 26);
-  }
+  x.save(); x.scale(s, s);
+  x.fillStyle = '#0e0f13';
+  drawSegs(x, segs.map(function(g){
+    if(g.part !== 'arm') return g;
+    return {a:g.a, b:g.b, ra:g.ra*0.68, rb:g.rb*0.68, part:g.part};
+  }), h.k, h.cx, h.cy);
   x.restore();
 }
 
@@ -490,26 +610,35 @@ function makeHandSprite(curl){
   var x = c.getContext('2d');
   var s = (S * 0.98) / 430;
 
+  var bp = 34 - 26 * curl, bf = 16 - 11 * curl;
   var far = document.createElement('canvas');
   far.width = c.width; far.height = c.height;
   var fx2 = far.getContext('2d');
-  fx2.filter = 'blur(13px)';
+  fx2.filter = 'blur(' + bp.toFixed(1) + 'px)';
   fx2.translate(c.width / 2 - 150 * s, c.height * 0.03);
   handShape(fx2, s, curl, 'palm');
 
   var near = document.createElement('canvas');
   near.width = c.width; near.height = c.height;
   var nx = near.getContext('2d');
-  nx.filter = 'blur(5px)';
+  nx.filter = 'blur(' + bf.toFixed(1) + 'px)';
   nx.translate(c.width / 2 - 150 * s, c.height * 0.03);
   handShape(nx, s, curl, 'fingers');
 
   x.globalAlpha = 1; x.drawImage(far, 0, 0);
   x.globalAlpha = 1; x.drawImage(near, 0, 0);
 
-  var fade = x.createLinearGradient(0, c.height * 0.66, 0, c.height * 0.86);
-  fade.addColorStop(0, 'rgba(0,0,0,1)');
-  fade.addColorStop(1, 'rgba(0,0,0,0)');
+  var top = c.height * 0.035, bot = c.height * 0.775;
+  var fade = x.createLinearGradient(0, top, 0, bot);
+  fade.addColorStop(0.00, 'rgba(0,0,0,0)');
+  fade.addColorStop(0.03, 'rgba(0,0,0,' + (0.20 + 0.55 * curl).toFixed(3) + ')');
+  fade.addColorStop(0.10, 'rgba(0,0,0,' + (0.46 + 0.50 * curl).toFixed(3) + ')');
+  fade.addColorStop(0.22, 'rgba(0,0,0,' + (0.70 + 0.26 * curl).toFixed(3) + ')');
+  fade.addColorStop(0.40, 'rgba(0,0,0,' + (0.92 + 0.07 * curl).toFixed(3) + ')');
+  fade.addColorStop(0.55, 'rgba(0,0,0,1)');
+  fade.addColorStop(0.72, 'rgba(0,0,0,0.62)');
+  fade.addColorStop(0.88, 'rgba(0,0,0,0.30)');
+  fade.addColorStop(1.00, 'rgba(0,0,0,0)');
   x.globalCompositeOperation = 'destination-in';
   x.fillStyle = fade;
   x.fillRect(0, 0, c.width, c.height);
@@ -537,7 +666,7 @@ function buildSprites(){
 /* ---------- state ---------- */
 var state = {
   t: 0, last: 0, dirty: true,
-  hx: 0.62, hy: 0.42, tx: 0.62, ty: 0.42,
+  hx: 0.62, hy: 0.50, tx: 0.62, ty: 0.50,
   press: 0, tpress: 0,
   frenzy: 0, tfrenzy: 0, frenzied: false,
   glow: 0,
@@ -568,7 +697,8 @@ function handFrame(){
   // the hand lags the pointer, drifts slowly and tilts a little
   var hx = state.hx, hy = state.hy;
   var rot = (hx - 0.5) * 0.30 + Math.sin(drift * 0.7) * 0.035;
-  var sc = Math.min(Math.max(H * 0.30, 190), 430);
+  var narrow = W < 700;
+  var sc = Math.min(Math.max(H * (narrow ? 0.50 : 0.49), narrow ? 340 : 290), narrow ? 900 : 640);
   var cx = hx * W + Math.sin(drift * 0.55) * W * 0.006;
   var cy = hy * H + Math.cos(drift * 0.42) * H * 0.008;
   return { cx: cx, cy: cy, sc: sc, rot: rot };
@@ -585,13 +715,17 @@ function render(){
   handCtx.clearRect(0, 0, handCv.width, handCv.height);
   var sp = handSprites[idx];
   if(sp){
-    var size = f.sc * 1.35;
+    var size = f.sc * (1.35 + 0.28 * Math.min(1, Math.max(0, state.press)));
     handCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     handCtx.translate(f.cx, f.cy);
     handCtx.rotate(f.rot);
+    var narrowNow = W < 700;
+    var extraBlur = narrowNow ? Math.max(0, 2.5 - 1.5 * Math.min(1, Math.max(0, state.press))) : 0;
+    if(extraBlur > 0.2) handCtx.filter = 'blur(' + extraBlur.toFixed(1) + 'px)';
     // fade the wrist out toward the bottom of the frame
-    handCtx.globalAlpha = Math.min(1, Math.max(0, (1 - (f.cy / H) * 0.25))) * 0.96;
-    handCtx.drawImage(sp, -size / 2, -size * 0.44, size, size);
+    handCtx.globalAlpha = Math.min(1, Math.max(0, (1 - (f.cy / H) * 0.25))) * (0.90 + 0.10 * Math.min(1, Math.max(0, state.press))) * (narrowNow ? 0.95 : 1);
+    handCtx.drawImage(sp, narrowNow ? -size * 0.56 : -size / 2, -size * 0.44, narrowNow ? size * 1.12 : size, size);
+    handCtx.filter = 'none';
     handCtx.globalAlpha = 1;
   }
   if(!state.live){ state.live = true; document.body.classList.add('is-live'); }
@@ -1110,7 +1244,7 @@ buildSprites();
 sizeGL();
 state.dirty = true;
 sizeInk();
-setHand(W * 0.62, H * 0.42);
+setHand(W * (W < 700 ? 0.55 : 0.62), H * (W < 700 ? 0.50 : 0.50));
 state.hx = state.tx; state.hy = state.ty;
 document.body.classList.add('is-live');
 requestAnimationFrame(tick);
