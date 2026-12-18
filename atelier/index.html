@@ -26,13 +26,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 .gh-root{position:relative;isolation:isolate;min-height:100svh;
   background:radial-gradient(at 50% 0,#f1f2f2 0%,#d9dbdc 100%) fixed}
-body.no-gl .gh-glass{display:none}
+body.no-gl .gh-hand{display:none}
 /* ---------- stage: ink, glass, fx ---------- */
 .gh-stage{position:absolute;inset:0;z-index:0;pointer-events:none}
 .gh-ink{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
-.gh-glass{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;
-  opacity:0;transition:opacity .9s ease}
-body.is-live .gh-glass{opacity:1}
+.gh-hand{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .gh-fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
 .gh-shards{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .gh-shard{position:fixed;inset:0;overflow:hidden;will-change:transform,opacity;
@@ -181,17 +179,18 @@ figure{margin:0}
   .nav a{letter-spacing:.1em;font-size:.64rem}
   .nav ul{flex-wrap:nowrap}
   .btn{letter-spacing:.14em;padding-inline:1rem}
+  .hint{letter-spacing:.13em}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .gh-glass,.btn{transition:none}
+  .gh-hand,.btn{transition:none}
 }
 </style>
 </head>
 <body>
 <div class="gh-root"><div class="gh-stage" aria-hidden="true">
   <canvas class="gh-ink" id="ink"></canvas>
-  <canvas class="gh-glass" id="glass"></canvas>
+  <canvas class="gh-hand" id="hand"></canvas>
   <canvas class="gh-fx" id="fx"></canvas>
 </div>
 <main class="gh-page" id="page">
@@ -382,222 +381,158 @@ figure{margin:0}
 (function(){
 "use strict";
 
-var VERT = [
-"#version 300 es",
-"in vec2 aPos;",
-"void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }"
-].join("\n");
+var handCv = document.getElementById('hand');
+var handCtx = handCv.getContext('2d');
 
-var FRAG = [
-"#version 300 es",
-"precision highp float;",
-"out vec4 fragColor;",
-"uniform vec2 uRes;",
-"uniform vec2 uTanAspect;",   // tan(fov/2), aspect
-"uniform vec3 uHandPos;",     // wrist origin in camera space (cm)
-"uniform mat3 uHandRot;",     // hand -> camera
-"uniform float uCurl;",
-"uniform float uFrenzy;",
-"uniform float uFocus;",
-"uniform vec4 uBBox;",        // x0,y0,x1,y1 in buffer px
-"uniform vec2 uHandUV;",      // hand centre in 0..1 screen space
-"uniform float uGlow;",
-
-"const float FINGER_R = 1.0;",
-
-"float sdBox(vec3 p, vec3 b, float r){",
-"  vec3 q = abs(p) - b + r;",
-"  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;",
-"}",
-"float sdCap(vec3 p, vec3 a, vec3 b, float r){",
-"  vec3 pa = p - a, ba = b - a;",
-"  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);",
-"  return length(pa - ba * h) - r;",
-"}",
-"float smin(float a, float b, float k){",
-"  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);",
-"  return mix(b, a, h) - k * h * (1.0 - h);",
-"}",
-"mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.0,0.0,0.0, 0.0,c,s, 0.0,-s,c); }",
-
-// one finger: three phalanges, curling toward +z (the glass)
-"float finger(vec3 p, vec3 base, float splay, float curl, float l1, float l2, float l3, float r0, float r1){",
-"  vec3 d = normalize(vec3(sin(splay), cos(splay), 0.0));",
-"  float a1 = curl * 1.05;",
-"  float a2 = a1 + curl * 1.35;",
-"  float a3 = a2 + curl * 0.95;",
-"  vec3 p1 = base + rotX(a1) * d * l1;",
-"  vec3 p2 = p1 + rotX(a2) * d * l2;",
-"  vec3 p3 = p2 + rotX(a3) * d * l3;",
-"  float dd = sdCap(p, base, p1, r0);",
-"  dd = smin(dd, sdCap(p, p1, p2, mix(r0, r1, 0.45)), 0.30);",
-"  dd = smin(dd, sdCap(p, p2, p3, r1), 0.26);",
-"  dd = smin(dd, length(p - p3) - r1 * 0.97, 0.18);",
-// knuckle bumps
-"  dd = smin(dd, length(p - base - vec3(0.0, 0.25, 0.0)) - r0 * 0.98, 0.55);",
-"  return dd;",
-"}",
-
-"float palmSDF(vec3 p){",
-"  float d = sdBox(p - vec3(0.0, 4.55, 0.0), vec3(2.95, 3.15, 1.18), 1.14);",
-"  d = smin(d, length((p - vec3(-2.3, 3.2, 0.62)) * vec3(1.0, 1.0, 1.25)) - 1.85, 1.0);",
-"  d = smin(d, length((p - vec3(2.45, 3.5, 0.4)) * vec3(1.0, 1.05, 1.3)) - 1.55, 1.0);",
-"  return d;",
-"}",
-
-"float armSDF(vec3 p){",
-"  float d = sdCap(p, vec3(0.0, 2.6, 0.0), vec3(-0.25, -3.2, -0.5), 1.85);",
-"  d = smin(d, sdCap(p, vec3(-0.25, -3.2, -0.5), vec3(-1.2, -22.0, -2.6), 3.15), 1.6);",
-"  return d;",
-"}",
-
-"float thumbSDF(vec3 p, float curl){",
-"  vec3 base = vec3(-3.1, 2.9, 0.5);",
-"  vec3 d1 = normalize(vec3(-0.82, 0.56, 0.12));",
-"  vec3 d2 = normalize(vec3(-0.72, 0.62, 0.30 + curl * 0.55));",
-"  vec3 p1 = base + d1 * 2.9;",
-"  vec3 p2 = p1 + d2 * 2.3;",
-"  float dd = sdCap(p, base, p1, 1.30);",
-"  dd = smin(dd, sdCap(p, p1, p2, 1.06), 0.35);",
-"  dd = smin(dd, length(p - p2) - 1.02, 0.22);",
-"  return dd;",
-"}",
-
-"float mapHand(vec3 p, float curl){",
-"  float d = palmSDF(p);",
-"  d = smin(d, armSDF(p), 1.35);",
-"  d = smin(d, finger(p, vec3(-2.45, 7.35, 0.20), -0.10, curl, 2.55, 1.85, 1.35, 0.98, 0.80), 0.85);",
-"  d = smin(d, finger(p, vec3(-0.80, 7.70, 0.24), -0.02, curl, 2.85, 2.05, 1.45, 1.00, 0.82), 0.85);",
-"  d = smin(d, finger(p, vec3( 0.88, 7.45, 0.22),  0.07, curl, 2.70, 1.95, 1.40, 0.95, 0.78), 0.85);",
-"  d = smin(d, finger(p, vec3( 2.45, 6.85, 0.16),  0.17, curl, 2.10, 1.50, 1.20, 0.86, 0.70), 0.85);",
-"  d = smin(d, thumbSDF(p, curl), 1.05);",
-"  return d;",
-"}",
-
-"vec2 march(vec3 ro, vec3 rd, float curl){",
-"  float t = 0.0;",
-"  float dmin = 1e9;",
-"  float tHit = -1.0;",
-"  for(int i = 0; i < 64; i++){",
-"    vec3 p = ro + rd * t;",
-"    float d = mapHand(p, curl);",
-"    dmin = min(dmin, d);",
-"    if(d < 0.02){ tHit = t; break; }",
-"    t += max(d * 0.9, 0.06);",
-"    if(t > 95.0) break;",
-"  }",
-"  if(tHit > 0.0){",
-"    float t2 = tHit;",
-"    for(int j = 0; j < 10; j++){",
-"      t2 += 0.5;",
-"      dmin = min(dmin, mapHand(ro + rd * t2, curl));",
-"    }",
-"  }",
-"  return vec2(tHit, dmin);",
-"}",
-
-"float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }",
-
-"void main(){",
-"  vec2 frag = gl_FragCoord.xy;",
-"  vec2 uv = frag / uRes;",
-"  vec3 col = vec3(0.0);",
-"  float alpha = 0.0;",
-
-// red field (frenzy)
-"  if(uFrenzy > 0.001){",
-"    vec2 q = (uv - vec2(0.52, 0.46)) * vec2(1.0, 1.3);",
-"    float r = length(q);",
-"    vec3 red = mix(vec3(0.78, 0.075, 0.13), vec3(0.40, 0.012, 0.045), smoothstep(0.05, 0.95, r));",
-"    float g = exp(-length((uv - uHandUV) * vec2(1.0, 1.1)) * 3.4);",
-"    red += vec3(1.0, 0.62, 0.55) * g * 0.42 * uGlow;",
-"    col = red;",
-"    alpha = uFrenzy;",
-"  }",
-
-// hand
-"  if(frag.x > uBBox.x && frag.x < uBBox.z && frag.y > uBBox.y && frag.y < uBBox.w){",
-"    vec2 ndc = uv * 2.0 - 1.0;",
-"    vec3 rd = normalize(vec3(ndc.x * uTanAspect.x * uTanAspect.y, ndc.y * uTanAspect.x, -1.0));",
-"    mat3 R = uHandRot;",
-"    mat3 Rt = mat3(R[0][0], R[1][0], R[2][0], R[0][1], R[1][1], R[2][1], R[0][2], R[1][2], R[2][2]);",
-"    vec3 roH = Rt * (-uHandPos);",
-"    vec3 rdH = Rt * rd;",
-"    vec2 hit = march(roH, rdH, uCurl);",
-"    float dmin = hit.y;",
-"    float depth = uFocus;",
-"    float lowFade = 1.0;",
-"    if(hit.x > 0.0){",
-"      vec3 pH = roH + rdH * hit.x;",
-"      vec3 pC = uHandPos + R * pH;",
-"      depth = -pC.z;",
-"      lowFade = mix(1.0, 0.12, smoothstep(0.5, -7.0, pH.y));",
-"    } else {",
-"      depth = -uHandPos.z;",
-"    }",
-"    float blur = 0.34 + 0.30 * abs(depth - uFocus);",
-"    float grain = hash(frag * 0.7) * 0.5 + hash(floor(frag * 0.35)) * 0.5;",
-"    blur *= 0.85 + 0.35 * grain;",
-"    float a = 1.0 - smoothstep(-blur * 0.95, blur * 2.1, dmin);",
-// depth fade: the forearm drifts out of focus and out of the frame
-"    a *= smoothstep(uHandUV.y - 0.62, uHandUV.y - 0.22, uv.y);",
-"    a *= 0.95;",
-"    if(a > 0.002){",
-"      vec3 ink = vec3(0.018, 0.018, 0.022);",
-"      if(hit.x > 0.0){",
-"        vec3 pH = roH + rdH * hit.x;",
-"        float e = 0.35;",
-"        vec3 n = normalize(vec3(",
-"          mapHand(pH + vec3(e,0.0,0.0), uCurl) - mapHand(pH - vec3(e,0.0,0.0), uCurl),",
-"          mapHand(pH + vec3(0.0,e,0.0), uCurl) - mapHand(pH - vec3(0.0,e,0.0), uCurl),",
-"          mapHand(pH + vec3(0.0,0.0,e), uCurl) - mapHand(pH - vec3(0.0,0.0,e), uCurl)));",
-"        vec3 nC = R * n;",
-"        float fres = pow(1.0 - abs(dot(nC, -rd)), 3.0);",
-"        float lam = clamp(dot(nC, normalize(vec3(-0.45, 0.62, 0.65))), 0.0, 1.0);",
-"        ink += vec3(0.055) * lam + vec3(0.10) * fres * 0.55;",
-"      }",
-"      vec3 hand = mix(ink, col, uFrenzy * 0.15);",
-"      col = mix(col, hand, a);",
-"      alpha = max(alpha, a);",
-"    }",
-"  }",
-"  fragColor = vec4(col, alpha);",
-"}"
-].join("\n");
-
-var glass = document.getElementById('glass');
-var gl = glass.getContext('webgl2', {alpha:true, antialias:false, premultipliedAlpha:false, depth:false, stencil:false, powerPreference:'high-performance'});
-if(!gl){
-  document.body.classList.add('no-gl');
-  return;
+function taper(x, pts, w0, w1){
+  var segs = [], total = 0;
+  for(var i = 1; i < pts.length; i++){
+    var dx = pts[i][0]-pts[i-1][0], dy = pts[i][1]-pts[i-1][1];
+    var d = Math.sqrt(dx*dx + dy*dy);
+    total += d; segs.push({a: pts[i-1], b: pts[i], s: total, d: d});
+  }
+  var N = Math.max(18, Math.round(total / 1.4));
+  for(var k = 0; k <= N; k++){
+    var t = k / N, target = t * total, si = segs.length - 1;
+    for(var j = 0; j < segs.length; j++){ if(segs[j].s >= target){ si = j; break; } }
+    var sg = segs[si];
+    var prevS = si > 0 ? segs[si-1].s : 0;
+    var f = sg.d > 0 ? (target - prevS) / sg.d : 0;
+    var px = sg.a[0] + (sg.b[0]-sg.a[0]) * f;
+    var py = sg.a[1] + (sg.b[1]-sg.a[1]) * f;
+    var r = (w0 + (w1 - w0) * t) * 0.5;
+    x.beginPath(); x.arc(px, py, r, 0, 6.28318); x.fill();
+  }
+}
+function curvePts(p0, p1, p2, n){
+  var out = [];
+  for(var i = 0; i <= n; i++){
+    var t = i / n, u = 1 - t;
+    out.push([u*u*p0[0] + 2*u*t*p1[0] + t*t*p2[0],
+              u*u*p0[1] + 2*u*t*p1[1] + t*t*p2[1]]);
+  }
+  return out;
 }
 
-function sh(type, src){
-  var s = gl.createShader(type);
-  gl.shaderSource(s, src); gl.compileShader(s);
-  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) + "\n" + src);
-  return s;
+/* a hand in a 300 x 430 design box, curl 0 (open) .. 1 (pressed) */
+function handShape(x, s, curl, part){
+  x.save();
+  x.scale(s, s);
+  x.fillStyle = '#0c0d10';
+  x.strokeStyle = '#0c0d10';
+  var c = curl || 0;
+
+  function finger(bx, by, ang, len, w0, w1){
+    var a = ang * Math.PI / 180;
+    var L = len * (1 - 0.26 * c);
+    var tipA = a + 0.26 * c * (ang > -90 ? -1 : 1);
+    var tip = [bx + Math.cos(tipA) * L, by + Math.sin(tipA) * L + 13 * c];
+    var mid = [(bx + tip[0]) / 2 + Math.cos(a + 1.5708) * (2 + 6 * c),
+               (by + tip[1]) / 2 + Math.sin(a + 1.5708) * (2 + 6 * c)];
+    var spine = curvePts([bx, by], mid, tip, 10);
+    taper(x, spine, w0, w1);
+    for(var j = 0; j < 2; j++){
+      var t = j ? 0.66 : 0.36;
+      var pi = Math.round(t * 10);
+      var rr = (w0 + (w1 - w0) * t) * 0.60;
+      x.beginPath(); x.arc(spine[pi][0], spine[pi][1], rr, 0, 6.28318); x.fill();
+    }
+    x.beginPath(); x.arc(bx, by, w0 * 0.48, 0, 6.28318); x.fill();
+  }
+
+  if(part !== 'fingers'){
+    /* palm: knuckle line slopes down toward the pinky, heel narrows to the wrist */
+    x.beginPath();
+    x.moveTo(80, 204);
+    x.quadraticCurveTo(74, 178, 108, 173);
+    x.lineTo(220, 191);
+    x.quadraticCurveTo(256, 202, 253, 236);
+    x.quadraticCurveTo(255, 278, 236, 314);
+    x.quadraticCurveTo(226, 338, 190, 339);
+    x.lineTo(124, 336);
+    x.quadraticCurveTo(90, 331, 85, 306);
+    x.quadraticCurveTo(68, 254, 80, 204);
+    x.closePath();
+    x.fill();
+    /* thenar bulge */
+    x.beginPath(); x.arc(102, 276, 30, 0, 6.28318); x.fill();
+    /* wrist */
+    taper(x, [[152, 306], [150, 366], [148, 430]], 106, 66);
+  }
+
+  if(part !== 'palm'){
+    finger(100, 176, -97, 138, 36, 22);   // index
+    finger(145, 166, -90, 152, 38, 23);   // middle
+    finger(190, 174, -83, 138, 35, 21);   // ring
+    finger(230, 202, -73, 104, 29, 17);   // little
+    /* thumb */
+    var ta = -123 * Math.PI / 180;
+    var tl = 116 * (1 - 0.14 * c);
+    var tipT = [108 + Math.cos(ta) * tl, 292 + Math.sin(ta) * tl + 6 * c];
+    var midT = [(108 + tipT[0]) / 2 - 11, (292 + tipT[1]) / 2 + 15];
+    taper(x, curvePts([108, 292], midT, tipT, 9), 50, 26);
+  }
+  x.restore();
 }
-var prog = gl.createProgram();
-gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-gl.linkProgram(prog);
-if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-gl.useProgram(prog);
 
-var buf = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-var aPos = gl.getAttribLocation(prog, "aPos");
-gl.enableVertexAttribArray(aPos);
-gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-gl.disable(gl.DEPTH_TEST);
-gl.enable(gl.BLEND);
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+function handSilhouette(ctx, w, h){
+  var s = Math.min(w / 300, h / 430);
+  ctx.save();
+  ctx.translate((w - 300 * s) / 2, (h - 430 * s) / 2);
+  handShape(ctx, s, 0.08, 'all');
+  ctx.restore();
+}
 
-var U = {};
-["uRes","uTanAspect","uHandPos","uHandRot","uCurl","uFrenzy","uFocus","uBBox","uHandUV","uGlow"]
-  .forEach(function(n){ U[n] = gl.getUniformLocation(prog, n); });
+function makeHandSprite(curl){
+  var S = 430, box = 1.35;
+  var c = document.createElement('canvas');
+  c.width = Math.round(S * box); c.height = Math.round(S * box);
+  var x = c.getContext('2d');
+  var s = (S * 0.98) / 430;
+
+  var far = document.createElement('canvas');
+  far.width = c.width; far.height = c.height;
+  var fx2 = far.getContext('2d');
+  fx2.filter = 'blur(13px)';
+  fx2.translate(c.width / 2 - 150 * s, c.height * 0.03);
+  handShape(fx2, s, curl, 'palm');
+
+  var near = document.createElement('canvas');
+  near.width = c.width; near.height = c.height;
+  var nx = near.getContext('2d');
+  nx.filter = 'blur(5px)';
+  nx.translate(c.width / 2 - 150 * s, c.height * 0.03);
+  handShape(nx, s, curl, 'fingers');
+
+  x.globalAlpha = 1; x.drawImage(far, 0, 0);
+  x.globalAlpha = 1; x.drawImage(near, 0, 0);
+
+  var fade = x.createLinearGradient(0, c.height * 0.66, 0, c.height * 0.86);
+  fade.addColorStop(0, 'rgba(0,0,0,1)');
+  fade.addColorStop(1, 'rgba(0,0,0,0)');
+  x.globalCompositeOperation = 'destination-in';
+  x.fillStyle = fade;
+  x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-over';
+
+  var glow = document.createElement('canvas');
+  glow.width = c.width; glow.height = c.height;
+  var gx = glow.getContext('2d');
+  gx.filter = 'blur(30px)';
+  gx.drawImage(c, 0, 0);
+  var out = document.createElement('canvas');
+  out.width = c.width; out.height = c.height;
+  var ox = out.getContext('2d');
+  ox.globalAlpha = 0.16; ox.drawImage(glow, 0, 0);
+  ox.globalAlpha = 1; ox.drawImage(c, 0, 0);
+  return out;
+}
+
+var handSprites = [], HAND_STEPS = 7;
+function buildSprites(){
+  handSprites = [];
+  for(var i = 0; i < HAND_STEPS; i++) handSprites.push(makeHandSprite(i / (HAND_STEPS - 1)));
+}
 
 /* ---------- state ---------- */
 var state = {
@@ -610,90 +545,55 @@ var state = {
 };
 var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var coarse = matchMedia('(hover: none)').matches;
-var FOV_TAN = Math.tan(30 * Math.PI / 180 / 2);
-var QUALITY = coarse ? 0.5 : 0.6;
-var W = 1, H = 1, dist = 60, aspect = 1;
+var W = 1, H = 1;
 
 /* ---------- sizing ---------- */
+var W = 1, H = 1;
 function sizeGL(){
   W = window.innerWidth; H = window.innerHeight;
-  aspect = W / H;
-  var bw = Math.max(2, Math.round(W * QUALITY));
-  var bh = Math.max(2, Math.round(H * QUALITY));
-  if(glass.width !== bw || glass.height !== bh){
-    glass.width = bw; glass.height = bh;
-    gl.viewport(0, 0, bw, bh);
+  var dpr = Math.min(devicePixelRatio || 1, 2);
+  var hw = Math.round(W * dpr), hh = Math.round(H * dpr);
+  if(handCv.width !== hw || handCv.height !== hh){
+    handCv.width = hw; handCv.height = hh;
   }
-  var targetPx = Math.min(Math.max(H * 0.56, 240), 640);
-  dist = H * 19.0 / (2 * targetPx * FOV_TAN);
-  var fx = document.getElementById('fx');
-  var fw = Math.max(2, Math.round(W * Math.min(devicePixelRatio || 1, 2)));
-  var fh = Math.max(2, Math.round(H * Math.min(devicePixelRatio || 1, 2)));
-  if(fx.width !== fw || fx.height !== fh){ fx.width = fw; fx.height = fh; }
+  var fx2 = document.getElementById('fx');
+  if(fx2.width !== hw || fx2.height !== hh){ fx2.width = hw; fx2.height = hh; }
+  sizeInk();
   state.dirty = true;
 }
 
 /* ---------- hand maths ---------- */
-function rot3(rx, ry, rz){
-  var cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
-  // R = Ry * Rx * Rz  (column-major for WebGL)
-  var m00 = cy * cz + sy * sx * sz, m01 = -cy * sz + sy * sx * cz, m02 = sy * cx;
-  var m10 = cx * sz,               m11 = cx * cz,                m12 = -sx;
-  var m20 = -sy * cz + cy * sx * sz, m21 = sy * sz + cy * sx * cz, m22 = cy * cx;
-  return new Float32Array([m00, m10, m20, m01, m11, m21, m02, m12, m22]);
-}
-
-function handTransform(){
-  var wz = -(dist + 3.0 - state.press * 9.0);
-  var visH = 2 * Math.abs(wz) * FOV_TAN;
-  var visW = visH * aspect;
-  var wx = (state.hx * 2 - 1) * visW * 0.5;
-  var wy = (1 - state.hy * 2) * visH * 0.5 - 4.6;
-  var rx = (state.hy - 0.5) * 0.30;
-  var ry = (0.5 - state.hx) * 0.55;
-  var rz = (0.5 - state.hx) * 0.16;
-  return { pos: [wx, wy, wz], rot: rot3(rx, ry, rz), wz: wz };
-}
-
-function bboxFor(pos, rot){
-  var pts = [];
-  var xs = [-6.2, 5.2], ys = [-27, 11.5], zs = [-2.2, 2.2];
-  for(var i = 0; i < 2; i++) for(var j = 0; j < 2; j++) for(var k = 0; k < 2; k++){
-    var x = xs[i], y = ys[j], z = zs[k];
-    var cx = rot[0] * x + rot[3] * y + rot[6] * z + pos[0];
-    var cy = rot[1] * x + rot[4] * y + rot[7] * z + pos[1];
-    var cz = rot[2] * x + rot[5] * y + rot[8] * z + pos[2];
-    if(cz > -2) cz = -2;
-    pts.push([(cx / (-cz * FOV_TAN * aspect) * 0.5 + 0.5) * glass.width,
-              (cy / (-cz * FOV_TAN) * 0.5 + 0.5) * glass.height]);
-  }
-  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for(var n = 0; n < pts.length; n++){
-    x0 = Math.min(x0, pts[n][0]); x1 = Math.max(x1, pts[n][0]);
-    y0 = Math.min(y0, pts[n][1]); y1 = Math.max(y1, pts[n][1]);
-  }
-  var m = glass.width * 0.10 + 90;
-  return [x0 - m, y0 - m, x1 + m, y1 + m];
+var drift = 0;
+function handFrame(){
+  // the hand lags the pointer, drifts slowly and tilts a little
+  var hx = state.hx, hy = state.hy;
+  var rot = (hx - 0.5) * 0.30 + Math.sin(drift * 0.7) * 0.035;
+  var sc = Math.min(Math.max(H * 0.30, 190), 430);
+  var cx = hx * W + Math.sin(drift * 0.55) * W * 0.006;
+  var cy = hy * H + Math.cos(drift * 0.42) * H * 0.008;
+  return { cx: cx, cy: cy, sc: sc, rot: rot };
 }
 
 /* ---------- render ---------- */
+var lastHandKey = '';
 function render(){
-  var tr = handTransform();
-  var pos = tr.pos, rot = tr.rot;
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.uniform2f(U.uRes, glass.width, glass.height);
-  gl.uniform2f(U.uTanAspect, FOV_TAN, aspect);
-  gl.uniform3f(U.uHandPos, pos[0], pos[1], pos[2]);
-  gl.uniformMatrix3fv(U.uHandRot, false, rot);
-  gl.uniform1f(U.uCurl, state.press * 1.12);
-  gl.uniform1f(U.uFrenzy, state.frenzy);
-  gl.uniform1f(U.uFocus, dist);
-  var bb = bboxFor(pos, rot);
-  gl.uniform4f(U.uBBox, bb[0], bb[1], bb[2], bb[3]);
-  gl.uniform2f(U.uHandUV, state.hx, 1 - state.hy);
-  gl.uniform1f(U.uGlow, state.glow);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  var f = handFrame();
+  var curl = Math.min(1, Math.max(0, state.press * 1.15));
+  var idx = Math.round(curl * (HAND_STEPS - 1));
+  var dpr = handCv.width / W;
+  handCtx.setTransform(1, 0, 0, 1, 0, 0);
+  handCtx.clearRect(0, 0, handCv.width, handCv.height);
+  var sp = handSprites[idx];
+  if(sp){
+    var size = f.sc * 1.35;
+    handCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    handCtx.translate(f.cx, f.cy);
+    handCtx.rotate(f.rot);
+    // fade the wrist out toward the bottom of the frame
+    handCtx.globalAlpha = Math.min(1, Math.max(0, (1 - (f.cy / H) * 0.25))) * 0.96;
+    handCtx.drawImage(sp, -size / 2, -size * 0.44, size, size);
+    handCtx.globalAlpha = 1;
+  }
   if(!state.live){ state.live = true; document.body.classList.add('is-live'); }
 }
 
@@ -701,6 +601,7 @@ function tick(now){
   if(!state.last) state.last = now;
   var dt = Math.min(now - state.last, 60);
   state.last = now;
+  drift += dt / 1000;
   var k = 1 - Math.exp(-dt / 110);
   var kp = 1 - Math.exp(-dt / (state.tpress > state.press ? 60 : 210));
   var before = state.hx + state.hy + state.press + state.frenzy + state.glow;
@@ -710,11 +611,13 @@ function tick(now){
   state.frenzy += (state.tfrenzy - state.frenzy) * (1 - Math.exp(-dt / 260));
   state.glow += ((state.frenzied ? 1 : 0) - state.glow) * (1 - Math.exp(-dt / 400));
   var after = state.hx + state.hy + state.press + state.frenzy + state.glow;
-  if(Math.abs(after - before) > 0.0004 || state.dirty){
+  var key = [Math.round(state.hx * 900), Math.round(state.hy * 900), Math.round(state.press * 20), Math.round(state.frenzy * 20)].join(',');
+  if(key !== lastHandKey || state.dirty){
     render();
+    lastHandKey = key;
     state.dirty = false;
   }
-  if(state.frenzied) drawFrenzy(now);
+  if(state.frenzied || state.frenzy > 0.01) drawFrenzy(now);
   requestAnimationFrame(tick);
 }
 
@@ -724,82 +627,101 @@ var inkCtx = ink.getContext('2d');
 var stamps = [];
 var printTex = null;
 
-function handSilhouette(ctx, w, h){
-  ctx.beginPath();
-  // palm + heel
-  rrect(ctx, w * 0.27, h * 0.46, w * 0.46, h * 0.40, w * 0.12);
-  rrect(ctx, w * 0.33, h * 0.78, w * 0.32, h * 0.20, w * 0.06);
-  // fingers (separated)
-  rrect(ctx, w * 0.275, h * 0.22, w * 0.088, h * 0.32, w * 0.044);
-  rrect(ctx, w * 0.395, h * 0.08, w * 0.092, h * 0.44, w * 0.046);
-  rrect(ctx, w * 0.520, h * 0.12, w * 0.092, h * 0.40, w * 0.046);
-  rrect(ctx, w * 0.640, h * 0.27, w * 0.080, h * 0.28, w * 0.040);
-  // thumb
-  var tx = w * 0.30, ty = h * 0.70;
-  var ang = -0.85;
-  var len = w * 0.30;
-  ctx.moveTo(tx, ty);
-  ctx.lineTo(tx + Math.cos(ang) * len, ty + Math.sin(ang) * len);
-  ctx.lineCap = 'round';
-  ctx.lineWidth = w * 0.11;
-  ctx.strokeStyle = '#000';
-  ctx.stroke();
-  ctx.fillStyle = '#000';
-  ctx.fill();
-}
-function rrect(ctx, x, y, w, h, r){
-  r = Math.min(r, w / 2, h / 2);
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+/* ---------- ink print ---------- */
+function hash2(x, y){ var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+function vnoise(x, y){
+  var xi = Math.floor(x), yi = Math.floor(y);
+  var xf = x - xi, yf = y - yi;
+  var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  var a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
 }
 
 function makePrint(){
-  var S = 480;
-  var c = document.createElement('canvas');
-  c.width = c.height = S;
-  var x = c.getContext('2d');
-  x.fillStyle = '#000';
-  handSilhouette(x, S, S);
-  // ragged edge: erode with a noisy mask, then drips
-  var img = x.getImageData(0, 0, S, S), d = img.data;
-  for(var i = 0; i < d.length; i += 4){
-    if(d[i + 3] === 0) continue;
-    var r = Math.random();
-    d[i] = 23; d[i + 1] = 24; d[i + 2] = 26;
-    d[i + 3] = r < 0.012 ? 0 : 255;
-  }
-  x.putImageData(img, 0, 0);
-  // edge breakup: punch small bites along the boundary
-  x.globalCompositeOperation = 'destination-out';
-  for(var k = 0; k < 2600; k++){
-    var px = Math.random() * S, py = Math.random() * S;
-    var p = x.getImageData(px | 0, py | 0, 1, 1).data[3];
-    if(p > 0 && Math.random() < 0.6){
-      x.beginPath(); x.arc(px, py, 0.6 + Math.random() * 2.2, 0, 6.283); x.fill();
+  var S = 512;
+  var m = document.createElement('canvas'); m.width = m.height = S;
+  var mx = m.getContext('2d');
+  mx.fillStyle = '#fff';
+  var k = (S * 0.94) / 430;
+  mx.save();
+  mx.translate(S / 2 - 150 * k, S * 0.02);
+  handShape(mx, k, 0.06, 'all');
+  mx.restore();
+
+  var soft = document.createElement('canvas'); soft.width = soft.height = S;
+  var sx = soft.getContext('2d');
+  sx.filter = 'blur(10px)';
+  sx.drawImage(m, 0, 0);
+
+  var md = mx.getImageData(0, 0, S, S).data;
+  var sd = sx.getImageData(0, 0, S, S).data;
+
+  var out = document.createElement('canvas'); out.width = out.height = S;
+  var ox = out.getContext('2d');
+  var img = ox.createImageData(S, S), od = img.data;
+
+  for(var y = 0; y < S; y++){
+    for(var x = 0; x < S; x++){
+      var i = (y * S + x) * 4;
+      if(md[i + 3] < 12) continue;
+      var d = sd[i + 3] / 255;
+      var coarse = vnoise(x / 30, y / 30);
+      var mid = vnoise(x / 9, y / 9);
+      var fine = vnoise(x / 2.2, y / 2.2);
+      var a;
+      if(d > 0.80){
+        if(coarse < 0.10) continue;
+        if(fine < 0.085) continue;
+        a = 0.90 + 0.10 * mid;
+      } else {
+        var t = Math.max(0, Math.min(1, (d - 0.26) / 0.54));
+        var p = t * t * (0.55 + 0.75 * coarse) * (0.55 + 0.7 * mid);
+        if(fine > p) continue;
+        a = 0.30 + 0.68 * t;
+      }
+      od[i] = 13 + 9 * fine;
+      od[i + 1] = 14 + 9 * fine;
+      od[i + 2] = 16 + 10 * fine;
+      od[i + 3] = Math.min(255, a * 255);
     }
   }
-  x.globalCompositeOperation = 'source-over';
-  // drips running down from the lower edges of the fingers
-  x.fillStyle = '#17181a';
-  for(var f = 0; f < 18; f++){
-    var dx = S * (0.27 + Math.random() * 0.48), dy = S * (0.15 + Math.random() * 0.4);
-    var l = 10 + Math.random() * 40, w = 2 + Math.random() * 4;
-    var hit = x.getImageData(dx | 0, (dy + 4) | 0, 1, 1).data[3];
-    if(hit > 0){
-      x.beginPath(); x.rect(dx - w / 2, dy, w, l); x.fill();
-      x.beginPath(); x.arc(dx, dy + l, w * 0.75, 0, 6.283); x.fill();
+  ox.putImageData(img, 0, 0);
+
+  ox.globalCompositeOperation = 'destination-out';
+  for(var s1 = 0; s1 < 220; s1++){
+    var sx1 = Math.random() * S;
+    var sy1 = Math.random() * S * 0.85;
+    var w = 0.5 + Math.random() * 1.4;
+    var l = 10 + Math.random() * 70;
+    ox.globalAlpha = 0.08 + Math.random() * 0.22;
+    ox.fillRect(sx1, sy1, w, l);
+  }
+  ox.globalAlpha = 1;
+  ox.globalCompositeOperation = 'source-over';
+
+  ox.fillStyle = '#121316';
+  for(var f = 0; f < 34; f++){
+    var dx = S * (0.22 + Math.random() * 0.56);
+    var dy = S * (0.1 + Math.random() * 0.55);
+    var dl = 12 + Math.random() * 66, dw = 1.4 + Math.random() * 3.4;
+    if(ox.getImageData(dx | 0, (dy + 6) | 0, 1, 1).data[3] > 60 && Math.random() < 0.8){
+      ox.globalAlpha = 0.55 + Math.random() * 0.45;
+      ox.fillRect(dx - dw / 2, dy, dw, dl);
+      ox.beginPath(); ox.arc(dx, dy + dl, dw * 0.8, 0, 6.28318); ox.fill();
     }
   }
-  // sparse speckle of flecks just outside
-  for(var s2 = 0; s2 < 90; s2++){
-    var ax = S * (0.2 + Math.random() * 0.6), ay = S * (0.05 + Math.random() * 0.9);
-    x.beginPath(); x.arc(ax, ay, Math.random() * 1.8, 0, 6.283); x.fill();
+  /* flecks only in the ragged halo just outside the ink */
+  for(var s2 = 0; s2 < 2600; s2++){
+    var ax = S * (0.12 + Math.random() * 0.76), ay = S * (0.01 + Math.random() * 0.96);
+    var ii = ((ay | 0) * S + (ax | 0)) * 4;
+    if(md[ii + 3] > 0) continue;
+    if(sd[ii + 3] < 34) continue;
+    if(vnoise(ax / 46, ay / 46) < 0.40) continue;
+    ox.globalAlpha = 0.30 + Math.random() * 0.60;
+    ox.beginPath(); ox.arc(ax, ay, 0.4 + Math.random() * 2.0, 0, 6.28318); ox.fill();
   }
-  return c;
+  ox.globalAlpha = 1;
+  return out;
 }
 
 function sizeInk(){
@@ -830,12 +752,12 @@ function redrawInk(){
 
 function addPrint(clientX, clientY){
   if(!printTex) return;
-  var size = Math.min(Math.max(window.innerHeight * 0.58, 220), 560);
+  var size = Math.min(Math.max(window.innerHeight * 0.40, 180), 420, window.innerWidth * 0.62);
   var s = {
     x: clientX + window.scrollX + (Math.random() - 0.5) * 6,
     y: clientY + window.scrollY + (Math.random() - 0.5) * 6,
     size: size * (0.94 + Math.random() * 0.12),
-    rot: (Math.random() - 0.5) * 0.26,
+    rot: (Math.random() - 0.5) * 0.30,
     alpha: 0.9 + Math.random() * 0.1
   };
   stamps.push(s);
@@ -994,6 +916,16 @@ function drawFrenzy(now){
   fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if(!state.frenzied && state.frenzy < 0.01) return;
+
+  // the red field, bleeding out from the press point
+  var f = Math.min(1, Math.max(0, state.frenzy));
+  var gx0 = state.hx * W, gy0 = state.hy * H;
+  var grad = fxCtx.createRadialGradient(gx0, gy0, 0, gx0, gy0, Math.max(W, H) * 1.15);
+  grad.addColorStop(0, 'rgba(160,18,32,' + (0.98 * f) + ')');
+  grad.addColorStop(0.45, 'rgba(140,14,26,' + (0.96 * f) + ')');
+  grad.addColorStop(1, 'rgba(96,8,16,' + (0.94 * f) + ')');
+  fxCtx.fillStyle = grad;
+  fxCtx.fillRect(0, 0, W, H);
 
   // ghost hands drifting around the press point
   var cx = state.hx * W, cy = state.hy * H;
@@ -1174,10 +1106,13 @@ window.addEventListener('load', function(){ sizeGL(); sizeInk(); });
 /* ---------- boot ---------- */
 printTex = makePrint();
 sprites = [makeSprite(6), makeSprite(14), makeSprite(26)];
+buildSprites();
 sizeGL();
+state.dirty = true;
 sizeInk();
 setHand(W * 0.62, H * 0.42);
 state.hx = state.tx; state.hy = state.ty;
+document.body.classList.add('is-live');
 requestAnimationFrame(tick);
 
 /* test hooks: ?x=&y=&press=1&frenzy=1&prints=n */
