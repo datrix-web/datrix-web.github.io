@@ -43,8 +43,8 @@ function residenceFor(floor) {
 const BEATS = [
   { key: 'living',  title: 'Living & Kitchen', tab: 0 },
   { key: 'close',   title: '',                tab: 0 },
-  { key: 'bedroom', title: 'Primary Bedroom', tab: 1 },
-  { key: 'bath',    title: 'Primary Bath',    tab: 2 }
+  { key: 'bedroom', title: 'Primary Bedroom', tab: 2 },
+  { key: 'bath',    title: 'Primary Bath',    tab: 3 }
 ];
 
 /* ---------------- the stage: hero → facade ---------------- */
@@ -356,13 +356,21 @@ if (planStage) {
 const planEl = $('#residence');
 const planStatement = $('#planStatement');
 let planOpen = null;
+let planLive = null;
 
 function paintPlan() {
   if (!planEl) return;
   const top = planEl.getBoundingClientRect().top + window.scrollY;
   const span = Math.max(1, planEl.offsetHeight - window.innerHeight);
   const p = clamp((window.scrollY - top) / span, 0, 1);
-  const open = p > 0.45;
+  /* three beats, as the reel has them: statement, then the plan alone full frame,
+     then the shift left and the panel arriving */
+  const live = p > 0.24;
+  const open = p > 0.62;
+  if (live !== planLive) {
+    planLive = live;
+    planEl.classList.toggle('is-plan', live);
+  }
   if (open !== planOpen) {
     planOpen = open;
     planEl.classList.toggle('is-open', open);

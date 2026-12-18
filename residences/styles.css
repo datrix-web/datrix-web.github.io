@@ -556,7 +556,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   width:min(1240px,94vw);max-width:none;height:auto;
   transform:scale(1.04);transition:transform 1.1s var(--ease);
 }
-.plan.is-open .plan__img{transform:translateX(-11%) scale(1)}
+.plan.is-open .plan__img{transform:translateX(-8%) scale(1.14)}
+.plan.is-plan .plan__statement{opacity:0}
 .plan__statement{
   position:absolute;left:var(--gutter);bottom:clamp(64px,12vh,140px);z-index:4;
   margin:0;font-family:var(--font-head);font-weight:400;
@@ -579,7 +580,8 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   .plan__stage{position:relative;inset:auto;display:block;padding:0}
   .plan__statement{
     position:static;margin:0;
-    min-height:calc(100svh - 148px);display:flex;align-items:center;
+    min-height:0;display:block;
+    margin:0 0 clamp(20px,5.5vw,30px);
     font-size:clamp(30px,8vw,42px);
   }
   .plan__img{width:100%;transform:none}
@@ -606,5 +608,57 @@ h1,h2,h3{font-family:var(--font-head);font-weight:400;margin:0}
   .floorpop__card h3{font-size:19px}
 }
 
+/* the reference's info panel is a floating card, inset from the frame edge,
+   with the figures as number-over-label columns split by hairlines */
+.plan__panel{
+  right:clamp(26px,4.2vw,76px);top:50%;
+  width:clamp(300px,26vw,364px);
+  padding:26px 26px 24px;
+  background:#0b1622;
+  border:1px solid rgba(246,241,232,.14);
+  box-shadow:0 30px 70px rgba(3,8,14,.55);
+}
+.plan__panel .stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  border-bottom:1px solid rgba(246,241,232,.1);
+  padding:0 0 16px;margin:0 0 18px;
+}
+.plan__panel .stats div{
+  display:flex;flex-direction:column-reverse;gap:5px;
+  padding:0 10px 0 0;border-right:1px solid rgba(246,241,232,.1);
+}
+.plan__panel .stats div:last-child{border-right:0}
+.plan__panel .stats dd{font-size:24px;line-height:1}
+.plan__panel .stats dt{margin:0}
+
 /* the plan closing in on the primary bedroom */
 .rooms__close img{width:min(1180px,84vw);transform-origin:0 0}
+
+/* ============================================================
+   pass 4 — rooms bar and tabs as the reference draws them
+   ============================================================ */
+/* the reference has no glass pill around the room tabs: plain labels,
+   the current one a solid light block with dark type */
+.tabs{
+  background:none;border:0;padding:0;border-radius:0;backdrop-filter:none;gap:6px;
+}
+.tabs button{
+  border-radius:2px;padding:11px 20px;
+  color:rgba(246,241,232,.9);
+  text-shadow:0 1px 14px rgba(0,0,0,.45);
+  background:rgba(9,18,29,.62);
+}
+.tabs button.is-active{
+  background:var(--text);color:#16283f;text-shadow:none;
+}
+/* and the back control is small caps on the photograph, not an outlined pill */
+.rooms__back{
+  border:0;border-radius:0;padding:0;background:none;backdrop-filter:none;
+  color:rgba(246,241,232,.7);letter-spacing:.18em;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.rooms__back:hover{background:none;border:0;color:var(--text)}
+@media (max-width:860px){
+  .tabs{gap:4px;width:auto;justify-content:flex-start}
+  .tabs button{flex:0 1 auto;padding:9px 8px;font-size:8.5px}
+}
