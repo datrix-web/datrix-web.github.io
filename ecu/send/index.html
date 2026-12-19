@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>افحص ملف ECU مجانًا — Datrix</title>
-<meta name="description" content="افحص ملف ECU من عربيتك جوه المتصفح: البصمة والعائلة وحالة الـchecksum. الملف بيتقرا على جهازك، ومش بيتبعت إلا لو اخترت ترفقه بالطلب. لو داخل تغطيتنا، ابعت التفاصيل ونكمّل.">
+<meta name="description" content="افحص ملف ECU من عربيتك جوه المتصفح: البصمة والعائلة وحالة الـchecksum. الملف بيتقرا على جهازك، ومش بيتبعت لأي سيرفر. لو داخل تغطيتنا، ابعت التفاصيل ونكمّل.">
 <link rel="canonical" href="https://datrix-web.github.io/ecu/send/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta property="og:site_name" content="Datrix">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://datrix-web.github.io/ecu/send/">
 <meta property="og:title" content="افحص ملف ECU مجانًا — Datrix">
-<meta property="og:description" content="افحص ملف ECU من عربيتك جوه المتصفح: البصمة والعائلة وحالة الـchecksum. الملف بيتقرا على جهازك، ومش بيتبعت إلا لو اخترت ترفقه بالطلب. لو داخل تغطيتنا، ابعت التفاصيل ونكمّل.">
+<meta property="og:description" content="افحص ملف ECU من عربيتك جوه المتصفح: البصمة والعائلة وحالة الـchecksum. الملف بيتقرا على جهازك، ومش بيتبعت لأي سيرفر. لو داخل تغطيتنا، ابعت التفاصيل ونكمّل.">
 <meta property="og:image" content="https://datrix-web.github.io/ecu/icon-512.png">
 <meta property="og:locale" content="ar_EG">
 <meta name="twitter:card" content="summary_large_image">
@@ -74,7 +74,7 @@ label.file input{display:none}
 
 <section class="card" id="dtxReqCard" style="margin-top:18px">
   <h2 style="margin-top:0">ابعت الطلب لبريد Datrix</h2>
-  <p class="note" style="margin-top:0">اكتب إيميلك، والطلب بيوصل مباشرة على بريد Datrix. لو عايز ترفق قراية الـECU مع الطلب، خد موافقة صاحب العربية الأول. الرد بييجي على نفس الإيميل اللي هتكتبه، عادة في يوم عمل واحد.</p>
+  <p class="note" style="margin-top:0">اكتب إيميلك، والطلب بيوصل مباشرة على بريد Datrix. لو احتجنا قراية الـECU هنطلبها منك في الرد، وخد موافقة صاحب العربية قبل ما تبعتها لأي حد. الرد بييجي على نفس الإيميل اللي هتكتبه، عادة في يوم عمل واحد.</p>
   <form id="dtxReqForm">
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
       <input id="dtxName" name="name" required placeholder="اسمك" style="flex:1 1 180px">
@@ -85,11 +85,10 @@ label.file input{display:none}
       <input id="dtxEcu" name="ecu" placeholder="رقم القطعة أو الكاليبريشن (اختياري)" style="flex:1 1 220px">
     </div>
     <textarea id="dtxNotes" name="notes" rows="3" placeholder="إيه اللي محتاجه؟ (اختياري)" style="width:100%;margin-top:8px"></textarea>
-    <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="dtxAttach"> ارفق قراية الـECU المختارة فوق مع الطلب (اختياري، لحد 5 ميجا)</label>
     <input type="text" id="dtxHoney" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
     <div class="row" style="margin-top:12px"><button class="btn primary" type="submit" id="dtxSubmit">ابعت الطلب</button></div>
     <p class="note" id="dtxStatus" style="margin:10px 0 0" role="status"></p>
-    <p class="note" style="margin:6px 0 0">لو مش عايز ترفق الملف دلوقتي، ابعت الطلب من غيره وهنقول لك إزاي تنقله بأمان.</p>
+    <p class="note" style="margin:6px 0 0">قراية الـECU نفسها مش بتتبعت من هنا. لو احتجناها هنرد على إيميلك ونقول لك تبعتهلنا إزاي.</p>
   </form>
 </section>
 <script>
@@ -115,19 +114,12 @@ label.file input{display:none}
     fd.append('botcheck', document.getElementById('dtxHoney').value||'');
     var r=window.__sendResult||null;
     if(r){ fd.append('read_summary','حجم: '+r.size+' بايت · md5: '+r.md5+' · العائلة: '+(r.family||'مش معروفة')+' · القطعة: '+(r.part||'—')+' · البصمة: '+(r.cks||'—')); }
-    var at=document.getElementById('dtxAttach');
-    var f=window.__sendFileObj;
-    if(at&&at.checked){
-      if(!f){ say('مفيش ملف مختار ترفقه. اختار الملف فوق أو شيل علامة الإرفاق.', false); return; }
-      if(f.size>5*1024*1024){ say('الملف أكبر من 5 ميجا، مش هينفع يترفق. ابعت الطلب من غيره وهنقول لك إزاي تنقله.', false); return; }
-      fd.append('attachment', f, f.name);
-    }
     var btn=document.getElementById('dtxSubmit'); btn.disabled=true;
     say('بنبعت…', true);
     fetch('https://api.web3forms.com/submit',{method:'POST',body:fd})
       .then(function(r){ return r.json(); })
       .then(function(j){
-        if(j&&j.success){ say('وصل الطلب. هنرد على '+email+' لو محتاجين حاجة تانية.', true); FORM.reset(); if(at) at.checked=false; btn.disabled=false; }
+        if(j&&j.success){ say('وصل الطلب. هنرد على '+email+' لو محتاجين حاجة تانية.', true); FORM.reset(); btn.disabled=false; }
         else { say('الخدمة رفضت الطلب: '+((j&&j.message)||'حاول تاني'), false); btn.disabled=false; }
       })
       .catch(function(){ say('مش قادر أبعت دلوقتي. جرّب تاني بعد شوية.', false); btn.disabled=false; });
