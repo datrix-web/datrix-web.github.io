@@ -448,15 +448,15 @@ figure,blockquote{margin:0}
     hx.fillStyle='#141416'; hx.strokeStyle='#141416'; hx.lineCap='round'; hx.lineJoin='round';
     var X=function(u){return u*hc.width;}, Y=function(v){return v*hc.height;};
     // wrist
-    hx.beginPath(); hx.moveTo(X(.34),Y(.80)); hx.lineTo(X(.66),Y(.80));
-    hx.lineTo(X(.70),Y(1.02)); hx.lineTo(X(.30),Y(1.02)); hx.closePath(); hx.fill();
+    hx.beginPath(); hx.moveTo(X(.32),Y(.76)); hx.lineTo(X(.68),Y(.76));
+    hx.lineTo(X(.72),Y(1.04)); hx.lineTo(X(.28),Y(1.04)); hx.closePath(); hx.fill();
     // palm
-    hx.beginPath(); hx.ellipse(X(.50),Y(.66),X(.240),Y(.220),0,0,Math.PI*2); hx.fill();
+    hx.beginPath(); hx.ellipse(X(.50),Y(.62),X(.245),Y(.225),0,0,Math.PI*2); hx.fill();
     // fingers: [x1,y1,x2,y2,radius]
-    var f=[[.380,.58,.330,.150,.050],
-           [.490,.56,.480,.050,.052],
-           [.595,.57,.615,.125,.050],
-           [.685,.62,.720,.290,.044]];
+    var f=[[.400,.56,.352,.145,.058],
+           [.500,.54,.495,.042,.060],
+           [.600,.56,.622,.112,.058],
+           [.690,.60,.722,.265,.050]];
     for(var k=0;k<f.length;k++){
       hx.lineWidth=X(f[k][4])*2;
       hx.beginPath(); hx.moveTo(X(f[k][0]),Y(f[k][1])); hx.lineTo(X(f[k][2]),Y(f[k][3])); hx.stroke();
