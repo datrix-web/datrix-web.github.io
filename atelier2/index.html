@@ -573,7 +573,7 @@ figure,blockquote{margin:0}
       if(sp&&sp.complete&&sp.naturalWidth){
         var sw2=Hs*sp.naturalWidth/sp.naturalHeight;
         prints.push({x:Xs+Ws/2-sw2/2, y:Ys, w:sw2, h:Hs, t:now});
-        var MAXP = innerWidth<640 ? 3 : 4;
+        var MAXP = innerWidth<640 ? 3 : 12;
         while(prints.length>MAXP) prints.shift();
         lastPrint=0;
       }
@@ -581,7 +581,7 @@ figure,blockquote{margin:0}
     if(prints.length && now-lastPrint>100){
       lastPrint=now;
       var PHONE=innerWidth<640;
-      var A0=PHONE?0.16:0.30, TAU=PHONE?14:22, BL=(PHONE?5.0:4.2)*dpr;
+      var A0=PHONE?0.16:0.50, TAU=PHONE?14:45, BL=(PHONE?5.0:3.5)*dpr;
       pctx.clearRect(0,0,pcv.width,pcv.height);
       for(var pi=0;pi<prints.length;pi++){
         var pr=prints[pi], age=(now-pr.t)/1000;
