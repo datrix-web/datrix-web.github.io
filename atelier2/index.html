@@ -595,6 +595,7 @@ figure,blockquote{margin:0}
     var vis=seg(p,0.02,0.16), out=seg(p,0.96,1);
     veil.style.opacity=(vis*(1-out)).toFixed(3);
     veil.style.backgroundColor=mix(light,deep,seg(p,0.42,0.82));
+    var cp=veil.querySelector('.rv-copy'); if(cp) cp.style.opacity=seg(p,0.13,0.24).toFixed(3);
     A.style.opacity=(seg(p,0.16,0.3)*(1-seg(p,0.6,0.74))).toFixed(3);
     A.style.transform='translateY('+(-18*seg(p,0.16,0.74)).toFixed(1)+'px) rotate(-8deg)';
     C.style.opacity=(seg(p,0.2,0.34)*(1-seg(p,0.52,0.66))).toFixed(3);
