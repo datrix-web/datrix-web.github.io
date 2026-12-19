@@ -545,7 +545,8 @@ figure,blockquote{margin:0}
       CX+=(f.x+f.w/2)*c[2]; CY+=(f.y+f.h/2)*c[2]; W+=f.w*c[2]; H+=f.h*c[2]; AR+=(f.a||0.75)*c[2]; if(c[2]>bw){bw=c[2];best=c;} }
     var vwpx=innerWidth, vhpx=innerHeight;
     var Hpx=H*vhpx, Wpx=Hpx*AR;
-    if(Wpx>0.55*vwpx){ var sc=0.55*vwpx/Wpx; Hpx*=sc; Wpx*=sc; }
+    var capf = vwpx<640 ? 0.80 : 0.55;
+    if(Wpx>capf*vwpx){ var sc=capf*vwpx/Wpx; Hpx*=sc; Wpx*=sc; }
     var Xpx=CX*vwpx-Wpx/2, Ypx=CY*vhpx-Hpx/2;
     var bi=best[1]*COLS+best[0];
     if(bi!==cur){ prev=cur; cur=bi; switchT=now; }
