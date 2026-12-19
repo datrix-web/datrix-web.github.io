@@ -1100,6 +1100,10 @@ function tick(now){
     var pr = Math.max(0, Math.min(1, state.press));
     var oR = showB ? (hf * (1 - pr)).toFixed(3) : '0';
     var oP = showB ? (hf * pr).toFixed(3) : '0';
+    var ptdx = ((state.hx - 0.5) * W * 0.126).toFixed(1);
+    var ptdy = ((state.hy - 0.5) * H * 0.140).toFixed(1);
+    var ptf = 'translate(' + ptdx + 'px,' + ptdy + 'px)';
+    if(bkRest.style.transform !== ptf){ bkRest.style.transform = ptf; bkPress.style.transform = ptf; }
     if(bkRest.style.opacity !== oR){ bkRest.style.opacity = oR; bkRest.style.display = showB ? 'block' : 'none'; }
     if(bkPress.style.opacity !== oP){ bkPress.style.opacity = oP; bkPress.style.display = showB ? 'block' : 'none'; }
   }
