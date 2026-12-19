@@ -1100,9 +1100,10 @@ function tick(now){
     var pr = Math.max(0, Math.min(1, state.press));
     var oR = showB ? (hf * (1 - pr)).toFixed(3) : '0';
     var oP = showB ? (hf * pr).toFixed(3) : '0';
-    var ptdx = ((state.hx - 0.5) * W * 0.126).toFixed(1);
-    var ptdy = ((state.hy - 0.5) * H * 0.140).toFixed(1);
-    var ptf = 'translate(' + ptdx + 'px,' + ptdy + 'px)';
+    var ptdx = ((state.hx - 0.5) * W * 0.55).toFixed(1);
+    var ptdy = ((state.hy - 0.5) * H * 0.34).toFixed(1);
+    var prot = (((state.roll || 0) + (state.sway || 0) * 0.004) * 57.2958).toFixed(2);
+    var ptf = 'translate(' + ptdx + 'px,' + ptdy + 'px) rotate(' + prot + 'deg)';
     if(bkRest.style.transform !== ptf){ bkRest.style.transform = ptf; bkPress.style.transform = ptf; }
     if(bkRest.style.opacity !== oR){ bkRest.style.opacity = oR; bkRest.style.display = showB ? 'block' : 'none'; }
     if(bkPress.style.opacity !== oP){ bkPress.style.opacity = oP; bkPress.style.display = showB ? 'block' : 'none'; }
@@ -1112,9 +1113,10 @@ function tick(now){
     var pr2 = Math.max(0, Math.min(1, state.press));
     var oRD = showD ? (hf * (1 - pr2)).toFixed(3) : '0';
     var oPD = showD ? (hf * pr2).toFixed(3) : '0';
-    var tdx = ((state.hx - 0.62) * W * 0.25).toFixed(1);
-    var tdy = (state.sway || 0).toFixed(1);
-    var tf = 'translate(' + tdx + 'px,' + tdy + 'px)';
+    var tdx = ((state.hx - 0.5) * W * 0.55).toFixed(1);
+    var tdy = ((state.hy - 0.5) * H * 0.34).toFixed(1);
+    var trot = (((state.roll || 0) + (state.sway || 0) * 0.004) * 57.2958).toFixed(2);
+    var tf = 'translate(' + tdx + 'px,' + tdy + 'px) rotate(' + trot + 'deg)';
     if(bkRestD.style.opacity !== oRD){ bkRestD.style.opacity = oRD; bkRestD.style.display = showD ? 'block' : 'none'; }
     if(bkPressD.style.opacity !== oPD){ bkPressD.style.opacity = oPD; bkPressD.style.display = showD ? 'block' : 'none'; }
     if(bkRestD.style.transform !== tf){ bkRestD.style.transform = tf; bkPressD.style.transform = tf; }
