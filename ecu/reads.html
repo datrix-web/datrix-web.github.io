@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قراءات كاملة محتاجينها من الورش — Datrix</title>
+<meta name="description" content="قائمة 15 موديل محتاجين لهم قراية فلاش كاملة (bench أو boot) مش قراية OBD، وليه. اللي يبعت قراية أصلية من عربيته بياخد الوصول للتطبيق مجانًا وتعريف لـECU بتاعه مجانًا لما يتبني.">
+<link rel="canonical" href="https://datrix-web.github.io/ecu/reads.html">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:site_name" content="Datrix">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://datrix-web.github.io/ecu/reads.html">
+<meta property="og:title" content="قراءات كاملة محتاجينها من الورش — Datrix">
+<meta property="og:description" content="15 موديل محتاجين لهم قراية فلاش كاملة على البنش أو boot، مش OBD. ابعت القراية الأصلية بعد شيل الـVIN.">
+<meta property="og:locale" content="ar_EG">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#223;--fg:#e6edf3;--dim:#8b949e;--blue:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+h1{font-size:20px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:8px 0}
+.dim{color:var(--dim)}
+.note{color:var(--dim);font-size:13px}
+label.file{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer}
+label.file input{display:none}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:embed}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+.g{background:rgba(63,185,80,.15);color:var(--ok)}
+.y{background:rgba(210,153,34,.15);color:var(--warn)}
+.r{background:rgba(248,81,73,.15);color:var(--bad)}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.sec{background:#30363d}
+#out{display:none}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+th{background:#1c2430;font-weight:700}
+td.mono,d{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;text-align:left}
+.copyrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mail{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:inline-block}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.note{color:var(--dim);font-size:13px}
+@media(max-width:760px){.tblwrap table{min-width:860px} th,td{padding:5px 6px}}
+</style>
+</head>
+<body>
+<header>Datrix · قراءات محتاجينها من الورش</header>
+<main>
+  <div class="card">
+    <h1>قراءات كاملة محتاجينها من الورش</h1>
+    <p>عشان نفتح عائلات ECU جديدة، محتاجين <b>قراية فلاش كاملة</b> من عربيات حقيقية. القايمة تحت مرتّبة باللي بيفتح أكبر شغل بأقل عدد قراءات، وكل سطر بيقول إحنا عندنا إيه بالفعل للعائلة دي، فمش بنطلب حاجة نقدر نعرّفها.</p>
+    <p class="note">القراية الأصلية مش بتتباع ولا بتتوزّع، وبنستخدمها عشان نبني تعريف الخرائط ونتحقق منه.</p>
+  </div>
+
+  <div class="card">
+    <h2>النقطة التقنية الوحيدة اللي بتفرق</h2>
+    <p>فيه نوعين قراءة والورش بتخلط بينهم:</p>
+    <p><b>قراية OBD (من سوكت التشخيص).</b> بتدّي <b>المعايرة بس</b>، غالبًا 32 إلى 64 كيلو. دي معظم الملفات اللي عندنا، ودي سبب إن عائلات كتير وقفت: المحاور وهندسة الجداول موجودة في فلاش البرنامج، والـOBD مش بيوصّلها.</p>
+    <p><b>قراية فلاش كاملة (على البنش أو boot mode).</b> بتدّي البرنامج + المعايرة، غالبًا من 128 كيلو لحد 2 ميجا. دي اللي بتتحول لتعريف.</p>
+    <p>فكل طلب تحت هو <b>قراية فلاش كاملة</b>، مش قراية OBD. قراية OBD لنفس العربية مرحّب بيها كإضافة (بتساعدنا نطابق المعايرة)، لكنها لوحدها مش بتفتح عائلة.</p>
+  </div>
+
+  <div class="card">
+    <h2>القايمة (15 موديل)</h2>
+    <p class="note" style="margin-top:0">كل سطر تحته: <b>فلاش كاملة على البنش أو boot mode</b> (مش OBD).</p>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>#</th><th>الموديل</th><th>عائلة ECU</th><th>الحجم المتوقع</th><th>اللي عندنا بالفعل</th><th>الثقة</th></tr></thead>
+      <tbody>
+        <tr><td class="mono" style="text-align:center">1</td><td>Hyundai Elantra 1.6<br>(2004-2006)</td><td class="mono">Siemens SIMK43<br>5WY4390B</td><td class="mono" style="white-space:nowrap">512 KB</td><td>معايرة واحدة معرّفة<br>(ca662001)</td><td class="note" style="text-align:right">عالية — معرّفة بالفعل</td></tr>
+        <tr><td class="mono" style="text-align:center">2</td><td>Hyundai i20 1.2 / 1.4</td><td class="mono">Bosch ME17.9.11<br>/ 17.9.11.1</td><td class="mono" style="white-space:nowrap">1.5 MB</td><td>صورة واحدة، المعالج لسه<br>مش متحدد</td><td class="note" style="text-align:right">عالية — الملف موجود</td></tr>
+        <tr><td class="mono" style="text-align:center">3</td><td>Kia Sportage 2.0 (قديم)</td><td class="mono">Bosch 0261206566</td><td class="mono" style="white-space:nowrap">128 KB</td><td>صورة واحدة، معرّفة<br>كبارامترات</td><td class="note" style="text-align:right">عالية — الملف موجود</td></tr>
+        <tr><td class="mono" style="text-align:center">4</td><td>Renault Logan / Sandero<br>1.4 و1.6 8V</td><td class="mono">Siemens EMS3132</td><td class="mono" style="white-space:nowrap">512 KB</td><td>٣ معايرات معرّفة<br>(8200483739، 8200483736،<br>8200483720 جزئيًا)</td><td class="note" style="text-align:right">عالية — معرّفة بالفعل</td></tr>
+        <tr><td class="mono" style="text-align:center">5</td><td>Renault Megane II 1.6 16V</td><td class="mono">Siemens S1100<br>/ S11030002E</td><td class="mono" style="white-space:nowrap">256 KB</td><td>صورة واحدة، المعالج<br>مش متحدد</td><td class="note" style="text-align:right">عالية — الملف موجود</td></tr>
+        <tr><td class="mono" style="text-align:center">6</td><td>Fiat Palio / Siena 1.4 8V</td><td class="mono">Magneti Marelli IAW 4SF</td><td class="mono" style="white-space:nowrap">512 KB</td><td>صورة واحدة، بارامترات بس</td><td class="note" style="text-align:right">عالية — الملف موجود</td></tr>
+        <tr><td class="mono" style="text-align:center">7</td><td>Fiat Grande Punto /<br>Punto Evo 1.4 8V</td><td class="mono">Magneti Marelli IAW 5SF8</td><td class="mono" style="white-space:nowrap">852 KB</td><td>صورتين، منطقة الجداول<br>مش بنوصلها</td><td class="note" style="text-align:right">عالية — الملف موجود</td></tr>
+        <tr><td class="mono" style="text-align:center">8</td><td>Chevrolet Aveo 1.2 (T250)</td><td class="mono">Siemens 5WY<br>/ SIMTEC 76</td><td class="mono" style="white-space:nowrap">32 KB معايرة<br>+ برنامج<br>(عادةً 256 KB)</td><td>المعايرة بس؛ فيه A2L<br>لكن قفلة الكود مقفولة</td><td class="note" style="text-align:right">عالية — الملف موجود</td></tr>
+        <tr><td class="mono" style="text-align:center">9</td><td>Hyundai Accent 1.5<br>(1997-2000)</td><td class="mono">Bosch 9 030 930 024E</td><td class="mono" style="white-space:nowrap">64 KB</td><td>صورة واحدة، لسه<br>متفككتش</td><td class="note" style="text-align:right">متوسطة</td></tr>
+        <tr><td class="mono" style="text-align:center">10</td><td>Daewoo Lanos 1.3 / 1.5</td><td class="mono">Delco / Daewoo</td><td class="mono" style="white-space:nowrap">128 KB</td><td>٤ صور، لسه متفككتش</td><td class="note" style="text-align:right">متوسطة</td></tr>
+        <tr><td class="mono" style="text-align:center">11</td><td>Daewoo Nexia 1.5</td><td class="mono">Delco / Daewoo</td><td class="mono" style="white-space:nowrap">32-64 KB</td><td>٤ صور، لسه متفككتش</td><td class="note" style="text-align:right">متوسطة</td></tr>
+        <tr><td class="mono" style="text-align:center">12</td><td>Renault Clio II 1.4 / 1.6</td><td class="mono">Siemens S1100</td><td class="mono" style="white-space:nowrap">256 KB</td><td>كام قراية معايرة<br>32 كيلو بس</td><td class="note" style="text-align:right">متوسطة</td></tr>
+        <tr><td class="mono" style="text-align:center">13</td><td>Skoda Octavia 1.6 / 1.8</td><td class="mono">Bosch M3.8.2 / ME7.5</td><td class="mono" style="white-space:nowrap">128-512 KB</td><td>قراءات معايرة بس</td><td class="note" style="text-align:right">متوسطة</td></tr>
+        <tr><td class="mono" style="text-align:center">14</td><td>Nissan Sunny / Tiida<br>(Hitachi SH70xx)</td><td class="mono">Hitachi SH7055 / SH7058</td><td class="mono" style="white-space:nowrap">512 KB - 1 MB</td><td>مفيش حاجة — عائلة جديدة</td><td class="note" style="text-align:right">منخفضة،<br>بس عائلة كاملة بتفتح</td></tr>
+        <tr><td class="mono" style="text-align:center">15</td><td>Chery Tiggo / Geely<br>Emgrand / MG 5</td><td class="mono">Bosch ME17 / Delphi MT62<br>(يتأكد على العربية)</td><td class="mono" style="white-space:nowrap">1-2 MB</td><td>مفيش حاجة — عائلة جديدة</td><td class="note" style="text-align:right">منخفضة،<br>بس أسرع جزء<br>بينمو في السوق</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>اللي بترجعه الورشة</h2>
+    <ul>
+      <li><b>وصول مجاني للتطبيق</b> (Datrix) لفحص الملفات وتعديل الخرائط.</li>
+      <li><b>تعريف مجاني لـECU بتاعها</b> لما يتبني ويتحقق منه.</li>
+    </ul>
+    <p class="note">مفيش وعد بتعريف لنفس السوفتوير بالظبط قبل ما القراية تتحلل. ومفيش ملفات تعديل جاهزة بنسلّمها، ومفيش فلوس بتتدفع في أي اتجاه.</p>
+  </div>
+
+  <div class="card">
+    <h2>تبعت إيه وإزاي</h2>
+    <ul>
+      <li>القراية <b>الأصلية غير المعدّلة</b> من عربية ستوك. ملف معدّل مش بيفيدنا.</li>
+      <li>اسم الملف فيه <b>رقم الـECU ورقم السوفتوير</b> — مثال: <span class="mail" dir="ltr">8200483739_S110140011A.bin</span>.</li>
+      <li><b>شيل الـVIN قبل ما تبعت.</b> إحنا بنشيله كمان من ناحيتنا، بس متبعتش ملف فيه VIN بتاع عميل.</li>
+      <li>مفيش ملفات فيها PIN أو بيانات إيموبيلايزر.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>تبعت فين</h2>
+    <p>ابعت على بريد Datrix، واكتب في الموضوع نوع العربية ورقم الـECU:</p>
+    <div class="copyrow">
+      <span class="mail" id="dtxMail">viewrsai1@gmail.com</span>
+      <button class="btn" id="btnCopyMail" type="button">انسخ البريد</button>
+      <a class="btn" style="background:#238636;text-decoration:none" href="mailto:viewrsai1@gmail.com?subject=Datrix%20read%20-%20ECU%20read">افتح الإيميل</a>
+    </div>
+    <p class="note" id="copyState" style="margin-top:8px"></p>
+    <p class="note">لو الملف كبير على الإيميل، ابعت رسالة الأول وهنقول لك طريقة النقل.</p>
+  </div>
+
+  <p class="note" style="text-align:center;padding:6px 0 18px">Datrix · <a href="index.html" style="color:#7cbbff">التطبيق</a> · <a href="coverage/" style="color:#7cbbff">التغطية</a> · <a href="send/" style="color:#7cbbff">افحص ملفك</a></p>
+</main>
+<script>
+(function(){
+  var b=document.getElementById('btnCopyMail'), s=document.getElementById('copyState');
+  if(!b) return;
+  b.onclick=function(){
+    var t='viewrsai1@gmail.com';
+    var done=function(){ if(s) s.textContent='اتنسخ. الصقه في الإيميل.'; };
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,function(){ if(s) s.textContent=t; }); return; } }catch(e){}
+    if(s) s.textContent=t;
+  };
+})();
+</script>
+</body>
+</html>
