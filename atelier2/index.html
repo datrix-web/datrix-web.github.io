@@ -514,20 +514,21 @@ figure,blockquote{margin:0}
     return imgs;
   }
   var soft=build(HF), hard=build(HP);
-  var curS=0, curH=0, t0=0, pressT=0, step=155, pressed=false;
+  var curS=0, curH=0, t0=0, pressT=0, lastNow=0, step=155, pressed=false;
   function paint(){
     for(var i=0;i<soft.length;i++) soft[i].style.opacity=(i===curS && !pressed)?1:0;
     for(var j=0;j<hard.length;j++) hard[j].style.opacity=(j===curH && pressed)?1:0;
   }
   function tick(now){
     if(!t0) t0=now;
+    lastNow=now;
     var a=Math.floor((now-t0)/step)%soft.length;
-    var b=pressed?Math.floor((now-pressT)/step)%hard.length:0;
+    var b=pressed?Math.floor(Math.max(0,now-pressT)/step)%hard.length:0;
     if(a!==curS||b!==curH){ curS=a; curH=b; paint(); }
     requestAnimationFrame(tick);
   }
   paint(); requestAnimationFrame(tick);
-  function down(){ if(!pressed){ pressed=true; pressT=performance.now(); curH=0; paint(); } }
+  function down(){ if(!pressed){ pressed=true; pressT=lastNow||performance.now(); curH=0; paint(); } }
   function up(){ if(pressed){ pressed=false; paint(); } }
   addEventListener('pointerdown',down,{passive:true});
   addEventListener('pointerup',up,{passive:true});
