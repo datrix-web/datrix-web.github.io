@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Datrix - Satin Glass Atelier, Murano</title>
+<style>
+  html,body{margin:0;padding:0;background:#f4f4f2;color:#111}
+  #stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  .page{position:relative;z-index:2;mix-blend-mode:normal}
+</style>
+</head><body>
+<canvas id="stage"></canvas>
+<main class="gh-page" id="page">
+  <header class="hdr" id="top">
+    <a class="wordmark" href="#top" aria-label="Datrix, back to top">Datrix</a>
+    <nav class="nav" aria-label="Primary">
+      <ul>
+        <li><a href="#atelier">Atelier</a></li>
+        <li><a href="#collections">Collections</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="hdr-actions">
+      <a class="back" href="#atelier">← Labs</a>
+      <a class="btn" href="#visit"><span>Book a visit</span></a>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="label">Satin glass atelier · Murano</p>
+    <h1 class="title" id="hero-title">Some things are clearer from the other side.</h1>
+    <div class="hero-foot">
+      <p class="lede">Datrix etches glass by hand, one pane at a time, so the light arrives softly and the world beyond stays a rumour.</p>
+      <div class="buttons">
+        <a class="btn btn--solid" href="#collections"><span>Explore collections</span></a>
+        <a class="btn" href="#process"><span>How it is made</span></a>
+        <button class="btn btn--danger" type="button" id="trigger"><span>Do not press</span></button>
+      </div>
+    </div>
+    <p class="hint">
+      <span class="hint-fine">Move to meet the hand · Press to touch the glass · Drag to scroll</span>
+      <span class="hint-touch">Touch to meet the hand · Drag to scroll</span>
+    </p>
+  </section>
+
+  <section class="section" id="atelier" aria-labelledby="atelier-h">
+    <div class="gh-crowd" id="crowd" aria-hidden="true"></div>
+    <div class="section-head">
+      <p class="label">The atelier</p>
+      <h2 class="heading" id="atelier-h">Made slowly, by hand, on purpose.</h2>
+    </div>
+    <ol class="columns">
+      <li class="column">
+        <span class="number">01</span>
+        <h3 class="subheading">Etched by hand</h3>
+        <p>Every pane is cleaned, masked and lowered into a bath of buffered bifluoride by one of our five makers. The etch grows into the glass instead of sitting on it, so the surface cannot flake, peel or wipe away.</p>
+      </li>
+      <li class="column">
+        <span class="number">02</span>
+        <h3 class="subheading">Light, combed not blocked</h3>
+        <p>A satin finish scatters glare and keeps the day. Rooms stay bright, faces stay soft, and nobody on the street can read what is on your desk.</p>
+      </li>
+      <li class="column">
+        <span class="number">03</span>
+        <h3 class="subheading">Small on purpose</h3>
+        <p>We take eleven commissions a season. Each pane is logged, signed on its edge and followed by the same maker from the first sample to the final fitting.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section" id="collections" aria-labelledby="collections-h">
+    <div class="section-head">
+      <p class="label">Collections</p>
+      <h2 class="heading" id="collections-h">Five finishes, each named for a kind of weather.</h2>
+    </div>
+    <div class="finishes">
+      <p class="finishes-head" aria-hidden="true"><span>Finish</span><span>Character</span><span>Light</span><span>Thickness</span></p>
+      <ul>
+        <li class="finish">
+          <h3 class="finish-name">Velo</h3>
+          <p class="finish-text">Fine satin, one face etched</p>
+          <p class="spec"><span class="spec-value">91%</span> <span class="spec-unit">light</span></p>
+          <p class="spec"><span class="spec-value">6 mm</span> <span class="spec-unit">thick</span></p>
+        </li>
+        <li class="finish">
+          <h3 class="finish-name">Brina</h3>
+          <p class="finish-text">Hoarfrost, deep single etch</p>
+          <p class="spec"><span class="spec-value">84%</span> <span class="spec-unit">light</span></p>
+          <p class="spec"><span class="spec-value">8 mm</span> <span class="spec-unit">thick</span></p>
+        </li>
+        <li class="finish">
+          <h3 class="finish-name">Foschia</h3>
+          <p class="finish-text">Heavy mist, both faces etched</p>
+          <p class="spec"><span class="spec-value">76%</span> <span class="spec-unit">light</span></p>
+          <p class="spec"><span class="spec-value">10 mm</span> <span class="spec-unit">thick</span></p>
+        </li>
+        <li class="finish">
+          <h3 class="finish-name">Rugiada</h3>
+          <p class="finish-text">Dew pattern, polished border</p>
+          <p class="spec"><span class="spec-value">88%</span> <span class="spec-unit">light</span></p>
+          <p class="spec"><span class="spec-value">6 mm</span> <span class="spec-unit">thick</span></p>
+        </li>
+        <li class="finish">
+          <h3 class="finish-name">Cenere</h3>
+          <p class="finish-text">Ash satin, laminated pair</p>
+          <p class="spec"><span class="spec-value">62%</span> <span class="spec-unit">light</span></p>
+          <p class="spec"><span class="spec-value">12 mm</span> <span class="spec-unit">thick</span></p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--quote" aria-labelledby="words-h">
+    <h2 class="sr" id="words-h">In their words</h2>
+    <figure class="quote">
+      <blockquote><p>It is the only glass I have specified that makes a room quieter. The light arrives, and nothing stares back.</p></blockquote>
+      <figcaption>Ottavia Renzi-Bell · Interior architect, Studio Penombra</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" id="process" aria-labelledby="process-h">
+    <div class="section-head">
+      <p class="label">Process</p>
+      <h2 class="heading" id="process-h">Four steps, about nine weeks.</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="number">01</span>
+        <h3 class="subheading">Sample</h3>
+        <p>Bring us a window, a drawing or a mood. We cut small samples in three finishes and you live with them in your own light for a week.</p>
+      </li>
+      <li class="step">
+        <span class="number">02</span>
+        <h3 class="subheading">Cut and edge</h3>
+        <p>Panels are cut to the millimetre. Every edge is arrised and polished by hand so the pane feels as quiet as it looks.</p>
+      </li>
+      <li class="step">
+        <span class="number">03</span>
+        <h3 class="subheading">Etch</h3>
+        <p>Forty minutes in the bath, two days of rinsing and neutralising. Each surface is checked under raking light before it leaves the bench.</p>
+      </li>
+      <li class="step">
+        <span class="number">04</span>
+        <h3 class="subheading">Fit</h3>
+        <p>Our own crew carries, sets and seals every pane, then returns after a month to see how the light has settled.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section" id="visit" aria-labelledby="visit-h">
+    <div class="section-head">
+      <p class="label">Visit</p>
+      <h2 class="heading" id="visit-h">Come and stand behind the glass.</h2>
+    </div>
+    <div class="visit">
+      <div class="details">
+        <address>
+          Datrix Atelier<br>
+          Fondamenta dei Vetrai 21<br>
+          30141 Murano, Venezia<br>
+          Italy
+        </address>
+        <p>From the Colonna stop, cross the bridge and follow the canal. The door is the one that looks like fog.</p>
+        <dl class="hours">
+          <div><dt>Tuesday to Friday</dt><dd>10:00 – 18:00</dd></div>
+          <div><dt>Saturday</dt><dd>10:00 – 14:00</dd></div>
+          <div><dt>Sunday and Monday</dt><dd>By appointment</dd></div>
+        </dl>
+        <a class="link" href="mailto:viewrsai1@gmail.com?subject=Visit%20the%20atelier">viewrsai1@gmail.com</a>
+      </div>
+      <form class="form" id="letter" novalidate>
+        <h3 class="subheading">The Datrix letter</h3>
+        <p>Four letters a year: new finishes, open furnace days, nothing else.</p>
+        <label class="label" for="email">Email address</label>
+        <div class="field">
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required>
+          <button class="btn btn--solid" type="submit"><span>Subscribe</span></button>
+        </div>
+        <p class="note" role="status" aria-live="polite" id="note"></p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p class="mark">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 14h13c11 0 18 7.4 18 18s-7 18-18 18H20V14zm8 7v22h5c7 0 11-4.4 11-11s-4-11-11-11h-5z" fill="currentColor"/></svg>
+      Datrix · satin glass, made by hand in Murano
+    </p>
+    <nav class="foot-nav" aria-label="Footer">
+      <ul>
+        <li><a href="mailto:viewrsai1@gmail.com">Contact</a></li>
+        <li><a href="#top">Back to top</a></li>
+        <li><a href="https://datrix-web.github.io/atelier/">Labs</a></li>
+      </ul>
+    </nav>
+  </footer>
+</main>
+
+<script>
+/* single-canvas renderer: everything that is not text is drawn here */
+(function(){
+  var cv=document.getElementById('stage'), cx=cv.getContext('2d');
+  var dpr=1,W=0,H=0;
+  function resize(){ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cx.setTransform(dpr,0,0,dpr,0,0); }
+  addEventListener('resize',resize); resize();
+  var st={x:W*0.5,y:H*0.5,tx:W*0.5,ty:H*0.5,press:0,tpress:0};
+  addEventListener('pointermove',function(e){ st.tx=e.clientX; st.ty=e.clientY; },{passive:true});
+  addEventListener('pointerdown',function(){ st.tpress=1; });
+  addEventListener('pointerup',function(){ st.tpress=0; });
+  function frame(){
+    st.x+=(st.tx-st.x)*0.18; st.y+=(st.ty-st.y)*0.18;
+    st.press+=(st.tpress-st.press)*0.2;
+    draw();
+    requestAnimationFrame(frame);
+  }
+  var mask=new Image(); mask.src='data:image/png;base64,%s';
+  var ready=false; mask.onload=function(){ ready=true; };
+  function handAt(g,x,y,w,rot,press){
+    var h=w*mask.height/mask.width;
+    g.save(); g.translate(x,y); g.rotate(rot);
+    // contact shadow under the palm
+    g.save();
+    g.globalAlpha=0.30*(1-0.45*press);
+    g.filter='blur('+(0.06*w).toFixed(1)+'px)';
+    g.drawImage(mask,-w/2+0.03*w,h*0.02,w,h);
+    g.restore();
+    // soft drop shadow
+    g.save();
+    g.globalAlpha=0.16;
+    g.filter='blur('+(0.11*w).toFixed(1)+'px)';
+    g.drawImage(mask,-w/2,0.07*h,w,h);
+    g.restore();
+    // body
+    g.drawImage(mask,-w/2,0,w,h);
+    // ambient darkening at the edges, then rim light from the top left
+    g.save();
+    g.globalCompositeOperation='source-atop';
+    var grd=g.createLinearGradient(0,0,0,h);
+    grd.addColorStop(0,'rgba(38,40,44,.55)');
+    grd.addColorStop(.55,'rgba(10,10,12,.25)');
+    grd.addColorStop(1,'rgba(0,0,0,.5)');
+    g.fillStyle=grd; g.fillRect(-w/2,0,w,h);
+    g.restore();
+    g.save();
+    g.globalCompositeOperation='source-atop';
+    g.globalAlpha=0.5;
+    g.filter='blur('+(0.012*w).toFixed(1)+'px)';
+    g.drawImage(mask,-w/2-0.012*w,-0.012*h,w,h);
+    g.restore();
+    g.restore();
+  }
+  function draw(){
+    cx.clearRect(0,0,W,H);
+    // the pane: a faint vertical light behind the hand
+    var g=cx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'rgba(255,255,255,0)');
+    g.addColorStop(.45,'rgba(255,255,255,.55)');
+    g.addColorStop(1,'rgba(232,232,230,.35)');
+    cx.fillStyle=g; cx.fillRect(0,0,W,H);
+    if(!ready) return;
+    var w=Math.min(W*0.46,H*0.52);
+    handAt(cx,st.x,st.y,w,0,st.press);
+  }
+  frame();
+})();
+</script>
+</body></html>
