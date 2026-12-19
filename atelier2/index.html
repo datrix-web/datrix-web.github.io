@@ -445,25 +445,25 @@ figure,blockquote{margin:0}
   function buildHand(w,h){
     hc.width=Math.max(2,Math.round(w)); hc.height=Math.max(2,Math.round(h));
     hx.clearRect(0,0,hc.width,hc.height);
-    hx.fillStyle='#0a0a0b'; hx.strokeStyle='#0a0a0b'; hx.lineCap='round'; hx.lineJoin='round';
+    hx.fillStyle='#141416'; hx.strokeStyle='#141416'; hx.lineCap='round'; hx.lineJoin='round';
     var X=function(u){return u*hc.width;}, Y=function(v){return v*hc.height;};
     // wrist
     hx.beginPath(); hx.moveTo(X(.34),Y(.80)); hx.lineTo(X(.66),Y(.80));
     hx.lineTo(X(.70),Y(1.02)); hx.lineTo(X(.30),Y(1.02)); hx.closePath(); hx.fill();
     // palm
-    hx.beginPath(); hx.ellipse(X(.50),Y(.68),X(.21),Y(.20),0,0,Math.PI*2); hx.fill();
+    hx.beginPath(); hx.ellipse(X(.50),Y(.66),X(.225),Y(.215),0,0,Math.PI*2); hx.fill();
     // fingers: [x1,y1,x2,y2,radius]
-    var f=[[.395,.60,.355,.14,.042],
-           [.495,.58,.505,.045,.045],
-           [.595,.60,.640,.115,.042],
-           [.690,.64,.755,.255,.037]];
+    var f=[[.385,.58,.345,.155,.050],
+           [.495,.56,.500,.055,.052],
+           [.600,.58,.652,.135,.050],
+           [.700,.63,.778,.300,.044]];
     for(var k=0;k<f.length;k++){
       hx.lineWidth=X(f[k][4])*2;
       hx.beginPath(); hx.moveTo(X(f[k][0]),Y(f[k][1])); hx.lineTo(X(f[k][2]),Y(f[k][3])); hx.stroke();
     }
     // thumb
-    hx.lineWidth=X(.050)*2;
-    hx.beginPath(); hx.moveTo(X(.335),Y(.74)); hx.quadraticCurveTo(X(.20),Y(.66),X(.115),Y(.60)); hx.stroke();
+    hx.lineWidth=X(.058)*2;
+    hx.beginPath(); hx.moveTo(X(.340),Y(.72)); hx.quadraticCurveTo(X(.205),Y(.645),X(.145),Y(.575)); hx.stroke();
     // shade inside the silhouette only
     hx.globalCompositeOperation='source-atop';
     var g=hx.createLinearGradient(0,0,0,hc.height);
@@ -495,8 +495,8 @@ figure,blockquote{margin:0}
     g.addColorStop(.45,'rgba(255,255,255,.55)');
     g.addColorStop(1,'rgba(232,232,230,.35)');
     cx.fillStyle=g; cx.fillRect(0,0,W,H);
-    var h=Math.min(H*0.56, W*0.62), w=h*0.58;
-    var top=Math.min(H*0.47, st.y-h*0.5);
+    var h=Math.min(H*0.92, W*1.05), w=h*0.60;
+    var top=H*0.30;
     handAt(cx, Math.max(w*0.5+8, Math.min(W-w*0.5-8, st.x)), top, w, h, st.press);
   }
   frame();
