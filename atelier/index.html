@@ -1088,7 +1088,7 @@ function tick(now){
   var ptar = (state.held || nowS < state.pressUntil) ? 1 : 0;
   var sp = springStep(state.hx, state.vx, state.tx, 22, 1, dts); state.hx = sp[0]; state.vx = sp[1];
   sp = springStep(state.hy, state.vy, state.ty, 22, 1, dts); state.hy = sp[0]; state.vy = sp[1];
-  var pw = state.press >= 0.95 ? 17 : 10, pz = state.press >= 0.95 ? 0.55 : 1;
+  var pw = state.press >= 0.95 ? 26 : 17, pz = state.press >= 0.95 ? 0.55 : 1;
   sp = springStep(state.press, state.vpress, ptar, pw, pz, dts); state.press = Math.max(0, sp[0]); state.vpress = sp[1];
   var rt = Math.max(-0.3, Math.min(0.3, (state.vx * W) * 1.8e-4));
   sp = springStep(state.roll || 0, state.vroll || 0, rt, 9, 0.8, dts); state.roll = sp[0]; state.vroll = sp[1];
