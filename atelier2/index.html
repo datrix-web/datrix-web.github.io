@@ -640,7 +640,7 @@ figure,blockquote{margin:0}
     if(prints.length && now-lastPrint>100){
       lastPrint=now;
       var PHONE=innerWidth<640;
-      var A0=PHONE?0.16:0.95, TAU=PHONE?10:26, BL=(PHONE?2.0:0.6)*dpr;
+      var A0=PHONE?0.14:0.30, TAU=PHONE?8:16, BL=(PHONE?2.0:1.0)*dpr;
       pctx.clearRect(0,0,pcv.width,pcv.height);
       for(var pi=0;pi<prints.length;pi++){
         var pr=prints[pi], age=(now-pr.t)/1000;
