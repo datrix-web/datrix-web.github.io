@@ -628,28 +628,33 @@ figure,blockquote{margin:0}
     var vw=innerWidth*dpr, vh=innerHeight*dpr;
     var Xs=Xpx*dpr, Ys=Ypx*dpr, Ws=Wpx*dpr, Hs=Hpx*dpr;
     if(stampPending){ stampPending=false;
-      var sp=pimgs[0];
-      if(sp&&sp.complete&&sp.naturalWidth){
-        var sw2=Hs*sp.naturalWidth/sp.naturalHeight;
-        prints.push({x:Xs+Ws/2-sw2/2, y:Ys, w:sw2, h:Hs, t:now});
-        var MAXP = innerWidth<640 ? 3 : 24;
-        while(prints.length>MAXP) prints.shift();
-        lastPrint=0;
+      /* a press leaves a contact mark on the glass, not a hand: a few small smudges
+         where the fingertips and the palm heel touched, scattered around the press */
+      var NM = innerWidth<640 ? 3 : 6;
+      for(var mi=0; mi<NM; mi++){
+        prints.push({x:Xs+Ws*(0.18+0.64*Math.random()), y:Ys+Hs*(0.10+0.78*Math.random()),
+                     r:(5+Math.random()*8)*dpr, t:now});
       }
+      var MAXP = innerWidth<640 ? 6 : 30;
+      while(prints.length>MAXP) prints.shift();
+      lastPrint=0;
     }
     if(prints.length && now-lastPrint>100){
       lastPrint=now;
       var PHONE=innerWidth<640;
-      var A0=PHONE?0.14:0.30, TAU=PHONE?8:16, BL=(PHONE?2.0:1.0)*dpr;
+      var A0=PHONE?0.22:0.42, TAU=PHONE?8:16;
       pctx.clearRect(0,0,pcv.width,pcv.height);
       for(var pi=0;pi<prints.length;pi++){
         var pr=prints[pi], age=(now-pr.t)/1000;
-        var al=A0*Math.exp(-age/TAU)*Math.min(1,age/0.12);
+        var al=A0*Math.exp(-age/TAU)*Math.min(1,age/0.10);
         if(al<0.004) continue;
-        pctx.globalAlpha=al;
-        if('filter' in pctx) pctx.filter='blur('+BL.toFixed(1)+'px)';
-        pctx.drawImage(pimgs[0], pr.x, pr.y, pr.w, pr.h);
-        if('filter' in pctx) pctx.filter='none';
+        var rr2=pr.r*2.2;
+        var g=pctx.createRadialGradient(pr.x,pr.y,0,pr.x,pr.y,rr2);
+        g.addColorStop(0,'rgba(10,10,10,'+al.toFixed(3)+')');
+        g.addColorStop(0.55,'rgba(10,10,10,'+(al*0.45).toFixed(3)+')');
+        g.addColorStop(1,'rgba(10,10,10,0)');
+        pctx.fillStyle=g;
+        pctx.beginPath(); pctx.arc(pr.x,pr.y,rr2,0,6.2832); pctx.fill();
       }
       pctx.globalAlpha=1;
     }
