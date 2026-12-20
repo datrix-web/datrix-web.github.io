@@ -540,6 +540,11 @@ figure,blockquote{margin:0}
     for(var k=3;k<p.length;k+=4){ if(p[k]>mx) mx=p[k]; }
     /* their hand reads solid black with a short soft edge; ours keeps a long faint
        shadow veil that greys the whole hand, so squeeze the alpha ramp */
+    /* a motion-blurred capture has most of its ink in partial alpha (soft smear);
+       a sharp one has a solid core with only a short rim. Reject the smears. */
+    (function(){ var ink=0,mid=0;
+      for(var ii=3;ii<p.length;ii+=4){ var av=p[ii]; if(av>30){ ink++; if(av<215) mid++; } }
+      im.__sh=ink?(mid/ink):1; })();
     var LO=mx*0.12, HI=mx*0.42, SPAN=Math.max(1, HI-LO);
     for(var k=3;k<p.length;k+=4){
       var a=p[k];
@@ -577,7 +582,22 @@ figure,blockquote{margin:0}
     var best=cells[0],bw=-1;
     for(var i=0;i<4;i++){ var c=cells[i]; if(c[2]>bw){bw=c[2];best=c;} }
     var vwpx=innerWidth, vhpx=innerHeight;
-    var fb=best[1]*COLS+best[0], f=F[fb], imb=imgs[fb];
+    var bi=best[1]*COLS+best[0];
+    /* reject motion-blurred captures: if this cell's frame is soft, use the sharpest
+       frame in its 3x3 neighbourhood. Every frame carries its own core box, so the
+       hand still lands in the same place relative to the pointer. */
+    (function(){ var b0=imgs[bi]; if(!b0||!b0.__matte) return;
+      var lim=Math.min(0.75,(b0.__sh||0)), pick=-1;
+      for(var dr=-1;dr<=1;dr++){ for(var dc=-1;dc<=1;dc++){
+        var rr=best[1]+dr, cc=best[0]+dc;
+        if(rr<0||cc<0||rr>=ROWS||cc>=COLS) continue;
+        var kk=rr*COLS+cc, im2=imgs[kk];
+        if(!im2||!im2.__matte) continue;
+        if((im2.__sh||0)<lim){ lim=im2.__sh; pick=kk; }
+      } }
+      if(pick>=0) bi=pick;
+    })();
+    var fb=bi, f=F[fb], imb=imgs[fb];
     var nw=f.iw||(imb&&imb.naturalWidth)||1, nh=f.ih||(imb&&imb.naturalHeight)||1;
     var chImg=Math.max(0.15,f.ch)*nh, cwImg=Math.max(0.15,f.cw)*nw;
     var targetH=0.456*vhpx;                /* their hand's core height on their own reel */
@@ -598,7 +618,6 @@ figure,blockquote{margin:0}
     if(Xpx<mX) Xpx=mX;
     if(Xpx>vwpx-Wpx-mX) Xpx=vwpx-Wpx-mX;
     window.__dbg={HX:HX,HY:HY,X:Xpx,Y:Ypx,W:Wpx,H:Hpx,sx:sx,sy:sy,fb:fb,offy:offy,chImg:chImg,k:k,cx:f.cx,cy:f.cy,iw:nw,ih:nh,ch:f.ch};
-    var bi=best[1]*COLS+best[0];
     /* hysteresis: only swap frames once the pointer has settled in the new cell,
        otherwise the crossfade never finishes and two hands double-expose */
     if(bi!==cur){
@@ -641,7 +660,7 @@ figure,blockquote{margin:0}
       ctx.globalAlpha=alpha;
       ctx.drawImage(im.__matte||im, Xs, Ys, Ws, Hs);
     }
-    if(prev>=0 && a<1) paint(prev, 1-a);
+    /* hard switch only: two captured frames are never blended together */
     paint(cur, 1);
     if(pressed && pimgs.length){
       var p=pimgs[0];
