@@ -5963,7 +5963,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.27';
+var APP_VERSION='1.0.28';
 /* كل ملف بيتغيّر بين النسخ بيتحمّل بـ?v=<الإصدار> عشان الزائر الراجع مايشوفش نسخة قديمة.
    الـservice worker بيعدّي أي رابط فيه query للشبكة على طول. */
 function dtxVer(u){ if(!u||/[?&]v=/.test(u)) return u; return u+(u.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(APP_VERSION||'0'); }
@@ -12796,7 +12796,7 @@ try{ window.__dtxUpdateSave=updateSaveState; }catch(e0h){}
 
 <script>
 /* الترخيص — أوفلاين: مفتاح عام جوه الكود، وملف موقّع للعميل. مفيش سيرفر. */
-var DTX_LIC_PUB={"kty":"EC","crv":"P-256","x":"689zlFiEwXWhO-ExTxaXC9yFJk_G6vqPJFZDS6nMn00","y":"YePgMGSt6cwRIqL9WN6V1l5RY1ey_VeSrTcYy7HeRoM"};          /* المفتاح العام بيتحط هنا وقت التصدير للعميل */
+var DTX_LIC_PUB={"kty":"EC","crv":"P-256","x":"OiYkv38Bg1qJ95CMI461zgP6ycztKC5MZAfekuIISkc","y":"rge1hbXjWdehDmjm3Y74px2qLZC06PVUjkeMXwBXAoA"};          /* المفتاح العام بيتحط هنا وقت التصدير للعميل */
 var DTX_LIC_PUBS=[DTX_LIC_PUB];   /* كل مفتاح عام بيشتغل على حدة. لو المفتاح اتغير يوم من الأيام، الزوج الجديد بيتضاف هنا والقديم بيفضل — عشان تراخيص العملاء القدام تفضل شغالة. */
 var DTX_LIC_GATE=true;        /* true = الحفظ والتصدير لازم ترخيص. مقفول لحد ما التراخيص تبقى جاهزة */
 (function(){
