@@ -5963,7 +5963,7 @@ syncUndo();
 
 /* ---------- language toggle (shell) ---------- */
 var LANG='ar';
-var APP_VERSION='1.0.26';
+var APP_VERSION='1.0.27';
 /* كل ملف بيتغيّر بين النسخ بيتحمّل بـ?v=<الإصدار> عشان الزائر الراجع مايشوفش نسخة قديمة.
    الـservice worker بيعدّي أي رابط فيه query للشبكة على طول. */
 function dtxVer(u){ if(!u||/[?&]v=/.test(u)) return u; return u+(u.indexOf('?')<0?'?':'&')+'v='+encodeURIComponent(APP_VERSION||'0'); }
@@ -6077,30 +6077,92 @@ function applyLang(){
 }
 $('#btnLang').onclick=function(){ LANG=(LANG==='en')?'ar':'en'; applyLang(); };
 
-/* ---------- compare two files ---------- */
+/* ---------- compare two files: second-read verification ---------- */
+function dtxVinsIn(b){
+  var out=[],n=b.length,i=0;
+  while(i<n){
+    if(!dtxVinChar(b[i])){ i++; continue; }
+    var j=i; while(j<n&&dtxVinChar(b[j])) j++;
+    var len=j-i, end=i+17;
+    if(len>=17){
+      var dg=0,lt=0;
+      for(var k=i;k<end;k++){ if(b[k]<=57) dg++; else lt++; }
+      if(dg>=2&&lt>=2){
+        var hit=false;
+        if(len===17){ var lo=(i===0)?-1:b[i-1], hi=(j>=n)?-1:b[j]; if((lo<0||lo===0||lo===0xFF)&&(hi<0||hi===0||hi===0xFF)) hit=true; }
+        if(!hit){ var w=''; for(var q=i;q<i+3;q++) w+=String.fromCharCode(b[q]); if(DTX_WMI.test(w)) hit=true; }
+        if(hit) out.push({off:i,v:String.fromCharCode.apply(null,b.subarray(i,i+17))});
+      }
+    }
+    i=j;
+  }
+  return out;
+}
+function dtxSecondRead(a,b,nameA,nameB){
+  var H=[];
+  if(a.length!==b.length){
+    H.push('<div style="border:1px solid #d9a3a3;background:#2a1618;border-radius:8px;padding:10px 12px">'+
+      '<b>مش هقارن.</b> الملفين مش بنفس الحجم: الأساس <b>'+a.length+'</b> بايت، التاني <b>'+b.length+'</b> بايت. '+
+      'المقارنة بايت ببايت محتاجة نفس الحجم بالظبط. لو التاني قراية مقصوصة أو من شكل تاني لنفس العائلة، '+
+      'وصّلها لنفس حجم الأساس الأول — مش هفترض إزاحة ولا هوّن الفحص عشان تعدّي.</div>');
+    return H.join('');
+  }
+  var hA=sha256hex(a), hB=sha256hex(b), same=(hA===hB);
+  var runs=same?[]:cmpRunsOf(a,b), diff=0;
+  for(var i=0;i<runs.length;i++) diff+=runs[i].len;
+  var va=dtxVinsIn(a), vb=dtxVinsIn(b);
+  var vinLine='', vinA=va.length?va[0]:null, vinB=vb.length?vb[0]:null;
+  if(vinA&&vinB&&vinA.off===vinB.off){
+    if(vinA.v===vinB.v) vinLine='<b>VIN متطابق</b> عند 0x'+hex(vinA.off,5)+' — الملفين ممكن يكونوا من نفس العربية، فالقراية التانية مش دليل مستقل.';
+    else vinLine='<b>VIN مختلف</b> عند 0x'+hex(vinA.off,5)+' — ده يبقى قراية من عربية تانية، وده اللي يخلي المقارنة دليل مستقل.';
+  } else if(vinA||vinB){
+    vinLine='فيه VIN في ملف واحد بس (0x'+hex((vinA||vinB).off,5)+') — مش قادر أقول إنهم من نفس العربية ولا من عربيتين.';
+  } else {
+    vinLine='مفيش VIN واضح في الملفين — مش قادر أقول إنهم من نفس العربية ولا من عربيتين.';
+  }
+  var regs=cmpRegionsFor(a), touched={}, unattr=0, rows='';
+  if(!same){
+    var shown=0;
+    for(var r=0;r<runs.length && shown<200;r++){
+      var run=runs[r], at=cmpAttr(run,regs), cell='<span class="dim">بره الخرائط المعروفة</span>';
+      if(at.k==='one'){ touched[at.r.addr]=1; cell=esc(at.r.name||('منطقة '+cmpAddrTxt(at.r.addr))); }
+      else if(at.k==='multi'){ at.list.forEach(function(x){ touched[x.addr]=1; }); cell='<span class="warn">متقاطع بين '+at.list.length+' مناطق</span>'; }
+      else unattr++;
+      rows+='<tr><td class="mono">'+cmpAddrTxt(run.s)+'</td><td class="mono">'+run.len+'</td><td>'+cell+'</td><td class="mono">'+cmpBytesTxt(a,b,run)+'</td></tr>';
+      shown++;
+    }
+    if(runs.length>200) rows+='<tr><td colspan="4" class="dim">بيظهر أول 200 منطقة اختلاف من '+runs.length+'.</td></tr>';
+  }
+  var touchedN=Object.keys(touched).length;
+  var head;
+  if(same){
+    head='<div style="border:1px solid #2f6bff;background:#101a2c;border-radius:8px;padding:10px 12px">'+
+      '<b>الملفين متطابقين بايت ببايت.</b> نفس البصمة <span class="mono">'+esc(hA.slice(0,16))+'…</span>. '+
+      'مفيش أي اختلاف — وده معناه إن الملف التاني مش بيضيف معلومة جديدة.</div>';
+  } else {
+    head='<div style="border:1px solid #223;background:#161b22;border-radius:8px;padding:10px 12px">'+
+      '<b>'+runs.length+'</b> منطقة اختلاف · <b>'+diff+'</b> بايت من '+a.length+' — '+
+      (touchedN?('<b>'+touchedN+'</b> خريطة معروفة اتلمست'):'مفيش خريطة معروفة اتلمست')+
+      (unattr?(' · <b>'+unattr+'</b> منطقة بره تعريف الخرائط'):'')+'</div>';
+  }
+  H.push(head);
+  H.push('<div class="note" style="margin:8px 0">'+vinLine+'</div>');
+  if(!same){
+    H.push('<div class="mapwrap" style="max-height:320px"><table><tr><th>المكان</th><th>بايت</th><th>الخريطة</th><th>الأساس ← التاني</th></tr>'+rows+'</table></div>');
+  }
+  H.push('<div class="note" style="margin-top:8px;border-top:1px solid #223;padding-top:8px">'+
+    'المقارنة بتقول <b>إيه اللي مختلف</b>، مش إن الخرائط صح ولا إن البايت أوردر مضبوط. '+
+    'ومش بتفتح الحفظ لوحده — قفلة الحفظ على الخرائط فوق 8 بت ليها شرطها المستقل.</div>');
+  return H.join('');
+}
 $('#cmpFile').onchange=function(e){
   var f=e.target.files[0]; if(!f) return;
   var r=new FileReader();
   r.onload=function(){
     var b=new Uint8Array(r.result), a=state.orig||state.bytes;
     if(!a){ $('#cmpOut').innerHTML='<div class="note">افتح ملف الأول.</div>'; return; }
-    var n=Math.min(a.length,b.length), diffs=[];
-    for(var i=0;i<n;i++) if(a[i]!==b[i]) diffs.push(i);
     $('#cmpInfo').textContent=f.name+' · '+sizeTxt(b.length);
-    var h='<div class="note" style="margin-bottom:8px">الأساس: '+esc(state.name)+' ('+sizeTxt(a.length)+') · المقارن: '+esc(f.name)+' ('+sizeTxt(b.length)+') — <b>'+diffs.length+'</b> بايت مختلف</div>';
-    if(a.length!==b.length) h+='<div class="note warn">الحجمين مختلفين — المقارنة على '+sizeTxt(n)+' بس.</div>';
-    if(diffs.length){
-      h+='<div class="mapwrap" style="max-height:320px"><table><tr><th>المكان</th><th>الخريطة</th><th>الأساس</th><th>المقارن</th></tr>';
-      var shown=0;
-      for(var k=0;k<diffs.length && shown<300;k+=8){
-        var off=diffs[k];
-        h+='<tr><td class="mono">0x'+hex(off,5)+'</td><td class="dim">'+esc(mapAt(off)||'-')+'</td><td class="mono">'+hex(a[off],2)+'</td><td class="mono">'+hex(b[off],2)+'</td></tr>';
-        shown++;
-      }
-      h+='</table></div>';
-      if(diffs.length>300) h+='<div class="note">بيظهر أول 300 اختلاف.</div>';
-    }
-    $('#cmpOut').innerHTML=h;
+    $('#cmpOut').innerHTML=dtxSecondRead(a,b,state.name,f.name);
   };
   r.readAsArrayBuffer(f);
 };
