@@ -514,13 +514,16 @@ figure,blockquote{margin:0}
   var COLS=6, ROWS=5, X0=0.10, DX=0.16, Y0=0.15, DY=0.17;
   var cv=document.createElement('canvas');
   cv.setAttribute('aria-hidden','true');
-  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;';
-  host.appendChild(cv);
+  /* the hand blends with the page by difference, so text and rules read through it
+     inverted instead of being covered. It has to live outside #handlayer: that node
+     has will-change:transform, which isolates its blending from the page. */
+  cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;mix-blend-mode:difference;z-index:2;pointer-events:none;';
+  document.body.appendChild(cv);
   var ctx=cv.getContext('2d');
   var pcv=document.createElement('canvas');
   pcv.setAttribute('aria-hidden','true');
   pcv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;';
-  host.insertBefore(pcv, cv);
+  host.appendChild(pcv);
   var pctx=pcv.getContext('2d');
   var stampPending=false, prints=[], lastPrint=0;
   var dpr=1;
@@ -551,7 +554,7 @@ figure,blockquote{margin:0}
       p[k]= a<=LO?0:Math.round(255*Math.pow(Math.min(1,(a-LO)/SPAN),0.55));
     }
     x.putImageData(d,0,0);
-    x.globalCompositeOperation='source-in'; x.fillStyle='#0a0a0a'; x.fillRect(0,0,w,h);
+    x.globalCompositeOperation='source-in'; x.fillStyle='#ffffff'; x.fillRect(0,0,w,h);
     im.__matte=c;
   }
   for(var j=0;j<HP.length;j++){ var pj=new Image(); pj.src=HP[j].s; pimgs.push(pj); }
