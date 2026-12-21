@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تكنو زون - بيع وشراء وصيانة موبايلات في دمنهور</title>
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0a58ca;
+            --accent: #00d2ff;
+            --bg-dark: #0f172a;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-whatsapp:hover {
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--bg-dark), #1e293b);
+            color: #fff;
+            padding: 5rem 1.5rem;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Sections */
+        section {
+            padding: 4rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+        }
+
+        /* Grid Layouts */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .service-card {
+            text-align: center;
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .service-card h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Why Us */
+        .why-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .why-icon {
+            background: #eff6ff;
+            color: var(--primary);
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Testimonials */
+        .testimonial-card {
+            position: relative;
+        }
+
+        .testimonial-card p {
+            font-style: italic;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-author {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        /* FAQ */
+        .faq-item {
+            margin-bottom: 1rem;
+        }
+
+        .faq-item h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+
+        .faq-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Contact & Info Section */
+        .contact-box {
+            background: var(--bg-dark);
+            color: #fff;
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .contact-box h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-box p {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+
+        .info-list {
+            list-style: none;
+            margin-bottom: 2rem;
+            text-align: right;
+            display: inline-block;
+        }
+
+        .info-list li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: #cbd5e1;
+        }
+
+        /* Footer */
+        footer {
+            background: #090d16;
+            color: #64748b;
+            padding: 3rem 0 1.5rem;
+            border-top: 1px solid #1e293b;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: #fff;
+        }
+
+        .copyright {
+            margin-top: 1.5rem;
+            border-top: 1px solid #1e293b;
+            padding-top: 1.5rem;
+        }
+
+        .copyright a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive Nav */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            nav {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">📱 تكنو زون</a>
+        <nav>
+            <a href="#services">خدماتنا</a>
+            <a href="#why-us">ليه إحنا</a>
+            <a href="#faq">الأسئلة</a>
+            <a href="#contact">تواصل معنا</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>عالم الموبايل والصيانة في <span>دمنهور</span></h1>
+            <p>بنقدملك أفضل خدمات بيع وشراء الموبايلات الجديدة والمستعملة، وصيانة فورية بأعلى جودة وأفضل سعر في السوق.</p>
+            <a href="#contact" class="btn">تواصل معنا الآن</a>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>خدماتنا والمنتجات</h2>
+                <p>كل اللي يحتاجه موبايلك في مكان واحد</p>
+            </div>
+            <div class="grid-4">
+                <div class="card service-card">
+                    <span class="service-icon">📲</span>
+                    <h3>بيع وشراء الموبايلات</h3>
+                    <p>أحدث الأجهزة الجديدة والمستعملة بحالة الزيرو مع ضمان حصري من المحل.</p>
+                </div>
+                <div class="card service-card">
+                    <span class="service-icon">🛠️</span>
+                    <h3>صيانة فورية</h3>
+                    <p>تصليح شاشات، بطاريات، وسوفت وير في أسرع وقت وعلى يد متخصصين.</p>
+                </div>
+                <div class="card service-card">
+                    <span class="service-icon">🎧</span>
+                    <h3>إكسسوارات أصلية</h3>
+                    <p>جرابات، شواحن، سماعات، ووصلات أصلية 100% بأفضل الأسعار.</p>
+                </div>
+                <div class="card service-card">
+                    <span class="service-icon">🔄</span>
+                    <h3>استبدال الأجهزة</h3>
+                    <p>جدد موبايلك القديم وادفع الفرق بسهولة بعد تقييم عادل لجهازك.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us Section -->
+    <section id="why-us" style="background-color: #f1f5f9;">
+        <div class="container">
+            <div class="section-title">
+                <h2>ليه تختار "تكنو زون"؟</h2>
+                <p>بنقدملك تجربة ممتازة وخدمة تثق فيها</p>
+            </div>
+            <div class="grid-3">
+                <div class="card why-card">
+                    <div class="why-icon">⚡</div>
+                    <div>
+                        <h3>سرعة في الصيانة</h3>
+                        <p>معظم أعطال الموبايل بنصلحها في نفس اليوم وأنت مستني.</p>
+                    </div>
+                </div>
+                <div class="card why-card">
+                    <div class="why-icon">💎</div>
+                    <div>
+                        <h3>قطع غيار أصلية</h3>
+                        <p>بنستخدم قطع غيار مضمونة ومجربة عشان جهازك يرجع زي الجديد.</p>
+                    </div>
+                </div>
+                <div class="card why-card">
+                    <div class="why-icon">💰</div>
+                    <div>
+                        <h3>أفضل سعر في دمنهور</h3>
+                        <p>أسعار تنافسية في البيع والشراء وخدمات الصيانة بدون مبالغة.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section>
+        <div class="container">
+            <div class="section-title">
+                <h2>آراء عملاؤنا</h2>
+                <p>كلمات بنعتز بيها من أهل دمنهور</p>
+            </div>
+            <div class="grid-2">
+                <div class="card testimonial-card">
+                    <p>"غيرت شاشة آيفون عندهم، الصراحة المعاملة ممتازة والشاشة أصلية والتسليم كان في نفس اليوم. شكراً تكنو زون!"</p>
+                    <div class="testimonial-author">- أحمد بسيوني (دمنهور)</div>
+                </div>
+                <div class="card testimonial-card">
+                    <p>"اشتريت موبايل مستعمل بحالة الزيرو وسعره كان ممتاز جداً مقارنة بالمحلات الثانية، والمحل أمانة ومصداقية."</p>
+                    <div class="testimonial-author">- محمود عيد (دمنهور)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" style="background-color: #f1f5f9;">
+        <div class="container">
+            <div class="section-title">
+                <h2>الأسئلة الشائعة</h2>
+                <p>إجابات على أكتر الأسئلة اللي بتجيلنا</p>
+            </div>
+            <div class="grid-3">
+                <div class="card faq-item">
+                    <h3>هل يوجد ضمان على الصيانة؟</h3>
+                    <p>نعم، بنقدم ضمان على جميع قطع الغيار وعمليات الصيانة اللي بتتم جوه المحل.</p>
+                </div>
+                <div class="card faq-item">
+                    <h3>هل بتشتروا الأجهزة المستعملة؟</h3>
+                    <p>أكيد، بنشتري الأجهزة بعد فحصها وتقييمها بآلية عادلة وبأعلى سعر في السوق.</p>
+                </div>
+                <div class="card faq-item">
+                    <h3>عنوان المحل فين بالظبط؟</h3>
+                    <p>تكنو زون موجود في قلب دمنهور، وتقدر تتواصل معانا عبر الواتساب لإرسال الموقع فوراً.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <div class="container">
+            <div class="contact-box">
+                <h3>جاهز لتصليح أو تجديد موبايلك؟</h3>
+                <p>تواصل معانا فوراً عبر الواتساب أو تشرفنا بالزيارة في المحل</p>
+                
+                <ul class="info-list">
+                    <li>📍 العنوان: دمنهور - الشارع العام</li>
+                    <li>⏰ مواعيد العمل: يومياً من 11 صباحاً حتى 11 مساءً</li>
+                    <li>✉️ البريد الإلكتروني: info@technozone.com</li>
+                </ul>
+
+                <div>
+                    <a href="https://wa.me/201000000000" class="btn btn-whatsapp" target="_blank">تواصل عبر واتساب 💬</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#services">الخدمات</a>
+                <a href="#why-us">ليه إحنا</a>
+                <a href="#faq">الأسئلة</a>
+                <a href="#contact">التواصل</a>
+            </div>
+            <p>تكنو زون - دمنهور © 2025. جميع الحقوق محفوظة.</p>
+            <div class="copyright">
+                صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank">Datrix AI</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
