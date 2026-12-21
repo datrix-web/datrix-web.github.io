@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعرف ولا لأ | ابدأ مشروعك بخطوة صحيحة</title>
+<style>
+:root {
+  --primary: #0052cc;
+  --primary-dark: #0747a6;
+  --secondary: #ffab00;
+  --bg-light: #f4f5f7;
+  --text-dark: #172b4d;
+  --text-muted: #5e6c84;
+  --white: #ffffff;
+  --shadow: 0 4px 12px rgba(9, 30, 66, 0.08);
+  --radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  z-index: 1000;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--primary);
+}
+
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+}
+
+/* Hero Section */
+.hero {
+  padding: 4rem 1.5rem 3rem;
+  text-align: center;
+  background: linear-gradient(135deg, #0052cc 0%, #0747a6 100%);
+  color: var(--white);
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+}
+
+.hero-content {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.hero h1 {
+  font-size: 2.2rem;
+  font-weight: 900;
+  margin-bottom: 1rem;
+  line-height: 1.3;
+}
+
+.hero p {
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  opacity: 0.9;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.8rem 2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 50px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: var(--secondary);
+  color: var(--text-dark);
+  box-shadow: 0 4px 14px rgba(255, 171, 0, 0.4);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 171, 0, 0.6);
+}
+
+/* Sections General */
+section {
+  padding: 3.5rem 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-bottom: 2rem;
+  color: var(--primary-dark);
+  position: relative;
+}
+
+/* Services */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.service-card {
+  background: var(--white);
+  padding: 1.8rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+}
+
+.service-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.service-card h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.service-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Why Us */
+.why-us-container {
+  background-color: var(--white);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.why-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.why-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.why-badge {
+  background-color: rgba(0, 82, 204, 0.1);
+  color: var(--primary);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+/* Reviews */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.review-card {
+  background-color: var(--white);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border-right: 4px solid var(--primary);
+}
+
+.review-text {
+  font-style: italic;
+  margin-bottom: 1rem;
+  color: var(--text-dark);
+}
+
+.review-author {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* FAQ */
+.faq-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.faq-item {
+  background-color: var(--white);
+  padding: 1.2rem 1.5rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.faq-item h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+  color: var(--primary-dark);
+}
+
+.faq-item p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+/* Contact */
+.contact-box {
+  background: linear-gradient(135deg, #ffffff 0%, #f4f5f7 100%);
+  border: 1px solid #dfe1e6;
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.contact-info {
+  margin: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  font-weight: 600;
+}
+
+.btn-whatsapp {
+  background-color: #25d366;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.btn-whatsapp:hover {
+  background-color: #1eb956;
+}
+
+/* Footer */
+footer {
+  background-color: var(--primary-dark);
+  color: var(--white);
+  text-align: center;
+  padding: 2rem 1.5rem 1rem;
+  margin-top: 2rem;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
+
+.footer-links a {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+  opacity: 1;
+}
+
+.copyright {
+  font-size: 0.8rem;
+  opacity: 0.6;
+  margin-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 1rem;
+}
+
+.copyright a {
+  color: var(--white);
+  text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      💡 تعرف ولا لأ
+    </div>
+    <ul class="nav-links">
+      <li><a href="#services">خدماتنا</a></li>
+      <li><a href="#why-us">ليه إحنا</a></li>
+      <li><a href="#reviews">الآراء</a></li>
+      <li><a href="#faq">الأسئلة</a></li>
+      <li><a href="#contact">تواصل معنا</a></li>
+    </ul>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>تعرف ولا لأ؟ متبدأش من غير ما تتأكد!</h1>
+      <p>كل دراسات الاستكشاف، تقييم المخاطر، وتحليل الفرص التجارية قبل ما تحط جنيه واحد في مشروعك الجديد.</p>
+      <a href="#contact" class="btn btn-primary">احجز جلسة استشارة الآن</a>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <h2 class="section-title">كيف نساعدك قبل البداية؟</h2>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🔍</div>
+        <h3>فحص فكرة المشروع</h3>
+        <p>نحلل فكرتك بنظرة حيادية ونحدد مدى جاهزيتها للتطبيق في السوق الحالي.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">📊</div>
+        <h3>دراسة السوق والمنافسين</h3>
+        <p>نعرفك بمنافسيك الحقيقيين، ونقاط ضعفهم، والفرص المتاحة ليك.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">⚠️</div>
+        <h3>تقييم المخاطر المالية</h3>
+        <p>حساب دقيق للتكاليف المتوقعة ونقطة التعادل لتجنب الخسائر المفاجئة.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🚀</div>
+        <h3>خطة الإطلاق المباشر</h3>
+        <p>خطوات عملية واضحة ومحددة بوقت لبداية قوية ومنظمة لمشروعك.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Us -->
+  <section id="why-us">
+    <h2 class="section-title">ليه تستشيرنا الأول؟</h2>
+    <div class="why-us-container">
+      <ul class="why-list">
+        <li class="why-item">
+          <div class="why-badge">١</div>
+          <div>
+            <strong>توفير أموالك ووقتك:</strong>
+            <p>توفير آلاف الجنيهات التي قد تضيع في مشاريع غير مدروسة جيدًا.</p>
+          </div>
+        </li>
+        <li class="why-item">
+          <div class="why-badge">٢</div>
+          <div>
+            <strong>خبرة واقعية في السوق:</strong>
+            <p>تحليلاتنا قائمة على بيانات السوق الفعلية وليست مجرد نظريات كتب.</p>
+          </div>
+        </li>
+        <li class="why-item">
+          <div class="why-badge">٣</div>
+          <div>
+            <strong>وضوح وشفافية مطلقة:</strong>
+            <p>لو الفكرة غير مجدية سنصارحك فورًا ونساعدك في تعديل المسار.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section id="reviews">
+    <h2 class="section-title">آراء من استشارونا</h2>
+    <div class="reviews-grid">
+      <div class="review-card">
+        <p class="review-text">"كنت هبدأ مشروع مطعم وحاطط فيه كل تحويشتي، الجلسة وضحتلي مشاكل مكانش ينفع أكتشفها غير بعد الفشل. أنقذتوني!"</p>
+        <p class="review-author">- أحمد مصطفى (صاحب نشاط تجاري)</p>
+      </div>
+      <div class="review-card">
+        <p class="review-text">"خدمة ممتازة ودراسة متكاملة للمنافسين خلاني أعدل في طريقة تقديم الخدمة وأحقق أرباح من أول شهر."</p>
+        <p class="review-author">- سارة خليل (رائدة أعمال)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2 class="section-title">الأسئلة الشائعة</h2>
+    <div class="faq-container">
+      <div class="faq-item">
+        <h4>هل الاستشارة مناسبة لكل أنواع المشاريع؟</h4>
+        <p>نعم، نغطي المشاريع الناشئة، المتاجر الإلكترونية، والخدمات والمحلات التجارية.</p>
+      </div>
+      <div class="faq-item">
+        <h4>ازاي أستفيد من الجلسة بأفضل شكل؟</h4>
+        <p>حضّر فكرتك، ميزانيتك المبدئية، وأهم الأسئلة اللي قلقان منها وسيب الباقي علينا.</p>
+      </div>
+      <div class="faq-item">
+        <h4>هل الجلسات أونلاين أم حضورية؟</h4>
+        <p>نوفر جلسات أونلاين مريحة عبر الفيديو أو جلسات حضورية حسب الاتفاق.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2 class="section-title">تواصل معنا اليوم</h2>
+    <div class="contact-box">
+      <p>جاهز تتأكد من فكرتك وتبدأ صح؟ تواصل معنا فورًا</p>
+      <div class="contact-info">
+        <p>📧 البريد الإلكتروني: info@taaraf-wala-la.com</p>
+        <p>⏰ مواعيد العمل: يوميًا من 10 صباحًا حتى 6 مساءً (عدا الجمعة)</p>
+      </div>
+      <a href="https://wa.me/201000000000" class="btn btn-whatsapp" target="_blank" rel="noopener">
+        تحدث معنا عبر واتساب 💬
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="logo" style="justify-content: center; color: white;">💡 تعرف ولا لأ</div>
+    <div class="footer-links">
+      <a href="#services">الخدمات</a>
+      <a href="#why-us">ليه إحنا</a>
+      <a href="#contact">التواصل</a>
+    </div>
+    <div class="copyright">
+      جميع الحقوق محفوظة © 2024 تعرف ولا لأ<br>
+      صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank" rel="noopener">Datrix AI</a>
+    </div>
+  </footer>
+
+</body>
+</html>
