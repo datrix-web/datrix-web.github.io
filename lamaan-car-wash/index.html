@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغسلة لمعان | أفضل خدمة غسيل وتلميع سيارات في كفر الدوار</title>
+    <style>
+        :root {
+            --primary: #0066ff;
+            --primary-dark: #0044b3;
+            --secondary: #00d4ff;
+            --accent: #ffb703;
+            --bg-light: #f4f7fa;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius: 16px;
+            --shadow: 0 10px 30px rgba(0, 102, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 1.5rem 5rem;
+            background: linear-gradient(135deg, #0044b3 0%, #0066ff 50%, #00d4ff 100%);
+            color: white;
+            text-align: center;
+            border-radius: 0 0 40px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse 8s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            opacity: 0.95;
+            margin-bottom: 2rem;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--accent);
+            color: #000;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Section Global */
+        section {
+            padding: 4rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+        }
+
+        /* Services */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .service-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.03);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .service-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+
+        .service-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .price-tag {
+            background: rgba(0, 102, 255, 0.08);
+            color: var(--primary);
+            font-weight: 700;
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        /* Why Us */
+        .why-us {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 3rem 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .why-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .why-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(0, 212, 255, 0.15);
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .why-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .why-text p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Testimonials */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .review-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-right: 4px solid var(--primary);
+        }
+
+        .review-stars {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .review-card p {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .review-author {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* FAQ */
+        .faq-grid {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .faq-item h4 {
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .faq-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Contact & Info */
+        .contact-box {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .contact-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .contact-info p {
+            margin-bottom: 1.5rem;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .info-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: #25d366;
+            color: white;
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-top: 1rem;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .whatsapp-btn:hover {
+            background: #1da851;
+        }
+
+        /* Footer */
+        footer {
+            background: #090d16;
+            color: #94a3b8;
+            padding: 3rem 1.5rem 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .credit {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.8rem;
+        }
+
+        .credit a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">
+            <div class="logo-icon">ل</div>
+            مغسلة لمعان
+        </a>
+        <nav>
+            <a href="#services">الخدمات</a>
+            <a href="#why-us">مميزاتنا</a>
+            <a href="#reviews">الآراء</a>
+            <a href="#faq">الأسئلة الشائعة</a>
+            <a href="#contact">تواصل معنا</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="badge">🚗 الخدمة الأولى في كفر الدوار</span>
+            <h1>عربيتك بترجع جديدة تمامًا مع لمعان</h1>
+            <p>بنقدم أفضل خدمات الغسيل والتلميع الشامل بأحدث المعدات ومواد العناية بالسيارات في كفر الدوار.</p>
+            <a href="https://wa.me/201000000000" class="cta-btn">
+                احجز دورك الآن على واتساب 💬
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Services -->
+        <section id="services">
+            <div class="section-title">
+                <h2>خدماتنا والأسعار</h2>
+                <p>اختر الخدمة المناسبة لسيارتك ونحن نعتني بالباقي</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">🚿</div>
+                    <h3>غسيل خارجي سريع</h3>
+                    <p>غسيل بالشامبو المخصص مع تجفيف بالفايبر وتلميع الإطارات.</p>
+                    <span class="price-tag">تبدأ من 50 ج.م</span>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">✨</div>
+                    <h3>غسيل داخلي وخارجي</h3>
+                    <p>تنظيف شامل للصالون والتابلوه والشفط بالكمبروسر مع غسيل جسم السيارة.</p>
+                    <span class="price-tag">تبدأ من 90 ج.م</span>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🏎️</div>
+                    <h3>تلميع وبولش كامل</h3>
+                    <p>إزالة الخدوش السطحية واستعادة لمعان الصاج والتنظيف الجاف للفرش.</p>
+                    <span class="price-tag">تبدأ من 350 ج.م</span>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🧹</div>
+                    <h3>تنظيف موكيت وسجاد</h3>
+                    <p>غسيل وتطهير موكيت الدواسات وفرش السيارة بأحدث أجهزة البخار.</p>
+                    <span class="price-tag">تبدأ من 40 ج.م</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Us -->
+        <section id="why-us">
+            <div class="why-us">
+                <div class="section-title">
+                    <h2>ليه تختار مغسلة لمعان؟</h2>
+                    <p>الجودة والدقة هي سر ثقة عملائنا في كفر الدوار</p>
+                </div>
+                <div class="why-grid">
+                    <div class="why-item">
+                        <div class="why-icon">⚡</div>
+                        <div class="why-text">
+                            <h4>سرعة ودقة في التنفيذ</h4>
+                            <p>نحترم وقتك، خصلة غسيل متكاملة في أسرع وقت وأعلى جودة.</p>
+                        </div>
+                    </div>
+                    <div class="why-item">
+                        <div class="why-icon">🛡️</div>
+                        <div class="why-text">
+                            <h4>مواد آمنة 100%</h4>
+                            <p>نستخدم خامات وشامبوهات معتمدة تحافظ على دهان وفرش عربيتك.</p>
+                        </div>
+                    </div>
+                    <div class="why-item">
+                        <div class="why-icon">💰</div>
+                        <div class="why-text">
+                            <h4>أفضل أسعار بالمنطقة</h4>
+                            <p>خدمة ممتازة بتكلفة في متناول الجميع وعروض مستمرة.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reviews -->
+        <section id="reviews">
+            <div class="section-title">
+                <h2>آراء عملائنا في كفر الدوار</h2>
+                <p>سعداء بخدمة مئات السيارات شهريًا</p>
+            </div>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p>"ماشاء الله شغل نضيف جدًا، الفرش رجع جديد والعربية بقت بتلمع بجد. تسلم إيديكم."</p>
+                    <div class="review-author">- أ. أحمد الجارم (عميل منتظم)</div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p>"أحسن مغسلة في كفر الدوار من حيث المعاملة والاهتمام بالتفاصيل الصغيرة جوة الصالون."</p>
+                    <div class="review-author">- أ. محمود فتحي</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq">
+            <div class="section-title">
+                <h2>أسئلة شائعة</h2>
+                <p>إجابات على كل ما يدور في ذهنك</p>
+            </div>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h4>هل لازم أحجز قبل ما آجي؟</h4>
+                    <p>الحجز مش إجباري لكن بنفضل تكلمنا واتساب قبلها عشان نجهزلك المكان وماتستناش كتير.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>الغسيل الداخلي بياخد وقت قد إيه؟</h4>
+                    <p>الغسيل الكامل الداخلي والخارجي بياخد تقريبًا من 30 لـ 45 دقيقة حسب حالة العربية.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>هل عندكم خدمة تنظيف الموكيت والفرش المنزلي؟</h4>
+                    <p>نعم، بنستلم موكيت ودواسات المنزل وبنغسلها بأحدث الأجهزة وتسليمها مغلفة.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact & Info -->
+        <section id="contact">
+            <div class="contact-box">
+                <div class="contact-info">
+                    <h3>تواصل معنا وموقعنا</h3>
+                    <p>نفتح أبوابنا يوميًا لنبهرك بنظافة عربيتك. شرفنا بالزيارة أو تواصل معنا فورًا.</p>
+                    <ul class="info-list">
+                        <li>📍 <strong>العنوان:</strong> كفر الدوار - الشارع العام بجوار الخدمات</li>
+                        <li>⏰ <strong>مواعيد العمل:</strong> يوميًا من 9 صباحًا حتى 11 مساءً</li>
+                        <li>✉️ <strong>الإيميل:</strong> info@lamaan-wash.com</li>
+                    </ul>
+                </div>
+                <div style="display: flex; flex-direction: column; justify-content: center;">
+                    <a href="https://wa.me/201000000000" class="whatsapp-btn" target="_blank">
+                        📲 حجز سريع عبر واتساب (01000000000)
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="logo" style="justify-content: center; color: white; margin-bottom: 1rem;">
+            <div class="logo-icon">ل</div>
+            مغسلة لمعان
+        </div>
+        <p>خدمات العناية المتكاملة بالسيارات في كفر الدوار</p>
+        <div class="footer-links">
+            <a href="#services">الخدمات</a>
+            <a href="#why-us">لماذا لمعان</a>
+            <a href="#reviews">الآراء</a>
+            <a href="#contact">التواصل</a>
+        </div>
+        <div class="credit">
+            جميع الحقوق محفوظة © 2024 — صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank">Datrix AI</a>
+        </div>
+    </footer>
+
+</body>
+</html>
