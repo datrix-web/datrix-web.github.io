@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عيادة النور لطب وتجميل الأسنان | دمنهور</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --secondary: #0d9488;
+      --accent: #25d366;
+      --accent-dark: #1da851;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --bg-light: #f8fafc;
+      --white: #ffffff;
+      --border: #e2e8f0;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow: 0 10px 30px -10px rgba(2, 132, 199, 0.12);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      padding: 0.8rem 1rem;
+    }
+
+    .header-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+    }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.2rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-whatsapp {
+      background-color: var(--accent);
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-whatsapp:hover {
+      background-color: var(--accent-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4rem 0 3rem;
+      background: linear-gradient(180deg, var(--primary-light) 0%, var(--bg-light) 100%);
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      background: rgba(2, 132, 199, 0.1);
+      color: var(--primary-dark);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: 2.2rem;
+      line-height: 1.3;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+      font-weight: 800;
+    }
+
+    @media (min-width: 768px) {
+      .hero-title { font-size: 2.8rem; }
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .hero-card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background: rgba(13, 148, 136, 0.1);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .hero-card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Section Styles */
+    .section {
+      padding: 4rem 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.8rem;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+      font-weight: 800;
+    }
+
+    .section-desc {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 3rem;
+      font-size: 1rem;
+    }
+
+    /* Services Section */
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .service-card {
+      background: var(--white);
+      padding: 1.8rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+    }
+
+    .service-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .service-title {
+      font-size: 1.2rem;
+      margin-bottom: 0.6rem;
+      color: var(--text-dark);
+    }
+
+    .service-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Features Section */
+    .why-us {
+      background: var(--white);
+      border-y: 1px solid var(--border);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .features-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .feature-icon-wrapper {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 1rem;
+      background: rgba(13, 148, 136, 0.1);
+      color: var(--secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-title {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-dark);
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Pricing Info */
+    .pricing-box {
+      background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .pricing-box h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .pricing-box p {
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* Testimonials */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .testimonials-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .testimonial-card {
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .stars {
+      color: #f59e0b;
+      margin-bottom: 0.8rem;
+    }
+
+    .testimonial-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+      font-style: italic;
+    }
+
+    .patient-name {
+      font-weight: 700;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+    }
+
+    .patient-tag {
+      font-size: 0.8rem;
+      color: var(--primary);
+    }
+
+    /* FAQ Section */
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .faq-item {
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      padding: 1.2rem;
+    }
+
+    .faq-question {
+      font-weight: 700;
+      color: var(--text-dark);
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .faq-answer {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Contact Section */
+    .contact-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .contact-card { grid-template-columns: 1fr 1fr; }
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .info-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .info-text {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .cta-box {
+      background: var(--bg-light);
+      padding: 1.8rem;
+      border-radius: var(--radius-md);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cta-box h4 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .cta-box p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--text-dark);
+      color: var(--white);
+      padding: 3rem 0 1.5rem;
+      margin-top: 4rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 640px) {
+      .footer-grid { grid-template-columns: 2fr 1fr; }
+    }
+
+    .footer-brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.8rem;
+      color: var(--white);
+    }
+
+    .footer-desc {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      max-width: 400px;
+    }
+
+    .footer-links-title {
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+      color: var(--primary-light);
+    }
+
+    .footer-nav {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .footer-nav a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+
+    .footer-nav a:hover {
+      color: var(--white);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #334155;
+      padding-top: 1.5rem;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    .footer-bottom a {
+      color: var(--primary-light);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.5 2 2 6.5 2 12c0 3.5 2.5 6.5 6 7.5V22l4-2 4 2v-2.5c3.5-1 6-4 6-7.5 0-5.5-4.5-10-10-10z"/></svg>
+        </div>
+        <span>عيادة النور</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#services">الخدمات</a></li>
+        <li><a href="#why-us">لماذا نحن</a></li>
+        <li><a href="#reviews">الآراء</a></li>
+        <li><a href="#faq">الأسئلة الشائعة</a></li>
+        <li><a href="#contact">التواصل</a></li>
+      </ul>
+      <a href="https://wa.me/201000000000" class="btn btn-whatsapp" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+        احجز الآن
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">عيادة أسنان تخصصية في دمنهور</span>
+        <h1 class="hero-title">ابتسامتك المشرقة والصحية تبدأ من عيادة النور</h1>
+        <p class="hero-subtitle">نقدم أحدث خدمات طب وتجميل الأسنان، التركيبات الثابتة والمتحركة، وتبييض الأسنان بأحدث التقنيات وبدون ألم.</p>
+        <div class="hero-buttons">
+          <a href="https://wa.me/201000000000" class="btn btn-whatsapp">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            احجز موعدك بالواتساب
+          </a>
+          <a href="#services" class="btn btn-primary">استكشف خدماتنا</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-card-content">
+          <h3 style="color: var(--primary-dark); font-size: 1.4rem; margin-bottom: 0.5rem;">عيادة النور للأسنان</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">عناية متكاملة لجميع أفراد الأسرة في دمنهور بأيدي أطباء متخصصين.</p>
+          <div class="hero-stats">
+            <div>
+              <div class="stat-number">+10</div>
+              <div class="stat-label">سنوات خبرة</div>
+            </div>
+            <div>
+              <div class="stat-number">+5000</div>
+              <div class="stat-label">ابتسامة جميلة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="section">
+    <div class="container">
+      <h2 class="section-title">خدماتنا الطبية والتجميلية</h2>
+      <p class="section-desc">نوفر لك ولعائلتك حلولاً متكاملة للعناية بالأسنان وتجميلها بأحدث الأجهزة</p>
+      
+      <div class="services-grid">
+        <!-- Service 1 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h3 class="service-title">تجميل الأسنان والهوليود سمايل</h3>
+          <p class="service-text">عدسات قشرية (فينير وإيماكس) وتصميم الابتسامة الرقمية للحصول على ابتسامة متناسقة وجذابة.</p>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <h3 class="service-title">التركيبات الثابتة والمتحركة</h3>
+          <p class="service-text">تركيبات الزيركون والبورسلين عالية الجودة لاستعادة وظيفة الأسنان ومظهرها الطبيعي تماماً.</p>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+          </div>
+          <h3 class="service-title">علاج الجذور والعصب بدون ألم</h3>
+          <p class="service-text">جلسات سريعة ودقيقة لحشو العصب بأحدث الأجهزة الرقمية لضمان راحة المريض وتجنب الألم.</p>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="service-title">تبييض الأسنان بالليزر</h3>
+          <p class="service-text">تبييض آمن وفعال يزيل التصبغات والبقع خلال جلسة واحدة فقط للحصول على نضارة فورية.</p>
+        </div>
+
+        <!-- Service 5 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <h3 class="service-title">تنظيف وتلميع وعلاج اللثة</h3>
+          <p class="service-text">إزالة الجير والرواسب والتصبغات ورعاية اللثة لحمايتها من التراجع والالتهابات.</p>
+        </div>
+
+        <!-- Service 6 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <h3 class="service-title">طب أسنان الأطفال</h3>
+          <p class="service-text">عناية خاصة ولطيفة بأسنان الأطفال، الوقاية من التسوس وعلاجه في بيئة مريحة وخالية من الخوف.</p>
+        </div>
+      </div>
+
+      <!-- Pricing Notice Box -->
+      <div class="pricing-box">
+        <h3>أسعار مناسبة وتسهيلات في السداد</h3>
+        <p>نحرص في عيادة النور على تقديم أعلى جودة طبية بأسعار عادلة تناسب أهلنا في دمنهور، مع توفر خيارات للتقسيط وتسهيلات في حالات التركيبات والتجميل.</p>
+        <a href="https://wa.me/201000000000" class="btn btn-whatsapp">استفسر عن الأسعار والعروض عبر الواتساب</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us -->
+  <section id="why-us" class="section why-us">
+    <div class="container">
+      <h2 class="section-title">لماذا تختار عيادة النور؟</h2>
+      <p class="section-desc">نلتزم بتقديم تجربة علاجية مريحة وآمنة لكل مريض</p>
+
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <h3 class="feature-title">تعقيم 100%</h3>
+          <p class="feature-desc">أجهزة تعقيم حديثة وفق أعلى معايير الجودة والسلامة الصحية العالمية.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3 class="feature-title">التزام بالمواعيد</h3>
+          <p class="feature-desc">نحترم وقتك، الحجز المسبق يضمن لك دخول العيادة بدون انتظار طويل.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="feature-title">علاج بدون ألم</h3>
+          <p class="feature-desc">تقنيات حديثة وأدوية بنج موضعية متطورة لجلسة علاج هادئة ومريحة.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <h3 class="feature-title">خبرة ودقة</h3>
+          <p class="feature-desc">فريق طبي متميز يتابع معك خطة العلاج خطوة بخطوة للحصول على أفضل نتيجة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews Section -->
+  <section id="reviews" class="section">
+    <div class="container">
+      <h2 class="section-title">آراء مرضانا في دمنهور</h2>
+      <p class="section-desc">ثقة مراجعينا هي سر نجاحنا واستمرارنا</p>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"عملت تركيبات زيركون في عيادة النور، النتيجة ممتازة والتركيب شكله طبيعي جداً وما حسيتش بأي ألم خلال الجلسات. شكراً للدكتور على طول البال والمهنية."</p>
+          <div class="patient-name">أحمد مصطفى</div>
+          <div class="patient-tag">دمنهور</div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"العيادة نظيفة جداً والتعقيم واضح من أول ما تدخل. عملت تبييض أسنان وتنظيف جير، والنتيجة كانت روعة والمواعيد مظبوطة بالدقيقة."</p>
+          <div class="patient-name">سارة محمود</div>
+          <div class="patient-tag">دمنهور</div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"كنت خايف جداً من حشو العصب، لكن الدكتور في عيادة النور خلى الموضوع سهل جداً وبدون أي وجع. أفضل عيادة أسنان تعاملت معاها."</p>
+          <div class="patient-name">م/ محمد علي</div>
+          <div class="patient-tag">دمنهور</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="section why-us">
+    <div class="container">
+      <h2 class="section-title">الأسئلة الشائعة</h2>
+      <p class="section-desc">إجابات على أهم الاستفسارات التي تهمك قبل زيارة العيادة</p>
+
+      <div class="faq-container">
+        <div class="faq-item">
+          <h3 class="faq-question">هل الحجز المسبق ضروري قبل الحضور؟</h3>
+          <div class="faq-answer">نعم، يفضل الحجز المسبق عبر الواتساب لتأكيد الموعد المناسب لك وتجنب انتظارك في العيادة.</div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">هل تتوفر خدمات تقسيط للتركيبات والتجميل؟</h3>
+          <div class="faq-answer">نعم، نوفر خيارات وتسهيلات مناسبة في السداد للحالات المتكاملة والتركيبات الثابتة والتجميل. يمكنك الاستفسار عند المعاينة.</div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">هل جلسة علاج العصب استغرق وقتاً طويلاً وهل بها ألم؟</h3>
+          <div class="faq-answer">مع التقنيات الحديثة المستخدمة في العيادة، يتم علاج العصب غالباً في جلسة واحدة أو جلستين بدون ألم نهائياً بفضل البنج الموضعي الفعال.</div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">ما هي مواعيد العمل الرسمية للعيادة؟</h3>
+          <div class="faq-answer">العيادة تعمل يومياً من السبت إلى الخميس، من الساعة 4.00 عصراً وحتى 10.00 مساءً (الجمعة عطلة أسبوعية).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section">
+    <div class="container">
+      <h2 class="section-title">تواصل معنا واحجز موعدك</h2>
+      <p class="section-desc">يسعدنا استقبالكم في عيادة النور بدمنهور والرد على كافة استفساراتكم</p>
+
+      <div class="contact-card">
+        <div class="info-list">
+          <div class="info-item">
+            <div class="info-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="info-title">العنوان</div>
+              <div class="info-text">دمنهور - شارع الروضة الرئيسي - بجوار صيدلية النور - البحيرة</div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <div class="info-title">مواعيد العمل</div>
+              <div class="info-text">من السبت إلى الخميس: 4.00 عصراً - 10.00 مساءً</div>
+              <div class="info-text" style="color: #ef4444; font-size: 0.85rem;">(الجمعة عطلة أسبوعية)</div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div>
+              <div class="info-title">البريد الإلكتروني</div>
+              <div class="info-text">info@alnoordental.com</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-box">
+          <h4>احجز كشفك الآن بسهولة</h4>
+          <p>اضغط على الزر أسفله للتواصل مباشرة معنا عبر الواتساب واختيار الموعد المناسب لك.</p>
+          <a href="https://wa.me/201000000000" class="btn btn-whatsapp" style="width: 100%;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            تواصل عبر واتساب 01000000000
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">عيادة النور لطب الأسنان</div>
+          <p class="footer-desc">عيادتك الموثوقة لطب وتجميل ورصف الأسنان والتركيبات في دمنهور. رعاية طبية متكاملة تضمن لك ابتسامة صحية وجذابة.</p>
+        </div>
+        <div>
+          <div class="footer-links-title">روابط سريعة</div>
+          <ul class="footer-nav">
+            <li><a href="#services">خدماتنا</a></li>
+            <li><a href="#why-us">لماذا نحن</a></li>
+            <li><a href="#reviews">آراء المرضى</a></li>
+            <li><a href="#faq">الأسئلة الشائعة</a></li>
+            <li><a href="#contact">حجز موعد</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>جميع الحقوق محفوظة © عيادة النور لطب الأسنان بدمنهور</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.8;">
+          صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank" rel="noopener">Datrix AI</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
