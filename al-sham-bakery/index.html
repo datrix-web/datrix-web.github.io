@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حلويات الشام | دمنهور</title>
+  <style>
+    :root {
+      --primary: #8B4513;
+      --primary-hover: #6F360E;
+      --accent: #D4AF37;
+      --accent-light: #FFF8DC;
+      --bg-cream: #FAF6F0;
+      --surface: #FFFFFF;
+      --text-dark: #2C1A0E;
+      --text-muted: #66554B;
+      --border: #E8DCCB;
+      --shadow: 0 10px 30px rgba(139, 69, 19, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Typography Helpers */
+    h1, h2, h3 {
+      color: var(--text-dark);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .section-title h2 {
+      font-size: 2.2rem;
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-title h2::after {
+      content: '';
+      display: block;
+      width: 60%;
+      height: 4px;
+      background: var(--accent);
+      margin: 8px auto 0;
+      border-radius: 2px;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-top: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(139, 69, 19, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      padding: 15px 0;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--accent);
+    }
+
+    .nav-links {
+      display: none;
+      gap: 25px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 70px 0 90px;
+      background: linear-gradient(180deg, #FFFDF9 0%, var(--bg-cream) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (min-width: 992px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent-light);
+      color: var(--primary);
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: var(--text-dark);
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 35px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .hero-card-preview {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      position: absolute;
+      top: -15px;
+      right: 20px;
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .hero-illustration {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 20px;
+      background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Products Section */
+    .products {
+      padding: 80px 0;
+      background: var(--surface);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .product-card {
+      background: var(--bg-cream);
+      border-radius: var(--radius);
+      padding: 25px;
+      border: 1px solid var(--border);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+    }
+
+    .product-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--surface);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .product-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .product-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed var(--border);
+      padding-top: 15px;
+    }
+
+    .product-price {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Features Section */
+    .features {
+      padding: 80px 0;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 25px;
+    }
+
+    .feature-box {
+      background: var(--surface);
+      padding: 30px 20px;
+      border-radius: var(--radius);
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .feature-icon-wrapper {
+      width: 70px;
+      height: 70px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .feature-box h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .feature-box p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Testimonials Section */
+    .testimonials {
+      padding: 80px 0;
+      background: var(--surface);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .testimonial-card {
+      background: var(--bg-cream);
+      padding: 25px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .stars {
+      color: #FFB800;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+
+    .testimonial-card p {
+      color: var(--text-dark);
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    .client-name {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .client-location {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* FAQ Section */
+    .faq {
+      padding: 80px 0;
+    }
+
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 20px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-dark);
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: '+';
+      font-size: 1.5rem;
+      color: var(--primary);
+      transition: transform 0.3s;
+    }
+
+    .faq-item[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    .faq-item p {
+      padding: 0 20px 20px;
+      color: var(--text-muted);
+      border-top: 1px solid #FAF6F0;
+    }
+
+    /* Contact Section */
+    .contact {
+      padding: 80px 0;
+      background: linear-gradient(135deg, var(--primary) 0%, #4A230A 100%);
+      color: #fff;
+    }
+
+    .contact .section-title h2 {
+      color: #fff;
+    }
+
+    .contact .section-title p {
+      color: var(--accent-light);
+    }
+
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(5px);
+      padding: 40px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @media (min-width: 768px) {
+      .contact-wrapper {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .contact-info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .contact-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .contact-info-icon {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-info-text h4 {
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+      color: var(--accent);
+    }
+
+    .contact-info-text p {
+      color: #EFEFEF;
+      font-size: 0.95rem;
+    }
+
+    .contact-cta-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 30px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    .contact-cta-box h3 {
+      color: #fff;
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+    }
+
+    .contact-cta-box p {
+      color: var(--accent-light);
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: #1A0F08;
+      color: #A09085;
+      padding: 30px 0;
+      text-align: center;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .footer-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: #A09085;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-credit {
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .footer-credit a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .footer-credit a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-nav">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>
+        </div>
+        <span>حلويات الشام</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#products">الأصناف</a></li>
+        <li><a href="#features">لماذا نحن</a></li>
+        <li><a href="#testimonials">آراء العملاء</a></li>
+        <li><a href="#faq">الأسئلة الشائعة</a></li>
+        <li><a href="#contact">التواصل والفرع</a></li>
+      </ul>
+      <a href="https://wa.me/201000000000?text=السلام%20علكم،%20أريد%20الاستفسار%20عن%20حلويات%20الشام" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.9rem;">
+        اطلب الآن 💬
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <span class="hero-tag">📍 فرع دمنهور الأصلي</span>
+        <h1>طعم الفخامة الشامية والشغف المصري في <span>كل قطعة</span></h1>
+        <p>نقدم لكم أشهى الحلويات الشرقية والغربية، تورط المناسبات المصممة بحب، وأفخم المعجنات الطازجة يومياً بأجود المكونات الطبيعية.</p>
+        <div class="hero-actions">
+          <a href="https://wa.me/201000000000?text=السلام%20علكم،%20أريد%20الطلب%20من%20حلويات%20الشام" class="btn btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            اطلب عبر واتساب
+          </a>
+          <a href="#products" class="btn btn-secondary">تصفح القائمة والأسعار</a>
+        </div>
+      </div>
+      <div class="hero-card-preview">
+        <span class="hero-badge">طلب خاص</span>
+        <div class="hero-illustration">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3>جاهزين لكل مناسباتكم</h3>
+        <p style="margin-top: 10px; font-size: 0.95rem; color: var(--text-muted);">كيكات أعياد الميلاد، الأفراح، والمناسبات السعيدة بتصميمات خاصة وحسب طلبكم.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section class="products" id="products">
+    <div class="container">
+      <div class="section-title">
+        <h2>قائمة الأصناف والأسعار</h2>
+        <p>اختر ما تشتهيه ونحن نوصله لك في أسرع وقت داخل دمنهور</p>
+      </div>
+      <div class="product-grid">
+
+        <!-- Item 1 -->
+        <div class="product-card">
+          <div class="product-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/></svg>
+          </div>
+          <h3>تورط وكيك المناسبات</h3>
+          <p>تورط شيكولاتة وفانيليا وفواكه طازجة بأشكال وتصاميم مميزة تناسب أعياد الميلاد والأفراح.</p>
+          <div class="product-footer">
+            <span class="product-price">تبدأ من 220 ج.م</span>
+            <a href="https://wa.me/201000000000?text=أريد%20طلب%20تورتة" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">اطلب</a>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="product-card">
+          <div class="product-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <h3>شرقي شاميات فاخر</h3>
+          <p>كنافة بالبصمة، بين نارين، كاجو، وبقلاوة بالسمن البلدي الصافي على الطريقة الشامية الأصيلة.</p>
+          <div class="product-footer">
+            <span class="product-price">180 ج.م / كجم</span>
+            <a href="https://wa.me/201000000000?text=أريد%20طلب%20حلويات%20شرقية" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">اطلب</a>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="product-card">
+          <div class="product-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg>
+          </div>
+          <h3>مشكل مشبّك وبسبوسة</h3>
+          <p>بسبوسة بالمكسرات، هريسة شامية، ومشبك طازج وخفيف يُحضر يومياً بعناية فائقة.</p>
+          <div class="product-footer">
+            <span class="product-price">140 ج.م / كجم</span>
+            <a href="https://wa.me/201000000000?text=أريد%20طلب%20بسبوسة%20وهريسة" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">اطلب</a>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="product-card">
+          <div class="product-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          </div>
+          <h3>معجنات وساليزون</h3>
+          <p>تشكيلة ميني بيتزا، باتيه، وساليزون فاخر مناسب للحفلات والاجتماعات والعزومات.</p>
+          <div class="product-footer">
+            <span class="product-price">160 ج.م / كجم</span>
+            <a href="https://wa.me/201000000000?text=أريد%20طلب%20معجنات%20وساليزون" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">اطلب</a>
+          </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="product-card">
+          <div class="product-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+          </div>
+          <h3>كرواسون ودانش فرنساوي</h3>
+          <p>كرواسون هبّار بزبده طبيعية، محشو شوكولاتة أو جبنة، ودانش فواكه فريش مخبوز صباحاً.</p>
+          <div class="product-footer">
+            <span class="product-price">20 ج.م / قطعة</span>
+            <a href="https://wa.me/201000000000?text=أريد%20طلب%20كرواسون" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">اطلب</a>
+          </div>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="product-card">
+          <div class="product-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <h3>نواعم وبيتفور العيد</h3>
+          <p>بيتفور بالمربى والشوكولاتة، كحك بالملبن والسمن البلدي، وبسكويت ناعم يذوب بالفم.</p>
+          <div class="product-footer">
+            <span class="product-price">170 ج.م / كجم</span>
+            <a href="https://wa.me/201000000000?text=أريد%20طلب%20بيتفور%20ونواعم" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">اطلب</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>لماذا يفضلنا أهل دمنهور؟</h2>
+        <p>نلتزم بأعلى معايير الجودة والنظافة لنقدم لكم دائماً الأفضل</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-box">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h3>سمن بلدي 100%</h3>
+          <p>نستخدم أجود أنواع السمن البلدي الطبيعي والخامات الأصلية بدون أي إضافات صناعية.</p>
+        </div>
+
+        <div class="feature-box">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>خبز يومي طازج</h3>
+          <p>جميع منتجاتنا تُخبز يومياً في ساعات الصباح الأولى لتصلك طازجة وهشة دائماً.</p>
+        </div>
+
+        <div class="feature-box">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h3>توصيل دليفري سريع</h3>
+          <p>خدمة توصيل تغطي جميع مناطق وأحياء دمنهور للحفاظ على سلامة وشكل الطلب.</p>
+        </div>
+
+        <div class="feature-box">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8B4513" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          </div>
+          <h3>أسعار تنافسية</h3>
+          <p>أعلى جودة ومذاق شاهي بأسعار مناسبة جداً للجميع وفي متناول اليد.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="section-title">
+        <h2>آراء عملاء حلويات الشام</h2>
+        <p>ثقة أهل دمنهور هي سر نجاحنا واستمرارنا</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"بصراحة تورتة عيد ميلاد بنتي كانت تحفة، الطعم خفيف ومش مسكرة زيادة والتصميم طلع أحلى من الصورة. شكراً حلويات الشام."</p>
+          <div class="client-name">أحمد المحمدي</div>
+          <div class="client-location">دمنهور - شبرا</div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"أفضل كنافة ونابلسية في البحيرة كلها. السمنة البلدي ريحتها جبارة والخدمة في الفرع قمة في الذوق."</p>
+          <div class="client-name">د. مروة سلامة</div>
+          <div class="client-location">دمنهور - شارع الروضة</div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"طلبنا ساليزون وميني معجنات لعزومة عندنا، شرفونا قدام الضيوف وحاجة فريش ونظيفة جداً والتوصيل كان في الميعاد بالظبط."</p>
+          <div class="client-name">إسلام الكردي</div>
+          <div class="client-location">دمنهور - شارع عبد السلام عارف</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq" id="faq">
+    <div class="container">
+      <div class="section-title">
+        <h2>الأسئلة الشائعة</h2>
+        <p>إجابات على كل ما يدور في ذهنك قبل الطلب</p>
+      </div>
+      <div class="faq-container">
+        <details class="faq-item">
+          <summary>كيف يمكنني حجز تورتة خاصة بالمناسبات؟</summary>
+          <p>يمكنك التواصل معنا عبر الواتساب وإرسال صورة التصميم المطلوب والحجم قبل المناسبة بـ 24 ساعة على الأقل لتجهيزها بأعلى دقة.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>هل تتوفر خدمة التوصيل لجميع أماكن دمنهور؟</summary>
+          <p>نعم، نوفر خدمة التوصيل السريع لجميع مناطق دمنهور وضواحيها القريبة لضمان وصول الطلب بحالة ممتازة وطازجة.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>ما هي مواعيد العمل في فرع دمنهور؟</summary>
+          <p>نستقبلكم في فرعنا يومياً من الساعة 8:00 صباحاً وحتى الساعة 12:00 منتصف الليل، وخدمة الطلبات عبر الواتساب متاحة طوال اليوم.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>هل جميع الحلويات مصنوعة بالسمن البلدي؟</summary>
+          <p>بالتأكيد، نلتزم باستخدام السمن البلدي الطبيعي والزبده الفاخرة في كافة الحلويات الشرقية والغربية والمعجنات.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="section-title">
+        <h2>تواصل معنا واطلب الآن</h2>
+        <p>نسعد بزيارتكم في الفرع أو استقبال طلباتكم عبر الواتساب</p>
+      </div>
+      <div class="contact-wrapper">
+        <div class="contact-info-list">
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="contact-info-text">
+              <h4>عنوان الفرع</h4>
+              <p>دمنهور - شارع عبد السلام عارف - بجوار ميدان الساعة</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="contact-info-text">
+              <h4>مواعيد العمل</h4>
+              <p>يومياً من 8:00 صباحاً حتى 12:00 منتصف الليل</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div class="contact-info-text">
+              <h4>البريد الإلكتروني</h4>
+              <p>info@alsham-bakery.com</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-cta-box">
+          <h3>جاهز لطلب أشهى الحلويات؟</h3>
+          <p>اضغط على الزر للتحويل المباشر لمحادثة الواتساب وإرسال طلبك فوراً.</p>
+          <a href="https://wa.me/201000000000?text=السلام%20علكم،%20أريد%20الطلب%20من%20حلويات%20الشام" class="btn btn-primary" style="width: 100%;">
+            تواصل عبر الواتساب المباشر 💬
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="logo" style="color: var(--accent);">
+        <span>حلويات الشام</span>
+      </div>
+      <p>طعم الحلويات الأصيل في دمنهور — كيك، معجنات، وحلويات شرقية وغربية.</p>
+      <div class="footer-links">
+        <a href="#products">الأصناف</a>
+        <a href="#features">لماذا نحن</a>
+        <a href="#testimonials">الآراء</a>
+        <a href="#contact">التواصل</a>
+      </div>
+      <div class="footer-credit">
+        صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank" rel="noopener">Datrix AI</a> —
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
