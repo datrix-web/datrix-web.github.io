@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سمارت كافيه | القهوة المختصة والحلويات في دمنهور</title>
+  <style>
+    :root {
+      --primary: #3c2415;
+      --primary-light: #5a3821;
+      --accent: #c8965d;
+      --accent-hover: #b07e46;
+      --bg-cream: #fbf7f0;
+      --bg-card: #ffffff;
+      --text-dark: #23170f;
+      --text-muted: #6b5c52;
+      --border: #e8ded2;
+      --shadow: 0 10px 30px rgba(60, 36, 21, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      line-height: 1.7;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Header & Navigation */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: rgba(251, 247, 240, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-dark);
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 4rem 1.5rem 3rem;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(200, 150, 93, 0.12) 0%, rgba(251, 247, 240, 0) 100%);
+    }
+
+    .hero-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: rgba(200, 150, 93, 0.15);
+      color: var(--primary);
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(200, 150, 93, 0.3);
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      line-height: 1.3;
+      font-weight: 900;
+    }
+
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 0 8px 20px rgba(60, 36, 21, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .cta-button:hover {
+      background-color: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    /* Global Section Layout */
+    .section {
+      padding: 4rem 1.5rem;
+    }
+
+    .section-title {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto 3rem;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Menu / Products Section */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(60, 36, 21, 0.12);
+    }
+
+    .card-icon {
+      width: 54px;
+      height: 54px;
+      background: rgba(200, 150, 93, 0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      margin-bottom: 1.2rem;
+    }
+
+    .menu-card h3 {
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .menu-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      flex-grow: 1;
+    }
+
+    /* Features Section */
+    .features-bg {
+      background-color: #f2ebd9;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .feature-icon-wrapper {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 1.2rem;
+      background: var(--primary);
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-item h3 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-item p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Testimonials */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .testimonial-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .stars {
+      color: #f59e0b;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .testimonial-card p {
+      color: var(--text-dark);
+      font-size: 0.95rem;
+      font-style: italic;
+      margin-bottom: 1.2rem;
+    }
+
+    .client-name {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    /* FAQ Section */
+    .faq-list {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.4rem;
+      color: var(--accent);
+      transition: transform 0.3s;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-item p {
+      padding: 0 1.2rem 1.2rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.8rem;
+    }
+
+    /* Contact Section */
+    .contact-wrapper {
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .contact-info h2 {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .contact-info p {
+      color: #e2d5c8;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.95rem;
+    }
+
+    .info-item svg {
+      width: 22px;
+      height: 22px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .whatsapp-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(200, 150, 93, 0.3);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .whatsapp-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .whatsapp-card p {
+      font-size: 0.9rem;
+      color: #d1c2b4;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background-color: #25d366;
+      color: #ffffff;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+      transition: transform 0.3s;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-2px);
+      background-color: #20bd5a;
+    }
+
+    /* Footer */
+    .footer {
+      background-color: #23170f;
+      color: #a8998c;
+      padding: 2.5rem 1.5rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .footer-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.9rem;
+      color: #d1c2b4;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .copyright {
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      width: 100%;
+      padding-top: 1.2rem;
+      margin-top: 0.5rem;
+    }
+
+    .copyright a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Mobile Responsive Fine-tuning */
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+      .hero p {
+        font-size: 1rem;
+      }
+      .section {
+        padding: 3rem 1rem;
+      }
+      .contact-wrapper {
+        padding: 1.5rem 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 0 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"></path>
+            <line x1="6" y1="2" x2="6" y2="4"></line>
+            <line x1="10" y1="2" x2="10" y2="4"></line>
+            <line x1="14" y1="2" x2="14" y2="4"></line>
+          </svg>
+        </div>
+        <span>سمارت كافيه</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#menu">المنيو</a></li>
+        <li><a href="#features">لماذا سمارت؟</a></li>
+        <li><a href="#testimonials">آراء العملاء</a></li>
+        <li><a href="#faq">الأسئلة الشائعة</a></li>
+        <li><a href="#contact">التواصل</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="hero">
+    <div class="hero-container">
+      <span class="badge">مكاني المفضّل في دمنهور ☕</span>
+      <h1>أصل القهوة المختصة والحلويات الطازجة يومياً</h1>
+      <p>نعدّ لك كوب القهوة المثالي بحبوب محمصة بعناية فائقة، بجانب تشكيلة ساحرة من الحلويات الشرقية والغربية في أجواء هادئة وتصميم يبعث على الراحة.</p>
+      <a href="#contact" class="cta-button">
+        <span>احجز طاولتك أو اطلب الآن</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Menu / Products Section -->
+  <section class="section" id="menu">
+    <div class="container">
+      <div class="section-title">
+        <h2>قائمة سمارت كافيه</h2>
+        <p>اخترنا لك أجود الأقسام لتنعم بتجربة مذاق فريدة ولا تُنسى</p>
+      </div>
+
+      <div class="menu-grid">
+        <!-- Item 1 -->
+        <div class="menu-card">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 0 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"></path>
+            </svg>
+          </div>
+          <h3>القهوة المختصة (Espresso Bar)</h3>
+          <p>إسبريسو غني، فلات وايت، وكورتادو مصنوع من حبوب قهوة مختصة 100% محمصة طازجاً.</p>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="menu-card">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <h3>قهوة المقطرة (V60 & Chemex)</h3>
+          <p>تحضير يدوي دقيق يستخرج أفضل إيحاءات الفواكه والمكسرات من إثيوبيا وكولومبيا.</p>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="menu-card">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <h3>الحلويات الشرقية الفاخرة</h3>
+          <p>تشكيلة يومية من الكنافة بالمكسرات والنوتيلا، البسبوسة بالسمن البلدي، وأم علي الساخنة.</p>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="menu-card">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M8 12h8"></path>
+            </svg>
+          </div>
+          <h3>الحلويات الغربية</h3>
+          <p>تشيز كيك نيويورك الأصلي، تارت الفواكه الطازجة، مولتن كيك الشوكولاتة الداكنة.</p>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="menu-card">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <h3>المشروبات الباردة والمنعشة</h3>
+          <p>آيس كوفي، سبانيش لاتيه بارد، وموهيتو الفواكه الطبيعية لتجديد طاقتك في أي وقت.</p>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="menu-card">
+          <div class="card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <h3>خبز طازج وكرواسون</h3>
+          <p>كرواسون هش بالسمن الفرنسي ومحشو بالجبن الموتزاريلا أو الشوكولاتة الذائبة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="section features-bg" id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>لماذا سمارت كافيه؟</h2>
+        <p>نهتم بكل تفصيلة لتكون تجربتك معنا استثنائية كل يوم</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+          </div>
+          <h3>جودة لا تهاون فيها</h3>
+          <p>نختار أفضل سلالات البن العالمي ونستخدم المكونات الأجود تحضيراً لطباقنا.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            </svg>
+          </div>
+          <h3>أجواء مريحة وهادئة</h3>
+          <p>أماكن جلسات مصممة للعمل، المذاكرة، أو لقاء الأصدقاء في قلب دمنهور.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon-wrapper">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3>طزاجة يومية</h3>
+          <p>نخبز ونحضّر الحلويات يومياً لضمان تقديم المذاق الطازج والأفضل دائماً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="section" id="testimonials">
+    <div class="container">
+      <div class="section-title">
+        <h2>ماذا يقول عملاؤنا؟</h2>
+        <p>ثقة أهل دمنهور هي سر استمرارنا وتفوقنا</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"أحسن V60 جربتها في دمنهور بلا منازع! القهوة موزونة جداً والتشيز كيك عندهم في مكان تاني خالص."</p>
+          <div class="client-name">أحمد مصطفى</div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"المكان هادي وممتاز للمذاكرة والعمل. المعاملة راقية جداً والحلويات الشرقية عندهم طازجة ولذيذة."</p>
+          <div class="client-name">سارة محمود</div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="stars">★★★★★</div>
+          <p>"القهوة مظبوطة بالظبط، والخدمة سريعة عبر الواتساب. بقيت زبون دائم عندهم كل صباح."</p>
+          <div class="client-name">محمود علي</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="section features-bg" id="faq">
+    <div class="container">
+      <div class="section-title">
+        <h2>الأسئلة الشائعة</h2>
+        <p>إجابات على كل ما يدور في ذهنك قبل زيارتنا</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>ما هي مواعيد العمل الرسمية في الفرع؟</summary>
+          <p>نستقبلكم يومياً من الساعة 8:00 صباحاً وحتى 12:00 منتصف الليل في فرعنا بدمنهور.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>هل توجد خدمة حجز الطاولات أو طلبات التوصيل؟</summary>
+          <p>نعم، يمكنك حجز طاولتك المفضلّة أو طلب القهوة والحلويات مباشرة عبر زر الواتساب الموجود بالموقع.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>هل تتوفر بدائل خالية من اللاكتوز أو السكر؟</summary>
+          <p>بالتأكيد، نوفر حليب الشوفان واللوز بالإضافة إلى خيارات تحلية صحية تناسب نظامك الغذائي.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>هل المكان مناسب للعمل أو المذاكرة؟</summary>
+          <p>نعم! نوفر جلسات مريحة ومقابس كهربائية وشبكة واي فاي فائقة السرعة لجميع رواد الكافيه.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Location Section -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="contact-wrapper">
+        <div class="contact-info">
+          <h2>تفضل بزيارتنا أو تواصل معنا</h2>
+          <p>يسعدنا دائماً تقديم كوب قهوة يضبط يومك في فرعنا في دمنهور.</p>
+          
+          <div class="info-list">
+            <div class="info-item">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>دمنهور - شارع عبد السلام عارف - بجوار مسجد التوبة</span>
+            </div>
+
+            <div class="info-item">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>يومياً: 8:00 صباحاً - 12:00 منتصف الليل</span>
+            </div>
+
+            <div class="info-item">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <span>info@smartcafe-eg.com</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="whatsapp-card">
+          <h3>تواصل سريع عبر واتساب</h3>
+          <p>هل تريد حجز طاولة، الاستفسار عن المنيو، أو الطلب المباشر؟ تواصل معنا فوراً.</p>
+          <a href="https://wa.me/201000000000" target="_blank" class="btn-whatsapp">
+            <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-1.146 4.187 4.289-1.126z"/>
+            </svg>
+            <span>راسلنا الآن على الواتساب</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 8h1a4 4 0 0 1 0 8h-1"></path>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"></path>
+          </svg>
+        </div>
+        <span style="color: #ffffff;">سمارت كافيه</span>
+      </div>
+
+      <ul class="footer-links">
+        <li><a href="#hero">الرئيسية</a></li>
+        <li><a href="#menu">المنيو</a></li>
+        <li><a href="#features">مميزاتنا</a></li>
+        <li><a href="#testimonials">الآراء</a></li>
+        <li><a href="#faq">الأسئلة الشائعة</a></li>
+        <li><a href="#contact">التواصل</a></li>
+      </ul>
+
+      <div class="copyright">
+        <p>جميع الحقوق محفوظة © سمارت كافيه | دمنهور</p>
+        <p style="margin-top: 0.4rem;">صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank" rel="noopener">Datrix AI</a></p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
