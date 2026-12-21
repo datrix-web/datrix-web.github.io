@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ورشة الأمانة لصيانة السيارات - كفر الدوار</title>
+  <style>
+    /* إعادة ضبط ومؤثرات أساسية */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      line-height: 1.6;
+    }
+
+    :root {
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-light: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #10b981;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 15px;
+    }
+
+    .section {
+      padding: 70px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 15px;
+      color: var(--primary);
+      position: relative;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 45px;
+      font-size: 1.1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: var(--primary);
+      color: #0f172a;
+      font-weight: bold;
+      padding: 14px 28px;
+      border-radius: var(--radius);
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+    }
+
+    .btn-whatsapp {
+      background-color: var(--accent-green);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-whatsapp:hover {
+      background-color: #059669;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+    }
+
+    /* الهيدر الثابت */
+    header {
+      position: sticky;
+      top: 0;
+      background-color: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 70px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .logo svg {
+      width: 30px;
+      height: 30px;
+      fill: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.95rem;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    /* قسم الهيرو */
+    .hero {
+      padding: 90px 0 70px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.8)),
+                  radial-gradient(circle at top right, rgba(245, 158, 11, 0.15), transparent 40%);
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background-color: rgba(245, 158, 11, 0.1);
+      color: var(--primary);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto 35px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* الخدمات والأسعار */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .service-card {
+      background-color: var(--bg-card);
+      padding: 30px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: transform 0.3s, border-color 0.3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .service-icon {
+      width: 50px;
+      height: 50px;
+      background-color: rgba(245, 158, 11, 0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .service-icon svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--primary);
+    }
+
+    .service-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .service-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .service-price {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--primary);
+      background-color: rgba(15, 23, 42, 0.6);
+      padding: 8px 12px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px dashed rgba(245, 158, 11, 0.3);
+    }
+
+    /* ليه إحنا */
+    .why-us {
+      background-color: #162032;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 25px;
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 25px;
+      background-color: var(--bg-card);
+      border-radius: var(--radius);
+    }
+
+    .feature-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 10px;
+      line-height: 1;
+    }
+
+    .feature-item h3 {
+      margin-bottom: 10px;
+    }
+
+    .feature-item p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* آراء العملاء */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .review-card {
+      background-color: var(--bg-card);
+      padding: 25px;
+      border-radius: var(--radius);
+      border-right: 4px solid var(--primary);
+    }
+
+    .review-stars {
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+    }
+
+    .review-text {
+      color: var(--text-main);
+      font-style: italic;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+
+    .review-author {
+      font-weight: bold;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* الأسئلة الشائعة */
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    details {
+      background-color: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 15px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    summary {
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1.05rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 1.4rem;
+      color: var(--primary);
+      transition: transform 0.3s;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    details p {
+      margin-top: 15px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 12px;
+    }
+
+    /* قسم التواصل */
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      align-items: start;
+    }
+
+    .contact-info {
+      background-color: var(--bg-card);
+      padding: 30px;
+      border-radius: var(--radius);
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .info-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-icon {
+      background-color: rgba(245, 158, 11, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .info-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--primary);
+    }
+
+    .info-content h4 {
+      margin-bottom: 4px;
+    }
+
+    .info-content p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .contact-action {
+      background-color: var(--bg-card);
+      padding: 30px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .contact-action h3 {
+      margin-bottom: 15px;
+    }
+
+    .contact-action p {
+      color: var(--text-muted);
+      margin-bottom: 25px;
+    }
+
+    /* الفوتر */
+    footer {
+      background-color: #080d1a;
+      padding: 30px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 15px;
+      list-style: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    .attribution {
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .attribution a {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* تجاوب الشاشات الصغيرة */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none; /* تبسيط للموبايل */
+      }
+      .hero h1 {
+        font-size: 1.8rem;
+      }
+      .hero p {
+        font-size: 1rem;
+      }
+      .section {
+        padding: 50px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#" class="logo">
+        <svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+        ورشة الأمانة
+      </a>
+      <ul class="nav-links">
+        <li><a href="#services">الخدمات والأسعار</a></li>
+        <li><a href="#why-us">لماذا نحن</a></li>
+        <li><a href="#reviews">آراء العملاء</a></li>
+        <li><a href="#faq">الأسئلة الشائعة</a></li>
+        <li><a href="#contact">التواصل والـموقع</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- قسم الهيرو -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-badge">الورشة الأولى لصيانة السيارات في كفر الدوار</span>
+      <h1>سيارتك في أيدٍ أمينة.. صيانة دقيقة وخدمة موثوقة</h1>
+      <p>نقدم أفضل خدمات صيانة الميكانيكا، الكهرباء، وفحص الكمبيوتر بأحدث الأجهزة وعلى أيدي متخصصين، مع التزام تام بالشفافية والأسعار العادلة.</p>
+      <div class="hero-btns">
+        <a href="https://wa.me/201000000000" class="btn btn-whatsapp" target="_blank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+          حجز موعد عبر واتساب
+        </a>
+        <a href="#services" class="btn">استكشف خدماتنا والأسعار</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم الخدمات والأسعار -->
+  <section id="services" class="section">
+    <div class="container">
+      <h2 class="section-title">خدماتنا وأسعارنا</h2>
+      <p class="section-subtitle">نوفر لك صيانة متكاملة لسيارتك بأسعار واضحة وبدون مصاريف خفية</p>
+      
+      <div class="services-grid">
+        <!-- خدمة 1 -->
+        <div class="service-card">
+          <div>
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 3H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h6l-2 3v1h8v-1l-2-3h6c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 12H4V5h16v10z"/></svg>
+            </div>
+            <h3>فحص الكمبيوتر والأعطال</h3>
+            <p>تشخيص دقيق لكافة أعطال السيستم والمحرك وحساسات السيارة بأحدث أجهزة الفحص الشامل مع تقرير مفصل.</p>
+          </div>
+          <div class="service-price">يبدأ من 150 جنيه</div>
+        </div>
+
+        <!-- خدمة 2 -->
+        <div class="service-card">
+          <div>
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </div>
+            <h3>الصيانة الدورية السريعة</h3>
+            <p>تغيير الزيوت، الفلاتر، البوجيهات، وفحص السوائل وتيل الفرامل لضمان أفضل أداء لسيارتك على الطريق.</p>
+          </div>
+          <div class="service-price">مصنعية تبدأ من 100 جنيه</div>
+        </div>
+
+        <!-- خدمة 3 -->
+        <div class="service-card">
+          <div>
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </div>
+            <h3>صيانة الميكانيكا العامة</h3>
+            <p>إصلاح وتعمير المحركات، فتيس، كبالن، وعفشة السيارة بالكامل مع توفير قطع غيار مضمونة.</p>
+          </div>
+          <div class="service-price">حسب المقايسة والفحص</div>
+        </div>
+
+        <!-- خدمة 4 -->
+        <div class="service-card">
+          <div>
+            <div class="service-icon">
+              <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+            </div>
+            <h3>كهرباء وتكييف السيارات</h3>
+            <p>صيانة الدائرة الكهربائية، الدينامو، المارش، وإصلاح وشحن تكييف السيارة بكفاءة عالية.</p>
+          </div>
+          <div class="service-price">فحص تكييف: 100 جنيه</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم ليه إحنا -->
+  <section id="why-us" class="section why-us">
+    <div class="container">
+      <h2 class="section-title">لماذا تختار ورشة الأمانة؟</h2>
+      <p class="section-subtitle">نضع رضا العميل وأمان السيارة على رأس أولوياتنا</p>
+      
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-number">01</div>
+          <h3>أمانة وشفافية</h3>
+          <p>لا نغير أي قطعة غيار إلا بعد استئذان العميل وتوضيح سبب العطل الحقيقي دون مبالغة.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-number">02</div>
+          <h3>خبرة وتخصص</h3>
+          <p>فريق عمل متخصص ومحترف في التعامل مع مختلف أنواع السيارات الحديثة والقديمة.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-number">03</div>
+          <h3>سرعة في الإنجاز</h3>
+          <p>نحترم وقتك ونلتزم بتسليم السيارة في الميعاد المتفق عليه بدون تأخير.</p>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-number">04</div>
+          <h3>ضمان على الخدمة</h3>
+          <p>نقدم ضماناً حقيقياً على الأعمال والاصلاحات التي تقوم بها الورشة لراحتك تماماً.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم آراء العملاء -->
+  <section id="reviews" class="section">
+    <div class="container">
+      <h2 class="section-title">ماذا يقول عملاؤنا؟</h2>
+      <p class="section-subtitle">ثقة أهالي كفر الدوار هي سر نجاحنا واستمرارنا</p>
+      
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"ماشاء الله اسم على مسمى، أمانة في التعامل ومهارة في تحديد العطل من غير ما يغرموك مصاريف مالهاش لازمة. شكراً لكم."</p>
+          <p class="review-author">— أ. أحمد كمال (كفر الدوار)</p>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"فحصت الكمبيوتر عندهم وحددوا مشكلة التكييف والكهرباء في دقائق وتم الإصلاح في نفس اليوم. أسعارهم ممتازة جداً."</p>
+          <p class="review-author">— م. محمود السيد</p>
+        </div>
+
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"أفضل ورشة صيانة عفشة وميكانيكا عملت معاها، معاملة راقية جداً والالتزام بالمواعيد ممتاز."</p>
+          <p class="review-author">— أ. حازم القاضي</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم الأسئلة الشائعة -->
+  <section id="faq" class="section why-us">
+    <div class="container">
+      <h2 class="section-title">الأسئلة الشائعة</h2>
+      <p class="section-subtitle">إجابات عن أكثر الاستفسارات شيوعاً لدى عملائنا</p>
+      
+      <div class="faq-container">
+        <details open>
+          <summary>هل يجب حجز موعد مسبق قبل الحضور للورشة؟</summary>
+          <p>يفضل دائماً التواصل معنا عبر الواتساب أو الهاتف لحجز موعد لضمان تقديم الخدمة بأسرع وقت ممكن وبدون انتظار، ولكننا نستقبل الحالات الطارئة دائماً.</p>
+        </details>
+
+        <details>
+          <summary>هل تتوفر لديكم قطع الغيار الأصلية؟</summary>
+          <p>نعم، نوفر قطع الغيار الأصلية والمعتمدة لكافة أنواع السيارات، مع تقديم نصيحة مخلصة للعميل بالخيار الأفضل والأنسب لميزانيته.</p>
+        </details>
+
+        <details>
+          <summary>ما هي أنواع السيارات التي تقومون بصيانتها؟</summary>
+          <p>نستقبل ونقوم بصيانة كافة أنواع السيارات الكورية، اليابانية، الألمانية، والصينية، سواء الميكانيكا، الكهرباء أو فحص الاعطال بالكمبيوتر.</p>
+        </details>
+
+        <details>
+          <summary>هل يوجد ضمان على الصيانة وإصلاح الأعطال؟</summary>
+          <p>بالتأكيد، جميع الصيونات الرئيسية وقطع الغيار المركبة عن طريقنا تشمل فترة ضمان محددة لضمان اطمئنان العميل.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم التواصل والموقع -->
+  <section id="contact" class="section">
+    <div class="container">
+      <h2 class="section-title">تواصل معنا وزرنا</h2>
+      <p class="section-subtitle">سعداء بخدمتك دائماً، تفضل بزيارتنا أو التواصل المباشر معنا</p>
+      
+      <div class="contact-wrapper">
+        <div class="contact-info">
+          <div class="info-item">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </div>
+            <div class="info-content">
+              <h4>العنوان والموقع</h4>
+              <p>كفر الدوار - الشارع الرئيسي - بالقرب من مدخل المدينة، البحيرة</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+            </div>
+            <div class="info-content">
+              <h4>مواعيد العمل</h4>
+              <p>يومياً من 9:00 صباحاً حتى 10:00 مساءً (الجمعة عطلة أسبوعية)</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </div>
+            <div class="info-content">
+              <h4>البريد الإلكتروني</h4>
+              <p>info@alamana-auto.com</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-action">
+          <h3>هل لديك استفسار أو تريد حجز موعد؟</h3>
+          <p>اضغط على الزر أدناه للتواصل المباشر معنا عبر الواتساب، وسنقوم بالرد عليك فوراً.</p>
+          <a href="https://wa.me/201000000000" class="btn btn-whatsapp" style="width: 100%;" target="_blank">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            تحدث معنا على الواتساب الآن
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الفوتر -->
+  <footer>
+    <div class="container">
+      <ul class="footer-links">
+        <li><a href="#services">الخدمات</a></li>
+        <li><a href="#why-us">المزايا</a></li>
+        <li><a href="#reviews">الآراء</a></li>
+        <li><a href="#faq">الأسئلة</a></li>
+        <li><a href="#contact">التواصل</a></li>
+      </ul>
+      <p>جميع الحقوق محفوظة © ورشة الأمانة لصيانة السيارات - كفر الدوار</p>
+      <div class="attribution">
+        صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank">Datrix AI</a> —
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
