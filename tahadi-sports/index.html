@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة تحدي - التوقعات والتحليلات الرياضية</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --accent: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            background-color: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+        }
+        .nav-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 12px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+        /* Hero */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+            background: radial-gradient(circle at center, #1e293b 0%, var(--bg-main) 70%);
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+        .hero h1 span {
+            color: var(--primary);
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto 30px;
+        }
+        /* Sections General */
+        section {
+            padding: 60px 0;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 4px;
+            background-color: var(--primary);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+        /* Features / Services */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        .card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        /* Why Us */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .why-box {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            border-right: 4px solid var(--accent);
+        }
+        .why-box h3 {
+            margin-bottom: 10px;
+            font-size: 1.25rem;
+        }
+        .why-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        /* Reviews */
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .review-card {
+            background-color: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .review-card p {
+            font-style: italic;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+        .review-card .author {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        /* FAQ */
+        .faq-list {
+            max-width: 750px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .faq-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .faq-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        .faq-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        /* Contact */
+        .contact-box {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #0f172a 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .contact-info {
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        .contact-info p {
+            margin: 8px 0;
+        }
+        .whatsapp-btn {
+            background-color: #25d366;
+            color: #ffffff;
+            margin-top: 15px;
+        }
+        .whatsapp-btn:hover {
+            background-color: #1da851;
+        }
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 30px 0;
+            text-align: center;
+            background-color: #0b1120;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            list-style: none;
+            margin: 15px 0;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        .copyright {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+        .copyright a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            section {
+                padding: 40px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container nav-wrap">
+            <a href="#" class="logo">
+                <span>⚽</span> تحدي
+            </a>
+            <ul class="nav-links">
+                <li><a href="#services">الخدمات</a></li>
+                <li><a href="#why-us">لماذا نحن</a></li>
+                <li><a href="#reviews">الآراء</a></li>
+                <li><a href="#faq">الأسئلة الشائعة</a></li>
+            </ul>
+            <a href="#contact" class="btn" style="padding: 8px 16px; font-size: 0.85rem;">تواصل معنا</a>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <h1>تحليلات رياضية دقيقة <span>لتوقعات أكثر ذكاءً</span></h1>
+            <p>انضم لبيئة رياضية تفاعلية تحلل المباريات بالأرقام والإحصائيات وتدير توقعات المسابقات الرياضية باحترافية كاملة.</p>
+            <a href="#contact" class="btn">اشترك في التوقعات اليوم</a>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+        <div class="container">
+            <h2 class="section-title">خدماتنا الرياضية</h2>
+            <div class="grid-4">
+                <div class="card">
+                    <div class="icon">📊</div>
+                    <h3>تحليل الأداء</h3>
+                    <p>دوافع الفرق، حالات اللاعبين، والإحصائيات التكتيكية قبل كل مباراة.</p>
+                </div>
+                <div class="card">
+                    <div class="icon">🏆</div>
+                    <h3>مسابقات التوقع</h3>
+                    <p>نظم وتوقع نتائج الدوريات الكبرى ونظّم دوريات التحدي مع أصدقائك.</p>
+                </div>
+                <div class="card">
+                    <div class="icon">⏱️</div>
+                    <h3>متابعة ملموسة</h3>
+                    <p>تحديثات فورية وتغطية مباشرة لأهم أحداث المباريات لحظة بلحظة.</p>
+                </div>
+                <div class="card">
+                    <div class="icon">💡</div>
+                    <h3>استشارات رياضية</h3>
+                    <p>تقارير شاملة تساعدك على فهم احتمالات المباريات وتعزيز خبرتك.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Us -->
+    <section id="why-us" style="background-color: rgba(30, 41, 59, 0.3);">
+        <div class="container">
+            <h2 class="section-title">ليه تختار "تحدي"؟</h2>
+            <div class="grid-3">
+                <div class="why-box">
+                    <h3>دقة في الأرقام</h3>
+                    <p>نعتمد على خوارزميات إحصائية وبيانات موثوقة لتقديم تحليل واقعي بعيداً عن العاطفة.</p>
+                </div>
+                <div class="why-box">
+                    <h3>شفافية كاملة</h3>
+                    <p>نعرض نسب النجاح وسجل التوقعات السابق بكل وضوح أمام جميع المشتركين.</p>
+                </div>
+                <div class="why-box">
+                    <h3>مجتمع رياضي شغوف</h3>
+                    <p>مكان يجمع محبي كرة الرياضة لتبادل الآراء والتحليلات في بيئة حماسية آمنة.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews -->
+    <section id="reviews">
+        <div class="container">
+            <h2 class="section-title">آراء الأعضاء</h2>
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <p>"التحليلات ممتازة وبتسند على أرقام حقيقية، قادرة تخليك تشوف الماتش بنظرة مختلفة تماماً."</p>
+                    <div class="author">- أحمد محسن</div>
+                </div>
+                <div class="review-card">
+                    <p>"أفضل منصة لمتابعة مسابقات التوقعات بين الأصحاب، الشغل منظم والنتائج بتظهر أول بأول."</p>
+                    <div class="author">- كريم سيد</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" style="background-color: rgba(30, 41, 59, 0.3);">
+        <div class="container">
+            <h2 class="section-title">الأسئلة الشائعة</h2>
+            <div class="faq-list">
+                <div class="faq-item">
+                    <h4>هل يقدم الموقع خدمات مراهنات أو ألعاب مالية؟</h4>
+                    <p>لا، منصة "تحدي" هي منصة تحليلات إحصائية وتوقعات رياضية ترفيهية فقط ولا تنظم أي أعمال مراهنات أو تجارة مالية.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>كيف يمكنني الاشتراك في التوقعات اليومية؟</h4>
+                    <p>يمكنك التواصل معنا عبر الواتساب لاختيار الباقة المناسبة والانضمام للمجموعة الخاصة بالتحليلات.</p>
+                </div>
+                <div class="faq-item">
+                    <h4>ما هي الدوريات التي يتم تغطيتها؟</h4>
+                    <p>نغطي الدوريات الأوروبية الكبرى، دوري أبطال أوروبا، والدوريات العربية المحلية والبطولات القارية.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="container">
+            <div class="contact-box">
+                <h2>انضم إلى مجتمع التحدي</h2>
+                <p style="color: var(--text-muted); margin-top: 10px;">تواصل معنا الآن للاشتراك أو للاستفسار عن خدماتنا التحليلية</p>
+                
+                <div class="contact-info">
+                    <p>📧 البريد الإلكتروني: info@tahadi-sports.com</p>
+                    <p>🕒 مواعيد العمل: يومياً من 10 صباحاً حتى 11 مساءً</p>
+                </div>
+
+                <a href="https://wa.me/201000000000" class="btn whatsapp-btn" target="_blank">
+                    تواصل عبر واتساب 💬
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="logo" style="justify-content: center; margin-bottom: 10px;">
+                <span>⚽</span> منصة تحدي
+            </div>
+            <ul class="footer-links">
+                <li><a href="#services">الخدمات</a></li>
+                <li><a href="#why-us">لماذا نحن</a></li>
+                <li><a href="#faq">الأسئلة الشائعة</a></li>
+            </ul>
+            <div class="copyright">
+                جميع الحقوق محفوظة © 2024 - صُنع بـ <a href="https://datrix-web.github.io/ai/" target="_blank">Datrix AI</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
