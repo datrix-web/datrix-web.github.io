@@ -9,7 +9,7 @@ import * as THREE from './vendor/three.module.min.js';
 
 const ROAD_HALF = 4.0;      // asphalt half width
 const WALK_HALF = 5.6;      // outer edge of the sidewalk
-const VILLA_LINE = 13.5;    // villa frontage distance from centre
+const VILLA_LINE = 15.2;    // villa frontage distance from centre
 const VILLA_COUNT = 14;
 const TARGET = 6;           // index of villa 27
 
@@ -193,13 +193,13 @@ export function createStreet(canvas, { onFrame } = {}) {
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       uniforms: {
-        top: { value: new THREE.Color(0x8fbde4) },
+        top: { value: new THREE.Color(0xafd0e8) },
         mid: { value: new THREE.Color(0xfdf7ea) },
         bot: { value: new THREE.Color(0xf7ecd8) },
       },
       vertexShader: `varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
       fragmentShader: `varying float h; uniform vec3 top, mid, bot;
-        void main(){ float t = clamp(h*1.15+.06,0.,1.); vec3 c = mix(bot, mid, smoothstep(0.,.12,h)); c = mix(c, top, smoothstep(.08,.5,h)); gl_FragColor = vec4(c,1.); }`,
+        void main(){ float t = clamp(h*1.15+.06,0.,1.); vec3 c = mix(bot, mid, smoothstep(0.,.12,h)); c = mix(c, top, smoothstep(.14,.68,h)); gl_FragColor = vec4(c,1.); }`,
     })
   );
   scene.add(sky);
@@ -425,8 +425,8 @@ export function createStreet(canvas, { onFrame } = {}) {
     palm(v.x + inward * 6.2, v.z + 7.2, .8 + Math.random() * .2);
   }
   for (let z = 6; z > -166; z -= 17) {
-    palm(pathX(z) + (WALK_HALF + 1.0), z, .72 + Math.random() * .22);
-    palm(pathX(z) - (WALK_HALF + 1.0), z - 8.5, .72 + Math.random() * .22);
+    palm(pathX(z) + (WALK_HALF + .55), z, .72 + Math.random() * .22);
+    palm(pathX(z) - (WALK_HALF + .55), z - 8.5, .72 + Math.random() * .22);
   }
 
   /* street lamps */
