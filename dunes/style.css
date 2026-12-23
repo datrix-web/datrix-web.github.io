@@ -154,7 +154,7 @@ body{
 .pill{
   position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(var(--s,1));
   display:flex;align-items:center;gap:.31vw;white-space:nowrap;
-  padding:.26vw .52vw .26vw .42vw;border-radius:999px;font-size:clamp(11px,.78vw,16px);font-weight:500;
+  padding:.31vw .62vw .31vw .5vw;border-radius:999px;font-size:clamp(11px,.83vw,17px);font-weight:500;
   background:rgba(22,18,15,.52);color:rgba(255,255,255,.9);
   border:1px solid rgba(255,255,255,.16);
   backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
@@ -235,7 +235,7 @@ body{
 .modal__scrim{position:absolute;inset:0;background:rgba(12,9,7,.28);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);opacity:0;transition:opacity .45s var(--ease)}
 .modal.on .modal__scrim{opacity:1}
 .modal__card{
-  position:relative;display:grid;grid-template-columns:47% 53%;width:clamp(320px,43.2vw,900px);
+  position:relative;display:grid;grid-template-columns:47% 53%;width:clamp(340px,45.3vw,940px);
   border-radius:1.35vw;overflow:hidden;background:#161310;
   border:1px solid rgba(255,255,255,.1);
   box-shadow:0 40px 90px rgba(0,0,0,.6);
