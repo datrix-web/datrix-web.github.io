@@ -13,21 +13,34 @@ export const FRAMES = [
   'img/walk/street_04.jpg',
   'img/walk/street_05.jpg',
   'img/walk/street_06.jpg',
-  'img/walk/frontage_01.jpg',
+  'img/walk/street_07.jpg',
+  'img/walk/street_08.jpg',
+  'img/walk/street_09.jpg',
+  'img/walk/street_10.jpg',
+  'img/walk/street_11.jpg',
+  'img/walk/street_12.jpg',
+  'img/walk/street_13.jpg',
+  'img/walk/street_14.jpg',
+  'img/walk/street_15.jpg',
+  'img/walk/street_16.jpg',
+  'img/walk/approach_01.jpg',
 ];
 
 /* villa number → { frame: [x%, y%] } for the house it belongs to */
 const ANCHORS = {
-  '28': { 0: [7.5, 43], 1: [3.5, 46], 2: [0.5, 49], 3: [-2, 52] },
-  '25': { 0: [71, 34], 1: [76, 37], 2: [82, 40], 3: [88, 43], 4: [94, 46] },
-  '30': { 0: [40, 41], 1: [36, 43], 2: [32, 45], 3: [28, 47], 4: [24, 49] },
-  '27': { 5: [52, 30], 6: [50, 26] },
+  '28': { 0: [7.5, 43], 1: [4, 46], 2: [1, 48], 3: [-1.5, 50], 7: [8, 44], 10: [10, 45], 13: [6, 42], 15: [4, 44] },
+  '25': { 0: [71, 34], 1: [75, 36], 2: [79, 38], 3: [83, 40], 7: [78, 33], 10: [80, 33], 13: [82, 33], 15: [85, 34] },
+  '30': { 0: [40, 41], 1: [37, 43], 2: [34, 45], 3: [31, 47], 7: [44, 40], 10: [40, 41], 13: [36, 41] },
+  '27': { 15: [50, 30], 16: [50, 27] },
 };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+// warm the remaining frames once the first ones are up
+export function warmWalk(){ for (const f of FRAMES) { const i = new Image(); i.src = f; } }
+
 export function createWalk(host, { onFrame } = {}) {
-  host.innerHTML = '';
+  host.querySelectorAll('.walk__layer').forEach(n => n.remove());
   const A = document.createElement('div');
   const B = document.createElement('div');
   A.className = B.className = 'walk__layer';
@@ -72,12 +85,15 @@ export function createWalk(host, { onFrame } = {}) {
     const pos = clamp(travel, 0, 1) * (N - 1);
     const i = Math.min(N - 2, Math.floor(pos));
     let w = clamp(pos - i, 0, 1);
-    // the last step is the arrival: hold the street, then cut to the frontage
-    if (i === N - 2) w = clamp((w - .72) / .28, 0, 1);
+    // the last step is the arrival: dissolve quickly into the approach, then
+    // keep pushing in so the camera never freezes on the card
+    const arrival = (i === N - 2);
+    if (arrival) w = clamp(w / .42, 0, 1);
     paint(A, i); paint(B, i + 1);
     // A pushes in as it dissolves out, B arrives at its resting size
     A.style.transform = `scale(${(1 + .055 * w).toFixed(4)})`;
-    B.style.transform = `scale(${(1 - .055 * (1 - w)).toFixed(4)})`;
+    const push = arrival && w >= 1 ? .055 + .06 * clamp((pos - (N - 1 - .58)) / .58, 0, 1) : .055 * w;
+    B.style.transform = `scale(${(1 + push).toFixed(4)})`;
     A.style.opacity = 1;
     B.style.opacity = w.toFixed(3);
 

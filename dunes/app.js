@@ -1,8 +1,9 @@
-import { createWalk, FRAMES } from './walk.js';
+import { createWalk, warmWalk, FRAMES } from './walk.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const walkEl = $('#walk');
+const doorEl = $('#walkDoor');
 
 const stageAerial = $('#stageAerial');
 const stageStreet = $('#stageStreet');
@@ -61,7 +62,7 @@ function preload(list) {
   })));
 }
 
-preload(['img/aerial.jpg', 'img/villa.jpg', FRAMES[0], FRAMES[1], FRAMES[FRAMES.length - 1]]).then(() => {
+preload(['img/aerial.jpg', 'img/villa.jpg', FRAMES[0], FRAMES[1], FRAMES[2], FRAMES[FRAMES.length - 2], FRAMES[FRAMES.length - 1]]).then(() => {
   walk = createWalk(walkEl, {
     onFrame(items, pos) {
       if (stage !== 'street') return;
@@ -73,8 +74,8 @@ preload(['img/aerial.jpg', 'img/villa.jpg', FRAMES[0], FRAMES[1], FRAMES[FRAMES.
         el.style.opacity = it.opacity.toFixed(3);
         el.style.transform = `translate(${it.x}vw,${it.y}vh) translate(-50%,-50%)`;
       }
-      cardVilla.hidden = pos < (FRAMES.length - 1) - .25;
-      scrollHint.classList.toggle('gone', pos > 1.7);
+      cardVilla.hidden = pos < (FRAMES.length - 1) - .55;
+      scrollHint.classList.toggle('gone', pos > 2.2);
     }
   });
   applyDevState();
@@ -151,31 +152,61 @@ $('#btnFly').addEventListener('click', flyDown);
 $('#pin').addEventListener('click', flyDown);
 
 /* ── stage 2 → 3 : walking in ────────────────────────────────── */
+function applyEnter(p) {
+  const fade = String(clamp(1 - p / .35, 0, 1));
+  cardVilla.style.opacity = fade;
+  cardVilla.style.transform = `translateY(${(-14 * (1 - parseFloat(fade))).toFixed(1)}px)`;
+  pillsBox.style.opacity = fade;
+  if (p < .62) {
+    // push off the approach; the doorway close-up only starts once we are moving
+    const k = p / .62;
+    walkEl.style.opacity = '1';
+    walkEl.style.transform = `scale(${(1 + .5 * easeOut(k)).toFixed(4)})`;
+    doorEl.style.opacity = String(clamp((k - .55) / .45, 0, 1));
+    doorEl.style.transform = 'scale(1)';
+    doorEl.style.filter = 'none';
+  } else {
+    // then carry the push through the door itself
+    const k = (p - .62) / .38;
+    walkEl.style.opacity = '0';
+    doorEl.style.opacity = '1';
+    doorEl.style.transform = `scale(${(1 + .95 * easeInOut(k)).toFixed(4)})`;
+    doorEl.style.filter = `blur(${(k * 16).toFixed(2)}px)`;
+  }
+}
+
+function resetEnter() {
+  doorEl.style.filter = 'none';
+  doorEl.style.opacity = 0;
+  doorEl.style.transform = 'none';
+  walkEl.style.filter = 'none';
+  walkEl.style.transform = 'none';
+  walkEl.style.opacity = 1;
+  walkEl.style.transformOrigin = '50% 50%';
+  cardVilla.style.opacity = '';
+  cardVilla.style.transform = '';
+  pillsBox.style.opacity = '';
+}
+
 function enterVilla() {
   if (stage !== 'street' || entering) return;
   entering = true;
   app.dataset.stage = 'enter';
   stageStreet.style.pointerEvents = 'none';
   const t0 = performance.now();
-  const DUR = 2000;
-  walkEl.style.transformOrigin = '50% 62%';
+  const DUR = 2200;
+  walkEl.style.transformOrigin = '50% 56%';
   (function step(now) {
     const p = clamp((now - t0) / DUR, 0, 1);
-    const e = easeInOut(p);
-    walkEl.style.transform = `scale(${(1 + 2.1 * e).toFixed(4)})`;
-    walkEl.style.filter = `blur(${(p > .45 ? (p - .45) * 16 : 0).toFixed(2)}px)`;
-    walkEl.style.opacity = String(clamp(1 - (p - .55) / .4, 0, 1));
+    applyEnter(p);
     if (p < 1) requestAnimationFrame(step);
-    else {
-      walkEl.style.filter = 'none';
-      walkEl.style.transform = 'none';
-      walkEl.style.opacity = 1;
-      walkEl.style.transformOrigin = '50% 50%';
-      openRoom(0);
-    }
+    else { resetEnter(); openRoom(0); }
   })(t0);
 }
+
 $('#btnEnter').addEventListener('click', enterVilla);
+{ const q = new URLSearchParams(location.search);
+  if (q.has('enterP')) { walkEl.style.transformOrigin = '50% 56%'; applyEnter(clamp(parseFloat(q.get('enterP')) || 0, 0, 1)); } }
 
 /* ── stage 3 : the rooms ─────────────────────────────────────── */
 function openRoom(i, instant = false) {
@@ -233,6 +264,9 @@ function restart() {
   stage = 'aerial';
   app.dataset.stage = 'aerial';
   walkEl.style.cssText = '';
+  doorEl.style.opacity = 0;
+  doorEl.style.transform = 'none';
+  doorEl.style.filter = 'none';
   if (walk) walk.setTravel(0);
 }
 $('#btnAgain').addEventListener('click', restart);

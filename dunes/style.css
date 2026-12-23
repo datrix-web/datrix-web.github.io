@@ -283,3 +283,7 @@ body{
   position:absolute;inset:-2%;background-size:cover;background-position:50% 50%;
   will-change:transform,opacity;backface-visibility:hidden;
 }
+.walk__door{
+  position:absolute;inset:0;z-index:5;background:url("img/walk/door_01.jpg") 50% 50%/cover no-repeat;
+  opacity:0;will-change:transform,opacity;pointer-events:none;
+}
