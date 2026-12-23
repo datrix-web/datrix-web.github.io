@@ -233,10 +233,10 @@ body{
 /* ── stage 4 : modal ───────────────────────────────────────── */
 .modal{position:absolute;inset:0;display:grid;place-items:center;z-index:20}
 .modal[hidden]{display:none}
-.modal__back{position:absolute;inset:-4%;background:url("img/walk/approach_01.jpg") 50% 50%/cover no-repeat;
-  filter:blur(22px) saturate(94%);transform:scale(1.04);opacity:0;transition:opacity .5s var(--ease)}
+.modal__back{position:absolute;inset:-4%;background:url("img/villa.jpg") 50% 46%/cover no-repeat;
+  filter:blur(24px) brightness(.62) saturate(92%);transform:scale(1.06);opacity:0;transition:opacity .5s var(--ease)}
 .modal.on .modal__back{opacity:1}
-.modal__scrim{position:absolute;inset:0;background:rgba(10,8,6,.44);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);opacity:0;transition:opacity .45s var(--ease)}
+.modal__scrim{position:absolute;inset:0;background:rgba(10,8,6,.3);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);opacity:0;transition:opacity .45s var(--ease)}
 .modal.on .modal__scrim{opacity:1}
 .modal__card{
   position:relative;display:grid;grid-template-columns:50% 50%;width:clamp(340px,61vw,1220px);min-height:clamp(280px,31vw,600px);
