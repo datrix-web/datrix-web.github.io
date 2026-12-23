@@ -166,7 +166,7 @@ const M = {
   curb: new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: .9 }),
   trunk: new THREE.MeshStandardMaterial({ color: 0xa89070, roughness: .95, map: texTrunk }),
   trunkDark: new THREE.MeshStandardMaterial({ color: 0x6a5232, roughness: .95 }),
-  frond: new THREE.MeshStandardMaterial({ map: texFrond, transparent: true, alphaTest: .3, side: THREE.DoubleSide, roughness: .8, color: 0xdfecc8, emissive: 0x1a2c10, emissiveIntensity: .45 }),
+  frond: new THREE.MeshStandardMaterial({ map: texFrond, transparent: true, alphaTest: .16, side: THREE.DoubleSide, depthWrite: true, roughness: .8, color: 0xdfecc8, emissive: 0x1a2c10, emissiveIntensity: .45 }),
   hedge: new THREE.MeshStandardMaterial({ color: 0x3d5730, roughness: 1 }),
   lamp: new THREE.MeshStandardMaterial({ color: 0x2c2a27, roughness: .6, metalness: .4 }),
 };
@@ -193,13 +193,13 @@ export function createStreet(canvas, { onFrame } = {}) {
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       uniforms: {
-        top: { value: new THREE.Color(0x9dc3e2) },
-        mid: { value: new THREE.Color(0xfbf3e4) },
-        bot: { value: new THREE.Color(0xf0e3cd) },
+        top: { value: new THREE.Color(0x8fbde4) },
+        mid: { value: new THREE.Color(0xfdf7ea) },
+        bot: { value: new THREE.Color(0xf7ecd8) },
       },
       vertexShader: `varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
       fragmentShader: `varying float h; uniform vec3 top, mid, bot;
-        void main(){ float t = clamp(h*1.15+.06,0.,1.); vec3 c = mix(bot, mid, smoothstep(0.,.26,h)); c = mix(c, top, smoothstep(.14,.72,h)); gl_FragColor = vec4(c,1.); }`,
+        void main(){ float t = clamp(h*1.15+.06,0.,1.); vec3 c = mix(bot, mid, smoothstep(0.,.12,h)); c = mix(c, top, smoothstep(.08,.5,h)); gl_FragColor = vec4(c,1.); }`,
     })
   );
   scene.add(sky);
@@ -243,6 +243,12 @@ export function createStreet(canvas, { onFrame } = {}) {
       walk.position.set(x + s * (ROAD_HALF + (WALK_HALF - ROAD_HALF) / 2), 0.05, zc);
       walk.receiveShadow = true;
       roadGroup.add(walk);
+
+      const verge = new THREE.Mesh(new THREE.PlaneGeometry(3.4, SEG + .06), M.grass);
+      verge.rotation.set(-Math.PI / 2, 0, -yaw);
+      verge.position.set(x + s * (WALK_HALF + 1.7), 0.03, zc);
+      verge.receiveShadow = true;
+      roadGroup.add(verge);
 
       const curb = new THREE.Mesh(new THREE.BoxGeometry(.22, .16, SEG + .06), M.curb);
       curb.rotation.y = -yaw;
@@ -418,9 +424,9 @@ export function createStreet(canvas, { onFrame } = {}) {
     palm(v.x + inward * 1.2, v.z + 6.6, .95 + Math.random() * .2);
     palm(v.x + inward * 6.2, v.z + 7.2, .8 + Math.random() * .2);
   }
-  for (let z = 6; z > -166; z -= 13) {
-    palm(pathX(z) + (WALK_HALF + 1.1), z, .85 + Math.random() * .25);
-    palm(pathX(z) - (WALK_HALF + 1.1), z - 6.5, .85 + Math.random() * .25);
+  for (let z = 6; z > -166; z -= 17) {
+    palm(pathX(z) + (WALK_HALF + 1.0), z, .72 + Math.random() * .22);
+    palm(pathX(z) - (WALK_HALF + 1.0), z - 8.5, .72 + Math.random() * .22);
   }
 
   /* street lamps */
