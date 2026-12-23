@@ -254,7 +254,8 @@ body{
 .modal__grid .v{display:block;font-size:clamp(12px,.94vw,20px);font-weight:500}
 .modal__price{display:flex;align-items:center;gap:.36vw;font-size:clamp(16px,1.56vw,32px);font-weight:600;letter-spacing:-.02em;margin:.9vw 0 .85vw}
 .modal__price .avail{font-size:clamp(10px,.73vw,15px);font-weight:500;color:rgba(255,255,255,.66);letter-spacing:0}
-.modal__actions{display:grid;grid-template-columns:1fr auto;gap:.47vw}
+.modal__actions{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.62vw}
+.modal__actions .btn{width:auto;padding:0 1.45vw}
 
 /* ── grain + responsive ────────────────────────────────────── */
 .grain{
