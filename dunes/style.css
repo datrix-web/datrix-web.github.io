@@ -236,10 +236,10 @@ body{
 .modal__back{position:absolute;inset:-4%;background:url("img/walk/approach_01.jpg") 50% 50%/cover no-repeat;
   filter:blur(22px) saturate(94%);transform:scale(1.04);opacity:0;transition:opacity .5s var(--ease)}
 .modal.on .modal__back{opacity:1}
-.modal__scrim{position:absolute;inset:0;background:rgba(12,9,7,.28);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);opacity:0;transition:opacity .45s var(--ease)}
+.modal__scrim{position:absolute;inset:0;background:rgba(10,8,6,.44);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);opacity:0;transition:opacity .45s var(--ease)}
 .modal.on .modal__scrim{opacity:1}
 .modal__card{
-  position:relative;display:grid;grid-template-columns:44% 56%;width:clamp(340px,65vw,1300px);min-height:clamp(280px,31.8vw,640px);
+  position:relative;display:grid;grid-template-columns:50% 50%;width:clamp(340px,61vw,1220px);min-height:clamp(280px,31vw,600px);
   border-radius:1.35vw;overflow:hidden;background:#161310;
   border:1px solid rgba(255,255,255,.1);
   box-shadow:0 40px 90px rgba(0,0,0,.6);
@@ -249,16 +249,16 @@ body{
 .modal.on .modal__card{opacity:1;transform:none}
 .modal__photo{position:relative;background:#0f0d0b}
 .modal__photo img{width:100%;height:100%;object-fit:cover;display:block}
-.modal__body{padding:1.5vw 1.6vw 1.35vw}
+.modal__body{padding:1.7vw 1.7vw 1.55vw;display:flex;flex-direction:column}
 .modal__eyebrow{font-size:clamp(8px,.73vw,16px);font-weight:700;letter-spacing:.32em;color:var(--gold);margin-bottom:.47vw}
-.modal__title{margin:0;font-size:clamp(24px,3.75vw,78px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.modal__title{margin:0;font-size:clamp(24px,4.15vw,82px);font-weight:600;letter-spacing:-.03em;line-height:1}
 .modal__sub{font-size:clamp(11px,1.04vw,22px);color:rgba(255,255,255,.62);margin-top:.42vw}
 .modal__grid{display:grid;grid-template-columns:1fr 1fr;gap:.68vw .52vw;margin:.89vw 0 0;padding-top:.78vw;border-top:1px solid rgba(255,255,255,.12)}
 .modal__grid .k{display:block;font-size:clamp(7px,.57vw,13px);font-weight:600;letter-spacing:.13em;color:rgba(255,255,255,.45);margin-bottom:.21vw}
 .modal__grid .v{display:block;font-size:clamp(12px,.94vw,20px);font-weight:500}
-.modal__price{display:flex;align-items:center;gap:.36vw;font-size:clamp(16px,1.56vw,32px);font-weight:600;letter-spacing:-.02em;margin:.9vw 0 .85vw}
+.modal__price{display:flex;align-items:center;gap:.36vw;font-size:clamp(16px,1.56vw,32px);font-weight:600;letter-spacing:-.02em;margin:1.05vw 0 1vw}
 .modal__price .avail{font-size:clamp(10px,.73vw,15px);font-weight:500;color:rgba(255,255,255,.66);letter-spacing:0}
-.modal__actions{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.62vw}
+.modal__actions{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.62vw;margin-top:auto}
 .modal__actions .btn{width:auto;padding:0 1.45vw}
 
 /* ── grain + responsive ────────────────────────────────────── */
