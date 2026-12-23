@@ -297,3 +297,34 @@ body{
   position:absolute;inset:0;z-index:5;background:url("img/walk/door_01.jpg") 50% 50%/cover no-repeat;
   opacity:0;will-change:transform,opacity;pointer-events:none;
 }
+
+/* ── the 3D world ─────────────────────────────────────────────── */
+.world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:#0b0908}
+.stage,.modal,.ask{position:absolute;inset:0}
+.stage{z-index:2}
+.stage--aerial{pointer-events:none}
+.stage--aerial .hero,.stage--aerial .card,.stage--aerial .pin{pointer-events:auto}
+.aerial__grade{background:radial-gradient(120% 80% at 50% 20%,rgba(0,0,0,0) 40%,rgba(24,14,6,.42) 100%)}
+
+/* ── "Is this your home?" ─────────────────────────────────────── */
+.ask{display:grid;place-items:center;z-index:24}
+.ask[hidden]{display:none}
+.ask__scrim{position:absolute;inset:0;background:rgba(18,12,8,.30);backdrop-filter:blur(18px) saturate(96%);-webkit-backdrop-filter:blur(18px) saturate(96%);opacity:0;transition:opacity .45s var(--ease)}
+.ask.on .ask__scrim{opacity:1}
+.ask__card{
+  position:relative;width:clamp(320px,31vw,600px);padding:1.9vw 1.9vw 1.75vw;border-radius:1.5vw;
+  background:rgba(38,26,16,.42);border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 30px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);
+  backdrop-filter:blur(10px) saturate(110%);-webkit-backdrop-filter:blur(10px) saturate(110%);
+  opacity:0;transform:translateY(14px) scale(.97);transition:opacity .45s var(--ease),transform .55s var(--ease-out);
+}
+.ask.on .ask__card{opacity:1;transform:none}
+.ask__title{margin:0 0 1.25vw;font-size:clamp(22px,2.35vw,46px);font-weight:600;letter-spacing:-.02em;color:#fff;text-align:center}
+.ask__row{display:grid;grid-template-columns:1fr 1fr;gap:.9vw}
+.ask__btn{
+  height:clamp(44px,3.9vw,76px);border-radius:999px;font:inherit;font-size:clamp(13px,1.15vw,22px);font-weight:600;
+  color:#fff;cursor:pointer;border:1px solid transparent;transition:transform .18s var(--ease),filter .2s ease;
+}
+.ask__btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.ask__btn--yes{background:linear-gradient(96deg,#f26a1b,#ff8a2b);box-shadow:0 12px 30px rgba(226,96,20,.45)}
+.ask__btn--no{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.6)}

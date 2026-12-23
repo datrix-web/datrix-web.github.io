@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <div id="app" data-stage="aerial">
-  <div class="walk" id="walk"><div class="walk__door" id="walkDoor"></div></div>
+  <canvas class="world" id="world"></canvas>
 
   <!-- ── stage 1: aerial ───────────────────────────────────────── -->
   <section class="stage stage--aerial" id="stageAerial">
-    <div class="aerial__img" id="aerialImg"></div>
     <div class="aerial__grade"></div>
 
     <header class="hero">
@@ -99,6 +99,18 @@
     </button>
   </section>
 
+  <!-- ── the reel's closing question ───────────────────────────── -->
+  <div class="ask" id="ask" hidden>
+    <div class="ask__scrim"></div>
+    <div class="ask__card">
+      <h3 class="ask__title">Is this your home?</h3>
+      <div class="ask__row">
+        <button class="ask__btn ask__btn--yes" id="askYes"><span>Yes</span></button>
+        <button class="ask__btn ask__btn--no" id="askNo"><span>No</span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- ── stage 4: the close ────────────────────────────────────── -->
   <div class="modal" id="modal" hidden>
     <div class="modal__back"></div>
@@ -126,6 +138,6 @@
 
   <div class="grain" aria-hidden="true"></div>
 </div>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
