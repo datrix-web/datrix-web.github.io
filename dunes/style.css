@@ -92,7 +92,7 @@ body{
 /* ── the glass card ────────────────────────────────────────── */
 .card{
   position:absolute;right:4.43vw;top:54%;transform:translateY(-50%);
-  width:clamp(300px,25.94vw,520px);padding:1.15vw 1.15vw 1.1vw;border-radius:1.77vw;
+  width:clamp(300px,25.94vw,520px);padding:1.4vw 1.25vw 1.35vw;border-radius:1.77vw;
   background:var(--glass);
   border:1px solid rgba(255,255,255,.16);
   box-shadow:0 30px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);
@@ -106,18 +106,19 @@ body{
 .card__place{font-size:clamp(9px,.625vw,14px);color:rgba(255,255,255,.55);font-weight:400}
 .card__label{font-size:clamp(15px,1.354vw,30px);font-weight:600;letter-spacing:-.01em;color:#fff}
 .card__num{
-  font-size:clamp(64px,9.11vw,190px);font-weight:200;line-height:.94;letter-spacing:-.055em;color:#fff;
-  margin:.42vw 0 .63vw;font-variant-numeric:tabular-nums;
+  font-size:clamp(64px,10.9vw,225px);font-weight:200;line-height:.9;letter-spacing:-.055em;color:#fff;
+  margin:.55vw 0 .95vw;font-variant-numeric:tabular-nums;
 }
-.card__meta{display:flex;align-items:center;gap:.36vw;font-size:clamp(11px,.885vw,19px);color:rgba(255,255,255,.94)}
+.card__meta{display:flex;align-items:center;margin-top:.5vw;gap:.36vw;font-size:clamp(11px,.885vw,19px);color:rgba(255,255,255,.94)}
 .card__name{font-size:clamp(14px,1.09vw,24px);font-weight:600;margin-top:.47vw;letter-spacing:-.01em}
-.card__dots{display:flex;gap:.68vw;margin:.78vw 0 .89vw}
+.card__dots{display:flex;gap:.68vw;margin:.85vw 0 1.0vw}
 .card__dots i{width:clamp(6px,.42vw,10px);height:clamp(6px,.42vw,10px);border-radius:50%;background:rgba(255,255,255,.26)}
 .card__dots i.on{background:#a8d167;box-shadow:0 0 8px rgba(168,209,103,.5)}
 .card__stats{display:grid;grid-template-columns:.8fr 1.25fr .95fr;gap:8px}
-.card__stats .k{display:block;font-size:clamp(7px,.52vw,11px);font-weight:600;letter-spacing:.13em;color:rgba(255,255,255,.5);margin-bottom:.26vw}
+.card__stats .k{display:block;font-size:clamp(7px,.52vw,11px);font-weight:600;letter-spacing:.13em;color:rgba(255,255,255,.5);margin-bottom:.36vw}
 .card__stats .v{display:block;font-size:clamp(11px,.885vw,19px);font-weight:500;color:#fff;letter-spacing:-.01em;white-space:nowrap}
-.card__rule{height:1px;background:rgba(255,255,255,.16);margin:.73vw 0 .68vw}
+.card__stats + .btn{margin-top:1.05vw}
+.card__rule{height:1px;background:rgba(255,255,255,.16);margin:.85vw 0 .78vw}
 .card__price{font-size:clamp(17px,1.35vw,28px);font-weight:600;letter-spacing:-.02em;margin:.68vw 0 .73vw}
 .card--villa .card__num{font-size:clamp(64px,7.3vw,150px);margin:.1vw 0 .31vw}
 .dot{display:inline-block;width:clamp(6px,.42vw,10px);height:clamp(6px,.42vw,10px);border-radius:50%;flex:0 0 auto}
