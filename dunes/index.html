@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dunes Estate · Choose your villa</title>
+<meta name="description" content="Dunes Estate — drop your pin, walk the street and step inside a villa. A Datrix demo.">
+<meta name="theme-color" content="#1a1512">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="app" data-stage="aerial">
+  <canvas id="scene"></canvas>
+
+  <!-- ── stage 1: aerial ───────────────────────────────────────── -->
+  <section class="stage stage--aerial" id="stageAerial">
+    <div class="aerial__img" id="aerialImg"></div>
+    <div class="aerial__grade"></div>
+
+    <header class="hero">
+      <div class="hero__eyebrow">DUNES ESTATE</div>
+      <h1 class="hero__title">Drop your pin</h1>
+    </header>
+
+    <button class="pin" id="pin" aria-label="Drop your pin on Palm Row">
+      <span class="pin__head"><span class="pin__dot"></span></span>
+      <span class="pin__tail"></span>
+      <span class="pin__ring"></span>
+    </button>
+
+    <aside class="card card--aerial" id="cardAerial">
+      <div class="card__top"><span class="card__brand">DUNES · GOLF DISTRICT</span><span class="card__place">Palm Row</span></div>
+      <div class="card__label">Choose your street</div>
+      <div class="card__num" id="aerialNum">04</div>
+      <div class="card__meta"><i class="dot dot--orange"></i><span>villas left on this street</span></div>
+      <div class="card__name">Palm Row · East</div>
+      <div class="card__dots" id="aerialDots"></div>
+      <div class="card__stats">
+        <div><span class="k">BEDROOMS</span><span class="v">5–6</span></div>
+        <div><span class="k">VIEW</span><span class="v">Golf · Skyline</span></div>
+        <div><span class="k">PRICE</span><span class="v">On request</span></div>
+      </div>
+      <button class="btn btn--primary" id="btnFly">
+        <span>Fly down to the street</span><i class="arw"></i>
+      </button>
+    </aside>
+  </section>
+
+  <!-- ── stage 2: the street ───────────────────────────────────── -->
+  <section class="stage stage--street" id="stageStreet" hidden>
+    <div class="pills" id="pills" aria-hidden="true"></div>
+
+    <div class="scrollhint" id="scrollHint">
+      <span class="mouse"><i></i></span>
+      <span>Scroll down the street</span>
+    </div>
+
+    <aside class="card card--villa" id="cardVilla" hidden>
+      <div class="card__top"><span class="card__brand">DUNES · GOLF DISTRICT</span><span class="card__place">Palm Row</span></div>
+      <div class="card__label">Choose your villa</div>
+      <div class="card__num" id="villaNum">27</div>
+      <div class="card__name">Palm Row · B2</div>
+      <div class="card__meta"><i class="dot dot--orange"></i><span>4 left on this street</span></div>
+      <div class="card__rule"></div>
+      <div class="card__stats card__stats--3">
+        <div><span class="k">BEDROOMS</span><span class="v">6</span></div>
+        <div><span class="k">BUILT-UP</span><span class="v">8,531 ft²</span></div>
+        <div><span class="k">VIEW</span><span class="v">Golf · Skyline</span></div>
+      </div>
+      <div class="card__price">On request</div>
+      <button class="btn btn--primary" id="btnEnter">
+        <span>Enter the villa</span><i class="arw"></i>
+      </button>
+    </aside>
+  </section>
+
+  <!-- ── stage 3: inside ───────────────────────────────────────── -->
+  <section class="stage stage--room" id="stageRoom" hidden>
+    <div class="room__frame"><div class="room__img" id="roomImg"></div></div>
+    <div class="room__grade"></div>
+
+    <div class="vchip">
+      <span class="vchip__t">Villa 27 · Palm Row</span>
+      <span class="vchip__s">6 bed · 8,531 ft² · On request</span>
+    </div>
+
+    <div class="room__caption">
+      <div class="room__eyebrow" id="roomFloor">VILLA 27 · GROUND FLOOR</div>
+      <h2 class="room__name" id="roomName">Living room</h2>
+    </div>
+
+    <button class="ghost" id="roomNext">
+      <span class="ghost__ic"><i class="arw arw--w"></i></span>
+      <span id="roomNextLabel">View the dining room</span>
+    </button>
+  </section>
+
+  <!-- ── stage 4: the close ────────────────────────────────────── -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__scrim" id="modalScrim"></div>
+    <div class="modal__card" id="modalCard">
+      <div class="modal__photo"><img src="img/villa.jpg" alt="Villa 27 at Dunes Estate"></div>
+      <div class="modal__body">
+        <div class="modal__eyebrow">WELCOME HOME</div>
+        <h3 class="modal__title">Villa 27</h3>
+        <div class="modal__sub">Palm Row · Dunes Estate</div>
+        <div class="modal__grid">
+          <div><span class="k">BEDROOMS</span><span class="v">6</span></div>
+          <div><span class="k">BUILT-UP</span><span class="v">8,531 ft²</span></div>
+          <div><span class="k">VIEW</span><span class="v">Golf · Skyline</span></div>
+          <div><span class="k">MARINA</span><span class="v">7.95 km</span></div>
+        </div>
+        <div class="modal__price">On request <i class="dot dot--green"></i><span class="avail">Available</span></div>
+        <div class="modal__actions">
+          <button class="btn btn--primary btn--sm" id="btnBook"><span>Book a private viewing</span></button>
+          <button class="btn btn--ghost btn--sm" id="btnAgain"><span>Start again</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+</div>
+<script type="module" src="app.js?v=2"></script>
+</body>
+</html>
