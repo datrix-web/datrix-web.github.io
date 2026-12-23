@@ -50,7 +50,8 @@ body{
   transition:opacity .55s var(--ease),transform .9s var(--ease);
 }
 .hero__eyebrow{
-  font-size:clamp(9px,.625vw,14px);font-weight:600;letter-spacing:.36em;color:var(--gold);
+  font-size:clamp(9px,.625vw,14px);font-weight:700;letter-spacing:.36em;color:#b07f42;
+  text-shadow:0 1px 14px rgba(70,48,24,.35);
   text-shadow:0 2px 18px rgba(0,0,0,.45);margin-bottom:14px;
 }
 .hero__title{
@@ -232,10 +233,13 @@ body{
 /* ── stage 4 : modal ───────────────────────────────────────── */
 .modal{position:absolute;inset:0;display:grid;place-items:center;z-index:20}
 .modal[hidden]{display:none}
+.modal__back{position:absolute;inset:-4%;background:url("img/walk/approach_01.jpg") 50% 50%/cover no-repeat;
+  filter:blur(22px) saturate(94%);transform:scale(1.04);opacity:0;transition:opacity .5s var(--ease)}
+.modal.on .modal__back{opacity:1}
 .modal__scrim{position:absolute;inset:0;background:rgba(12,9,7,.28);backdrop-filter:blur(16px) saturate(90%);-webkit-backdrop-filter:blur(16px) saturate(90%);opacity:0;transition:opacity .45s var(--ease)}
 .modal.on .modal__scrim{opacity:1}
 .modal__card{
-  position:relative;display:grid;grid-template-columns:44% 56%;width:clamp(340px,65vw,1300px);
+  position:relative;display:grid;grid-template-columns:44% 56%;width:clamp(340px,65vw,1300px);min-height:clamp(280px,31.8vw,640px);
   border-radius:1.35vw;overflow:hidden;background:#161310;
   border:1px solid rgba(255,255,255,.1);
   box-shadow:0 40px 90px rgba(0,0,0,.6);
