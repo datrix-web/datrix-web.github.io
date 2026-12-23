@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>افحص ملف ECU مجانًا — Datrix</title>
+<meta name="description" content="افحص ملف ECU من عربيتك جوه المتصفح: البصمة والعائلة وحالة الـchecksum. الملف بيتقرا على جهازك، ومش بيتبعت لأي سيرفر. لو داخل تغطيتنا، ابعت التفاصيل ونكمّل.">
+<link rel="canonical" href="https://datrix-web.github.io/ecu/send/">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta property="og:site_name" content="Datrix">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://datrix-web.github.io/ecu/send/">
+<meta property="og:title" content="افحص ملف ECU مجانًا — Datrix">
+<meta property="og:description" content="افحص ملف ECU من عربيتك جوه المتصفح: البصمة والعائلة وحالة الـchecksum. الملف بيتقرا على جهازك، ومش بيتبعت لأي سيرفر. لو داخل تغطيتنا، ابعت التفاصيل ونكمّل.">
+<meta property="og:image" content="https://datrix-web.github.io/ecu/icon-512.png">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Datrix","item":"https://datrix-web.github.io/"},{"@type":"ListItem","position":2,"name":"محرر ملفات ECU","item":"https://datrix-web.github.io/ecu/"},{"@type":"ListItem","position":3,"name":"افحص ملفك","item":"https://datrix-web.github.io/ecu/send/"}]}</script>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#223;--fg:#e6edf3;--dim:#8b949e;--blue:#2f81f7;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+h1{font-size:20px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:8px 0}
+.dim{color:var(--dim)}
+.note{color:var(--dim);font-size:13px}
+label.file{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer}
+label.file input{display:none}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:embed}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+.g{background:rgba(63,185,80,.15);color:var(--ok)}
+.y{background:rgba(210,153,34,.15);color:var(--warn)}
+.r{background:rgba(248,81,73,.15);color:var(--bad)}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.sec{background:#30363d}
+#out{display:none}
+</style>
+</head>
+<body>
+<header>Datrix · افحص ملفك وابعث تفاصيله</header>
+<main>
+  <div class="card">
+    <h1>افحص ملفك وابعث تفاصيله</h1>
+    <p>اختار الملف اللي طلعته من العربية. الصفحة بتقراه <b>جوه متصفحك</b> — الملف <b>مش بيترفع لأي سيرفر</b> ومش بيتحفظ عندنا.</p>
+    <p class="note"><b>مهم:</b> إحنا مش بنوعد بسرية مش قادرين عليها. قراية الـECU ممكن يكون جواها بيانات الوحدة. الطلب فيه البصمة والعيلة وحالة البصمة، والتفاصيل الاختيارية اللي إنت كتبتها — <b>من غير اسم الملف</b> — وإرسال الملف الخام اختياري وبشرط موافقة صاحب العربية.</p>
+    <p class="note">بنحتاج ملف قراءة كامل (flash read) من نفس العربية. لو معاك ملف تعديل جاهز، ده مش المطلوب هنا.</p>
+    <label class="file">اختار ملف الـECU<input type="file" id="sendFile" accept=".bin,.ori,.hex,.BIN,.ORI"></label>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <input id="carBrand" placeholder="الماركة (اختياري)" style="flex:1;min-width:140px">
+      <input id="carModel" placeholder="الموديل (اختياري)" style="flex:1;min-width:140px">
+      <input id="carYear" placeholder="السنة (اختياري)" style="flex:1;min-width:100px">
+    </div>
+    <label class="note" style="display:block;margin-top:10px"><input type="checkbox" id="ownerOk"> صاحب العربية موافق على إرسال قراءة الـECU لو احتجناها</label>
+    <div id="msg" class="note" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="out">
+    <h2>نتيجة القراءة</h2>
+    <div id="rows"></div>
+    <div id="verdict" style="margin-top:12px"></div>
+    <div class="note" style="margin-top:12px;color:#d29922"><b>ابعت ملف قراءتك من صفحة الخدمة وأفحصه لك مجاناً قبل الشراء.</b> الصفحة دي بتقرا الملف على جهازك وبتديك البصمة والتفاصيل — الملف نفسه مش بيترفع من هنا.</div>
+    <div id="action" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>قبل ما تبعت</h2>
+    <p class="note">الصفحة دي بتقرا الملف على جهازك وبتطلع البصمة والعائلة. مفيش أي تعديل بيتحفظ على العربية من غير تأكيدك، وأي شغل بنعمله بيرجع لك كملف تفلّشه انت.</p>
+  </div>
+
+<section class="card" id="dtxReqCard" style="margin-top:18px">
+  <h2 style="margin-top:0">ابعت الطلب لبريد Datrix</h2>
+  <p class="note" style="margin-top:0">اكتب إيميلك، والطلب بيوصل مباشرة على بريد Datrix. لو احتجنا قراية الـECU هنطلبها منك في الرد، وخد موافقة صاحب العربية قبل ما تبعتها لأي حد. الرد بييجي على نفس الإيميل اللي هتكتبه، عادة في يوم عمل واحد.</p>
+  <form id="dtxReqForm">
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="dtxName" name="name" required placeholder="اسمك" style="flex:1 1 180px">
+      <input id="dtxEmail" name="email" type="email" required placeholder="إيميلك للرد" style="flex:1 1 220px">
+    </div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="dtxCar" name="car" placeholder="العربية: ماركة / موديل / سنة" style="flex:1 1 260px">
+      <input id="dtxEcu" name="ecu" placeholder="رقم القطعة أو الكاليبريشن (اختياري)" style="flex:1 1 220px">
+    </div>
+    <textarea id="dtxNotes" name="notes" rows="3" placeholder="إيه اللي محتاجه؟ (اختياري)" style="width:100%;margin-top:8px"></textarea>
+    <input type="text" id="dtxHoney" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
+    <div class="row" style="margin-top:12px"><button class="btn primary" type="submit" id="dtxSubmit">ابعت الطلب</button></div>
+    <p class="note" id="dtxStatus" style="margin:10px 0 0" role="status"></p>
+    <p class="note" style="margin:6px 0 0">قراية الـECU نفسها مش بتتبعت من هنا. لو احتجناها هنرد على إيميلك ونقول لك تبعتهلنا إزاي.</p>
+  </form>
+</section>
+<script>
+(function(){
+  var FORM=document.getElementById('dtxReqForm'); if(!FORM) return;
+  var ST=document.getElementById('dtxStatus');
+  function say(t,ok){ if(ST){ ST.innerHTML=t; ST.style.color=ok?'#3fb950':'#f0c674'; } }
+  FORM.onsubmit=function(ev){
+    ev.preventDefault();
+    var name=(document.getElementById('dtxName').value||'').trim();
+    var email=(document.getElementById('dtxEmail').value||'').trim();
+    if(!name||!email){ say('اكتب اسمك وإيميلك الأول.', false); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ say('الإيميل شكله مش صح.', false); return; }
+    var fd=new FormData();
+    fd.append('access_key','7ad41d6f-3b08-4193-90ba-5ef3381ee934');
+    fd.append('subject','Datrix: طلب من صفحة الإرسال');
+    fd.append('from_name','Datrix send page');
+    fd.append('name',name); fd.append('email',email);
+    fd.append('car',(document.getElementById('dtxCar').value||'').trim());
+    fd.append('ecu',(document.getElementById('dtxEcu').value||'').trim());
+    fd.append('notes',(document.getElementById('dtxNotes').value||'').trim());
+    fd.append('page','https://datrix-web.github.io/ecu/send/');
+    fd.append('botcheck', document.getElementById('dtxHoney').value||'');
+    var r=window.__sendResult||null;
+    if(r){ fd.append('read_summary','حجم: '+r.size+' بايت · md5: '+r.md5+' · العائلة: '+(r.family||'مش معروفة')+' · القطعة: '+(r.part||'—')+' · البصمة: '+(r.cks||'—')); }
+    var btn=document.getElementById('dtxSubmit'); btn.disabled=true;
+    say('بنبعت…', true);
+    fetch('https://api.web3forms.com/submit',{method:'POST',body:fd})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j&&j.success){ say('وصل الطلب. هنرد على '+email+' لو محتاجين حاجة تانية.', true); FORM.reset(); btn.disabled=false; }
+        else { say('الخدمة رفضت الطلب: '+((j&&j.message)||'حاول تاني'), false); btn.disabled=false; }
+      })
+      .catch(function(){ say('مش قادر أبعت دلوقتي. جرّب تاني بعد شوية.', false); btn.disabled=false; });
+  };
+})();
+</script>
+
+</main>
+<script src="../engines.js?v=1.0.34"></script>
+<script src="defs.js?v=1.0.34"></script>
+<script>
+function sizeTxt(n){ return (n<1048576)?(Math.round(n/1024)+' كيلو بايت'):((n/1048576).toFixed(2)+' ميجا بايت'); }
+function md5hex(bytes){
+  var S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var K=new Array(64); for(var i=0;i<64;i++) K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  var l=bytes.length, pad=((l+9+63)&~63), m=new Uint8Array(pad); m.set(bytes); m[l]=0x80;
+  var bitLen=l*8, hi=Math.floor(bitLen/4294967296);
+  for(var q=0;q<4;q++){ m[pad-8+q]=(bitLen>>>(8*q))&0xFF; m[pad-4+q]=(hi>>>(8*q))&0xFF; }
+  var a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476,M=new Int32Array(16);
+  for(var off=0;off<pad;off+=64){
+    for(var j=0;j<16;j++) M[j]=m[off+j*4]|(m[off+j*4+1]<<8)|(m[off+j*4+2]<<16)|(m[off+j*4+3]<<24);
+    var A=a0,B=b0,C=c0,D=d0;
+    for(var k=0;k<64;k++){
+      var F,g;
+      if(k<16){F=(B&C)|(~B&D);g=k;} else if(k<32){F=(D&B)|(~D&C);g=(5*k+1)%16;}
+      else if(k<48){F=B^C^D;g=(3*k+5)%16;} else {F=C^(B|~D);g=(7*k)%16;}
+      var tmp=D;D=C;C=B;var sum=(A+F+K[k]+M[g])|0;B=(B+((sum<<S[k])|(sum>>>(32-S[k]))))|0;A=tmp;
+    }
+    a0=(a0+A)|0;b0=(b0+B)|0;c0=(c0+C)|0;d0=(d0+D)|0;
+  }
+  function w(x){var o='';for(var i2=0;i2<4;i2++)o+=((x>>>(8*i2))&0xFF).toString(16).padStart(2,'0');return o;}
+  return w(a0)+w(b0)+w(c0)+w(d0);
+}
+function findAscii(d,str){
+  var n=str.length,f=str.charCodeAt(0);
+  for(var i=0;i+n<=d.length;i++){ if(d[i]!==f) continue; var ok=true; for(var k=1;k<n;k++){ if(d[i+k]!==str.charCodeAt(k)){ok=false;break;} } if(ok) return i; }
+  return -1;
+}
+function sha256hex(bytes){ return null; }  /* مش مستخدم هنا: البصمة اللي بنطابقها هي md5 + رقم القطعة */
+/* حالة البصمة: بنحسبها بس للعيلة اللي محركها عندنا (EMS3132 E2، 256 كيلو). غير كده بنقول الحقيقة: مش متحسب. */
+function crcA001(data,init){
+  var c=init;
+  var parts=Array.isArray(data)?data:[data];
+  for(var p=0;p<parts.length;p++){ var d=parts[p]; for(var i=0;i<d.length;i++){ c^=d[i]; for(var k=0;k<8;k++) c=(c&1)?((c>>1)^0xA001):(c>>1); } }
+  return c&0xFFFF;
+}
+function wAt(b,o){ return b[o]|(b[o+1]<<8); }
+function cksState(b){
+  try{
+    var sig='S110140011A', at=findAscii(b,sig);
+    if(at<0||at>16384) return 'محرك بصمة العيلة دي مش في صفحة الإرسال';
+    if(b.length!==0x40000) return 'فحص EMS3132 E2 في صفحة الإرسال محتاج قراءة كاملة 256 كيلو';
+    var seed=wAt(b,0x10070);
+    var cal=wAt(b,0xFFE0), calC=crcA001(b.subarray(0x805E,0xFFD0),seed);
+    var prg=wAt(b,0x10010), prgC=crcA001([b.subarray(0x10210,0x20000),b.subarray(0x20000,0x30000),b.subarray(0x30000,0x40000)],seed);
+    var bo=wAt(b,0x3EF4), boC=crcA001(b.subarray(0,0x36BE),0x3041);
+    var okCal=(cal===calC), okPrg=(prg===prgC), okBo=(bo===boC);
+    return 'EMS3132 E2 · المعايرة '+(okCal?'مطابقة':'مش مطابقة')+' · البرنامج '+(okPrg?'مطابق':'مش مطابق')+' · البوت '+(okBo?'مطابق':'مش مطابق');
+  }catch(e){ return 'مش متحسب في المتصفح'; }
+}
+function dtxHexLooksLike(u8){
+  if(!u8||u8.length<11) return false;
+  if(u8[0]!==0x3A) return false;              /* ':' */
+  /* أول سطر لازم يكون سجل سليم: طوله وحساب جمعه صح */
+  var i=1, sum=0, len=null;
+  for(; i<u8.length && i<600; i++){
+    var c=u8[i];
+    if(c===10||c===13) break;
+    var v=-1;
+    if(c>=48&&c<=57) v=c-48;
+    else if(c>=65&&c<=70) v=c-55;
+    else if(c>=97&&c<=102) v=c-87;
+    else return false;
+    if(len===null){ if(v<0) return false; len=v; }
+  }
+  if(len===null||len<0) return false;
+  var need=1+len*2+8;                          /* ':' + bytes + addr(4)+type(2)+ck(2) */
+  if(i-1<need-0) return false;
+  return true;
+}
+function dtxHexParse(u8){
+  var text='';
+  try{ text=new TextDecoder('latin1').decode(u8); }catch(e){ for(var q=0;q<u8.length;q++) text+=String.fromCharCode(u8[q]); }
+  var lines=text.split(/\r?\n/), base=0, chunks=[], minA=null, maxA=0, dataBytes=0;
+  for(var n=0;n<lines.length;n++){
+    var ln=lines[n].trim();
+    if(!ln) continue;
+    if(ln.charAt(0)!==':') return {ok:false,line:n+1,msg:'سطر مش سجل HEX (لازم يبدأ بـ«:»)'};
+    var body=ln.slice(1);
+    if(body.length%2) return {ok:false,line:n+1,msg:'طول السجل فردي'};
+    var bytes=[];
+    for(var i=0;i<body.length;i+=2){
+      var b=parseInt(body.substr(i,2),16);
+      if(isNaN(b)) return {ok:false,line:n+1,msg:'فيه حرف مش ست عشري'};
+      bytes.push(b);
+    }
+    if(bytes.length<5) return {ok:false,line:n+1,msg:'السجل أقصر من اللازم'};
+    var len=bytes[0];
+    if(bytes.length!==len+5) return {ok:false,line:n+1,msg:'عدد البايتات في السطر مش مطابق لطوله المعلن'};
+    var sum=0; for(var k=0;k<bytes.length;k++) sum=(sum+bytes[k])&0xFF;
+    if(sum!==0) return {ok:false,line:n+1,msg:'مجموع التحقق (checksum) غلط'};
+    var addr=(bytes[1]<<8)|bytes[2], type=bytes[3];
+    var data=bytes.slice(4,4+len);
+    if(type===0){
+      var a=base+addr;
+      if(minA===null||a<minA) minA=a;
+      if(a+len>maxA) maxA=a+len;
+      chunks.push([a,data]); dataBytes+=len;
+    } else if(type===1){ break; }
+    else if(type===2){
+      if(len!==2) return {ok:false,line:n+1,msg:'سجل عنوان القطاع لازم يكون بايتين'};
+      base=((data[0]<<8)|data[1])<<4;
+    } else if(type===4){
+      if(len!==2) return {ok:false,line:n+1,msg:'سجل العنوان الممتد لازم يكون بايتين'};
+      base=((data[0]<<8)|data[1])<<16;
+    } /* 03 و05 وخلافه: بيتخطى */
+  }
+  if(minA===null||maxA<=minA) return {ok:false,line:0,msg:'مفيش سجلات بيانات في الملف'};
+  var out=new Uint8Array(maxA-minA); out.fill(0xFF);
+  for(var c=0;c<chunks.length;c++){
+    var a0=chunks[c][0]-minA, d=chunks[c][1];
+    for(var j=0;j<d.length;j++) out[a0+j]=d[j];
+  }
+  return {ok:true,bytes:out,size:out.length,dataBytes:dataBytes,base:minA};
+}
+/* مسار القراية الموحّد: bin أو HEX، والكشف من المحتوى */
+/* نفس محركات بصمة التطبيق (ملف engines.js المستخرج منه) + فك Intel HEX بنفس الكود. */
+function sendIdentify(bytes){
+  /* V46: التعريف عندنا حجمه معروف بالظبط (3,931,920 بايت) */
+  if(bytes && bytes.length===3931920) return ['V46',null,'Valeo V46 — بيجو 301 / سي-إليزيه 1.6 VTi',1529];
+  try{ if(window.MS43&&MS43.identify){ var m=MS43.identify(bytes); if(m) return [m.sw,null,'Siemens MS43 — '+m.sw,null]; } }catch(e){}
+  try{ if(window.MS42&&MS42.identify){ var m2=MS42.identify(bytes); if(m2) return ['MS42',null,'Siemens MS42',null]; } }catch(e){}
+  try{ if(window.BMS46&&BMS46.identify){ var m3=BMS46.identify(bytes); if(m3) return [m3.sw,null,'Bosch BMS46 — '+m3.sw,null]; } }catch(e){}
+  var d=matchFamily(bytes);
+  if(d) return [d[0],d[1],d[2],d[3]||null];
+  return null;
+}
+function matchFamily(bytes){
+  /* الفهرس مبني من تعريفات التطبيق نفسها: [رقم القطعة/السوفتوير, الحجم, الاسم, عدد الخرائط].
+     الأطول الأول (أدق), ولو الحجم معروف لازم يطابق كمان. */
+  var list=SEND_DEFS.slice().sort(function(a,b){ return String(b[0]).length-String(a[0]).length; });
+  for(var i=0;i<list.length;i++){
+    var p=String(list[i][0]||''); if(!p) continue;
+    if(list[i][1] && bytes.length!==list[i][1]) continue;
+    if(findAscii(bytes,p)>=0) return list[i];
+  }
+  for(var j=0;j<list.length;j++){
+    var q=String(list[j][0]||''); if(!q) continue;
+    if(findAscii(bytes,q)>=0) return list[j];
+  }
+  return null;
+}
+/* عيلة إضافية بنعرفها من ملفنا: EMS3132 (E2) — رينو/داسيا K7M. رقم السوفتوير ده هو اللي في القراية. */
+try{ if(typeof SEND_DEFS!=='undefined'&&SEND_DEFS.push) SEND_DEFS.push(['S110140011A','','EMS3132 (E2) — رينو/داسيا K7M']); }catch(e){}
+var qs=new URLSearchParams(location.search);
+function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+/* الصف القديم فيه علامة مطابقة، مش نوع المعرّف. الأنواع هنا للأرقام المؤكدة بس. */
+function sendIdentifierLabel(hit){
+  var id=String(hit&&hit[0]||'').trim().toUpperCase();
+  if(/^(?:MS4[123]|BMS46|MSS52|EDC16)$/.test(id)) return 'العلامة اللي اتقرأت';
+  if(id==='S110140011A') return 'معرّف السوفتوير';
+  if(id==='06A906032HN') return 'رقم القطعة';
+  return 'المعرّف';
+}
+var sendRead=0;
+function run(file){
+  var readId=++sendRead;
+  document.getElementById('out').style.display='none';
+  document.getElementById('action').textContent='';
+  var msg=document.getElementById('msg');
+  msg.textContent='بقرا الملف على جهازك…';
+  var r=new FileReader();
+  r.onload=function(){
+    if(readId!==sendRead) return;
+    try{
+      var raw=new Uint8Array(r.result);
+      var b=raw, wasHex=false;
+      /* Intel HEX: بنفكه بنفس كود التطبيق قبل أي بصمة */
+      try{ if(typeof dtxHexLooksLike==='function'&&dtxHexLooksLike(raw)){ var hp=dtxHexParse(raw); if(hp&&hp.bytes&&hp.bytes.length){ b=hp.bytes; wasHex=true; } } }catch(e){}
+      var md5=md5hex(b);
+      var hit=sendIdentify(b);
+      var cks=cksState(b);
+      var partLabel=sendIdentifierLabel(hit);
+      var rows='';
+      rows+='<div class="kv"><span>الحجم</span><b>'+sizeTxt(b.length)+(wasHex?' (اتفك من Intel HEX)':'')+'</b></div>';
+      rows+='<div class="kv"><span>md5</span><b class="mono">'+md5+'</b></div>';
+      rows+='<div class="kv"><span>العائلة</span><b>'+(hit?esc(hit[2]):'<span class="dim">مش معروفة من البصمة</span>')+'</b></div>';
+      rows+='<div class="kv"><span>'+partLabel+'</span><b class="mono">'+(hit?esc(hit[0]):'—')+'</b></div>';
+      rows+='<div class="kv"><span>الخرائط</span><b>'+((hit&&hit[3])?(hit[3]+' خريطة بالأسماء'):'هنفحصه يدوياً ونرد عليك')+'</b></div>';
+      rows+='<div class="kv"><span>حالة البصمة</span><b>'+esc(cks)+'</b></div>';
+      document.getElementById('rows').innerHTML=rows;
+      var v='', act='';
+      /* نص واحد للطلب: تقني بس — مفيش اسم ملف، ومفيش وعد بسرية. */
+      function reviewText(kind){
+        var g=function(id){ var e=document.getElementById(id); return e?String(e.value||'').trim():''; };
+        var car=[g('carBrand'),g('carModel'),g('carYear')].filter(function(x){return x;}).join(' / ');
+        var own=document.getElementById('ownerOk');
+        var L=['Datrix — '+kind,
+               'الحجم: '+sizeTxt(b.length),
+               'md5: '+md5,
+               'العائلة: '+(hit?hit[2]:'مش معروفة من البصمة'),
+               partLabel+': '+(hit?hit[0]:'—'),
+               'حالة البصمة: '+cks,
+               'الماركة/الموديل/السنة: '+(car||'—'),
+               'صاحب العربية موافق على إرسال القراءة لو احتجناها: '+((own&&own.checked)?'نعم':'لا'),
+               'مفيش ملف مرفق: لو احتجنا القراءة هنحدد طريقة النقل الأول.'];
+        return L.join('\n');
+      }
+      if(hit){
+        v='<span class="badge y">عائلتك من اللي بنشتغل عليها</span><p>لقينا <b class="mono">'+esc(hit[0])+'</b> جوه ملفك، والعائلة دي من اللي بنشتغل عليها: <b>'+esc(hit[2])+'</b>'+(hit[3]?(' — التطبيق بيعرض <b>'+hit[3]+' خريطة</b> بالاسم على الملف ده.'):'.')+' الدعم بيتحدد على الكاليبريشن نفسه، مش على اسم العائلة.</p>';
+        act='<a class="btn" target="_blank" rel="noopener" href="https://kafiil.com/service/256381">ابعت ملفك من صفحة الخدمة</a> ';
+        act+='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/257361-%D8%A3%D8%B9%D8%AF-%D9%84%D9%83-%D9%85%D9%84%D9%81-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-ecu-%D9%84%D8%B3%D9%8A%D8%A7%D8%B1%D8%AA%D9%83-%D9%85%D9%86-%D9%82%D8%B1%D8%A7%D8%A1%D8%AA%D9%87%D8%A7-%D8%A7%D9%84%D8%A3%D8%B5%D9%84%D9%8A%D8%A9">اطلب من كفيل</a> ';
+        act+='<button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
+      } else {
+        v='<span class="badge y">مش قادرين نأكد العائلة من المتصفح</span><p>ده مش معناه إن عربيتك مش مدعومة — معناه إن الفحص السريع في المتصفح مالقاش علامة عائلة معروفة. ابعت البصمة وهنقولك بالظبط. <b>ولو عائلتك مش عندنا تعريف، مش هناخد منك فلوس.</b></p>';
+        act='<a class="btn sec" target="_blank" rel="noopener" href="https://kafiil.com/service/256381">ابعت ملفك من صفحة الخدمة</a> <button class="btn sec" id="btnCopy">انسخ التفاصيل</button>';
+      }
+      /* الملف الخام اختياري وبعد اتفاق — مفيش تعليمات لتعديل الملف */
+      v+='<p class="note" style="margin-top:8px">الملف الخام <b>اختياري</b> ومش بيتبعت من الصفحة دي. لو احتجناه هنكلمك الأول على طريقة النقل، وبس لو صاحب العربية موافق. ومتعدّلش أي حاجة في الملف عشان تشيل بيانات — لو مش مرتاح تبعت الملف، ابعت البصمة وبس.</p>';
+      document.getElementById('verdict').innerHTML=v;
+      document.getElementById('action').innerHTML=act;
+      document.getElementById('out').style.display='block';
+      msg.textContent='الملف اتقرا على جهازك — مفيش حاجة اترفعت.';
+      var kind=hit?'طلب مراجعة':'استفسار عائلة';
+      var subject=hit?('طلب مراجعة ECU — '+hit[2]):'استفسار عائلة ECU';
+      /* مفيش إيميل على الصفحة: التفاصيل بتتنسخ، والملف بيتبعت من صفحة الخدمة. */
+      var draft=document.getElementById('btnDraft');
+      function refreshDraft(){
+        if(!draft) return;
+        draft.href='https://kafiil.com/service/256381';
+      }
+      refreshDraft();
+      document.getElementById('carBrand').oninput=refreshDraft;
+      document.getElementById('carModel').oninput=refreshDraft;
+      document.getElementById('carYear').oninput=refreshDraft;
+      document.getElementById('ownerOk').onchange=refreshDraft;
+      var cp=document.getElementById('btnCopy');
+      if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(reviewText(hit?'طلب مراجعة':'استفسار عائلة')); cp.textContent='اتنسخ'; }catch(e){} };
+      window.__sendResult={size:b.length,md5:md5,part:hit?hit[0]:null,family:hit?hit[2]:null,cks:cks};
+    }catch(e){
+      msg.textContent='حصل خطأ وأنا بقرا الملف: '+(e&&e.message||e);
+    }
+  };
+  r.onerror=function(){ if(readId!==sendRead) return; msg.textContent='مقدرتش أقرا الملف من الجهاز.'; };
+  r.readAsArrayBuffer(file);
+}
+document.getElementById('sendFile').onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(f){ window.__sendFileObj=f; run(f); } };
+</script>
+</body>
+</html>
