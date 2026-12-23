@@ -276,3 +276,10 @@ body{
   .hero__title{font-size:34px}
   .card__num{font-size:64px}
 }
+
+/* ── the photographic street ───────────────────────────────── */
+.walk{position:absolute;inset:0;overflow:hidden;background:#0b0908;z-index:0}
+.walk__layer{
+  position:absolute;inset:-2%;background-size:cover;background-position:50% 50%;
+  will-change:transform,opacity;backface-visibility:hidden;
+}

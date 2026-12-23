@@ -1,8 +1,8 @@
-import { createStreet } from './street.js';
+import { createWalk, FRAMES } from './walk.js';
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
-const canvas = $('#scene');
+const walkEl = $('#walk');
 
 const stageAerial = $('#stageAerial');
 const stageStreet = $('#stageStreet');
@@ -20,6 +20,7 @@ const modal = $('#modal');
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
 
 /* ── the rooms, in walking order ─────────────────────────────── */
 const ROOMS = [
@@ -29,64 +30,51 @@ const ROOMS = [
   { img: 'img/pool.jpg', floor: 'VILLA 27 · GARDEN', name: 'Pool area', next: 'View the villa details' },
 ];
 
-let street = null;
+let walk = null;
 let stage = 'aerial';
 let travel = 0;          // 0..1 down the street
 let targetTravel = 0;
 let entering = false;
 let roomIndex = 0;
 
-/* ── pills ───────────────────────────────────────────────────── */
-let pillEls = [];
-function buildPills(villas) {
+/* ── the street's villa numbers ──────────────────────────────── */
+let pillEls = {};
+function buildPills(ids) {
   pillsBox.innerHTML = '';
-  pillEls = villas.map(v => {
+  pillEls = {};
+  for (const id of ids) {
     const el = document.createElement('div');
-    el.className = 'pill' + (v.target ? ' pill--hero' : '');
-    el.innerHTML = v.target
-      ? `<i class="dot"></i><b>No. ${v.num}</b><span class="muted">On request</span>`
-      : `<b>No. ${v.num}</b>`;
+    el.className = 'pill' + (id === '27' ? ' pill--hero' : '');
+    el.innerHTML = id === '27'
+      ? `<i class="dot"></i><b>No. ${id}</b><span class="muted">On request</span>`
+      : `<b>No. ${id}</b>`;
+    el.style.opacity = 0;
     pillsBox.appendChild(el);
-    return el;
-  });
+    pillEls[id] = el;
+  }
 }
 
-/* ── the street's villa dots ─────────────────────────────────── */
-(function dots() {
-  const box = $('#aerialDots');
-  if (!box) return;
-  for (let i = 0; i < 10; i++) {
-    const d = document.createElement('i');
-    if (i < 4) d.className = 'on';
-    box.appendChild(d);
-  }
-})();
-
 /* ── boot ────────────────────────────────────────────────────── */
-function preload() {
-  return Promise.all(['img/aerial.jpg', 'img/villa.jpg'].map(src => new Promise(res => {
+function preload(list) {
+  return Promise.all(list.map(src => new Promise(res => {
     const i = new Image(); i.onload = i.onerror = res; i.src = src;
   })));
 }
 
-preload().then(() => {
-  street = createStreet(canvas, {
-    onFrame(pills, villas) {
+preload(['img/aerial.jpg', 'img/villa.jpg', FRAMES[0], FRAMES[1], FRAMES[FRAMES.length - 1]]).then(() => {
+  walk = createWalk(walkEl, {
+    onFrame(items, pos) {
       if (stage !== 'street') return;
-      if (!pillEls.length) buildPills(villas);
-      pills.forEach((p, i) => {
-        const el = pillEls[i];
-        if (!el) return;
-        if (!p.visible || i === 6 && targetTravel < .62) { el.style.opacity = 0; return; }
-        const near = 1 - clamp((p.d - 8) / 34, 0, 1);
-        el.style.opacity = (0.25 + near * 0.75).toFixed(3);
-        el.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%) scale(${p.s.toFixed(3)})`;
-        el.style.zIndex = String(1000 - Math.round(p.d));
-      });
-      // villa card + scroll hint react to the walk
-      const close = targetTravel > 0.72;
-      cardVilla.hidden = !close;
-      scrollHint.classList.toggle('gone', targetTravel > 0.35);
+      if (!Object.keys(pillEls).length) buildPills(['30', '25', '28', '27']);
+      for (const id of Object.keys(pillEls)) {
+        const it = items.find(i => i.id === id);
+        const el = pillEls[id];
+        if (!it) { el.style.opacity = 0; continue; }
+        el.style.opacity = it.opacity.toFixed(3);
+        el.style.transform = `translate(${it.x}vw,${it.y}vh) translate(-50%,-50%)`;
+      }
+      cardVilla.hidden = pos < (FRAMES.length - 1) - .25;
+      scrollHint.classList.toggle('gone', pos > 1.7);
     }
   });
   applyDevState();
@@ -118,10 +106,10 @@ addEventListener('keydown', e => {
 });
 
 /* smooth the walk */
-(function walk() {
-  travel += (targetTravel - travel) * 0.085;
-  if (stage === 'street' && street) street.setTravel(travel);
-  requestAnimationFrame(walk);
+(function loop() {
+  travel += (targetTravel - travel) * 0.09;
+  if (stage === 'street' && walk) walk.setTravel(travel);
+  requestAnimationFrame(loop);
 })();
 
 /* ── stage 1 → 2 : the fly down ──────────────────────────────── */
@@ -133,26 +121,29 @@ function flyDown() {
   const img = $('#aerialImg');
   const t0 = performance.now();
   const DUR = 1750;
-  street.setDive(0);
+  targetTravel = 0.02;
+  walkEl.style.opacity = 0;
+  walkEl.style.transform = 'scale(1.14)';
   (function step(now) {
     const p = clamp((now - t0) / DUR, 0, 1);
     const e = easeInOut(p);
-    street.setDive(p);
-    // the photograph blows up and blurs away while the world comes up
+    // the photograph blows up and blurs away while the street comes up
     const s = 1.04 + e * 2.9;
     img.style.animation = 'none';
     img.style.transform = `scale(${s})`;
     img.style.filter = `blur(${(e * 18).toFixed(2)}px)`;
     img.style.opacity = String(clamp(1 - (p - .28) / .5, 0, 1));
-    canvas.style.filter = `blur(${(16 * (1 - e)).toFixed(2)}px)`;
+    walkEl.style.opacity = String(clamp((p - .18) / .62, 0, 1));
+    walkEl.style.transform = `scale(${(1.14 - .14 * easeOut(p)).toFixed(4)})`;
+    walkEl.style.filter = `blur(${(9 * (1 - e)).toFixed(2)}px)`;
     if (p < 1) requestAnimationFrame(step);
     else {
-      canvas.style.filter = 'none';
+      walkEl.style.filter = 'none';
+      walkEl.style.transform = 'none';
       stageAerial.hidden = true;
       stage = 'street';
       app.dataset.stage = 'street';
       stageStreet.hidden = false;
-      targetTravel = 0.02;
     }
   })(t0);
 }
@@ -166,13 +157,22 @@ function enterVilla() {
   app.dataset.stage = 'enter';
   stageStreet.style.pointerEvents = 'none';
   const t0 = performance.now();
-  const DUR = 2100;
+  const DUR = 2000;
+  walkEl.style.transformOrigin = '50% 62%';
   (function step(now) {
     const p = clamp((now - t0) / DUR, 0, 1);
-    street.setEnter(p);
-    canvas.style.filter = `blur(${(p > .55 ? (p - .55) * 26 : 0).toFixed(2)}px)`;
+    const e = easeInOut(p);
+    walkEl.style.transform = `scale(${(1 + 2.1 * e).toFixed(4)})`;
+    walkEl.style.filter = `blur(${(p > .45 ? (p - .45) * 16 : 0).toFixed(2)}px)`;
+    walkEl.style.opacity = String(clamp(1 - (p - .55) / .4, 0, 1));
     if (p < 1) requestAnimationFrame(step);
-    else openRoom(0);
+    else {
+      walkEl.style.filter = 'none';
+      walkEl.style.transform = 'none';
+      walkEl.style.opacity = 1;
+      walkEl.style.transformOrigin = '50% 50%';
+      openRoom(0);
+    }
   })(t0);
 }
 $('#btnEnter').addEventListener('click', enterVilla);
@@ -183,7 +183,6 @@ function openRoom(i, instant = false) {
   const r = ROOMS[i];
   stage = 'room';
   app.dataset.stage = 'room';
-  canvas.style.filter = 'none';
   stageStreet.hidden = true;
   stageRoom.hidden = false;
   roomName.textContent = r.name;
@@ -193,7 +192,6 @@ function openRoom(i, instant = false) {
   roomImg.style.backgroundImage = `url("${r.img}")`;
   roomImg.style.opacity = 0;
   roomImg.style.filter = 'blur(14px)';
-  // fade the new frame in, then let the slow push run
   requestAnimationFrame(() => {
     roomImg.style.transition = 'opacity .62s ease, filter .62s ease';
     roomImg.style.opacity = 1;
@@ -207,12 +205,10 @@ function openRoom(i, instant = false) {
 function nextRoom() {
   if (stage !== 'room') return;
   if (roomIndex >= ROOMS.length - 1) { openModal(); return; }
-  const nextIdx = roomIndex + 1;
-  // blur the current frame out, then swap
   roomImg.style.transition = 'opacity .34s ease, filter .34s ease';
   roomImg.style.opacity = 0;
   roomImg.style.filter = 'blur(16px)';
-  setTimeout(() => openRoom(nextIdx), 300);
+  setTimeout(() => openRoom(roomIndex + 1), 300);
 }
 roomNext.addEventListener('click', nextRoom);
 
@@ -236,8 +232,8 @@ function restart() {
   scrollHint.classList.remove('gone');
   stage = 'aerial';
   app.dataset.stage = 'aerial';
-  street.setTravel(0);
-  street.cam.mode = 'street';
+  walkEl.style.cssText = '';
+  if (walk) walk.setTravel(0);
 }
 $('#btnAgain').addEventListener('click', restart);
 $('#btnBook').addEventListener('click', () => {
@@ -258,9 +254,17 @@ function applyDevState() {
     app.dataset.stage = 'street';
     stageStreet.hidden = false;
     targetTravel = travel = clamp(parseFloat(q.get('t') || '.9'), 0, 1);
-    street.setTravel(travel);
+    walkEl.style.opacity = 1;
+    walkEl.style.transform = 'none';
+    walk.setTravel(travel);
+    walk.render();
   }
   if (s === 'room') openRoom(parseInt(q.get('r') || '0', 10), true);
   if (s === 'modal') { openRoom(3, true); setTimeout(openModal, 200); }
-  if (s === 'enter') { street.setEnter(clamp(parseFloat(q.get('p') || '.7'), 0, 1)); app.dataset.stage = 'enter'; }
+  if (s === 'enter') {
+    const p = clamp(parseFloat(q.get('p') || '.7'), 0, 1);
+    walkEl.style.transformOrigin = '50% 62%';
+    walkEl.style.transform = `scale(${(1 + 2.1 * p).toFixed(4)})`;
+    app.dataset.stage = 'enter';
+  }
 }
