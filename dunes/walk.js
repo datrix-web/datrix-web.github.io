@@ -1,9 +1,10 @@
 /* ─────────────────────────────────────────────────────────────
-   Dunes Estate — the street, as a photographic walk.
-   A run of stills down one street. Scroll moves the camera between
-   them: each step cross-fades into the next with a short push, so the
-   walk reads as continuous forward motion. Villa numbers are anchored
-   to their house in every frame.
+   Dunes Estate — the street, as a camera move.
+   One continuous dolly down the street. Each street frame is travelled
+   forward through its own depth field, so near palms and walls sweep
+   past faster than the houses down the road, and each dolly is chained
+   into the next so the street is walked end to end. Scroll drives the
+   playhead of the clip; the camera never stops and never dissolves.
    ───────────────────────────────────────────────────────────── */
 
 export const FRAMES = [
@@ -26,7 +27,8 @@ export const FRAMES = [
   'img/walk/approach_01.jpg',
 ];
 
-/* villa number → { frame: [x%, y%] } for the house it belongs to */
+export const WALK_VIDEO = 'img/walk/street.mp4';
+
 const ANCHORS = {
   '28': { 0: [7.5, 43], 1: [4, 46], 2: [1, 48], 3: [-1.5, 50], 7: [8, 44], 10: [10, 45], 13: [6, 42], 15: [4, 44] },
   '25': { 0: [71, 34], 1: [75, 36], 2: [79, 38], 3: [83, 40], 7: [78, 33], 10: [80, 33], 13: [82, 33], 15: [85, 34] },
@@ -36,31 +38,53 @@ const ANCHORS = {
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// warm the remaining frames once the first ones are up
-export function warmWalk(){ for (const f of FRAMES) { const i = new Image(); i.src = f; } }
+export function warmWalk(){
+  const v = document.createElement('video');
+  v.preload = 'auto'; v.src = WALK_VIDEO; v.muted = true;
+}
 
 export function createWalk(host, { onFrame } = {}) {
-  host.querySelectorAll('.walk__layer').forEach(n => n.remove());
-  const A = document.createElement('div');
-  const B = document.createElement('div');
-  A.className = B.className = 'walk__layer';
-  host.append(A, B);
+  host.querySelectorAll('.walk__layer, .walk__video').forEach(n => n.remove());
 
-  const loaded = new Set();
-  function paint(layer, i) {
-    const src = FRAMES[i];
-    if (!src) return;
-    if (layer.dataset.src !== src) {
-      layer.dataset.src = src;
-      layer.style.backgroundImage = `url("${src}")`;
-      if (!loaded.has(src)) {
-        loaded.add(src);
-        new Image().src = src;
-      }
+  const v = document.createElement('video');
+  v.className = 'walk__video';
+  v.src = WALK_VIDEO;
+  v.preload = 'auto';
+  v.muted = true;
+  v.playsInline = true;
+  v.poster = FRAMES[0];
+  v.setAttribute('muted', '');
+  v.setAttribute('playsinline', '');
+  v.setAttribute('webkit-playsinline', '');
+  v.setAttribute('disablepictureinpicture', '');
+  host.append(v);
+
+  let travel = 0, dur = 8.5, ready = false;
+
+  function seek() {
+    if (!ready) return;
+    const t = clamp(travel, 0, 1) * Math.max(0, dur - 0.06);
+    if (Math.abs(v.currentTime - t) > 0.004) {
+      try { v.currentTime = t; } catch (e) {}
     }
   }
 
-  let travel = 0;
+  const onMeta = () => { dur = v.duration || dur; ready = true; seek(); };
+  v.addEventListener('loadedmetadata', onMeta);
+  v.addEventListener('canplay', onMeta);
+  if (v.readyState >= 1) onMeta();
+
+  // some mobile browsers only allow seeking a clip that has been played once
+  const unlock = () => {
+    const p = v.play();
+    if (p && p.then) p.then(() => { v.pause(); seek(); }).catch(() => {});
+    else { try { v.pause(); } catch (e) {} }
+    host.removeEventListener('touchstart', unlock);
+    host.removeEventListener('pointerdown', unlock);
+  };
+  host.addEventListener('touchstart', unlock, { passive: true });
+  host.addEventListener('pointerdown', unlock);
+
   function anchorsAt(id, pos) {
     const track = ANCHORS[id];
     const frames = Object.keys(track).map(Number).sort((a, b) => a - b);
@@ -73,31 +97,19 @@ export function createWalk(host, { onFrame } = {}) {
     const a = track[lo], b = track[hi];
     const w = hi === lo ? 0 : clamp((pos - lo) / (hi - lo), 0, 1);
     const edge = clamp(Math.min(pos - (frames[0] - .6), (frames[frames.length - 1] + .6) - pos), 0, 1);
+    const cx = 50, cy = 50, push = 1 + .045 * ((pos % 1) || 1);
+    const x = a[0] + (b[0] - a[0]) * w, y = a[1] + (b[1] - a[1]) * w;
     return {
-      x: a[0] + (b[0] - a[0]) * w,
-      y: a[1] + (b[1] - a[1]) * w,
+      x: cx + (x - cx) * push,
+      y: cy + (y - cy) * push,
       opacity: edge,
     };
   }
 
   function render() {
-    const N = FRAMES.length;
-    const pos = clamp(travel, 0, 1) * (N - 1);
-    const i = Math.min(N - 2, Math.floor(pos));
-    let w = clamp(pos - i, 0, 1);
-    // the last step is the arrival: dissolve quickly into the approach, then
-    // keep pushing in so the camera never freezes on the card
-    const arrival = (i === N - 2);
-    if (arrival) w = clamp(w / .42, 0, 1);
-    paint(A, i); paint(B, i + 1);
-    // A pushes in as it dissolves out, B arrives at its resting size
-    A.style.transform = `scale(${(1 + .055 * w).toFixed(4)})`;
-    const push = arrival && w >= 1 ? .055 + .06 * clamp((pos - (N - 1 - .58)) / .58, 0, 1) : .055 * w;
-    B.style.transform = `scale(${(1 + push).toFixed(4)})`;
-    A.style.opacity = 1;
-    B.style.opacity = w.toFixed(3);
-
+    seek();
     if (onFrame) {
+      const pos = clamp(travel, 0, 1) * (FRAMES.length - 1);
       const out = [];
       for (const id of Object.keys(ANCHORS)) {
         const a = anchorsAt(id, pos);
@@ -114,6 +126,7 @@ export function createWalk(host, { onFrame } = {}) {
 
   return {
     frames: FRAMES,
+    video: v,
     setTravel,
     setScale,
     getTravel: () => travel,
