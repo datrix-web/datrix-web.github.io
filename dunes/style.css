@@ -50,8 +50,8 @@ body{
   transition:opacity .55s var(--ease),transform .9s var(--ease);
 }
 .hero__eyebrow{
-  font-size:clamp(9px,.625vw,14px);font-weight:700;letter-spacing:.36em;color:#b07f42;
-  text-shadow:0 1px 14px rgba(70,48,24,.35);
+  font-size:clamp(9px,.625vw,14px);font-weight:700;letter-spacing:.36em;color:#c98d3c;
+  text-shadow:0 1px 10px rgba(60,40,18,.5);
   text-shadow:0 2px 18px rgba(0,0,0,.45);margin-bottom:14px;
 }
 .hero__title{
