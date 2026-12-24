@@ -122,11 +122,11 @@ addEventListener('keydown', e => {
       const el = pillEls[id];
       if (!p) { el.style.opacity = 0; continue; }
       const near = clamp(1 - Math.max(0, p.z - 0.90) * 2.4, 0, 1);
-      const vis = id === '27' ? (travel > .72 ? 1 : 0) : clamp((travel - .04) * 3, 0, 1);
+      const vis = id === '27' ? (travel > .60 ? 1 : 0) : clamp((travel - .04) * 3, 0, 1);
       el.style.opacity = (near * vis).toFixed(3);
       el.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;
     }
-    cardVilla.hidden = travel < .84;
+    cardVilla.hidden = travel < .72 || NOCARD;
     scrollHint.classList.toggle('gone', travel > .06);
   }
   requestAnimationFrame(loop);
@@ -236,6 +236,7 @@ $('#btnBook').addEventListener('click', () => {
 });
 
 /* ── dev hooks for screenshots (?stage=street&t=.9) ──────────── */
+const NOCARD = new URLSearchParams(location.search).has('nocard');
 (function applyDevState() {
   const q = new URLSearchParams(location.search);
   const s = q.get('stage');
@@ -248,7 +249,7 @@ $('#btnBook').addEventListener('click', () => {
     travel = targetTravel = clamp(parseFloat(q.get('t') || '.9'), 0, 1);
     world.setProgressNow(T_STREET + travel * (T_STREET_END - T_STREET));
   }
-  if (s === 'enter') { world.setProgressNow(clamp(parseFloat(q.get('p') || '.55'), 0, 1)); }
+  if (s === 'enter') { world.setProgressNow(clamp(parseFloat(q.get('p') || '.55'), 0, 1)); stage = 'enter'; app.dataset.stage = 'enter'; }
   if (s === 'room') openRoom(parseInt(q.get('r') || '0', 10));
   if (s === 'modal') { openRoom(3); setTimeout(openModal, 200); }
   if (s === 'ask') { openRoom(3); setTimeout(openAsk, 200); }

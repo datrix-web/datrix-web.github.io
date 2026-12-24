@@ -107,7 +107,7 @@ function frondTexture() {
 let skyDome = null;
 
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(0.62, 0.66, 0.42);
+const SUNOFF = new THREE.Vector3(0.52, 0.74, 0.43);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -164,6 +164,7 @@ function pbr(name, { color = 0xffffff, rough = 1, metal = 0, normalScale = 1, ro
 }
 
 /* ── the world ──────────────────────────────────────────────── */
+let LOWPROF = false;
 export function buildWorld(renderer) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf7e6cb, 850, 2500);
@@ -216,13 +217,13 @@ export function buildWorld(renderer) {
     g2.fillStyle = rg; g2.fillRect(0, 0, 256, 256);
     const gt = new THREE.CanvasTexture(c); gt.colorSpace = THREE.SRGBColorSpace;
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(200, 130),
-      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.18 }));
+      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.42 }));
     glow.position.set(-110, 26, 300);
     scene.add(glow);
   }
 
   /* sun: low and warm, so shadows rake a long way across the street */
-  const sun = new THREE.DirectionalLight(0xffd6ae, 7.6);
+  const sun = new THREE.DirectionalLight(0xffd6ae, 8.8);
   sun.position.copy(SUNOFF).multiplyScalar(420);
   scene.add(sun);
   scene.add(new THREE.HemisphereLight(0xc8dcf0, 0xa89070, 0.33));
@@ -238,18 +239,27 @@ export function buildWorld(renderer) {
   const Z0 = -60, Z1 = 260;
   const groundGeo = new THREE.PlaneGeometry(2600, 2600);
   groundGeo.rotateX(-Math.PI / 2);
-  const ground = new THREE.Mesh(groundGeo, pbrTiled('stone', { color: 0xe6d5b2, tile: 16, w: 2600, l: 2600 }));
+  const ground = new THREE.Mesh(groundGeo, pbrTiled('grassg', { color: 0x8d9c74, tile: 16, w: 2600, l: 2600 }));
   ground.receiveShadow = true;
   ground.position.set(0, -0.02, 400);
   scene.add(ground);
 
   const roadGeo = new THREE.PlaneGeometry(7.6, Z1 - Z0);
   roadGeo.rotateX(-Math.PI / 2);
-  const road = new THREE.Mesh(roadGeo, pbrTiled('asphalt2', { color: 0xc8ccce, tile: 2.1, w: 7.6, l: Z1 - Z0 }));
+  const road = new THREE.Mesh(roadGeo, pbrTiled('asphalt2', { color: 0xd6d0c2, tile: 2.1, w: 7.6, l: Z1 - Z0 }));
   road.receiveShadow = true;
   road.position.set(0, 0, (Z0 + Z1) / 2);
   scene.add(road);
 
+  // painted road markings: a broken centre line and solid edge lines
+  {
+    const mp = [];
+    for (let z = Z0 + 2; z < Z1; z += 7) mp.push(box(0.15, 0.012, 3.4, 0, 0.014, z));
+    for (const s of [-1, 1]) mp.push(box(0.13, 0.012, Z1 - Z0 - 2, s * 3.52, 0.014, (Z0 + Z1) / 2));
+    const marks = new THREE.Mesh(merge(mp), mat(0xe9e2cf, 0.9));
+    marks.receiveShadow = true;
+    scene.add(marks);
+  }
   for (const s of [-1, 1]) {
     const k = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, Z1 - Z0), pbr('paving', { color: 0xfaf5e9 }));
     k.position.set(s * 3.96, 0.08, (Z0 + Z1) / 2);
@@ -275,7 +285,7 @@ function villa(g, side, zc, seed, opts = {}) {
 
   // main mass (two render tones across the estate)
   const massBucket = r() > 0.5 ? g.render2 : g.render;
-  massBucket.push(box(d, h1, w, xc, h1 / 2, zc));
+  massBucket.push(box(d, h1, w, xc, h1 / 2, zc, 2.4));
   // upper volume, set back and offset, on most villas
   const two = r() > 0.32;
   let h2 = 0;
@@ -428,11 +438,11 @@ function villa(g, side, zc, seed, opts = {}) {
 function palms(scene, spots, frondTex) {
   // trunk: a few stacked segments with a lean, so it is not a straight pole
   const trunkParts = [];
-  const SEG = 6, HGT = 11.4;
+  const SEG = 5, HGT = 9.6;
   for (let i = 0; i < SEG; i++) {
     const t0 = i / SEG, t1 = (i + 1) / SEG;
-    const r0 = 0.30 - 0.15 * t0, r1 = 0.30 - 0.15 * t1;
-    const seg = new THREE.CylinderGeometry(r1, r0, HGT / SEG + 0.02, 8, 1);
+    const r0 = 0.23 - 0.11 * t0, r1 = 0.23 - 0.11 * t1;
+    const seg = new THREE.CylinderGeometry(r1, r0, HGT / SEG + 0.02, 6, 1);
     seg.translate(0.35 * t0 * t0, HGT * (t0 + 0.5 / SEG), 0);
     trunkParts.push(seg);
   }
@@ -441,15 +451,15 @@ function palms(scene, spots, frondTex) {
 
   // crown: solid ribbon fronds, so the silhouette reads at any distance
   const crownParts = [];
-  const NF = 30;
+  const NF = LOWPROF ? 15 : 32;
   const pr = rng(31);
-  const RIB = 7;
+  const RIB = LOWPROF ? 2 : 3;
   for (let i = 0; i < NF; i++) {
     const az = (i / NF) * Math.PI * 2 + pr() * 0.42;
     const t01 = i / (NF - 1);
     const lift = 0.70 - t01 * 1.42 + pr() * 0.14;
-    const L = 3.35 + pr() * 1.15 - t01 * 0.25;
-    const W = 0.74 + pr() * 0.24;
+    const L = 3.30 + pr() * 1.00 - t01 * 0.26;
+    const W = 0.66 + pr() * 0.22;
     const verts = [], idx = [];
     for (let k = 0; k <= RIB; k++) {
       const t = k / RIB;
@@ -477,7 +487,7 @@ function palms(scene, spots, frondTex) {
   const crownGeo = merge(crownParts);
   const crownMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
   const crown = new THREE.InstancedMesh(crownGeo, crownMat, spots.length);
-  const coreGeo = new THREE.SphereGeometry(0.52, 8, 6);
+  const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
   const core = new THREE.InstancedMesh(coreGeo, new THREE.MeshStandardMaterial({ color: 0x6b8a3c, roughness: 0.95 }), spots.length);
@@ -485,7 +495,7 @@ function palms(scene, spots, frondTex) {
   const cc = new THREE.Color();
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
-    const k = 0.78 + s.scale * 0.45;
+    const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
     v.set(s.x, 0, s.z); sc.set(k, k * (0.9 + s.scale * 0.25), k);
     m.compose(v, q, sc);
     trunk.setMatrixAt(i, m);
@@ -514,103 +524,156 @@ function heroVilla(g, scene, interior) {
   const { x: x0, z: zc, w, d, h } = V27;
   const xc = x0 - d / 2;
 
-  // ground floor: garage bay, recessed entrance bay, glazed bay
-  const gz0 = zc - 8.6, gz1 = zc - 3.0;      // garage bay
-  const ez0 = zc - 3.0, ez1 = zc + 2.9;      // entrance bay
-  g.render.push(box(d, h, 0.6, xc, h / 2, zc - 9.2));            // end pier
-  g.render.push(box(d, h, 0.5, xc, h / 2, zc + 9.0));            // end pier
-  // garage: opening 5.0 wide, wall above, panelled door
-  g.render.push(box(d, h - 2.55, gz1 - gz0, xc, 2.55 + (h - 2.55) / 2, (gz0 + gz1) / 2));
-  g.stone.push(box(0.5, 2.55, 0.22, x0 + 0.1, 1.27, gz0 + 0.1));
-  g.stone.push(box(0.5, 2.55, 0.22, x0 + 0.1, 1.27, gz1 - 0.1));
-  g.stone.push(box(0.5, 0.28, gz1 - gz0, x0 + 0.1, 2.56, (gz0 + gz1) / 2));
-  for (let i = 0; i < 9; i++) g.stone.push(box(0.18, 0.24, gz1 - gz0 - 0.55, x0 + 0.36, 0.15 + i * 0.27, (gz0 + gz1) / 2));
-  for (let i = 0; i < 8; i++) g.trim.push(box(0.12, 0.04, gz1 - gz0 - 0.55, x0 + 0.3, 0.28 + i * 0.27, (gz0 + gz1) / 2));
-  // entrance bay: recessed glazing under a deep canopy on two columns
-  g.render.push(box(d, h - 3.0, ez1 - ez0, xc, 3.0 + (h - 3.0) / 2, (ez0 + ez1) / 2));
-  g.glass.push(box(0.12, 2.9, ez1 - ez0 - 0.3, x0 + 0.55, 1.45, (ez0 + ez1) / 2));
-  g.trim.push(box(0.1, 2.9, 0.09, x0 + 0.5, 1.45, zc));
-  g.stone.push(box(2.9, 0.28, ez1 - ez0 + 0.7, x0 + 1.35, 3.06, (ez0 + ez1) / 2));
-  g.trim.push(box(2.8, 0.1, ez1 - ez0 + 0.5, x0 + 1.3, 2.88, (ez0 + ez1) / 2));
-  g.stone.push(box(0.32, 3.0, 0.32, x0 + 2.55, 1.5, ez0 + 0.25));
-  g.stone.push(box(0.32, 3.0, 0.32, x0 + 2.55, 1.5, ez1 - 0.25));
-  // right bay: full height glazing in a stone surround
-  g.glass.push(box(0.12, 2.7, 5.0, x0 + 0.22, 1.4, zc + 5.9));
-  g.stone.push(box(0.34, 0.26, 5.5, x0 + 0.12, 2.85, zc + 5.9));
-  g.stone.push(box(0.4, 0.18, 5.5, x0 + 0.1, 0.09, zc + 5.9));
-  for (const dz of [3.5, 4.9, 6.3, 7.7]) g.trim.push(box(0.16, 2.8, 0.1, x0 + 0.3, 1.4, zc + dz));
-  // balcony over the garage: stone slab, glass balustrade, timber louvre screen
-  g.stone.push(box(2.9, 0.22, gz1 - gz0 + 0.4, x0 + 1.45, h + 0.11, (gz0 + gz1) / 2));
-  g.glass.push(box(0.06, 0.95, gz1 - gz0, x0 + 0.05, h + 0.62, (gz0 + gz1) / 2));
-  g.trim.push(box(0.12, 0.09, gz1 - gz0, x0 + 0.05, h + 1.12, (gz0 + gz1) / 2));
-  for (let i = 0; i < 26; i++) g.wood.push(box(0.09, 1.5, 0.09, x0 + 1.1, h + 1.65, gz0 + 0.2 + i * 0.21));
-  g.wood.push(box(0.12, 0.1, gz1 - gz0, x0 + 1.1, h + 2.38, (gz0 + gz1) / 2));
+  // street elevation, left to right from the road: garage bay, entrance bay,
+  // fully glazed bay. Two clean storeys, stone upper volume, flat parapet.
+  const h1 = 3.35, h2 = 3.2;
+  const gz0 = zc + 2.8, gz1 = zc + 8.2;      // garage bay (high z reads left)
+  const ez0 = zc - 2.6, ez1 = zc + 2.8;      // entrance bay
+  const bz0 = zc - 8.6, bz1 = zc - 2.6;      // glazed bay
 
-  // upper volume, set back behind a terrace
-  const ux = x0 - d * 0.50, ud = d * 0.72, uf = ux + ud / 2;
-  g.render.push(box(ud, 3.3, w * 0.72, ux, h + 1.65, zc - 1.2));
-  g.glass.push(box(0.12, 2.0, w * 0.46, uf - 0.1, h + 1.75, zc - 1.2));
-  for (let i = 0; i <= 4; i++) g.trim.push(box(0.18, 2.1, 0.09, uf - 0.06, h + 1.75, zc - 1.2 - w * 0.23 + (w * 0.46 / 4) * i));
-  g.stone.push(box(0.3, 0.16, w * 0.46 + 0.3, uf - 0.05, h + 2.82, zc - 1.2));
-  g.stone.push(box(0.3, 0.14, w * 0.46 + 0.3, uf - 0.05, h + 0.68, zc - 1.2));
-  // terrace slab + frameless glass balustrade across the front
-  g.stone.push(box(d * 0.50 + 0.2, 0.2, w * 0.72 + 0.3, x0 - d * 0.25 - 0.1, h + 0.1, zc - 1.2));
-  g.glass.push(box(0.06, 1.0, w * 0.72, x0 - 0.35, h + 0.7, zc - 1.2));
-  g.trim.push(box(0.1, 0.07, w * 0.72, x0 - 0.35, h + 1.22, zc - 1.2));
-  // first floor slab over the ground floor
-  g.stone.push(box(d + 1.7, 0.3, w + 1.7, xc, h + 0.15, zc));
-  // roof over the upper volume only, with a parapet ring and stone coping
-  const rw = w * 0.72 + 0.5, rd = ud + 0.5, rx = ux, rz = zc - 1.2;
-  g.stone.push(box(rd, 0.26, rw, rx, h + 3.4, rz));
-  g.render.push(box(rd, 0.52, 0.32, rx, h + 3.62, rz - rw / 2));
-  g.render.push(box(rd, 0.52, 0.32, rx, h + 3.62, rz + rw / 2));
-  g.render.push(box(0.32, 0.52, rw, rx - rd / 2, h + 3.62, rz));
-  g.render.push(box(0.32, 0.52, rw, rx + rd / 2, h + 3.62, rz));
-  g.stone.push(box(rd + 0.16, 0.12, 0.44, rx, h + 3.92, rz - rw / 2));
-  g.stone.push(box(rd + 0.16, 0.12, 0.44, rx, h + 3.92, rz + rw / 2));
-  g.stone.push(box(0.44, 0.12, rw + 0.16, rx - rd / 2, h + 3.92, rz));
-  g.stone.push(box(0.44, 0.12, rw + 0.16, rx + rd / 2, h + 3.92, rz));
-  g.trim.push(box(d + 1.8, 0.16, w + 1.8, xc, h - 0.02, zc));   // fascia, casts the eaves line
+  // ground floor mass, then the bays cut into its street face
+  g.stone.push(box(d, h1, w, xc, h1 / 2, zc, 2.6));
+  // garage: opening 5.0 x 2.55 with a stone surround and a slatted timber door
+  g.render.push(box(d, h1 - 2.55, gz1 - gz0, xc, 2.55 + (h1 - 2.55) / 2, (gz0 + gz1) / 2));
+  g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz0 + 0.12));
+  g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz1 - 0.12));
+  g.stone.push(box(0.5, 0.3, gz1 - gz0, x0 + 0.1, 2.57, (gz0 + gz1) / 2));
+  for (let i = 0; i < 9; i++) g.wood.push(box(0.16, 0.235, gz1 - gz0 - 0.6, x0 + 0.34, 0.15 + i * 0.27, (gz0 + gz1) / 2));
+  for (let i = 0; i < 8; i++) g.stone.push(box(0.1, 0.035, gz1 - gz0 - 0.6, x0 + 0.28, 0.285 + i * 0.27, (gz0 + gz1) / 2));
+  // entrance: recessed glazed screen under a deep canopy on two stone piers
+  g.render.push(box(d, h1 - 2.95, ez1 - ez0, xc, 2.95 + (h1 - 2.95) / 2, (ez0 + ez1) / 2));
+  // entrance: a dark timber door in a deep reveal, with a narrow side light
+  g.trim.push(box(0.14, 2.6, 1.25, x0 + 0.5, 1.3, zc - 0.9));
+  g.glass.push(box(0.1, 2.5, 0.85, x0 + 0.52, 1.28, zc - 2.15));
+  g.glass.push(box(0.1, 2.5, 0.85, x0 + 0.52, 1.28, zc + 1.55));
+  g.trim.push(box(0.16, 2.62, 0.1, x0 + 0.52, 1.31, zc - 0.22));
+  g.trim.push(box(0.16, 2.62, 0.1, x0 + 0.52, 1.31, zc + 1.05));
+  g.stone.push(box(3.4, 0.3, ez1 - ez0 + 0.5, x0 + 1.55, 3.02, (ez0 + ez1) / 2));
+  g.wood.push(box(3.3, 0.09, ez1 - ez0 + 0.3, x0 + 1.5, 2.84, (ez0 + ez1) / 2));
+  g.stone.push(box(0.34, 2.95, 0.34, x0 + 3.1, 1.48, ez0 + 0.2));
+  g.stone.push(box(0.34, 2.95, 0.34, x0 + 3.1, 1.48, ez1 - 0.2));
+  // glazed bay: full height glass in a deep stone reveal with slim mullions
+  g.glass.push(box(0.12, 2.75, bz1 - bz0 - 0.4, x0 + 0.5, 1.4, (bz0 + bz1) / 2));
+  g.stone.push(box(0.44, 0.3, bz1 - bz0 + 0.2, x0 + 0.28, 2.9, (bz0 + bz1) / 2));
+  g.stone.push(box(0.44, 0.18, bz1 - bz0 + 0.2, x0 + 0.28, 0.09, (bz0 + bz1) / 2));
+  g.stone.push(box(0.44, 2.9, 0.22, x0 + 0.28, 1.45, bz0 + 0.05));
+  g.stone.push(box(0.44, 2.9, 0.22, x0 + 0.28, 1.45, bz1 - 0.05));
+  for (const dz of [1.6, 3.1, 4.6]) g.trim.push(box(0.16, 2.8, 0.1, x0 + 0.56, 1.4, bz0 + dz));
+  // stone plinth along the street face, so the ground floor sits on a base
+  g.stone.push(box(0.5, 0.55, w, x0 + 0.2, 0.28, zc));
+  // floor band between the storeys, a slim stone string course
+  g.stone.push(box(0.5, 0.22, w, x0 + 0.16, h1 - 0.11, zc));
+  // upper volume: stone clad, set back behind a shallow terrace
+  const ud = d * 0.82, ux = x0 - ud / 2 - 0.55, uf = ux + ud / 2;
+  g.stone.push(box(ud, h2, w * 0.94, ux, h1 + h2 / 2, zc - 0.3, 2.4));
+  // long horizontal window band with stone reveals, deeper under the louvres
+  const bw = w * 0.34;
+  for (const cz of [zc - 6.4, zc - 1.9]) {
+    g.glass.push(box(0.14, 1.85, bw, uf - 0.05, h1 + 1.6, cz));
+    g.stone.push(box(0.26, 0.16, bw + 0.3, uf - 0.02, h1 + 2.6, cz));
+    g.stone.push(box(0.26, 0.14, bw + 0.3, uf - 0.02, h1 + 0.62, cz));
+    g.trim.push(box(0.2, 1.95, 0.1, uf - 0.02, h1 + 1.6, cz - bw / 2));
+    g.trim.push(box(0.2, 1.95, 0.1, uf - 0.02, h1 + 1.6, cz + bw / 2));
+  }
+  g.stone.push(box(0.26, 2.1, 0.9, uf - 0.02, h1 + 1.6, zc - 4.15));
+  // timber louvre screen over the garage end of the upper volume
+  const lz0 = zc + 0.6, lz1 = zc + w * 0.44;
+  for (let i = 0; i <= 24; i++) g.wood.push(box(0.1, 2.3, 0.1, uf + 0.12, h1 + 1.6, lz0 + (lz1 - lz0) * i / 24));
+  g.wood.push(box(0.13, 0.12, lz1 - lz0, uf + 0.12, h1 + 2.78, (lz0 + lz1) / 2));
+  g.wood.push(box(0.13, 0.12, lz1 - lz0, uf + 0.12, h1 + 0.42, (lz0 + lz1) / 2));
+  // terrace slab + frameless glass balustrade over the glazed bay
+  g.stone.push(box(1.5, 0.2, w * 0.5, uf + 0.75, h1 + 0.05, zc - 3.4));
+  g.glass.push(box(0.06, 1.0, w * 0.5, uf + 1.45, h1 + 0.65, zc - 3.4));
+  g.trim.push(box(0.1, 0.07, w * 0.5, uf + 1.45, h1 + 1.17, zc - 3.4));
+  // balcony over the garage with a glass balustrade
+  g.stone.push(box(2.4, 0.22, gz1 - gz0 + 0.6, x0 + 1.2, h1 + 0.11, (gz0 + gz1) / 2));
+  g.glass.push(box(0.06, 0.95, gz1 - gz0 + 0.4, x0 + 2.35, h1 + 0.7, (gz0 + gz1) / 2));
+  g.trim.push(box(0.12, 0.09, gz1 - gz0 + 0.4, x0 + 2.35, h1 + 1.2, (gz0 + gz1) / 2));
+  // stone cladding joints across the upper volume, and framed windows
+  {
+    const nJ = Math.round(w * 0.94 / 1.15);
+    for (let i = 1; i < nJ; i++) {
+      const zz = zc - 0.3 - w * 0.47 + (w * 0.94 / nJ) * i;
+      g.trim.push(box(0.06, h2 - 0.2, 0.035, uf + 0.01, h1 + h2 / 2, zz));
+    }
+    g.trim.push(box(0.06, 0.035, w * 0.94, uf + 0.01, h1 + 0.72, zc - 0.3));
+    g.trim.push(box(0.06, 0.035, w * 0.94, uf + 0.01, h1 + h2 - 0.18, zc - 0.3));
+    // window frames
+    for (const cz of [zc - 6.4, zc - 1.9]) {
+      g.trim.push(box(0.1, 2.0, 0.07, uf + 0.02, h1 + 1.6, cz - bw / 2 - 0.05));
+      g.trim.push(box(0.1, 2.0, 0.07, uf + 0.02, h1 + 1.6, cz + bw / 2 + 0.05));
+      g.trim.push(box(0.1, 0.07, bw + 0.17, uf + 0.02, h1 + 2.57, cz));
+      g.trim.push(box(0.1, 0.07, bw + 0.17, uf + 0.02, h1 + 0.63, cz));
+    }
+    // a downpipe at the garage corner and a wall light beside the door
+    g.metal.push(box(0.11, h1 + h2, 0.11, x0 + 0.22, (h1 + h2) / 2, gz1 + 0.35));
+    g.trim.push(box(0.16, 0.28, 0.12, x0 + 0.24, 2.35, zc + 1.9));
+  }
+  // projecting roof plate with a dark soffit, so the facade sits in its shade
+  g.render.push(box(ud + 1.3, 0.56, w * 0.94 + 1.3, ux + 0.65, h1 + h2 + 0.28, zc - 0.3));
+  g.trim.push(box(ud + 1.2, 0.1, w * 0.94 + 1.2, ux + 0.6, h1 + h2 - 0.03, zc - 0.3));
+  // flat parapet with a stone coping all round the roof
+  const ry = h1 + h2;
+  g.render.push(box(ud, 0.5, 0.3, ux, ry + 0.25, zc - 0.3 - w * 0.47));
+  g.render.push(box(ud, 0.5, 0.3, ux, ry + 0.25, zc - 0.3 + w * 0.47));
+  g.render.push(box(0.3, 0.5, w * 0.94, uf - 0.1, ry + 0.25, zc - 0.3));
+  g.stone.push(box(ud + 0.14, 0.1, 0.44, ux, ry + 0.55, zc - 0.3 - w * 0.47));
+  g.stone.push(box(ud + 0.14, 0.1, 0.44, ux, ry + 0.55, zc - 0.3 + w * 0.47));
+  g.stone.push(box(0.44, 0.1, w * 0.94 + 0.14, uf - 0.1, ry + 0.55, zc - 0.3));
+  g.stone.push(box(0.3, 0.12, w * 0.94 + 0.3, uf - 0.02, ry + 0.06, zc - 0.3));
 
-  // door leaf, standing open inward
-  g.trim.push(box(0.08, 2.62, 1.0, x0 - 0.9, 1.31, zc - 1.55));
-
-  // garage bay left of the entrance: slatted timber door under a stone head
-  g.stone.push(box(0.4, 0.34, 5.0, x0 + 0.05, 2.72, zc - 9.4));
-  for (let i = 0; i < 11; i++) g.wood.push(box(0.14, 0.2, 4.5, x0 + 0.02, 0.28 + i * 0.22, zc - 9.4));
-  g.trim.push(box(0.1, 2.5, 0.16, x0 + 0.06, 1.25, zc - 11.6));
-  g.trim.push(box(0.1, 2.5, 0.16, x0 + 0.06, 1.25, zc - 7.2));
-
-  // planting at the base of the facade and along the plot edge
-  for (let i = 0; i < 9; i++) {
-    const zz = zc - 6.2 + i * 1.5;
-    g.hedge.push(box(0.9 + (i % 3) * 0.2, 0.5 + (i % 2) * 0.22, 0.9, x0 + 0.7, 0.26, zz));
+  // warm interior glow behind the ground-floor glass
+  for (const [gz, gw] of [[zc - 6.2, 3.2], [zc - 1.2, 2.2], [zc + 1.4, 1.6]]) {
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(gw, 1.7),
+      new THREE.MeshBasicMaterial({ color: 0xffdcae, transparent: true, opacity: 0.55 }));
+    pane.rotation.y = Math.PI / 2;
+    pane.position.set(x0 - 1.4, 1.9, gz);
+    scene.add(pane);
+  }
+  /* frontage: low stone wall on piers with a dark railing, a drive opening in
+     front of the garage and a paved apron back to the road */
+  {
+    const wx = -6.55;                       // wall line, 6.45 m off the facade
+    const wh = 0.70, wallZ0 = 140.4, wallZ1 = 152.3, driveZ0 = 158.7, wallZ2 = 159.4;
+    const seg = (z0, z1) => {
+      const zc2 = (z0 + z1) / 2, L = z1 - z0;
+      g.stone.push(box(0.3, wh, L, wx, wh / 2, zc2));
+      g.stone.push(box(0.42, 0.09, L + 0.06, wx, wh + 0.045, zc2));
+      // vertical railing bars over the wall
+      const n = Math.max(2, Math.round(L / 0.155));
+      for (let i = 0; i <= n; i++) g.metal.push(box(0.045, 0.80, 0.045, wx, wh + 0.48, z0 + (L / n) * i));
+      g.metal.push(box(0.07, 0.06, L, wx, wh + 0.88, zc2));
+      g.metal.push(box(0.06, 0.05, L, wx, wh + 0.16, zc2));
+    };
+    seg(wallZ0, wallZ1);
+    seg(driveZ0, wallZ2);
+    for (const pz of [wallZ0, wallZ1, driveZ0, wallZ2]) {
+      g.stone.push(box(0.52, 1.10, 0.52, wx, 0.55, pz));
+      g.stone.push(box(0.62, 0.1, 0.62, wx, 1.15, pz));
+    }
+    // paved drive from the road to the garage, and a path to the door
+    g.walk.push(box(6.5, 0.07, 5.9, -9.8, 0.05, 155.5));
+    g.walk.push(box(6.5, 0.07, 2.1, -9.8, 0.05, 149.9));
+    // clipped planting inside the wall, along the garden edge
+    for (let i = 0; i < 12; i++) {
+      const zz = wallZ0 + 0.9 + i * 0.95;
+      if (zz > wallZ1 - 0.4) break;
+      g.hedge.push(box(1.0, 0.5 + (i % 3) * 0.08, 0.85, wx - 0.95, 0.26, zz));
+    }
   }
 
-  // driveway apron from the kerb to the garage door
-  g.walk.push(box(9.0, 0.07, 5.2, -8.6, 0.045, (gz0 + gz1) / 2));
-
-  // boundary wall + gate for the hero plot: a low rendered wall with a black
-  // railing above it, broken by one 5.6 m opening at the drive
-  const gateZ = zc - 9.4;
-  const spans = [[zc - 15.0, gateZ - 2.8], [gateZ + 2.8, zc + 15.0]];
-  for (const [za, zb] of spans) {
-    const len = zb - za, mid = (za + zb) / 2;
-    g.render.push(box(0.3, 1.05, len, -10.4, 0.53, mid));
-    g.stone.push(box(0.4, 0.09, len + 0.06, -10.4, 1.09, mid));
-    const n = Math.max(2, Math.round(len / 0.38));
-    for (let i = 0; i <= n; i++) g.metal.push(box(0.05, 0.9, 0.05, -10.4, 1.51, za + (len / n) * i));
-    g.metal.push(box(0.06, 0.07, len, -10.4, 1.94, mid));
-    g.metal.push(box(0.06, 0.07, len, -10.4, 1.30, mid));
-    g.render.push(box(0.6, 2.15, 0.6, -10.4, 1.07, za + (za < gateZ ? len : 0)));
+  for (const cz of [zc - 6.4, zc - 1.9]) {
+    const pane2 = new THREE.Mesh(new THREE.PlaneGeometry(bw, 1.8),
+      new THREE.MeshBasicMaterial({ color: 0xffd9a8, transparent: true, opacity: 0.5 }));
+    pane2.rotation.y = Math.PI / 2;
+    pane2.position.set(x0 - 2.2, h1 + 1.6, cz);
+    scene.add(pane2);
   }
-  // sliding timber gate drawn across the near half of the opening
-  for (let i = 0; i <= 12; i++) g.wood.push(box(0.08, 1.72, 0.1, -10.32, 0.9, gateZ - 2.7 + i * 0.225));
-  g.wood.push(box(0.1, 0.12, 2.85, -10.32, 1.78, gateZ - 1.35));
-  g.wood.push(box(0.1, 0.12, 2.85, -10.32, 0.26, gateZ - 1.35));
-  g.walk.push(box(1.6, 0.08, 30, -12.2, 0.05, zc));
-  g.lawn.push(box(2.4, 0.08, 24, -8.9, 0.05, zc));
-  for (let k = -2; k <= 2; k++) g.hedge.push(box(0.7, 0.28 + (k % 2) * 0.08, 3.4, -9.9, 0.16, zc + k * 3.3));
+  // planting at the base of the facade, low and clipped
+  for (let i = 0; i < 7; i++) {
+    const zz = zc - 7.4 + i * 1.4;
+    g.hedge.push(box(0.9 + (i % 3) * 0.15, 0.42 + (i % 2) * 0.18, 0.9, x0 + 1.5, 0.24, zz));
+  }
 
   /* the hall behind the door: floor, ceiling, walls, garden beyond */
   const hallD = 8.2, hallZ = 7.6;
@@ -698,10 +761,10 @@ export function buildEstate(parts) {
       m.receiveShadow = true;
       bands.push(m);
     };
-    addBand(64, 520, -78, 150, 0xd8ecaa, 16);    // fairway, west
-    addBand(54, 460, 82, 130, 0xd2e8a4, 16);     // fairway, east
-    addBand(18, 520, -44, 150, 0xb2cf8c, 10);    // rough strip
-    addBand(16, 460, 48, 130, 0xa9c882, 10);
+    addBand(64, 520, -78, 150, 0xb2c07e, 16);    // fairway, west
+    addBand(54, 460, 82, 130, 0xacba7a, 16);     // fairway, east
+    addBand(18, 520, -44, 150, 0x8f9c68, 10);    // rough strip
+    addBand(16, 460, 48, 130, 0x88955f, 10);
     for (const m of bands) scene.add(m);
     // sand beyond the course, and a couple of bunkers
     const sand = new THREE.Mesh(new THREE.PlaneGeometry(2600, 900), pbrTiled('grass2', { color: 0xd9c49b, tile: 18, w: 2600, l: 900 }));
@@ -778,26 +841,25 @@ export function buildEstate(parts) {
       const d = 9 + rc() * 22, w = 9 + rc() * 22, h = 3.4 + rc() * (rc() > 0.88 ? 26 : 5.5);
       blocks.push(box(d, h, w, x, h / 2, z));
     }
-    const cityMat = new THREE.MeshStandardMaterial({ color: 0xcfc3ae, roughness: 0.94 });
+    const cityMat = new THREE.MeshStandardMaterial({ color: 0xdcd5c6, roughness: 0.96 });
     scene.add(new THREE.Mesh(merge(blocks), cityMat));
   }
 
   // ── tree canopies, pools and cross streets: the density an aerial needs ──
   const rT = rng(8123);
   const canopyGeo = merge([
-    new THREE.SphereGeometry(1, 8, 6),
-    (() => { const g2 = new THREE.SphereGeometry(0.72, 7, 5); g2.translate(0.6, 0.42, 0.25); return g2; })(),
-    (() => { const g3 = new THREE.SphereGeometry(0.6, 7, 5); g3.translate(-0.55, 0.3, -0.35); return g3; })(),
+    new THREE.SphereGeometry(1, 4, 3),
+    (() => { const g2 = new THREE.SphereGeometry(0.72, 4, 3); g2.translate(0.62, 0.44, 0.26); return g2; })(),
   ]);
   const treeSpots = [];
-  for (let i = 0; i < 760; i++) {
+  for (let i = 0; i < (LOWPROF ? 350 : 1100); i++) {
     const side = rT() > 0.5 ? 1 : -1;
     const band = rT();
     const ax = band < 0.16 ? 12.4 + rT() * 3.2 : band < 0.5 ? 29 + rT() * 17 : band < 0.8 ? 47 + rT() * 46 : 95 + rT() * 120;
     const tz = -30 + rT() * 320;
     const x = side * ax;
     if (x < -7 && x > -16 && tz > 132 && tz < 168) continue;   // hero villa frontage stays clear
-    treeSpots.push({ x, z: tz, s: (band < 0.16 ? 0.5 : 0.6) + rT() * (band < 0.16 ? 0.55 : 0.85) });
+    treeSpots.push({ x, z: tz, s: (band < 0.16 ? 0.5 : 0.62) + rT() * (band < 0.16 ? 0.55 : 1.05) });
   }
   const canopy = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true }), treeSpots.length);
   {
@@ -806,10 +868,10 @@ export function buildEstate(parts) {
     treeSpots.forEach((t, i) => {
       tq.setFromAxisAngle(up, rT() * 6.283);
       tv.set(t.x, 2.1 * t.s, t.z);
-      tsv.set(t.s * (1.7 + rT() * 0.6), t.s * (1.2 + rT() * 0.7), t.s * (1.7 + rT() * 0.6));
+      tsv.set(t.s * (2.5 + rT() * 1.1), t.s * (1.5 + rT() * 0.9), t.s * (2.5 + rT() * 1.1));
       tm.compose(tv, tq, tsv);
       canopy.setMatrixAt(i, tm);
-      col.setHSL(0.22 + rT() * 0.05, 0.42 + rT() * 0.22, 0.16 + rT() * 0.10, THREE.SRGBColorSpace);
+      col.setHSL(0.235 + rT() * 0.045, 0.50 + rT() * 0.22, 0.095 + rT() * 0.065, THREE.SRGBColorSpace);
       canopy.setColorAt(i, col);
     });
     canopy.instanceColor.needsUpdate = true;
@@ -842,7 +904,7 @@ export function buildEstate(parts) {
       const zz = z + rr() * 2.2;
       // keep the Villa 27 frontage clear: no trunk in the arrival frame
       if (side === -1 && zz > 128 && zz < 172) continue;
-      spots.push({ x: side * (5.2 + rr() * 0.7), z: zz, rot: rr() * Math.PI, scale: 0.32 + rr() * 0.78 });
+      spots.push({ x: side * (5.2 + rr() * 0.7), z: zz, rot: rr() * Math.PI, scale: 0.58 + rr() * 0.5 });
     }
     // verge planting down the two side streets
     for (const sx of [-74, 74]) {
@@ -851,27 +913,34 @@ export function buildEstate(parts) {
       }
     }
     // garden palms scattered through the rings
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < (LOWPROF ? 8 : 34); i++) {
       spots.push({ x: side * (30 + rr() * 55), z: -20 + rr() * 300, rot: rr() * Math.PI, scale: 0.6 + rr() * 0.45 });
     }
   }
+  // the hero palm in front of Villa 27, and a smaller one at the drive
+  spots.push({ x: -9.9, z: 146.0, rot: 0.7, scale: 0.25, abs: 0.70 });
   palms(scene, spots, frondTex);
 
   // low planting along both verges: shrub clumps and spiky rosettes
   {
     const rP = rng(5150);
-    const clumpGeo = merge([
-      new THREE.SphereGeometry(0.55, 7, 5),
-      (() => { const g2 = new THREE.SphereGeometry(0.42, 6, 5); g2.translate(0.42, 0.12, 0.18); return g2; })(),
-      (() => { const g3 = new THREE.SphereGeometry(0.38, 6, 5); g3.translate(-0.36, 0.08, -0.26); return g3; })(),
-    ]);
+    const clumpGeo = LOWPROF
+      ? merge([
+          new THREE.SphereGeometry(0.55, 5, 4),
+          (() => { const g2 = new THREE.SphereGeometry(0.42, 4, 3); g2.translate(0.42, 0.12, 0.18); return g2; })(),
+        ])
+      : merge([
+          new THREE.SphereGeometry(0.55, 7, 5),
+          (() => { const g2 = new THREE.SphereGeometry(0.42, 6, 5); g2.translate(0.42, 0.12, 0.18); return g2; })(),
+          (() => { const g3 = new THREE.SphereGeometry(0.38, 6, 5); g3.translate(-0.36, 0.08, -0.26); return g3; })(),
+        ]);
     const spotsP = [];
     for (const side of [-1, 1]) {
       for (let z = 22; z < 246; z += 2.6) {
-        if (rP() > 0.55) continue;
+        if (rP() > (LOWPROF ? 0.34 : 0.55)) continue;
         spotsP.push({ x: side * (9.15 + rP() * 0.9), z: z + rP() * 1.2, s: 0.55 + rP() * 0.6 });
       }
-      for (let z = 26; z < 244; z += 7.5) {
+      for (let z = 26; z < 244; z += (LOWPROF ? 12 : 7.5)) {
         spotsP.push({ x: side * (8.55 + rP() * 0.25), z: z + rP() * 2, s: 0.45 + rP() * 0.35 });
       }
     }
@@ -913,13 +982,34 @@ export function buildEstate(parts) {
     const m = new THREE.Matrix4().makeTranslation(cx, 0, cz).multiply(new THREE.Matrix4().makeRotationY(rot));
     const add = (list, g) => { g.applyMatrix4(m); list.push(g); };
     const L = 4.5, W = 1.86;
-    add(carBody, box(W, 0.55, L, 0, 0.62, 0));                    // sills / main body
-    add(carBody, box(W * 0.97, 0.30, L * 0.92, 0, 0.98, 0));      // shoulder
-    add(carBody, box(W * 0.86, 0.16, L * 0.42, 0, 1.20, -0.15));  // roof
-    add(carBody, box(W * 0.9, 0.34, 1.1, 0, 0.86, L * 0.34));     // bonnet
-    add(carBody, box(W * 0.9, 0.30, 0.9, 0, 0.90, -L * 0.38));    // boot
-    add(carGlass, box(W * 0.80, 0.40, L * 0.44, 0, 1.06, -0.15)); // glasshouse
-    add(carGlass, box(W * 0.70, 0.30, 0.10, 0, 1.02, L * 0.15));  // windscreen
+    // body: a real side profile extruded across the width, so the car has a
+    // bonnet, a raked screen and a boot instead of stacked boxes
+    const prof = new THREE.Shape();
+    prof.moveTo(-L / 2 + 0.10, 0.30);
+    prof.lineTo(L / 2 - 0.28, 0.30);
+    prof.quadraticCurveTo(L / 2 + 0.02, 0.34, L / 2 - 0.06, 0.60);
+    prof.quadraticCurveTo(L / 2 - 0.30, 0.78, L / 2 - 0.85, 0.84);   // bonnet
+    prof.quadraticCurveTo(L / 2 - 1.35, 0.90, L / 2 - 1.72, 1.24);   // windscreen
+    prof.quadraticCurveTo(L / 2 - 2.05, 1.34, L / 2 - 2.55, 1.35);   // roof front
+    prof.lineTo(-L / 2 + 1.15, 1.33);                                // roof
+    prof.quadraticCurveTo(-L / 2 + 0.62, 1.30, -L / 2 + 0.26, 0.92); // rear glass
+    prof.quadraticCurveTo(-L / 2 + 0.08, 0.74, -L / 2 + 0.04, 0.56);
+    prof.quadraticCurveTo(-L / 2 - 0.02, 0.36, -L / 2 + 0.10, 0.30);
+    const bodyGeo = new THREE.ExtrudeGeometry(prof, { depth: W, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 5 });
+    bodyGeo.translate(0, 0, -W / 2);
+    bodyGeo.rotateY(-Math.PI / 2);
+    add(carBody, bodyGeo);
+    // glasshouse, inset a touch so it reads as glazing inside the body
+    const gp = new THREE.Shape();
+    gp.moveTo(L / 2 - 1.75, 0.92);
+    gp.quadraticCurveTo(L / 2 - 2.08, 1.24, L / 2 - 2.55, 1.27);
+    gp.lineTo(-L / 2 + 1.18, 1.25);
+    gp.quadraticCurveTo(-L / 2 + 0.66, 1.22, -L / 2 + 0.30, 0.92);
+    gp.lineTo(L / 2 - 1.75, 0.92);
+    const glassGeo = new THREE.ExtrudeGeometry(gp, { depth: W * 0.995, bevelEnabled: false, curveSegments: 5 });
+    glassGeo.translate(0, 0, -W * 0.4975);
+    glassGeo.rotateY(-Math.PI / 2);
+    add(carGlass, glassGeo);
     for (const [dx, dz] of [[-0.86, 1.36], [0.86, 1.36], [-0.86, -1.36], [0.86, -1.36]]) {
       const w = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12);
       w.rotateZ(Math.PI / 2);
@@ -951,15 +1041,15 @@ export function buildEstate(parts) {
   // merge each material bucket into a single draw call
   const bucketMat = {
     render: pbr('stucco', { color: 0xefe4d2, normalScale: 2.6 }),
-    render2: pbr('stucco2', { color: 0xe8dbc4, normalScale: 2.0 }),
-    stone: pbr('stone', { color: 0xf4ecdc, normalScale: 1.2 }),
+    render2: pbr('stucco2', { color: 0xeedcbc, normalScale: 2.2 }),
+    stone: pbr('stone', { color: 0xf2e4c8, normalScale: 1.5 }),
     warm: pbr('stucco2', { color: 0xe4cfae }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
-    wood: pbr('wood', { color: 0x7d6244, roughMul: 0.8 }),
+    wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
     roof: pbr('stucco', { color: 0xd8d0c0, normalScale: 1.4 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x2b3f4d, roughness: 0.05, metalness: 0.15, envMapIntensity: 1.15, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    lawn: pbr('grassg', { color: 0xdff0b8 }),
-    hedge: pbr('grassg', { color: 0x7f9c52 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x2c3a45, roughness: 0.03, metalness: 0.42, envMapIntensity: 2.6, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    lawn: pbr('grassg', { color: 0xa8b878 }),
+    hedge: pbr('grassg', { color: 0x5e7740 }),
     walk: pbr('paving', { color: 0xcfc8bb }),
     interior: pbr('stone', { color: 0xf6f0e4, normalScale: 0.4 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
@@ -981,12 +1071,12 @@ const PATH = [
   { p: [86, 78, -120], l: [0, 0, 165] },          // aerial, high over the estate like a drone
   { p: [52, 46, -20],   l: [0, 2, 128] },
   { p: [10, 15, 26],    l: [0, 2, 92] },
-  { p: [3.3, 1.68, 40], l: [-2.6, 1.62, 74] }, // street level, near the right kerb
-  { p: [2.7, 1.68, 78], l: [-0.4, 1.6, 126] },
-  { p: [2.5, 1.68, 112], l: [-1.2, 1.8, 154] },
+  { p: [1.5, 1.66, 40], l: [-0.8, 1.62, 74] }, // street level, on the road just right of centre
+  { p: [1.3, 1.66, 78], l: [-0.6, 1.6, 126] },
+  { p: [1.6, 1.66, 112], l: [-1.2, 1.8, 154] },
   { p: [4.2, 1.70, 140], l: [-8, 3.0, 150] },   // crossing to the far kerb, turning to face the villa
-  { p: [5.9, 1.76, 141.5], l: [-9.5, 3.4, 151] }, // arrival: across the street, the whole facade in frame
-  { p: [4.4, 1.70, 149.8], l: [-13, 3.4, 150] },
+  { p: [7.0, 1.88, 150.4], l: [-13, 3.9, 150.2] }, // arrival: head-on from the far kerb, the whole house in frame
+  { p: [-1.0, 1.68, 148.6], l: [-13, 3.0, 150.2] },
   { p: [-6.0, 1.66, 149.6], l: [-15, 2.0, 150] },
   { p: [-11.0, 1.64, 149.2], l: [-20, 1.6, 150] },
   { p: [-15.0, 1.62, 149.6], l: [-24, 1.5, 150] }, // through the door
@@ -995,11 +1085,12 @@ const PATH = [
 
 export function createWorld(canvas, opts = {}) {
   const quality = opts.quality || 'auto';
+  LOWPROF = quality === 'low';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
+  renderer.toneMappingExposure = 1.06;
 
   // golden-hour sky drives ambient light and reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1035,7 +1126,7 @@ export function createWorld(canvas, opts = {}) {
   }
 
   // warm interior light so the hall reads once the camera is inside
-  const porchLight = new THREE.PointLight(0xffe0b0, 4.5, 16, 2);
+  const porchLight = new THREE.PointLight(0xffe0b0, 1.1, 12, 2);
   porchLight.position.set(-12.0, 2.6, 150);
   scene.add(porchLight);
   const hallLight = new THREE.PointLight(0xffd9a8, 11, 26, 2);
@@ -1109,7 +1200,24 @@ export function createWorld(canvas, opts = {}) {
     const sc = sun.shadow.camera;
     sc.updateMatrixWorld(); sc.updateProjectionMatrix();
     const v = new THREE.Vector3(2, 2, 48).applyMatrix4(sc.matrixWorldInverse).applyMatrix4(sc.projectionMatrix);
-    document.title = JSON.stringify({ cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)], look: [+tmpL.x.toFixed(1), +tmpL.z.toFixed(1)], i: sun.intensity, p: [sun.position.x|0, sun.position.y|0, sun.position.z|0], cs: sun.castShadow, sm: renderer.shadowMap.enabled, tp: renderer.shadowMap.type, ms: sun.shadow.mapSize.x, alloc: !!sun.shadow.map, cast, recv, tot, calls: renderer.info.render.calls, tri: renderer.info.render.triangles, env: scene.environmentIntensity, exp: renderer.toneMappingExposure, boxNDC: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)], tgt: [sun.target.position.x|0, sun.target.position.z|0] });
+    let tris = 0, meshes = 0, inst = 0;
+    scene.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      const g2 = o.geometry;
+      const n = (g2.index ? g2.index.count : (g2.attributes.position ? g2.attributes.position.count : 0)) / 3;
+      const c = o.isInstancedMesh ? o.count : 1;
+      tris += n * c; meshes++; if (o.isInstancedMesh) inst += c;
+    });
+    const top = [];
+    scene.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      const g3 = o.geometry;
+      const n = (g3.index ? g3.index.count : (g3.attributes.position ? g3.attributes.position.count : 0)) / 3;
+      const c = o.isInstancedMesh ? o.count : 1;
+      top.push([Math.round(n * c), c, (o.name || o.material?.type || '?')]);
+    });
+    top.sort((a, b) => b[0] - a[0]);
+    document.title = JSON.stringify({ top: top.slice(0, 8), tris: Math.round(tris), meshes, inst, cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)], look: [+tmpL.x.toFixed(1), +tmpL.z.toFixed(1)], i: sun.intensity, p: [sun.position.x|0, sun.position.y|0, sun.position.z|0], cs: sun.castShadow, sm: renderer.shadowMap.enabled, tp: renderer.shadowMap.type, ms: sun.shadow.mapSize.x, alloc: !!sun.shadow.map, cast, recv, tot, calls: renderer.info.render.calls, tri: renderer.info.render.triangles, env: scene.environmentIntensity, exp: renderer.toneMappingExposure, boxNDC: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)], tgt: [sun.target.position.x|0, sun.target.position.z|0] });
   }, 2500);
 
   return {
