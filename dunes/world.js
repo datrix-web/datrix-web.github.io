@@ -163,6 +163,57 @@ function pbr(name, { color = 0xffffff, rough = 1, metal = 0, normalScale = 1, ro
   return m;
 }
 
+/* roof tiles: staggered courses drawn to a canvas, one metre per tile */
+function tileTexture(base = '#b3654a', dark = '#8d4a34') {
+  const N = 128, c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  const r = rng(4711);
+  g.fillStyle = dark; g.fillRect(0, 0, N, N);
+  const rows = 4, h = N / rows;
+  for (let row = 0; row < rows; row++) {
+    const off = (row % 2) * (N / 8);
+    for (let i = -1; i < 4; i++) {
+      const x = off + i * (N / 4);
+      const sh = 0.86 + r() * 0.24;
+      g.fillStyle = base;
+      g.globalAlpha = sh;
+      g.fillRect(x + 1.5, row * h + 1.5, N / 4 - 3, h - 3);
+      g.globalAlpha = 1;
+      // a soft highlight along the top of each tile and a shadow under it
+      g.fillStyle = 'rgba(255,240,220,0.22)';
+      g.fillRect(x + 1.5, row * h + 1.5, N / 4 - 3, 2);
+      g.fillStyle = 'rgba(40,24,16,0.35)';
+      g.fillRect(x + 1.5, row * h + h - 4, N / 4 - 3, 3);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* clipped hedge foliage: leaf clumps over a dark green base */
+function hedgeTexture() {
+  const N = 128, c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  g.fillStyle = '#2c3d20'; g.fillRect(0, 0, N, N);
+  const r = rng(991);
+  for (let i = 0; i < 900; i++) {
+    const x = r() * N, y = r() * N, w = 2 + r() * 5, h = 1.2 + r() * 3.4, a = r() * 6.283;
+    const l = 26 + r() * 30;
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.fillStyle = `hsl(${84 + r() * 26}, ${34 + r() * 28}%, ${l}%)`;
+    g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 6.283); g.fill();
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
 /* ── the world ──────────────────────────────────────────────── */
 let LOWPROF = false;
 export function buildWorld(renderer) {
@@ -252,7 +303,7 @@ export function buildWorld(renderer) {
   roadGeo.rotateX(-Math.PI / 2);
   // dark tarmac base colour, so a texture that fails to decode still reads as
   // road instead of letting the grass ground show through
-  const roadMat = pbrTiled('asphalt2', { color: 0x54514c, tile: 2.1, w: 7.6, l: Z1 - Z0 });
+  const roadMat = pbrTiled('asphalt2', { color: 0x54514c, tile: 1.5, w: 7.6, l: Z1 - Z0, normalScale: 1.6 });
   roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -2; roadMat.polygonOffsetUnits = -2;
   const road = new THREE.Mesh(roadGeo, roadMat);
   road.receiveShadow = true;
@@ -269,7 +320,7 @@ export function buildWorld(renderer) {
     scene.add(marks);
   }
   for (const s of [-1, 1]) {
-    const k = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, Z1 - Z0), pbr('paving', { color: 0xfaf5e9 }));
+    const k = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, Z1 - Z0), pbr('paving', { color: 0xe9e3d5, normalScale: 1.8 }));
     k.position.set(s * 3.96, 0.08, (Z0 + Z1) / 2);
     scene.add(k);
     const p = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, Z1 - Z0), pbrTiled('stone', { color: 0xf4efe3, tile: 1.4, w: 2.3, l: Z1 - Z0 }));
@@ -1089,11 +1140,11 @@ export function buildEstate(parts) {
   const spots = [];
   const rr = rng(7);
   for (const side of [-1, 1]) {
-    for (let z = 14; z < 252; z += 8.5 + rr() * 7.5) {
+    for (let z = 14; z < 252; z += 6.0 + rr() * 5.0) {
       const zz = z + rr() * 2.2;
       // keep the Villa 27 frontage clear: no trunk in the arrival frame
       if (side === -1 && zz > 128 && zz < 172) continue;
-      spots.push({ x: side * (5.2 + rr() * 0.7), z: zz, rot: rr() * Math.PI, scale: 0.58 + rr() * 0.5 });
+      spots.push({ x: side * (5.2 + rr() * 0.7), z: zz, rot: rr() * Math.PI, scale: 0.45 + rr() * 0.75 });
     }
     // verge planting down the two side streets
     for (const sx of [-74, 74]) {
@@ -1265,12 +1316,12 @@ export function buildEstate(parts) {
     warm: pbr('stucco2', { color: 0xe4cfae }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
-    roof: pbr('plaster', { color: 0xd9d0ba, normalScale: 1.3, roughMul: 0.9 }),
-    roof2: pbr('plaster', { color: 0xc4bba6, normalScale: 1.5, roughMul: 0.95 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x1f272c, roughness: 0.05, metalness: 0.95, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.88 }),
+    roof: (() => { const m = pbr('plaster', { color: 0xffffff, normalScale: 1.3, roughMul: 0.9 }); m.map = tileTexture('#b3654a', '#7d4029'); m.color.set(0xffffff); m.roughness = 0.86; return m; })(),
+    roof2: (() => { const m = pbr('plaster', { color: 0xffffff, normalScale: 1.5, roughMul: 0.95 }); m.map = tileTexture('#a89583', '#6f6155'); m.color.set(0xffffff); m.roughness = 0.9; return m; })(),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x6f8b9d, roughness: 0.07, metalness: 0.22, envMapIntensity: 2.5, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.62 }),
     lawn: pbr('grassg', { color: 0x9cc063 }),
-    hedge: pbr('grassg', { color: 0x678c3a }),
-    walk: pbr('paving', { color: 0xcfc8bb }),
+    hedge: (() => { const m = pbr('grassg', { color: 0xffffff, normalScale: 1.5 }); m.map = hedgeTexture(); m.color.set(0x9dbb6e); m.roughness = 0.94; return m; })(),
+    walk: pbr('paving', { color: 0xcfc8bb, normalScale: 1.5 }),
     interior: pbr('stone', { color: 0xe6dcc7, normalScale: 0.55 }),
     interiorFloor: pbr('paving', { color: 0xcdb695, normalScale: 0.35, roughMul: 0.85 }),
     interiorWall: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, roughness: 0.92 }),
