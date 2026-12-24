@@ -222,7 +222,7 @@ export function buildWorld(renderer) {
 
   const groups = {
     render: [], render2: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
-    interiorFloor: [], interiorWall: [], rug: [], sofa: [], cushion: [], art: [], cove: [], lamp: [], hallGlass: [],
+    interiorFloor: [], interiorWall: [], rug: [], sofa: [], cushion: [], art: [], cove: [], lamp: [], hallGlass: [], lit: [],
   };
 
   /* sky: a dome we control (the HDRI stays as the environment map for reflections) */
@@ -363,6 +363,8 @@ function villa(g, side, zc, seed, opts = {}) {
   const fx = x0 - side * 0.07;
   g.stone.push(box(0.16, 0.9, w - 0.24, fx, 0.45, zc));
   if (r() > 0.35) g.warm.push(box(0.13, h1 * 0.46, w * 0.3, fx, h1 * 0.54, zc + (r() - 0.5) * w * 0.34));
+  // a lit window at dusk on some of the street facades
+  if (r() > 0.42) g.lit.push(box(0.1, 1.1, 1.6, fx - side * 0.04, h1 * 0.63, zc + (r() - 0.5) * w * 0.55));
 
   // parapet with a shadow reveal under it
   // roof deck, slightly sunken, with a parapet ring around it
@@ -916,6 +918,7 @@ export function buildEstate(parts) {
         // dark glazing bands break up the cream mass at aerial scale
         groups.glass.push(box(0.14, 1.25, w * 0.46, x - side * (d / 2 + 0.05), h * 0.56, z));
         groups.glass.push(box(0.14, 1.1, w * 0.3, x - side * (d / 2 + 0.05), h + 0.9, z + w * 0.22));
+        if (rn() > 0.55) groups.lit.push(box(0.07, 1.0, w * 0.2, x - side * (d / 2 + 0.12), h * 0.55, z + (rn() - 0.5) * w * 0.5));
         if (rn() > 0.4) {
           const h2 = 2.6 + rn() * 1.4;
           groups.render.push(box(d * 0.7, h2, w * 0.7, x + side * d * 0.1, h + h2 / 2, z + (rn() - 0.5) * 3));
@@ -1334,13 +1337,14 @@ export function buildEstate(parts) {
     hallGlass: new THREE.MeshPhysicalMaterial({ color: 0x9fb0b6, roughness: 0.06, metalness: 0.0, transparent: true, opacity: 0.10, envMapIntensity: 0.7 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
     door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
+    lit: new THREE.MeshBasicMaterial({ color: 0xffc07a }),
   };
   for (const key of Object.keys(bucketMat)) {
     const list = groups[key];
     if (!list || !list.length) continue;
     const mesh = new THREE.Mesh(merge(list), bucketMat[key]);
     mesh.name = key;
-    mesh.castShadow = key !== 'lawn' && key !== 'walk';
+    mesh.castShadow = key !== 'lawn' && key !== 'walk' && key !== 'lit';
     mesh.frustumCulled = false;
     mesh.receiveShadow = true;
     scene.add(mesh);
