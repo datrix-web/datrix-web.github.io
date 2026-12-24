@@ -1088,7 +1088,7 @@ export function buildEstate(parts) {
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
     roof: pbr('plaster', { color: 0xd9d0ba, normalScale: 1.3, roughMul: 0.9 }),
     roof2: pbr('plaster', { color: 0xc4bba6, normalScale: 1.5, roughMul: 0.95 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x2b3439, roughness: 0.06, metalness: 1.0, envMapIntensity: 1.9, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x1f272c, roughness: 0.05, metalness: 0.95, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.88 }),
     lawn: pbr('grassg', { color: 0x9cc063 }),
     hedge: pbr('grassg', { color: 0x678c3a }),
     walk: pbr('paving', { color: 0xcfc8bb }),
