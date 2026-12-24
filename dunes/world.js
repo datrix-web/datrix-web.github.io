@@ -512,7 +512,7 @@ function palms(scene, spots, frondTex) {
     }
     return merge(parts);
   };
-  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xcfe0ae, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.42 });
+  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xdcecb8, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.42, emissive: 0x1e2a10, emissiveIntensity: 1 });
   const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
