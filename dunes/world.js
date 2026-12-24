@@ -219,7 +219,7 @@ function hedgeTexture() {
 let LOWPROF = false;
 export function buildWorld(renderer) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xffe6c2, 380, 1900);
+  scene.fog = new THREE.Fog(0xffefdb, 300, 1620);
 
   const groups = {
     render: [], render2: [], render3: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
@@ -232,10 +232,10 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x86b2da).convertSRGBToLinear() },
-        hor: { value: new THREE.Color(0xffe7c6).convertSRGBToLinear() },
+        top: { value: new THREE.Color(0x8fb8dd).convertSRGBToLinear() },
+        hor: { value: new THREE.Color(0xfff1dc).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
-        glareDir: { value: new THREE.Vector3(SUNOFF.x, 0.17, SUNOFF.z).normalize() },
+        glareDir: { value: new THREE.Vector3(-0.80, 0.12, 0.30).normalize() },
       },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: `
@@ -248,6 +248,7 @@ export function buildWorld(renderer) {
           c += vec3(1.0, 0.90, 0.76) * pow(s, 10.0) * 0.26;
           c += vec3(1.0, 0.92, 0.80) * pow(s, 60.0) * 0.95;
           c += vec3(1.0, 0.97, 0.90) * pow(s, 900.0) * 3.2;
+          c += vec3(1.0, 0.94, 0.82) * smoothstep(0.10, -0.95, d.x) * smoothstep(0.62, -0.02, d.y) * 0.30;
           float g = max(dot(d, normalize(glareDir)), 0.0);
           c += vec3(1.0, 0.86, 0.68) * pow(g, 6.0) * 0.42;
           c += vec3(1.0, 0.90, 0.74) * pow(g, 40.0) * 1.15;
@@ -278,17 +279,23 @@ export function buildWorld(renderer) {
     g2.fillStyle = rg; g2.fillRect(0, 0, 256, 256);
     const gt = new THREE.CanvasTexture(c); gt.colorSpace = THREE.SRGBColorSpace;
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(280, 180),
-      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
-    glow.position.set(-110, 26, 300);
+      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.62 }));
+    glow.position.set(-150, 34, 210);
     scene.add(glow);
+    // a second, wider wash further left, so the left of frame is blown out the
+    // way the reel's low sun does it
+    const glow2 = new THREE.Mesh(new THREE.PlaneGeometry(420, 260),
+      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.34 }));
+    glow2.position.set(-290, 72, 420);
+    scene.add(glow2);
   }
 
   /* sun: low and warm, so shadows rake a long way across the street */
-  const sun = new THREE.DirectionalLight(0xffe0b4, 6.1);
+  const sun = new THREE.DirectionalLight(0xffe4bd, 6.2);
   sun.position.copy(SUNOFF).multiplyScalar(420);
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xc6d6e6, 0xd9c3a0, 0.60));
-  const bounce = new THREE.DirectionalLight(0xffd6a6, 0.72);
+  scene.add(new THREE.HemisphereLight(0xd8e4f0, 0xe8d6b6, 0.80));
+  const bounce = new THREE.DirectionalLight(0xffdcb2, 0.85);
   bounce.position.set(140, 26, 30);
   scene.add(bounce);
   const fill = new THREE.DirectionalLight(0xe8e6e0, 0.18);
@@ -474,24 +481,24 @@ function palms(scene, spots, frondTex) {
   const SEG = 4, HGT = 12.6;
   for (let i = 0; i < SEG; i++) {
     const t0 = i / SEG, t1 = (i + 1) / SEG;
-    const r0 = 0.115 - 0.045 * t0, r1 = 0.115 - 0.045 * t1;
+    const r0 = 0.082 - 0.032 * t0, r1 = 0.082 - 0.032 * t1;
     const seg = new THREE.CylinderGeometry(r1, r0, HGT / SEG + 0.02, 6, 1);
     seg.translate(0.35 * t0 * t0, HGT * (t0 + 0.5 / SEG), 0);
     trunkParts.push(seg);
   }
   const trunkGeo = merge(trunkParts);
-  const trunkMat = pbr('stucco', { color: 0x8a7250, normalScale: 1.6 });
+  const trunkMat = pbr('stucco', { color: 0xb4a488, normalScale: 1.2 });
   // ringed bark, built once: the stucco map stretched over a 7 m trunk read as one smear
   {
     const tc = document.createElement('canvas'); tc.width = 64; tc.height = 256;
     const tg = tc.getContext('2d');
-    tg.fillStyle = '#8d7452'; tg.fillRect(0, 0, 64, 256);
-    for (let y = 0; y < 256; y += 9) {
-      tg.fillStyle = 'rgba(66,48,30,' + (0.14 + Math.random() * 0.2).toFixed(3) + ')';
-      tg.fillRect(0, y + Math.random() * 3, 64, 2 + Math.random() * 2.5);
+    tg.fillStyle = '#cabd9f'; tg.fillRect(0, 0, 64, 256);
+    for (let y = 0; y < 256; y += 11) {
+      tg.fillStyle = 'rgba(122,108,86,' + (0.10 + Math.random() * 0.14).toFixed(3) + ')';
+      tg.fillRect(0, y + Math.random() * 3, 64, 1.5 + Math.random() * 2.0);
     }
     for (let i = 0; i < 220; i++) {
-      tg.fillStyle = 'rgba(126,104,74,' + (Math.random() * 0.14).toFixed(3) + ')';
+      tg.fillStyle = 'rgba(214,204,182,' + (Math.random() * 0.20).toFixed(3) + ')';
       tg.fillRect(Math.random() * 64, Math.random() * 256, 1.5, 6 + Math.random() * 20);
     }
     const ttex = new THREE.CanvasTexture(tc);
@@ -513,28 +520,28 @@ function palms(scene, spots, frondTex) {
     const g2 = c.getContext('2d');
     g2.clearRect(0, 0, W, H);
     const rF = rng(9182);
-    // filled pinnae along the rachis: dense, angled, dark green. Thin strokes
-    // mip away to nothing at distance, which is what made the first card pass
-    // read as a pale starburst instead of a crown.
-    for (let i = 0; i < 620; i++) {
-      const t = i / 619;
-      const x = 10 + t * (W - 18);
-      const len = (H / 2 - 2) * (0.55 + 0.45 * Math.sin(Math.PI * (0.10 + t * 0.86)));
+    // leaflets: overlapping tapered blades along a drooping rachis. Dense enough
+    // to read as a mop of foliage at street distance, but each blade narrows to a
+    // point so the tip of the frond frays instead of ending on a blunt edge.
+    for (let i = 0; i < 700; i++) {
+      const t = i / 819;
+      const x = 9 + t * (W - 16);
+      const env = 0.66 + 0.34 * Math.sin(Math.PI * (0.06 + t * 0.90));
+      const len = (H / 2 - 1) * env * (1 - 0.30 * t * t);
       const dy = i % 2 === 0 ? -1 : 1;
-      const wid = 1.15 + rF() * 1.25;
-      const ang = dy * (0.55 + rF() * 0.55) * (0.6 + t * 0.7);
-      g2.save();
-      g2.translate(x, H / 2);
-      g2.rotate(Math.atan2(dy * len, len * 0.75) * 0.75 + (rF() - 0.5) * 0.35);
-      g2.fillStyle = `hsla(${84 + rF() * 24}, ${42 + rF() * 20}%, ${26 + rF() * 24}%, ${0.9 + rF() * 0.1})`;
+      const wid = 1.05 + rF() * 1.35;
+      const lift = 0.30 + rF() * 0.34;
+      g2.fillStyle = `hsla(${80 + rF() * 24}, ${46 + rF() * 20}%, ${28 + rF() * 26}%, ${0.93 + rF() * 0.07})`;
       g2.beginPath();
-      g2.ellipse(len * 0.5, 0, len * 0.55, wid, ang * 0.06, 0, 6.283);
+      g2.moveTo(x - 2.0, H / 2);
+      g2.quadraticCurveTo(x + len * 0.34, H / 2 + dy * (len * lift + wid), x + len * 0.97, H / 2 + dy * len * 0.95);
+      g2.quadraticCurveTo(x + len * 0.46, H / 2 + dy * (len * lift - wid * 0.5), x + 2.0, H / 2);
+      g2.closePath();
       g2.fill();
-      g2.restore();
     }
     // rachis last, so it reads as a stem over the pinnae
-    g2.strokeStyle = 'rgba(64,82,38,0.95)'; g2.lineWidth = 3.2; g2.lineCap = 'round';
-    g2.beginPath(); g2.moveTo(6, H / 2); g2.quadraticCurveTo(W * 0.55, H / 2 - 2, W - 5, H / 2); g2.stroke();
+    g2.strokeStyle = 'rgba(74,92,44,0.92)'; g2.lineWidth = 2.6; g2.lineCap = 'round';
+    g2.beginPath(); g2.moveTo(6, H / 2); g2.quadraticCurveTo(W * 0.55, H / 2 - 1, W - 5, H / 2 + 3); g2.stroke();
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
@@ -545,17 +552,28 @@ function palms(scene, spots, frondTex) {
   const crownCards = (nf, seed, wide = 1) => {
     const parts = [];
     const pr = rng(seed);
-    const tiers = [[0, 0.40, -0.20, 0.16, 0.80], [0.40, 0.74, 0.12, 0.66, 1.05], [0.74, 1.0, 0.74, 1.48, 1.0]];
+    // three tiers: a crown of fronds that leave the tip nearly level, arc over
+    // and hang down at the ends, which is what a coconut palm actually does
+    const tiers = [[0, 0.28, 0.10, 0.34, 0.90], [0.28, 0.64, 0.34, 0.72, 1.05], [0.64, 1.0, 0.68, 1.14, 0.98]];
     for (let i = 0; i < nf; i++) {
       const az = (i / nf) * Math.PI * 2 + pr() * 0.34;
       const t01 = i / (nf - 1);
-      const tier = tiers[t01 < 0.40 ? 0 : t01 < 0.74 ? 1 : 2];
+      const tier = tiers[t01 < 0.30 ? 0 : t01 < 0.68 ? 1 : 2];
       const u = (t01 - tier[0]) / (tier[1] - tier[0]);
-      const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.18;
-      const L = (4.5 + pr() * 1.25) * tier[4];
-      const W = (0.92 + pr() * 0.42) * wide;
-      const q = new THREE.PlaneGeometry(L, W);
-      q.rotateX(-Math.PI / 2);
+      const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.16;
+      const L = (5.1 + pr() * 1.5) * tier[4];
+      const W = (1.85 + pr() * 0.55) * wide;
+      const q = new THREE.PlaneGeometry(L, W, 5, 1);
+      q.rotateX(-Math.PI / 2);            // card lies flat: x along the frond, z across it
+      // bend it along its length so the outer half hangs, instead of the whole
+      // frond leaving the crown as one straight blade
+      const bend = L * (0.12 + pr() * 0.16);
+      const pos = q.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        const uu = Math.max(0, (pos.getX(k) + L / 2) / L);
+        pos.setY(k, pos.getY(k) - bend * uu * uu);
+      }
+      q.computeVertexNormals();
       q.translate(L / 2, 0, 0);
       q.rotateZ(-pitch);
       q.rotateY(az);
@@ -564,8 +582,8 @@ function palms(scene, spots, frondTex) {
     }
     return merge(parts);
   };
-  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xa8c47c, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.34, emissive: 0x33451a, emissiveIntensity: 0.9, envMapIntensity: 0.5 });
-  const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
+  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xaac67f, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.22, emissive: 0x3a4d1e, emissiveIntensity: 0.82, envMapIntensity: 0.55 });
+  const coreGeo = new THREE.SphereGeometry(0.68, 7, 5);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
   const core = new THREE.InstancedMesh(coreGeo, new THREE.MeshStandardMaterial({ color: 0x6b8a3c, roughness: 0.95 }), spots.length);
@@ -595,8 +613,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 66 : 132, 31), heroIdx, 'palmCrownHero', 517);
-  const crownFar = crownGroup(crownCards(LOWPROF ? 36 : 72, 37, 1.2), farIdx, 'palmCrownFar', 613);
+  const crownHero = crownGroup(crownCards(LOWPROF ? 40 : 68, 31), heroIdx, 'palmCrownHero', 517);
+  const crownFar = crownGroup(crownCards(LOWPROF ? 28 : 44, 37, 1.3), farIdx, 'palmCrownFar', 613);
 
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
@@ -1314,28 +1332,37 @@ export function buildEstate(parts) {
   const carGlassMat = new THREE.MeshStandardMaterial({ color: 0x0c1014, roughness: 0.08, metalness: 0.5 });
   const carTrimMat = new THREE.MeshStandardMaterial({ color: 0x191b1d, roughness: 0.75 });
   const carWheelMat = mat(0x14100e, 0.9);
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.35, metalness: 0.7 });
   const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.3, 1.7), toneMapped: false });
   const tailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.22, 0.12), toneMapped: false });
   for (const [cx, cz, rot, ci] of carSpots) {
     const L = 4.5, W = 1.86;
     const car = new THREE.Group();
-    car.position.set(cx, 0.09, cz);
+    car.position.set(cx, 0.02, cz);
     car.rotation.y = rot;
     // a paved bay under it, so the car sits on something, not on the lawn
     groups.walk.push(box(2.5, 0.07, 5.6, cx, 0.045, cz));
     // body: a real side profile extruded across the width, so the car has a
     // bonnet, a raked screen and a boot instead of stacked boxes
     const prof = new THREE.Shape();
-    prof.moveTo(-L / 2 + 0.10, 0.30);
-    prof.lineTo(L / 2 - 0.28, 0.30);
-    prof.quadraticCurveTo(L / 2 + 0.02, 0.34, L / 2 - 0.06, 0.60);
-    prof.quadraticCurveTo(L / 2 - 0.30, 0.78, L / 2 - 0.85, 0.84);
-    prof.quadraticCurveTo(L / 2 - 1.35, 0.90, L / 2 - 1.72, 1.24);
-    prof.quadraticCurveTo(L / 2 - 2.05, 1.34, L / 2 - 2.55, 1.35);
-    prof.lineTo(-L / 2 + 1.15, 1.33);
-    prof.quadraticCurveTo(-L / 2 + 0.62, 1.30, -L / 2 + 0.26, 0.92);
-    prof.quadraticCurveTo(-L / 2 + 0.08, 0.74, -L / 2 + 0.04, 0.56);
-    prof.quadraticCurveTo(-L / 2 - 0.02, 0.36, -L / 2 + 0.10, 0.30);
+    // outline run front-to-rear along the bottom with the two wheel arches cut
+    // into it, then up the tail, over the roof and down the nose: the arches are
+    // what stop a parked car reading as a box on wheels
+    const AR = 0.46, WX = 1.40;
+    prof.moveTo(L / 2 - 0.28, 0.26);
+    prof.lineTo(WX + AR, 0.26);
+    prof.absarc(WX, 0.26, AR, 0, Math.PI, false);
+    prof.lineTo(-WX + AR, 0.26);
+    prof.absarc(-WX, 0.26, AR, 0, Math.PI, false);
+    prof.lineTo(-L / 2 + 0.10, 0.26);
+    prof.quadraticCurveTo(-L / 2 - 0.02, 0.34, -L / 2 + 0.04, 0.58);
+    prof.quadraticCurveTo(-L / 2 + 0.10, 0.78, -L / 2 + 0.28, 0.94);
+    prof.quadraticCurveTo(-L / 2 + 0.64, 1.30, -L / 2 + 1.16, 1.33);
+    prof.lineTo(L / 2 - 2.55, 1.35);
+    prof.quadraticCurveTo(L / 2 - 2.05, 1.34, L / 2 - 1.70, 1.22);
+    prof.quadraticCurveTo(L / 2 - 1.34, 0.90, L / 2 - 0.86, 0.82);
+    prof.quadraticCurveTo(L / 2 - 0.30, 0.74, L / 2 - 0.06, 0.56);
+    prof.quadraticCurveTo(L / 2 + 0.02, 0.32, L / 2 - 0.28, 0.26);
     const bodyGeo = new THREE.ExtrudeGeometry(prof, { depth: W, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 5 });
     bodyGeo.translate(0, 0, -W / 2);
     bodyGeo.rotateY(-Math.PI / 2);
@@ -1354,17 +1381,28 @@ export function buildEstate(parts) {
     glassGeo.rotateY(-Math.PI / 2);
     car.add(new THREE.Mesh(glassGeo, carGlassMat));
     const wheelParts = [];
-    for (const dx of [-0.86, 0.86]) {
-      for (const dz of [-1.42, 1.42]) {
-        const w = new THREE.CylinderGeometry(0.35, 0.35, 0.24, 12);
+    for (const dx of [-0.88, 0.88]) {
+      for (const dz of [-1.40, 1.40]) {
+        const w = new THREE.CylinderGeometry(0.37, 0.37, 0.26, 14);
         w.rotateZ(Math.PI / 2);
-        w.translate(dx, 0.35, dz);
+        w.translate(dx, 0.37, dz);
         wheelParts.push(w);
       }
     }
     const wheelsMesh = new THREE.Mesh(merge(wheelParts), carWheelMat);
     wheelsMesh.castShadow = true;
     car.add(wheelsMesh);
+    // alloy rims on the outer face, so the wheel reads as a wheel and not a disc
+    const rimParts = [];
+    for (const dx of [-0.98, 0.98]) {
+      for (const dz of [-1.40, 1.40]) {
+        const r = new THREE.CylinderGeometry(0.235, 0.235, 0.03, 12);
+        r.rotateZ(Math.PI / 2);
+        r.translate(dx, 0.37, dz);
+        rimParts.push(r);
+      }
+    }
+    car.add(new THREE.Mesh(merge(rimParts), rimMat));
     // lamps at both ends, so a parked car still reads as a car at dusk
     for (const sx of [-0.6, 0.6]) {
       const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.05), headMat);
@@ -1488,7 +1526,7 @@ export function createWorld(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.16;
 
   // golden-hour sky drives ambient light and reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
