@@ -107,7 +107,7 @@ function frondTexture() {
 let skyDome = null;
 
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(0.32, 0.34, 0.88);
+const SUNOFF = new THREE.Vector3(0.44, 0.33, 0.58);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -452,72 +452,93 @@ function palms(scene, spots, frondTex) {
   const trunkGeo = merge(trunkParts);
   const trunk = new THREE.InstancedMesh(trunkGeo, pbr('stucco', { color: 0x8a7250, normalScale: 1.9, repeat: [2, 6] }), spots.length);
 
-  // crown: solid ribbon fronds, so the silhouette reads at any distance
-  const crownParts = [];
-  const NF = LOWPROF ? 13 : 22;
-  const pr = rng(31);
-  const RIB = 2;
-  for (let i = 0; i < NF; i++) {
-    const az = (i / NF) * Math.PI * 2 + pr() * 0.42;
-    const t01 = i / (NF - 1);
-    const lift = 0.70 - t01 * 1.42 + pr() * 0.14;
-    const L = 3.30 + pr() * 1.00 - t01 * 0.26;
-    const W = 0.66 + pr() * 0.22;
-    const verts = [], idx = [];
-    for (let k = 0; k <= RIB; k++) {
-      const t = k / RIB;
-      const out = L * t * 0.96;
-      const drop = -(1.05 + pr() * 0.45) * t * t - 0.10 * t;
-      const w = W * Math.pow(1 - t, 0.55) * (0.55 + 0.75 * Math.sin(Math.PI * (0.25 + t * 0.6)));
-      const cy = lift * out * 0.55 + drop;
-      verts.push(out, cy, -w * 0.5);
-      verts.push(out, cy + w * 0.12, 0);
-      verts.push(out, cy, w * 0.5);
+  // crown: solid ribbon fronds. The palms the arrival frame lands on get the
+  // dense crown (32 fronds over 3 ribs); the far rings get a light one, which
+  // is where the triangle budget comes from.
+  const crownGeometry = (nf, rib, seed) => {
+    const parts = [];
+    const pr = rng(seed);
+    for (let i = 0; i < nf; i++) {
+      const az = (i / nf) * Math.PI * 2 + pr() * 0.42;
+      const t01 = i / (nf - 1);
+      const lift = 0.70 - t01 * 1.42 + pr() * 0.14;
+      const L = 3.30 + pr() * 1.00 - t01 * 0.26;
+      const W = 0.66 + pr() * 0.22;
+      const verts = [], idx = [];
+      for (let k = 0; k <= rib; k++) {
+        const t = k / rib;
+        const out = L * t * 0.96;
+        const drop = -(1.05 + pr() * 0.45) * t * t - 0.10 * t;
+        const w = W * Math.pow(1 - t, 0.55) * (0.55 + 0.75 * Math.sin(Math.PI * (0.25 + t * 0.6)));
+        const cy = lift * out * 0.55 + drop;
+        verts.push(out, cy, -w * 0.5);
+        verts.push(out, cy + w * 0.12, 0);
+        verts.push(out, cy, w * 0.5);
+      }
+      for (let k = 0; k < rib; k++) {
+        const a = k * 3, b = (k + 1) * 3;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+        idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+      }
+      const fg = new THREE.BufferGeometry();
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      fg.setIndex(idx);
+      fg.computeVertexNormals();
+      fg.rotateY(az);
+      fg.translate(0.26, HGT - 0.12, 0);
+      parts.push(fg);
     }
-    for (let k = 0; k < RIB; k++) {
-      const a = k * 3, b = (k + 1) * 3;
-      idx.push(a, b, a + 1, a + 1, b, b + 1);
-      idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
-    }
-    const fg = new THREE.BufferGeometry();
-    fg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    fg.setIndex(idx);
-    fg.computeVertexNormals();
-    fg.rotateY(az);
-    fg.translate(0.26, HGT - 0.12, 0);
-    crownParts.push(fg);
-  }
-  const crownGeo = merge(crownParts);
+    return merge(parts);
+  };
   const crownMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
-  const crown = new THREE.InstancedMesh(crownGeo, crownMat, spots.length);
   const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
   const core = new THREE.InstancedMesh(coreGeo, new THREE.MeshStandardMaterial({ color: 0x6b8a3c, roughness: 0.95 }), spots.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const cc = new THREE.Color();
+  const crownColor = (s) => cc.setHSL(0.222 + s.scale * 0.03, 0.50 + s.scale * 0.14, 0.235 + s.scale * 0.06, THREE.SRGBColorSpace);
+  const heroIdx = [], farIdx = [];
+  spots.forEach((s, i) => ((s.z > 112 && s.z < 190 && Math.abs(s.x) < 16) ? heroIdx : farIdx).push(i));
+  const crownGroup = (geo, idx, name) => {
+    const mesh = new THREE.InstancedMesh(geo, crownMat, idx.length);
+    mesh.name = name;
+    idx.forEach((si, j) => {
+      const s2 = spots[si];
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s2.rot);
+      const k2 = s2.abs ? s2.abs : 0.78 + s2.scale * 0.45;
+      v.set(s2.x, 0, s2.z);
+      sc.set(k2 * 0.86, k2 * (0.9 + s2.scale * 0.25) * 0.86, k2 * 0.86);
+      m.compose(v, q, sc);
+      mesh.setMatrixAt(j, m);
+      mesh.setColorAt(j, crownColor(s2));
+    });
+    mesh.instanceColor.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  };
+  const crownHero = crownGroup(crownGeometry(LOWPROF ? 18 : 32, 3, 31), heroIdx, 'palmCrownHero');
+  const crownFar = crownGroup(crownGeometry(LOWPROF ? 12 : 16, 2, 37), farIdx, 'palmCrownFar');
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
-    v.set(s.x, 0, s.z); sc.set(k, k * (0.9 + s.scale * 0.25), k);
+    v.set(s.x, 0, s.z);
+    sc.set(k, k * (0.9 + s.scale * 0.25), k);
     m.compose(v, q, sc);
     trunk.setMatrixAt(i, m);
     sc.set(k * 0.86, k * (0.9 + s.scale * 0.25) * 0.86, k * 0.86);
     m.compose(v, q, sc);
-    crown.setMatrixAt(i, m);
     core.setMatrixAt(i, m);
-    cc.setHSL(0.222 + s.scale * 0.03, 0.50 + s.scale * 0.14, 0.235 + s.scale * 0.06, THREE.SRGBColorSpace);
-    crown.setColorAt(i, cc);
-    core.setColorAt(i, cc);
+    core.setColorAt(i, crownColor(s));
   });
-  crown.instanceColor.needsUpdate = true;
   core.instanceColor.needsUpdate = true;
-
-  trunk.castShadow = crown.castShadow = core.castShadow = true;
-  trunk.frustumCulled = crown.frustumCulled = core.frustumCulled = false;
+  trunk.castShadow = core.castShadow = true;
+  trunk.frustumCulled = core.frustumCulled = false;
   trunk.receiveShadow = true;
-  scene.add(trunk, crown, core);
-  return { trunk, crown, core };
+  scene.add(trunk, core);
+  return { trunk, crown: crownHero, crownFar, core };
 }
 
 /* ── Villa 27: the hero house, with a doorway you can walk through ── */
@@ -872,6 +893,24 @@ export function buildEstate(parts) {
     t.repeat.set(2, 2);
     return t;
   })();
+  const leafTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const g2 = c.getContext('2d');
+    g2.clearRect(0, 0, 96, 96);
+    const rL = rng(4477);
+    for (let i = 0; i < 260; i++) {
+      const a = rL() * 6.283, rad = Math.sqrt(rL()) * 44;
+      const x = 48 + Math.cos(a) * rad, y = 48 + Math.sin(a) * rad * 0.92;
+      const w = 2.2 + rL() * 3.6, h = w * (0.5 + rL() * 0.7);
+      g2.save(); g2.translate(x, y); g2.rotate(rL() * 3.14);
+      g2.fillStyle = `hsla(${84 + rL() * 30}, ${38 + rL() * 26}%, ${20 + rL() * 22}%, ${0.75 + rL() * 0.25})`;
+      g2.beginPath(); g2.ellipse(0, 0, w, h, 0, 0, 6.283); g2.fill();
+      g2.restore();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
   const rT = rng(8123);
   const canopyGeo = merge([
     new THREE.SphereGeometry(1, 4, 3),
@@ -888,6 +927,13 @@ export function buildEstate(parts) {
     treeSpots.push({ x, z: tz, s: (band < 0.16 ? 0.5 : 0.62) + rT() * (band < 0.16 ? 0.55 : 1.05) });
   }
   const canopy = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ map: canopyTex, color: 0xffffff, roughness: 0.95 }), treeSpots.length);
+  const cardGeo = merge([
+    (() => { const q = new THREE.PlaneGeometry(1.55, 1.15); q.translate(0, 0.15, 0); return q; })(),
+    (() => { const q = new THREE.PlaneGeometry(1.55, 1.15); q.rotateY(Math.PI / 2); q.translate(0, 0.15, 0); return q; })(),
+  ]);
+  const cards = new THREE.InstancedMesh(cardGeo, new THREE.MeshStandardMaterial({
+    map: leafTex, transparent: true, alphaTest: 0.42, roughness: 0.95, side: THREE.DoubleSide,
+  }), treeSpots.length);
   {
     const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), tv = new THREE.Vector3(), tsv = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
@@ -897,14 +943,18 @@ export function buildEstate(parts) {
       tsv.set(t.s * (2.6 + rT() * 1.2), t.s * (1.7 + rT() * 1.0), t.s * (2.6 + rT() * 1.2));
       tm.compose(tv, tq, tsv);
       canopy.setMatrixAt(i, tm);
+      cards.setMatrixAt(i, tm);
       col.setHSL(0.238 + rT() * 0.04, 0.45 + rT() * 0.20, 0.13 + rT() * 0.085, THREE.SRGBColorSpace);
       canopy.setColorAt(i, col);
+      cards.setColorAt(i, col);
     });
     canopy.instanceColor.needsUpdate = true;
+    cards.instanceColor.needsUpdate = true;
   }
   canopy.castShadow = true;
   canopy.frustumCulled = false;
-  scene.add(canopy);
+  cards.frustumCulled = false;
+  scene.add(canopy, cards);
 
   // private pools in the back gardens
   const waterParts = [];
