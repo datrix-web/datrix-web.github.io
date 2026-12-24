@@ -221,7 +221,7 @@ export function buildWorld(renderer) {
   scene.fog = new THREE.Fog(0xf1e4d0, 700, 2600);
 
   const groups = {
-    render: [], render2: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
+    render: [], render2: [], render3: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
     interiorFloor: [], interiorWall: [], rug: [], sofa: [], cushion: [], art: [], cove: [], lamp: [], hallGlass: [], lit: [],
   };
 
@@ -231,8 +231,8 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0xc2d8e4).convertSRGBToLinear() },
-        hor: { value: new THREE.Color(0xf4e8d6).convertSRGBToLinear() },
+        top: { value: new THREE.Color(0x445b7e).convertSRGBToLinear() },
+        hor: { value: new THREE.Color(0xf9dcb2).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -241,7 +241,7 @@ export function buildWorld(renderer) {
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(hor, top, pow(h, 0.55));
+          vec3 c = mix(hor, top, pow(h, 0.32));
           float s = max(dot(d, normalize(sunDir)), 0.0);
           c += vec3(1.0, 0.80, 0.50) * pow(s, 5.0) * 0.30;
           c += vec3(1.0, 0.84, 0.56) * pow(s, 22.0) * 0.75;
@@ -343,7 +343,7 @@ function villa(g, side, zc, seed, opts = {}) {
   const xc = side * (front + d / 2);
 
   // main mass (two render tones across the estate)
-  const massBucket = r() > 0.5 ? g.render2 : g.render;
+  const massBucket = r() > 0.68 ? g.render3 : (r() > 0.45 ? g.render2 : g.render);
   massBucket.push(box(d, h1, w, xc, h1 / 2, zc, 2.4));
   // upper volume, set back and offset, on most villas
   const two = r() > 0.32;
@@ -364,7 +364,7 @@ function villa(g, side, zc, seed, opts = {}) {
   g.stone.push(box(0.16, 0.9, w - 0.24, fx, 0.45, zc));
   if (r() > 0.35) g.warm.push(box(0.13, h1 * 0.46, w * 0.3, fx, h1 * 0.54, zc + (r() - 0.5) * w * 0.34));
   // a lit window at dusk on some of the street facades
-  if (r() > 0.42) g.lit.push(box(0.1, 1.1, 1.6, fx - side * 0.04, h1 * 0.63, zc + (r() - 0.5) * w * 0.55));
+  if (r() > 0.42) g.lit.push(box(0.1, 1.45, 2.3, fx - side * 0.04, h1 * 0.58, zc + (r() - 0.5) * w * 0.55));
 
   // parapet with a shadow reveal under it
   // roof deck, slightly sunken, with a parapet ring around it
@@ -508,7 +508,29 @@ function palms(scene, spots, frondTex) {
     trunkParts.push(seg);
   }
   const trunkGeo = merge(trunkParts);
-  const trunk = new THREE.InstancedMesh(trunkGeo, pbr('stucco', { color: 0x8a7250, normalScale: 1.9, repeat: [2, 6] }), spots.length);
+  const trunkMat = pbr('stucco', { color: 0x8a7250, normalScale: 1.6 });
+  // ringed bark, built once: the stucco map stretched over a 7 m trunk read as one smear
+  {
+    const tc = document.createElement('canvas'); tc.width = 64; tc.height = 256;
+    const tg = tc.getContext('2d');
+    tg.fillStyle = '#8d7452'; tg.fillRect(0, 0, 64, 256);
+    for (let y = 0; y < 256; y += 9) {
+      tg.fillStyle = 'rgba(66,48,30,' + (0.14 + Math.random() * 0.2).toFixed(3) + ')';
+      tg.fillRect(0, y + Math.random() * 3, 64, 2 + Math.random() * 2.5);
+    }
+    for (let i = 0; i < 220; i++) {
+      tg.fillStyle = 'rgba(126,104,74,' + (Math.random() * 0.14).toFixed(3) + ')';
+      tg.fillRect(Math.random() * 64, Math.random() * 256, 1.5, 6 + Math.random() * 20);
+    }
+    const ttex = new THREE.CanvasTexture(tc);
+    ttex.wrapS = ttex.wrapT = THREE.RepeatWrapping;
+    ttex.colorSpace = THREE.SRGBColorSpace;
+    ttex.repeat.set(2, 3);
+    trunkMat.map = ttex;
+    trunkMat.roughness = 0.92;
+    trunkMat.needsUpdate = true;
+  }
+  const trunk = new THREE.InstancedMesh(trunkGeo, trunkMat, spots.length);
 
   // frond card: a narrow leaf silhouette with pinnae, drawn to a canvas and
   // used as an alpha card. Many cheap cards read as a feathery crown, which
@@ -1221,6 +1243,18 @@ export function buildEstate(parts) {
   const lamps = new THREE.Mesh(merge(lampParts), mat(0x4a4a48, 0.7, 0.3));
   lamps.castShadow = true;
   scene.add(lamps);
+  // warm lamp heads, and a few pools of light on the paving at dusk
+  for (const side of [-1, 1]) {
+    for (let z = 30; z < 240; z += 34) {
+      const x = side * 7.4;
+      groups.lit.push(box(0.42, 0.1, 1.35, x - side * 0.55, 6.13, z));
+    }
+    for (const z of [98, 166]) {
+      const pl = new THREE.PointLight(0xffb877, 16, 21, 2);
+      pl.position.set(side * 6.9, 6.0, z);
+      scene.add(pl);
+    }
+  }
 
   // three parked cars: a rounded silhouette, not a box
   const carBody = [], carGlass = [], carWheel = [];
@@ -1315,6 +1349,7 @@ export function buildEstate(parts) {
   const bucketMat = {
     render: washMat(pbr('stucco', { color: 0xf2e9dc, normalScale: 0.9 })),
     render2: washMat(pbr('stucco2', { color: 0xeedcbc, normalScale: 0.9 })),
+    render3: washMat(pbr('stucco2', { color: 0xdcc7a6, normalScale: 1.1 })),
     stone: pbr('stucco2', { color: 0xf2e4c8, normalScale: 0.7 }),
     warm: pbr('stucco2', { color: 0xe4cfae }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
@@ -1337,7 +1372,7 @@ export function buildEstate(parts) {
     hallGlass: new THREE.MeshPhysicalMaterial({ color: 0x9fb0b6, roughness: 0.06, metalness: 0.0, transparent: true, opacity: 0.10, envMapIntensity: 0.7 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
     door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
-    lit: new THREE.MeshBasicMaterial({ color: 0xffc07a }),
+    lit: new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }),
   };
   for (const key of Object.keys(bucketMat)) {
     const list = groups[key];
