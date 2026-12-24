@@ -128,6 +128,8 @@ addEventListener('keydown', e => {
     }
     cardVilla.hidden = travel < .72 || NOCARD;
     scrollHint.classList.toggle('gone', travel > .06);
+  } else {
+    scrollHint.classList.add('gone');   // the hint belongs to the street only
   }
   requestAnimationFrame(loop);
 })();
