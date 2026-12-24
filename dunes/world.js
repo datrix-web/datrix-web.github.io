@@ -418,7 +418,16 @@ function villa(g, side, zc, seed, opts = {}) {
   // upper floor: one long horizontal dark glazing band with a sill and head
   const uw = w * (0.72 + r() * 0.2);
   const uz = zc + (r() - 0.5) * (w - uw) * 0.5;
-  g.glass.push(box(0.2, 1.62, uw, x0 - side * 0.04, h1 + 1.86, uz));
+  // a real recessed balcony: a dark reveal set proud of the face, the glazing
+  // pushed back into it, white jambs either side, so the band reads as a deep
+  // shaded loggia instead of a window stuck on a flat wall
+  const RD = 0.62;
+  g.metal.push(box(RD, 1.86, uw + 0.5, x0 - side * (RD / 2 + 0.02), h1 + 1.80, uz));   // dark reveal
+  g.render.push(box(RD + 0.06, 1.86, 0.34, x0 - side * (RD / 2), h1 + 1.80, uz - uw / 2 - 0.42));
+  g.render.push(box(RD + 0.06, 1.86, 0.34, x0 - side * (RD / 2), h1 + 1.80, uz + uw / 2 + 0.42));
+  g.render.push(box(RD + 0.10, 0.16, uw + 1.2, x0 - side * (RD / 2), h1 + 2.80, uz));  // head
+  g.render.push(box(RD + 0.16, 0.22, uw + 1.2, x0 - side * (RD / 2), h1 + 0.98, uz));  // balcony floor slab
+  g.glass.push(box(0.2, 1.62, uw, x0 + side * (RD - 0.12), h1 + 1.86, uz));
   g.metal.push(box(0.36, 0.18, uw + 0.14, x0 - side * 0.06, h1 + 1.03, uz));
   g.metal.push(box(0.36, 0.2, uw + 0.14, x0 - side * 0.06, h1 + 2.7, uz));
   const nf = 2 + Math.round(r() * 3);
@@ -430,6 +439,10 @@ function villa(g, side, zc, seed, opts = {}) {
   const nGs = Math.max(14, Math.round(gdw / 0.14));
   for (let i = 0; i <= nGs; i++) g.timber.push(box(0.13, gdh - 0.06, 0.085, x0 + side * 0.02, gdh / 2, gdz - gdw / 2 + (gdw / nGs) * i));
   g.render.push(box(0.3, 0.2, gdw + 0.3, x0 - side * 0.05, gdh + 0.12, gdz));
+  // stone-clad plinth along the street face and a clad panel beside the garage:
+  // the reel's houses sit on a grey stone base, not on white stucco all the way down
+  g.stone.push(box(0.34, 0.62, w + 0.2, x0 + side * 0.10, 0.31, zc));
+  g.stone.push(box(0.34, 2.55, 2.9, x0 + side * 0.10, 1.27, gdz + gdw / 2 + 1.9));
   // entrance: a recessed porch with a white pier and a dark door leaf
   const edz = zc - w * 0.3;
   g.render.push(box(1.5, h1, 1.7, x0 - side * 0.75, h1 / 2, edz + 1.85));
@@ -562,7 +575,7 @@ function palms(scene, spots, frondTex) {
       const u = (t01 - tier[0]) / (tier[1] - tier[0]);
       const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.16;
       const L = (5.1 + pr() * 1.5) * tier[4];
-      const W = (1.10 + pr() * 0.35) * wide;
+      const W = (0.56 + pr() * 0.30) * wide;
       const q = new THREE.PlaneGeometry(L, W, 5, 1);
       q.rotateX(-Math.PI / 2);            // card lies flat: x along the frond, z across it
       // bend it along its length so the outer half hangs, instead of the whole
@@ -613,8 +626,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 40 : 68, 31), heroIdx, 'palmCrownHero', 517);
-  const crownFar = crownGroup(crownCards(LOWPROF ? 28 : 44, 37, 1.3), farIdx, 'palmCrownFar', 613);
+  const crownHero = crownGroup(crownCards(LOWPROF ? 76 : 150, 31), heroIdx, 'palmCrownHero', 517);
+  const crownFar = crownGroup(crownCards(LOWPROF ? 48 : 96, 37, 1.35), farIdx, 'palmCrownFar', 613);
 
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
@@ -1309,15 +1322,8 @@ export function buildEstate(parts) {
 
   // parked cars on the aprons: empty kerbs are what make a street read as a model
   const carColours = [0xe9eae7, 0x2b3238, 0x8b8f93, 0x1e2b3c, 0x6f3b34];
-  const carSpots = [
-    [-4.95, 68, Math.PI + 0.02, 0],
-    [5.00, 104, 0.03, 1],
-    [-4.92, 178, Math.PI - 0.03, 2],
-    [4.98, 88, -0.02, 3],
-    [-4.94, 132, Math.PI + 0.01, 4],
-    [5.02, 146, 0.04, 2],
-    [-4.96, 162, Math.PI - 0.02, 0],
-  ];
+  const carSpots = [];   // the reel's stretch of street has no parked cars
+
   const carShadowTex = (() => {
     const c = document.createElement('canvas'); c.width = 64; c.height = 128;
     const g2 = c.getContext('2d');
@@ -1464,7 +1470,7 @@ export function buildEstate(parts) {
     render: washMat(pbr('stucco', { color: 0xfbf9f4, normalScale: 0.85 })),
     render2: washMat(pbr('stucco2', { color: 0xf1ebe0, normalScale: 0.9 })),
     render3: washMat(pbr('stucco2', { color: 0xe4e3dd, normalScale: 1.0 })),
-    stone: pbr('stucco2', { color: 0xf8f4ea, normalScale: 0.7 }),
+    stone: pbr('stucco2', { color: 0xa9a69f, normalScale: 1.8, roughMul: 1.05 }),
     warm: pbr('stucco2', { color: 0xf3ece0 }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
