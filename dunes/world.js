@@ -442,7 +442,7 @@ function villa(g, side, zc, seed, opts = {}) {
 function palms(scene, spots, frondTex) {
   // trunk: a few stacked segments with a lean, so it is not a straight pole
   const trunkParts = [];
-  const SEG = 5, HGT = 9.6;
+  const SEG = 4, HGT = 9.6;
   for (let i = 0; i < SEG; i++) {
     const t0 = i / SEG, t1 = (i + 1) / SEG;
     const r0 = 0.23 - 0.11 * t0, r1 = 0.23 - 0.11 * t1;
@@ -543,7 +543,7 @@ function palms(scene, spots, frondTex) {
     return mesh;
   };
   const crownHero = crownGroup(crownCards(LOWPROF ? 46 : 78, 31), heroIdx, 'palmCrownHero');
-  const crownFar = crownGroup(crownCards(LOWPROF ? 34 : 54, 37, 1.38), farIdx, 'palmCrownFar');
+  const crownFar = crownGroup(crownCards(LOWPROF ? 30 : 40, 37, 1.38), farIdx, 'palmCrownFar');
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -579,7 +579,13 @@ function heroVilla(g, scene, interior) {
   const bz0 = zc - 8.6, bz1 = zc - 2.6;      // glazed bay
 
   // ground floor mass, then the bays cut into its street face
-  g.stone.push(box(d, h1, w, xc, h1 / 2, zc, 2.6));
+  // ground floor mass, split around the garden elevation's glazed opening so
+  // the room behind the glass reads as depth from outside (a solid box would
+  // put its own back face behind the glass)
+  const goW = ez1 - ez0, goH = 2.55;
+  g.stone.push(box(d, h1, ez0 - (zc - w / 2), xc, h1 / 2, (ez0 + (zc - w / 2)) / 2, 2.6));
+  g.stone.push(box(d, h1, (zc + w / 2) - ez1, xc, h1 / 2, (ez1 + (zc + w / 2)) / 2, 2.6));
+  g.stone.push(box(d, h1 - goH, goW, xc, goH + (h1 - goH) / 2, (ez0 + ez1) / 2, 2.6));
   // garage: opening 5.0 x 2.55 with a stone surround and a slatted timber door
   g.render.push(box(d, h1 - 2.55, gz1 - gz0, xc, 2.55 + (h1 - 2.55) / 2, (gz0 + gz1) / 2));
   g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz0 + 0.12));
@@ -730,39 +736,46 @@ function heroVilla(g, scene, interior) {
      Each surface gets its own material so the room reads with contrast
      instead of one flat stone box. */
   const hallD = 8.2, hallZ = 7.6;
-  const hx0 = x0, hx1 = x0 - 11, hzc = zc, hz0 = zc - hallZ / 2, hz1 = zc + hallZ / 2;
+  const hx0 = x0, hx1 = x0 - 13, hzc = zc, hz0 = zc - hallZ / 2, hz1 = zc + hallZ / 2;
   const hmid = (hx0 + hx1) / 2;
   // floor: warm oak planks, a rug on top
-  g.interiorFloor.push(box(11, 0.08, hallZ, hmid, 0.04, hzc));
+  g.interiorFloor.push(box(13, 0.08, hallZ, hmid, 0.04, hzc));
   g.rug.push(box(5.2, 0.03, 3.6, hx0 - 5.6, 0.09, hzc));
   // ceiling: plaster with a recessed warm cove
-  g.interiorWall.push(box(11, 0.14, hallZ, hmid, 3.12, hzc));
+  g.interiorWall.push(box(13, 0.14, hallZ, hmid, 3.12, hzc));
   g.cove.push(box(8.4, 0.06, 1.5, hx0 - 5.2, 3.02, hzc));
   // side walls
-  g.interiorWall.push(box(11, 3.1, 0.16, hmid, 1.55, hz0));
-  g.interiorWall.push(box(11, 3.1, 0.16, hmid, 1.55, hz1));
+  g.interiorWall.push(box(13, 3.1, 0.16, hmid, 1.55, hz0));
+  g.interiorWall.push(box(13, 3.1, 0.16, hmid, 1.55, hz1));
   // back wall, split around a full-height glazed opening onto the garden
-  const gw = 5.2, gh = 2.55;
-  g.interiorWall.push(box(0.18, 3.1, (hallZ - gw) / 2, hx1, 1.55, hz0 + (hallZ - gw) / 4));
-  g.interiorWall.push(box(0.18, 3.1, (hallZ - gw) / 2, hx1, 1.55, hz1 - (hallZ - gw) / 4));
-  g.interiorWall.push(box(0.18, 3.1 - gh, gw, hx1, gh + (3.1 - gh) / 2, hzc));
+  const gw = 5.4, gh = 2.55;
   // slim black frames and the glass itself
-  g.metal.push(box(0.1, 0.07, gw, hx1 + 0.02, gh, hzc));
-  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.02, gh / 2, hzc - gw / 2));
-  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.02, gh / 2, hzc + gw / 2));
-  g.metal.push(box(0.1, gh, 0.06, hx1 + 0.02, gh / 2, hzc));
-  g.hallGlass.push(box(0.06, gh, gw, hx1 + 0.02, gh / 2, hzc));
-  // the garden the glazing looks onto: lawn, clipped hedge, a tree
-  g.lawn.push(box(10, 0.08, 13, hx1 - 5.2, 0.04, hzc));
-  g.hedge.push(box(1.0, 1.95, 16, hx1 - 4.2, 0.97, hzc));
-  g.hedge.push(box(9.0, 1.6, 16, hx1 - 5.4, 3.1, hzc));
-  g.hedge.push(box(2.2, 3.2, 2.2, hx1 - 5.6, 1.6, hzc - 3.6));
-  g.hedge.push(box(2.0, 2.8, 2.0, hx1 - 5.6, 1.4, hzc + 3.8));
-  g.hedge.push(box(1.2, 2.9, 16, hx1 - 7.4, 1.45, hzc));
-  g.hedge.push(box(2.2, 0.9, 1.0, hx1 - 2.6, 0.45, hzc + 4.6));
-  g.wood.push(box(0.26, 2.6, 0.26, hx1 - 3.4, 1.3, hzc - 3.9));
-  g.hedge.push(box(2.4, 1.9, 2.4, hx1 - 3.4, 3.1, hzc - 3.9));
-  g.hedge.push(box(1.7, 1.3, 1.7, hx1 - 2.5, 2.7, hzc - 3.0));
+  g.metal.push(box(0.1, 0.07, gw, hx1 + 0.09, gh, hzc));
+  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.09, gh / 2, hzc - gw / 2));
+  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.09, gh / 2, hzc + gw / 2));
+  g.metal.push(box(0.1, gh, 0.06, hx1 + 0.09, gh / 2, hzc));
+  g.hallGlass.push(box(0.06, gh, gw, hx1 + 0.09, gh / 2, hzc));
+  // a soft warm spill just inside the glass, so the room glows from the garden
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(gw * 0.96, gh * 0.94),
+    new THREE.MeshBasicMaterial({ color: 0xffca86, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+  spill.rotation.y = Math.PI / 2;
+  spill.position.set(hx1 + 0.16, gh / 2, hzc);
+  scene.add(spill);
+  // terrace at the garden elevation, then lawn and planting beyond
+  g.walk.push(box(4.4, 0.12, 13.0, hx1 - 2.2, 0.06, hzc));
+  g.lawn.push(box(14, 0.08, 26, hx1 - 11.0, 0.04, hzc + 1.0));
+  g.hedge.push(box(1.0, 0.75, 13.0, hx1 - 4.6, 0.38, hzc));
+  g.hedge.push(box(12, 0.9, 1.0, hx1 - 12.0, 0.45, hzc - 12.0));
+  g.hedge.push(box(2.6, 2.2, 2.6, hx1 - 8.0, 1.1, hzc - 7.4));
+  g.hedge.push(box(2.2, 1.8, 2.2, hx1 - 8.6, 0.9, hzc + 8.6));
+  g.wood.push(box(0.3, 3.0, 0.3, hx1 - 8.0, 1.5, hzc - 7.4));
+  // planting on the garden elevation: low clipped hedge lines and two trees
+  // set wide, so nothing stands between the camera and the glass
+  g.hedge.push(box(1.1, 0.85, 12.0, hx1 - 6.6, 0.43, hzc - 0.4));
+  g.wood.push(box(0.3, 3.0, 0.3, hx1 - 11.0, 1.5, hzc - 13.5));
+  g.hedge.push(box(2.6, 2.2, 2.6, hx1 - 11.0, 2.9, hzc - 13.5));
+  g.wood.push(box(0.3, 2.6, 0.3, hx1 - 11.5, 1.3, hzc + 12.5));
+  g.hedge.push(box(2.3, 1.9, 2.3, hx1 - 11.5, 2.5, hzc + 12.5));
   // furniture: a low sofa facing the garden, a coffee table, a console, art
   const sx = hx0 - 5.6, sz = hz0 + 1.3;
   g.sofa.push(box(3.0, 0.34, 1.05, sx, 0.26, sz));                  // seat base
@@ -788,7 +801,10 @@ function heroVilla(g, scene, interior) {
   g.metal.push(box(0.05, 1.5, 0.05, sx + 1.7, 0.75, sz - 0.3));
   g.lamp.push(box(0.42, 0.3, 0.42, sx + 1.7, 1.6, sz - 0.3));
   // warm light: a main fitting plus two pools, all low and warm
-  const hallLight = new THREE.PointLight(0xffcf9a, 9.5, 15, 2);
+  const gardenFill = new THREE.PointLight(0xffd0a0, 26, 30, 2);
+  gardenFill.position.set(hx1 - 6.0, 4.2, hzc);
+  scene.add(gardenFill);
+  const hallLight = new THREE.PointLight(0xffcf9a, 14, 16, 2);
   hallLight.position.set(hx0 - 4.6, 2.7, hzc);
   scene.add(hallLight);
   const hallLight2 = new THREE.PointLight(0xffd9a8, 4.5, 10, 2);
@@ -937,7 +953,7 @@ export function buildEstate(parts) {
   {
     const rc = rng(4471);
     const blocks = [];
-    for (let i = 0; i < 1500; i++) {
+    for (let i = 0; i < 1180; i++) {
       const x = -820 + rc() * 1640;
       const z = -520 + rc() * 1440;
       if (Math.abs(x) < 200 && z > -80 && z < 350) continue;    // the estate itself
@@ -993,7 +1009,7 @@ export function buildEstate(parts) {
     (() => { const g2 = new THREE.SphereGeometry(0.72, 4, 3); g2.translate(0.62, 0.44, 0.26); return g2; })(),
   ]);
   const treeSpots = [];
-  for (let i = 0; i < (LOWPROF ? 280 : 820); i++) {
+  for (let i = 0; i < (LOWPROF ? 260 : 660); i++) {
     const side = rT() > 0.5 ? 1 : -1;
     const band = rT();
     const ax = band < 0.16 ? 12.4 + rT() * 3.2 : band < 0.5 ? 29 + rT() * 17 : band < 0.8 ? 47 + rT() * 46 : 95 + rT() * 120;
@@ -1239,7 +1255,7 @@ export function buildEstate(parts) {
     art: new THREE.MeshStandardMaterial({ color: 0x2c2a26, roughness: 0.7 }),
     cove: new THREE.MeshBasicMaterial({ color: 0xffdcb0 }),
     lamp: new THREE.MeshBasicMaterial({ color: 0xffe6c0 }),
-    hallGlass: new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, roughness: 0.05, metalness: 0.0, transparent: true, opacity: 0.18, envMapIntensity: 1.6 }),
+    hallGlass: new THREE.MeshPhysicalMaterial({ color: 0x9fb0b6, roughness: 0.06, metalness: 0.0, transparent: true, opacity: 0.10, envMapIntensity: 0.7 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
     door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
   };
@@ -1266,11 +1282,13 @@ const PATH = [
   { p: [1.6, 1.66, 112], l: [-1.2, 1.8, 154] },
   { p: [4.2, 1.70, 140], l: [-8, 3.0, 150] },   // crossing to the far kerb, turning to face the villa
   { p: [7.0, 1.88, 150.4], l: [-13, 3.9, 150.2] }, // arrival: head-on from the far kerb, the whole house in frame
-  { p: [-1.0, 1.68, 148.6], l: [-13, 3.0, 150.2] },
-  { p: [-6.0, 1.66, 149.6], l: [-15, 2.0, 150] },
-  { p: [-11.0, 1.64, 149.2], l: [-20, 1.6, 150] },
-  { p: [-13.8, 1.62, 149.9], l: [-24, 1.6, 150] }, // through the door
-  { p: [-15.6, 1.60, 150.2], l: [-26, 1.5, 148.6] }, // stops mid-hall, glazing and garden beyond
+  { p: [4.0, 1.86, 155.0], l: [-6, 3.0, 152] },     // turning off the kerb, round the north corner
+  { p: [-3.0, 2.10, 162.5], l: [-14, 3.0, 154] },
+  { p: [-14.0, 2.45, 166.5], l: [-22, 2.6, 152] },
+  { p: [-25.0, 2.30, 164.0], l: [-28, 2.2, 151] },  // over the garden, coming down the flank
+  { p: [-33.5, 1.95, 158.5], l: [-27, 2.1, 149.5] },
+  { p: [-33.0, 2.05, 154.0], l: [-26, 2.4, 149.8] }, // gliding down the garden elevation
+  { p: [-34.4, 2.12, 150.6], l: [-26.2, 2.15, 149.9] }, // settling on the garden elevation at dusk, hall glowing behind the glass
 ];
 
 export function createWorld(canvas, opts = {}) {
