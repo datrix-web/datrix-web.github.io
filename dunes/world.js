@@ -107,7 +107,7 @@ function frondTexture() {
 let skyDome = null;
 
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(-0.66, 0.22, -0.22);
+const SUNOFF = new THREE.Vector3(-0.55, 0.95, -0.22);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -278,10 +278,10 @@ export function buildWorld(renderer) {
   }
 
   /* sun: low and warm, so shadows rake a long way across the street */
-  const sun = new THREE.DirectionalLight(0xfff3dd, 4.6);
+  const sun = new THREE.DirectionalLight(0xfff3dd, 5.6);
   sun.position.copy(SUNOFF).multiplyScalar(420);
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xbdd8ee, 0xcfc0a4, 0.95));
+  scene.add(new THREE.HemisphereLight(0xbdd8ee, 0xcfc0a4, 0.62));
   const bounce = new THREE.DirectionalLight(0xffe9cc, 0.55);
   bounce.position.set(140, 26, 30);
   scene.add(bounce);
@@ -319,9 +319,88 @@ export function buildWorld(renderer) {
     marks.receiveShadow = true;
     scene.add(marks);
   }
+  // palm shadows laid on the carriageway: soft frond clusters, angled with the
+  // sun, so the road is striped the way a real palm row stripes it
+  {
+    const cw = 256, ch = 160;
+    const cc2 = document.createElement('canvas'); cc2.width = cw; cc2.height = ch;
+    const cx2 = cc2.getContext('2d');
+    const sr = rng(3311);
+    cx2.filter = 'blur(3px)';
+    for (let i = 0; i < 26; i++) {
+      const a = sr() * Math.PI * 2, len = 40 + sr() * 88;
+      cx2.save();
+      cx2.translate(cw / 2 + Math.cos(a) * 26, ch / 2 + Math.sin(a) * 14);
+      cx2.rotate(a);
+      cx2.fillStyle = 'rgba(20,22,16,' + (0.34 + sr() * 0.3).toFixed(3) + ')';
+      cx2.beginPath();
+      cx2.ellipse(len * 0.5, 0, len * 0.55, 4 + sr() * 7, 0, 0, 6.283);
+      cx2.fill();
+      cx2.restore();
+    }
+    const stex = new THREE.CanvasTexture(cc2);
+    stex.colorSpace = THREE.SRGBColorSpace;
+    const smat = new THREE.MeshBasicMaterial({ map: stex, transparent: true, opacity: 0.85, depthWrite: false });
+    const sd = rng(7712);
+    const shadowGeo = [];
+    for (let z = 96; z < 250; z += 6.5) {
+      for (const sd2 of [-1, 1]) {
+        if (sd() > 0.85) continue;
+        const g5 = new THREE.PlaneGeometry(9.5 + sd() * 3.5, 5.4 + sd() * 2.2);
+        g5.rotateX(-Math.PI / 2);
+        g5.rotateY(-0.5 + sd() * 0.2);
+        g5.translate(sd2 * (1.2 + sd() * 3.4), 0.021, z + sd() * 3);
+        shadowGeo.push(g5);
+      }
+    }
+    const palmShadows = new THREE.Mesh(merge(shadowGeo), smat);
+    palmShadows.frustumCulled = false;
+    scene.add(palmShadows);
+  }
+  // wear: two darker tyre tracks down the carriageway, patches, a scuffed centre
+  {
+    const wearMat = new THREE.MeshBasicMaterial({ color: 0x5f5f5b, transparent: true, opacity: 0.30, depthWrite: false });
+    const wp = [];
+    for (const tx of [-1.62, 1.62]) {
+      const g2 = new THREE.PlaneGeometry(0.95, Z1 - Z0);
+      g2.rotateX(-Math.PI / 2);
+      g2.translate(tx, 0.016, (Z0 + Z1) / 2);
+      wp.push(g2);
+    }
+    const g3 = new THREE.PlaneGeometry(0.7, Z1 - Z0);
+    g3.rotateX(-Math.PI / 2);
+    g3.translate(0, 0.015, (Z0 + Z1) / 2);
+    wp.push(g3);
+    const wear = new THREE.Mesh(merge(wp), wearMat);
+    wear.frustumCulled = false;
+    scene.add(wear);
+    // irregular patches of newer and older asphalt
+    const pw = rng(8842);
+    const patchGeo = [];
+    for (let i = 0; i < 26; i++) {
+      const pz = Z0 + pw() * (Z1 - Z0);
+      const px = (pw() - 0.5) * 6.4;
+      const a = pw() * Math.PI, sx = 0.7 + pw() * 2.6, sz = 0.5 + pw() * 2.2;
+      const g4 = new THREE.PlaneGeometry(sx, sz);
+      g4.rotateX(-Math.PI / 2);
+      g4.rotateY(a);
+      g4.translate(px, 0.017, pz);
+      patchGeo.push(g4);
+    }
+    const patchMat = new THREE.MeshBasicMaterial({ color: 0x777772, transparent: true, opacity: 0.16, depthWrite: false });
+    const patches = new THREE.Mesh(merge(patchGeo), patchMat);
+    patches.frustumCulled = false;
+    scene.add(patches);
+  }
   for (const s of [-1, 1]) {
-    const k = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, Z1 - Z0), pbr('paving', { color: 0xe9e3d5, normalScale: 1.8 }));
-    k.position.set(s * 3.96, 0.08, (Z0 + Z1) / 2);
+    const kp = [];
+    const kw = rng(5511 + (s > 0 ? 7 : 0));
+    for (let z = Z0; z < Z1; z += 6.5) {
+      const jx = (kw() - 0.5) * 0.05;
+      kp.push(box(0.32, 0.16, 6.5, s * 3.96 + jx, 0.08, z + 3.25));
+    }
+    const k = new THREE.Mesh(merge(kp), pbr('paving', { color: 0xe9e3d5, normalScale: 1.8 }));
+    k.receiveShadow = true;
     scene.add(k);
     const p = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14, Z1 - Z0), pbrTiled('stone', { color: 0xf4efe3, tile: 1.4, w: 2.3, l: Z1 - Z0 }));
     p.receiveShadow = true;
@@ -1098,6 +1177,12 @@ export function buildEstate(parts) {
       if (side === -1 && zz > 128 && zz < 172) continue;
       spots.push({ x: side * (7.9 + rr() * 0.8), z: zz, rot: rr() * Math.PI, scale: 0.62 + rr() * 0.5 });
     }
+    // a second row right at the kerb: their crowns throw the bands across the road
+    for (let z = 30; z < 240; z += 19 + rr() * 7) {
+      const zz = z + rr() * 3;
+      if (side === -1 && zz > 132 && zz < 168) continue;
+      spots.push({ x: side * (4.85 + rr() * 0.35), z: zz, rot: rr() * Math.PI, scale: 0.72 + rr() * 0.4 });
+    }
     // verge planting down the two side streets
     for (const sx of [-74, 74]) {
       for (let z = 8; z < 272; z += 22) {
@@ -1208,7 +1293,8 @@ export function buildEstate(parts) {
     return new THREE.CanvasTexture(c);
   })();
   const carShadowMat = new THREE.MeshBasicMaterial({ map: carShadowTex, transparent: true, depthWrite: false });
-  const carGlassMat = new THREE.MeshStandardMaterial({ color: 0x12161a, roughness: 0.12, metalness: 0.45 });
+  const carGlassMat = new THREE.MeshStandardMaterial({ color: 0x0c1014, roughness: 0.08, metalness: 0.5 });
+  const carTrimMat = new THREE.MeshStandardMaterial({ color: 0x191b1d, roughness: 0.75 });
   const carWheelMat = mat(0x14100e, 0.9);
   const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.3, 1.7), toneMapped: false });
   const tailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.22, 0.12), toneMapped: false });
@@ -1250,14 +1336,30 @@ export function buildEstate(parts) {
     glassGeo.rotateY(-Math.PI / 2);
     car.add(new THREE.Mesh(glassGeo, carGlassMat));
     for (const dx of [-0.86, 0.86]) {
-      for (const dz of [-1.36, 1.36]) {
-        const w = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12);
+      for (const dz of [-1.42, 1.42]) {
+        const w = new THREE.CylinderGeometry(0.35, 0.35, 0.24, 14);
         w.rotateZ(Math.PI / 2);
-        w.translate(dx, 0.33, dz);
+        w.translate(dx, 0.35, dz);
         const wm = new THREE.Mesh(w, carWheelMat);
         wm.castShadow = true;
         car.add(wm);
+        // rim, so the wheel is not a black disc
+        const rim = new THREE.CylinderGeometry(0.2, 0.2, 0.26, 12);
+        rim.rotateZ(Math.PI / 2);
+        rim.translate(dx, 0.35, dz);
+        car.add(new THREE.Mesh(rim, new THREE.MeshStandardMaterial({ color: 0x8d9195, roughness: 0.35, metalness: 0.8 })));
+        // arch flare over the wheel
+        const arch = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 1.02), carTrimMat);
+        arch.position.set(dx > 0 ? 0.9 : -0.9, 0.56, dz);
+        car.add(arch);
       }
+    }
+    // grille and side mirrors
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.2, 0.05), carTrimMat);
+    grille.position.set(0, 0.6, L / 2 - 0.02); car.add(grille);
+    for (const mx of [-1, 1]) {
+      const mir = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.22), carTrimMat);
+      mir.position.set(mx * (W / 2 + 0.04), 1.02, 0.75); car.add(mir);
     }
     // lamps at both ends, so a parked car still reads as a car at dusk
     for (const sx of [-0.6, 0.6]) {
@@ -1267,7 +1369,7 @@ export function buildEstate(parts) {
       tl.position.set(sx, 0.8, -L / 2 + 0.02); car.add(tl);
     }
     // contact shadow, so the car is planted instead of floating
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.0, L + 1.1), carShadowMat);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.3, L + 1.6), carShadowMat);
     sh.rotation.x = -Math.PI / 2;
     sh.position.y = 0.004;
     car.add(sh);
@@ -1393,7 +1495,7 @@ export function createWorld(canvas, opts = {}) {
     const env = pmrem.fromEquirectangular(hdr).texture;
     scene.environment = env;
 
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.38;
     hdr.dispose(); pmrem.dispose();
   });
 
@@ -1406,11 +1508,11 @@ export function createWorld(canvas, opts = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(4096, 4096);
     const c = sun.shadow.camera;
-    c.left = -95; c.right = 95; c.top = 95; c.bottom = -95; c.near = 40; c.far = 900;
-    sun.shadow.bias = -0.00012;
-    sun.shadow.normalBias = 0.16;
+    c.left = -72; c.right = 72; c.top = 72; c.bottom = -72; c.near = 40; c.far = 900;
+    sun.shadow.bias = -0.0005;
+    sun.shadow.normalBias = 0.03;
     c.updateProjectionMatrix();
     sun.target.position.set(0, 0, 150);
     scene.add(sun.target);
