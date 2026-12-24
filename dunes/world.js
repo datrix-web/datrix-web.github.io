@@ -231,7 +231,7 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x445b7e).convertSRGBToLinear() },
+        top: { value: new THREE.Color(0x3b5578).convertSRGBToLinear() },
         hor: { value: new THREE.Color(0xf9dcb2).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
@@ -241,11 +241,11 @@ export function buildWorld(renderer) {
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(hor, top, pow(h, 0.32));
+          vec3 c = mix(hor, top, smoothstep(0.02, 0.40, h));
           float s = max(dot(d, normalize(sunDir)), 0.0);
-          c += vec3(1.0, 0.80, 0.50) * pow(s, 5.0) * 0.30;
-          c += vec3(1.0, 0.84, 0.56) * pow(s, 22.0) * 0.75;
-          c += vec3(1.0, 0.90, 0.70) * pow(s, 240.0) * 2.6;
+          c += vec3(1.0, 0.78, 0.46) * pow(s, 9.0) * 0.16;
+          c += vec3(1.0, 0.84, 0.56) * pow(s, 48.0) * 0.55;
+          c += vec3(1.0, 0.90, 0.70) * pow(s, 700.0) * 3.0;
           c = mix(c, hor, smoothstep(0.06, -0.12, d.y));
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
