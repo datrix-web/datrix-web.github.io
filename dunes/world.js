@@ -242,7 +242,7 @@ export function buildWorld(renderer) {
   const Z0 = -60, Z1 = 260;
   const groundGeo = new THREE.PlaneGeometry(2600, 2600);
   groundGeo.rotateX(-Math.PI / 2);
-  const ground = new THREE.Mesh(groundGeo, pbrTiled('grassg', { color: 0x8d9c74, tile: 16, w: 2600, l: 2600 }));
+  const ground = new THREE.Mesh(groundGeo, pbrTiled('grass2', { color: 0xd3c4a4, tile: 16, w: 2600, l: 2600 }));
   ground.receiveShadow = true;
   ground.position.set(0, -0.02, 400);
   scene.add(ground);
@@ -774,7 +774,7 @@ export function buildEstate(parts) {
     addBand(16, 460, 48, 130, 0x88955f, 10);
     for (const m of bands) scene.add(m);
     // sand beyond the course, and a couple of bunkers
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(2600, 900), pbrTiled('grass2', { color: 0xd9c49b, tile: 18, w: 2600, l: 900 }));
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(2600, 900), pbrTiled('grass2', { color: 0xded2b6, tile: 18, w: 2600, l: 900 }));
     sand.rotation.x = -Math.PI / 2;
     sand.position.set(0, 0.004, 1500);
     scene.add(sand);
