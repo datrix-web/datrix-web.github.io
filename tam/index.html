@@ -63,7 +63,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <body>
 <header><div class="wrap head">
   <div class="brand"><div class="logo">T</div>
-    <div><h1>TAM Dental</h1><span>حي الشاطئ، جدة · ٩٢٠٠٣٣٣٦٣+</span></div>
+    <div><h1>TAM Dental</h1><span>حي الشاطئ، جدة · <span dir="ltr">+966 920033363</span></span></div>
   </div>
   <div class="pill">عرض تجريبي من Datrix</div>
 </div></header>
@@ -75,10 +75,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <h2>قل لنا وش تحتاج، واختر طبيبك ووقتك.</h2>
     <p>هذي الصفحة تعرض خدمات العيادة وأطبائها كما هي منشورة على موقعكم، وتوصل طلبك للاستقبال مباشرة. الطلب ليس حجزاً مؤكداً — العيادة تتصل بك وتؤكد الموعد.</p>
     <div class="kpi">
-      <div><b>٧</b><span>خدمات معروضة</span></div>
-      <div><b>١٠</b><span>أطباء في الفريق</span></div>
-      <div><b>+١٥</b><span>سنة خبرة</span></div>
-      <div><b id="k-req">٠</b><span>طلب من هذه الصفحة</span></div>
+      <div><b>7</b><span>خدمات معروضة</span></div>
+      <div><b>10</b><span>أطباء في الفريق</span></div>
+      <div><b>15+</b><span>سنة خبرة</span></div>
+      <div><b id="k-req">0</b><span>طلب من هذه الصفحة</span></div>
     </div>
     <div class="intents" id="intents"></div>
   </section>
@@ -174,7 +174,7 @@ const it=document.getElementById('intents');
 SVC.slice(0,5).forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{selS.value=s;document.getElementById('svc').scrollIntoView({behavior:'smooth',block:'center'});[...it.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};it.appendChild(b)});
 let reqs=[];
 function render(){const L=document.getElementById('list');if(!reqs.length){L.innerHTML='<tr><td colspan="4" style="color:var(--muted)">لا توجد طلبات بعد.</td></tr>';return}
-L.innerHTML=reqs.map(r=>`<tr><td>${r.t}</td><td>${r.who}</td><td>${r.svc}</td><td><span class="tag">بانتظار التأكيد</span></td></tr>`).join('');document.getElementById('k-req').textContent=reqs.length}
+L.innerHTML=reqs.map(r=>`<tr><td>${r.t}</td><td>${r.who}</td><td>${r.svc}</td><td><span class="tag">بانتظار التأكيد</span></td></tr>`).join('');document.getElementById('k-req').textContent=String(reqs.length)}
 document.getElementById('go').onclick=()=>{
  const who=document.getElementById('who').value.trim(),tel=document.getElementById('tel').value.trim();
  msg.style.display='block';
