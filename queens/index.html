@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queens Medical Center — Book a visit in Dubai</title>
+<meta name="description" content="Book a dental or skin appointment at Queens Medical Center, Dubai: choose your branch, see the treatment, and the clinic confirms.">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<style>
+:root{--ink:#1a2118;--muted:#6b7566;--line:#e6e5dd;--bg:#f7f6f2;--card:#fff;--olive:#3f5a37;--olive2:#eaf0e6;--ok:#1f6b45;--okbg:#e8f4ec;--red:#a3271f;--red2:#fbeae8;--gold:#8a6a1f;--gold2:#fbf3de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand h1{margin:0;font-size:19px}
+.brand span{display:block;font-size:13px;color:var(--muted)}
+.pill{background:var(--olive2);color:var(--olive);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+main{padding:22px 0 40px}
+.alert{background:var(--red2);color:var(--red);border-radius:14px;padding:11px 16px;font-size:14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 2px}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.intents{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.intents button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.intents button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.steps{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 2px;font-size:16.5px}
+.note{margin:0;color:var(--muted);font-size:13px}
+.step{margin:14px 0 0;font-size:12.5px;color:var(--olive);font-weight:700;letter-spacing:.3px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.per{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.per button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.per button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:13px}
+.chk input{width:auto}
+.btn{width:100%;border:0;border-radius:11px;padding:12px;background:var(--olive);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:14px}
+.msg{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:13.5px;background:var(--okbg);color:var(--ok)}
+.msg.err{background:var(--red2);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--gold2);color:var(--gold)}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.docs span{border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:#fff}
+footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><div class="logo">Q</div>
+    <div><h1>Queens Medical Center</h1><span>Al Diyafah · Burjuman · Al Rigga, Dubai</span></div>
+  </div>
+  <div class="pill">Demo build by Datrix</div>
+</div></header>
+
+<main class="wrap">
+  <div class="alert"><span><b>In pain today?</b> The clinic offers same-day treatment — call and come in.</span><span dir="ltr">600 5 78336</span></div>
+
+  <section class="hero">
+    <h2>Pick your branch, your treatment and a time.</h2>
+    <p>This page lists the treatments and branches published on your site, and sends the request straight to reception. It is a request, not a confirmed booking — the clinic calls you back with the slot.</p>
+    <div class="kpi">
+      <div><b>8</b><span>treatments listed</span></div>
+      <div><b>3</b><span>branches</span></div>
+      <div><b>1000+</b><span>success cases</span></div>
+      <div><b id="k-req">0</b><span>requests from here</span></div>
+    </div>
+    <div class="intents" id="intents"></div>
+  </section>
+
+  <div class="steps">
+    <section class="box">
+      <h3>Book a visit</h3>
+      <p class="note">Reception confirms the time with you.</p>
+
+      <div class="step">1 · TREATMENT</div>
+      <label for="svc">What you need</label>
+      <select id="svc"></select>
+
+      <div class="step">2 · BRANCH</div>
+      <label for="br">Where you'd like to be seen</label>
+      <select id="br"></select>
+
+      <div class="step">3 · WHEN</div>
+      <div class="row">
+        <div><label for="day">Day</label>
+          <select id="day"><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select></div>
+        <div><label>Period</label>
+          <div class="per" id="per"><button type="button" data-p="Morning" class="on">Morning</button><button type="button" data-p="Afternoon">Afternoon</button></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label for="who">Name</label><input id="who" placeholder="Full name"></div>
+        <div><label for="tel">Mobile</label><input id="tel" inputmode="tel" placeholder="05x xxx xxxx"></div>
+      </div>
+      <div class="chk"><input type="checkbox" id="nervous"><label for="nervous" style="margin:0">I'm nervous about dental visits</label></div>
+      <div class="chk"><input type="checkbox" id="insurance"><label for="insurance" style="margin:0">I'd like to use insurance</label></div>
+      <button class="btn" id="go">Send request</button>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div>
+      <section class="box">
+        <h3>Requests</h3>
+        <p class="note">Sent from this page, kept in this browser.</p>
+        <table>
+          <thead><tr><th>When</th><th>Patient</th><th>Treatment</th><th>Status</th></tr></thead>
+          <tbody id="list"><tr><td colspan="4" style="color:var(--muted)">No requests yet.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="box">
+        <h3>Branches</h3>
+        <p class="note">The three locations on your site.</p>
+        <div class="docs"><span>Al Diyafah</span><span>Burjuman</span><span>Al Rigga</span></div>
+        <p class="note" style="margin-top:12px">Invisalign Diamond provider · same-day treatment · transparent cost · flexible payment</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="box">
+    <h3>Treatments</h3>
+    <p class="note">Taken from the services published on your site.</p>
+    <table>
+      <thead><tr><th>Treatment</th><th>Who it is for</th></tr></thead>
+      <tbody>
+        <tr><td>Dental implants</td><td>Missing one tooth or more</td></tr>
+        <tr><td>Metal and ceramic braces</td><td>Straightening teeth, teens and adults</td></tr>
+        <tr><td>Invisalign clear aligners</td><td>Straightening without fixed braces</td></tr>
+        <tr><td>Digital Smile Design</td><td>Planning a smile makeover before starting</td></tr>
+        <tr><td>General dentistry</td><td>Check-ups, cleaning, fillings</td></tr>
+        <tr><td>Dermatology consultation</td><td>Skin concerns and treatment plans</td></tr>
+        <tr><td>Laser hair removal</td><td>Face and body</td></tr>
+        <tr><td>Endolift and Fotona laser</td><td>Skin tightening and resurfacing</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Queens Medical Center — Dubai, United Arab Emirates</span>
+  <span>Demo build by Datrix · not the official website</span>
+</div></footer>
+
+<script>
+const SVC=["Dental implants","Braces (metal or ceramic)","Invisalign clear aligners","Digital Smile Design","Check-up and cleaning","Dermatology consultation","Laser hair removal","Endolift / Fotona laser"];
+const BR=["Al Diyafah","Burjuman","Al Rigga","Any branch"];
+const selS=document.getElementById('svc'),selB=document.getElementById('br'),per=document.getElementById('per'),msg=document.getElementById('msg');
+SVC.forEach(s=>{const o=document.createElement('option');o.textContent=s;selS.appendChild(o)});
+BR.forEach(s=>{const o=document.createElement('option');o.textContent=s;selB.appendChild(o)});
+let period='Morning';
+per.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...per.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');period=b.dataset.p});
+const it=document.getElementById('intents');
+SVC.slice(0,5).forEach(s=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{selS.value=s;selS.scrollIntoView({behavior:'smooth',block:'center'});[...it.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};it.appendChild(b)});
+let reqs=[];
+function render(){const L=document.getElementById('list');if(!reqs.length){L.innerHTML='<tr><td colspan="4" style="color:var(--muted)">No requests yet.</td></tr>';return}
+L.innerHTML=reqs.map(r=>`<tr><td>${r.t}</td><td>${r.who}</td><td>${r.svc}</td><td><span class="tag">Awaiting confirmation</span></td></tr>`).join('');document.getElementById('k-req').textContent=String(reqs.length)}
+document.getElementById('go').onclick=()=>{
+ const who=document.getElementById('who').value.trim(),tel=document.getElementById('tel').value.trim();
+ msg.style.display='block';
+ if(!who||tel.replace(/\D/g,'').length<8){msg.className='msg err';msg.textContent='Please add your name and a valid mobile number.';return}
+ reqs.unshift({t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),who,svc:selS.value+' — '+selB.value});
+ render();msg.className='msg';msg.textContent=`Request sent (${selS.value}, ${selB.value}, ${document.getElementById('day').value}, ${period}). Reception will call you to confirm.`;
+};
+render();
+</script>
+</body>
+</html>
