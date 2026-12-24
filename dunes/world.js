@@ -107,7 +107,7 @@ function frondTexture() {
 let skyDome = null;
 
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(-0.55, 0.95, -0.22);
+const SUNOFF = new THREE.Vector3(-0.55, 0.62, -0.22);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -584,13 +584,14 @@ function palms(scene, spots, frondTex) {
       mesh.setColorAt(j, crownColor(s2));
     });
     mesh.instanceColor.needsUpdate = true;
-    mesh.castShadow = true;
+    mesh.castShadow = false;  // near-opaque card: its shadow only blobs; the gobo casts the bands
     mesh.frustumCulled = false;
     scene.add(mesh);
     return mesh;
   };
   const crownHero = crownGroup(crownCards(LOWPROF ? 66 : 132, 31), heroIdx, 'palmCrownHero', 517);
   const crownFar = crownGroup(crownCards(LOWPROF ? 36 : 72, 37, 1.2), farIdx, 'palmCrownFar', 613);
+
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -605,6 +606,39 @@ function palms(scene, spots, frondTex) {
   });
   core.instanceColor.needsUpdate = true;
   trunk.castShadow = core.castShadow = true;
+
+  const goboCards = (nf, seed) => {
+    const parts = [];
+    const pr = rng(seed);
+    for (let i = 0; i < nf; i++) {
+      const az = (i / nf) * Math.PI * 2 + pr() * 0.4;
+      const pitch = 0.10 + pr() * 0.95;
+      const L = 4.6 + pr() * 1.7;
+      const q2 = new THREE.PlaneGeometry(L, 0.36);
+      q2.rotateX(-Math.PI / 2);
+      q2.translate(L / 2, 0, 0);
+      q2.rotateZ(-pitch);
+      q2.rotateY(az);
+      q2.translate(0.24, HGT - 0.14, 0);
+      parts.push(q2);
+    }
+    return merge(parts);
+  };
+  const goboMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const gobo = new THREE.InstancedMesh(goboCards(26, 7717), goboMat, spots.length);
+  gobo.name = 'palmGobo';
+  gobo.castShadow = true;
+  gobo.frustumCulled = false;
+  gobo.renderOrder = -1;
+  spots.forEach((s, i) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot + 0.3);
+    const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
+    v.set(s.x, 0, s.z);
+    sc.set(k, k * (0.9 + s.scale * 0.25), k);
+    m.compose(v, q, sc);
+    gobo.setMatrixAt(i, m);
+  });
+  scene.add(gobo);
   trunk.frustumCulled = core.frustumCulled = false;
   trunk.receiveShadow = true;
   scene.add(trunk, core);
@@ -1140,10 +1174,10 @@ export function buildEstate(parts) {
       spots.push({ x: side * (7.9 + rr() * 0.8), z: zz, rot: rr() * Math.PI, scale: 0.62 + rr() * 0.5 });
     }
     // a second row right at the kerb: their crowns throw the bands across the road
-    for (let z = 30; z < 240; z += 19 + rr() * 7) {
+    for (let z = 30; z < 240; z += 9 + rr() * 4) {
       const zz = z + rr() * 3;
       if (side === -1 && zz > 132 && zz < 168) continue;
-      spots.push({ x: side * (4.85 + rr() * 0.35), z: zz, rot: rr() * Math.PI, scale: 0.72 + rr() * 0.4 });
+      spots.push({ x: side * (5.05 + rr() * 0.3), z: zz, rot: rr() * Math.PI, scale: 0.72 + rr() * 0.4 });
     }
     // verge planting down the two side streets
     for (const sx of [-74, 74]) {
@@ -1456,9 +1490,9 @@ export function createWorld(canvas, opts = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1536, 1536);
+    sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera;
-    c.left = -72; c.right = 72; c.top = 72; c.bottom = -72; c.near = 40; c.far = 900;
+    c.left = -42; c.right = 42; c.top = 42; c.bottom = -42; c.near = 40; c.far = 900;
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.03;
     c.updateProjectionMatrix();
