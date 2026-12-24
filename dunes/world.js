@@ -245,14 +245,18 @@ export function buildWorld(renderer) {
   groundGeo.rotateX(-Math.PI / 2);
   const ground = new THREE.Mesh(groundGeo, pbrTiled('grassg', { color: 0x8d9c74, tile: 16, w: 2600, l: 2600 }));
   ground.receiveShadow = true;
-  ground.position.set(0, -0.02, 400);
+  ground.position.set(0, -0.08, 400);
   scene.add(ground);
 
   const roadGeo = new THREE.PlaneGeometry(7.6, Z1 - Z0);
   roadGeo.rotateX(-Math.PI / 2);
-  const road = new THREE.Mesh(roadGeo, pbrTiled('asphalt2', { color: 0xd6d0c2, tile: 2.1, w: 7.6, l: Z1 - Z0 }));
+  // dark tarmac base colour, so a texture that fails to decode still reads as
+  // road instead of letting the grass ground show through
+  const roadMat = pbrTiled('asphalt2', { color: 0x54514c, tile: 2.1, w: 7.6, l: Z1 - Z0 });
+  roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -2; roadMat.polygonOffsetUnits = -2;
+  const road = new THREE.Mesh(roadGeo, roadMat);
   road.receiveShadow = true;
-  road.position.set(0, 0, (Z0 + Z1) / 2);
+  road.position.set(0, 0.012, (Z0 + Z1) / 2);
   scene.add(road);
 
   // painted road markings: a broken centre line and solid edge lines
