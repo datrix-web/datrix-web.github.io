@@ -179,8 +179,8 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x7fb0dd) },
-        hor: { value: new THREE.Color(0xfff2d8) },
+        top: { value: new THREE.Color(0x74a6d6) },
+        hor: { value: new THREE.Color(0xf0dcbb) },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -189,7 +189,7 @@ export function buildWorld(renderer) {
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(hor, top, pow(h, 0.72));
+          vec3 c = mix(hor, top, pow(h, 0.46));
           float s = max(dot(d, normalize(sunDir)), 0.0);
           c += vec3(1.0, 0.80, 0.52) * pow(s, 18.0) * 0.55;
           c += vec3(1.0, 0.90, 0.72) * pow(s, 320.0) * 1.6;
@@ -538,7 +538,7 @@ function heroVilla(g, scene, interior) {
   g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz0 + 0.12));
   g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz1 - 0.12));
   g.stone.push(box(0.5, 0.3, gz1 - gz0, x0 + 0.1, 2.57, (gz0 + gz1) / 2));
-  for (let i = 0; i < 9; i++) g.wood.push(box(0.16, 0.235, gz1 - gz0 - 0.6, x0 + 0.34, 0.15 + i * 0.27, (gz0 + gz1) / 2));
+  for (let i = 0; i < 9; i++) g.render2.push(box(0.16, 0.235, gz1 - gz0 - 0.6, x0 + 0.34, 0.15 + i * 0.27, (gz0 + gz1) / 2));
   for (let i = 0; i < 8; i++) g.stone.push(box(0.1, 0.035, gz1 - gz0 - 0.6, x0 + 0.28, 0.285 + i * 0.27, (gz0 + gz1) / 2));
   // entrance: recessed glazed screen under a deep canopy on two stone piers
   g.render.push(box(d, h1 - 2.95, ez1 - ez0, xc, 2.95 + (h1 - 2.95) / 2, (ez0 + ez1) / 2));
@@ -841,18 +841,37 @@ export function buildEstate(parts) {
       const d = 9 + rc() * 22, w = 9 + rc() * 22, h = 3.4 + rc() * (rc() > 0.88 ? 26 : 5.5);
       blocks.push(box(d, h, w, x, h / 2, z));
     }
-    const cityMat = new THREE.MeshStandardMaterial({ color: 0xdcd5c6, roughness: 0.96 });
+    const cityMat = new THREE.MeshStandardMaterial({ color: 0xe6ded0, roughness: 0.97 });
     scene.add(new THREE.Mesh(merge(blocks), cityMat));
   }
 
   // ── tree canopies, pools and cross streets: the density an aerial needs ──
+  /* canopy map: mottled leaf clumps, so the tree crowns read as foliage at
+     aerial distance instead of flat-shaded blobs */
+  const canopyTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g2 = c.getContext('2d');
+    g2.fillStyle = '#5d7a3a'; g2.fillRect(0, 0, 128, 128);
+    const rC = rng(90210);
+    for (let i = 0; i < 900; i++) {
+      const x = rC() * 128, y = rC() * 128, rad = 1.6 + rC() * 4.2;
+      const l = 22 + rC() * 30;
+      g2.fillStyle = `hsla(${88 + rC() * 26}, ${34 + rC() * 26}%, ${l}%, ${0.5 + rC() * 0.4})`;
+      g2.beginPath(); g2.arc(x, y, rad, 0, 6.283); g2.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+    return t;
+  })();
   const rT = rng(8123);
   const canopyGeo = merge([
     new THREE.SphereGeometry(1, 4, 3),
     (() => { const g2 = new THREE.SphereGeometry(0.72, 4, 3); g2.translate(0.62, 0.44, 0.26); return g2; })(),
   ]);
   const treeSpots = [];
-  for (let i = 0; i < (LOWPROF ? 350 : 1100); i++) {
+  for (let i = 0; i < (LOWPROF ? 350 : 1400); i++) {
     const side = rT() > 0.5 ? 1 : -1;
     const band = rT();
     const ax = band < 0.16 ? 12.4 + rT() * 3.2 : band < 0.5 ? 29 + rT() * 17 : band < 0.8 ? 47 + rT() * 46 : 95 + rT() * 120;
@@ -861,14 +880,14 @@ export function buildEstate(parts) {
     if (x < -7 && x > -16 && tz > 132 && tz < 168) continue;   // hero villa frontage stays clear
     treeSpots.push({ x, z: tz, s: (band < 0.16 ? 0.5 : 0.62) + rT() * (band < 0.16 ? 0.55 : 1.05) });
   }
-  const canopy = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true }), treeSpots.length);
+  const canopy = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ map: canopyTex, color: 0xffffff, roughness: 0.95 }), treeSpots.length);
   {
     const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), tv = new THREE.Vector3(), tsv = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     treeSpots.forEach((t, i) => {
       tq.setFromAxisAngle(up, rT() * 6.283);
       tv.set(t.x, 2.1 * t.s, t.z);
-      tsv.set(t.s * (2.5 + rT() * 1.1), t.s * (1.5 + rT() * 0.9), t.s * (2.5 + rT() * 1.1));
+      tsv.set(t.s * (2.6 + rT() * 1.2), t.s * (1.7 + rT() * 1.0), t.s * (2.6 + rT() * 1.2));
       tm.compose(tv, tq, tsv);
       canopy.setMatrixAt(i, tm);
       col.setHSL(0.235 + rT() * 0.045, 0.50 + rT() * 0.22, 0.095 + rT() * 0.065, THREE.SRGBColorSpace);
@@ -1039,6 +1058,20 @@ export function buildEstate(parts) {
   anchors['27'] = new THREE.Vector3(-13, 5.6, 150);
 
   // merge each material bucket into a single draw call
+  /* glass: a vertical sky-to-room gradient baked into the map, so panes read as
+     reflecting glass instead of flat panels */
+  const glassTex = (() => {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 128;
+    const g2 = c.getContext('2d');
+    const lg = g2.createLinearGradient(0, 0, 0, 128);
+    lg.addColorStop(0.00, '#a8c9de');
+    lg.addColorStop(0.28, '#6d8b9e');
+    lg.addColorStop(0.55, '#33454f');
+    lg.addColorStop(1.00, '#1b2429');
+    g2.fillStyle = lg; g2.fillRect(0, 0, 4, 128);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
   const bucketMat = {
     render: pbr('stucco', { color: 0xefe4d2, normalScale: 2.6 }),
     render2: pbr('stucco2', { color: 0xeedcbc, normalScale: 2.2 }),
@@ -1047,7 +1080,7 @@ export function buildEstate(parts) {
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
     roof: pbr('stucco', { color: 0xd8d0c0, normalScale: 1.4 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0x2c3a45, roughness: 0.03, metalness: 0.42, envMapIntensity: 2.6, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    glass: new THREE.MeshPhysicalMaterial({ map: glassTex, color: 0xffffff, roughness: 0.06, metalness: 0.30, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: 0.05 }),
     lawn: pbr('grassg', { color: 0xa8b878 }),
     hedge: pbr('grassg', { color: 0x5e7740 }),
     walk: pbr('paving', { color: 0xcfc8bb }),
@@ -1090,7 +1123,7 @@ export function createWorld(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.02;
 
   // golden-hour sky drives ambient light and reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1140,7 +1173,7 @@ export function createWorld(canvas, opts = {}) {
   if (shadows && !NOCOMP) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.14, 0.55, 1.20);
+    bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.11, 0.5, 1.42);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
