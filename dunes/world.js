@@ -454,9 +454,9 @@ function palms(scene, spots, frondTex) {
 
   // crown: solid ribbon fronds, so the silhouette reads at any distance
   const crownParts = [];
-  const NF = LOWPROF ? 15 : 32;
+  const NF = LOWPROF ? 13 : 22;
   const pr = rng(31);
-  const RIB = LOWPROF ? 2 : 3;
+  const RIB = 2;
   for (let i = 0; i < NF; i++) {
     const az = (i / NF) * Math.PI * 2 + pr() * 0.42;
     const t01 = i / (NF - 1);
@@ -581,7 +581,7 @@ function heroVilla(g, scene, interior) {
   g.stone.push(box(0.26, 2.1, 0.9, uf - 0.02, h1 + 1.6, zc - 4.15));
   // timber louvre screen over the garage end of the upper volume
   const lz0 = zc + 0.6, lz1 = zc + w * 0.44;
-  for (let i = 0; i <= 24; i++) g.wood.push(box(0.1, 2.3, 0.1, uf + 0.12, h1 + 1.6, lz0 + (lz1 - lz0) * i / 24));
+  for (let i = 0; i <= 17; i++) g.wood.push(box(0.12, 2.3, 0.12, uf + 0.12, h1 + 1.6, lz0 + (lz1 - lz0) * i / 17));
   g.wood.push(box(0.13, 0.12, lz1 - lz0, uf + 0.12, h1 + 2.78, (lz0 + lz1) / 2));
   g.wood.push(box(0.13, 0.12, lz1 - lz0, uf + 0.12, h1 + 0.42, (lz0 + lz1) / 2));
   // terrace slab + frameless glass balustrade over the glazed bay
@@ -878,7 +878,7 @@ export function buildEstate(parts) {
     (() => { const g2 = new THREE.SphereGeometry(0.72, 4, 3); g2.translate(0.62, 0.44, 0.26); return g2; })(),
   ]);
   const treeSpots = [];
-  for (let i = 0; i < (LOWPROF ? 350 : 1400); i++) {
+  for (let i = 0; i < (LOWPROF ? 280 : 820); i++) {
     const side = rT() > 0.5 ? 1 : -1;
     const band = rT();
     const ax = band < 0.16 ? 12.4 + rT() * 3.2 : band < 0.5 ? 29 + rT() * 17 : band < 0.8 ? 47 + rT() * 46 : 95 + rT() * 120;
@@ -934,12 +934,12 @@ export function buildEstate(parts) {
     }
     // verge planting down the two side streets
     for (const sx of [-74, 74]) {
-      for (let z = 8; z < 272; z += 13) {
+      for (let z = 8; z < 272; z += 22) {
         spots.push({ x: sx + side * (6.4 + rr() * 0.6), z: z + rr() * 2, rot: rr() * Math.PI, scale: 0.7 + rr() * 0.3 });
       }
     }
     // garden palms scattered through the rings
-    for (let i = 0; i < (LOWPROF ? 8 : 34); i++) {
+    for (let i = 0; i < (LOWPROF ? 5 : 10); i++) {
       spots.push({ x: side * (30 + rr() * 55), z: -20 + rr() * 300, rot: rr() * Math.PI, scale: 0.6 + rr() * 0.45 });
     }
   }
@@ -952,12 +952,12 @@ export function buildEstate(parts) {
     const rP = rng(5150);
     const clumpGeo = LOWPROF
       ? merge([
-          new THREE.SphereGeometry(0.55, 5, 4),
+          new THREE.SphereGeometry(0.55, 4, 3),
           (() => { const g2 = new THREE.SphereGeometry(0.42, 4, 3); g2.translate(0.42, 0.12, 0.18); return g2; })(),
         ])
       : merge([
-          new THREE.SphereGeometry(0.55, 7, 5),
-          (() => { const g2 = new THREE.SphereGeometry(0.42, 6, 5); g2.translate(0.42, 0.12, 0.18); return g2; })(),
+          new THREE.SphereGeometry(0.55, 5, 4),
+          (() => { const g2 = new THREE.SphereGeometry(0.42, 5, 4); g2.translate(0.42, 0.12, 0.18); return g2; })(),
           (() => { const g3 = new THREE.SphereGeometry(0.38, 6, 5); g3.translate(-0.36, 0.08, -0.26); return g3; })(),
         ]);
     const spotsP = [];
@@ -1100,6 +1100,7 @@ export function buildEstate(parts) {
     const list = groups[key];
     if (!list || !list.length) continue;
     const mesh = new THREE.Mesh(merge(list), bucketMat[key]);
+    mesh.name = key;
     mesh.castShadow = key !== 'lawn' && key !== 'walk';
     mesh.frustumCulled = false;
     mesh.receiveShadow = true;
@@ -1259,7 +1260,7 @@ export function createWorld(canvas, opts = {}) {
       top.push([Math.round(n * c), c, (o.name || o.material?.type || '?')]);
     });
     top.sort((a, b) => b[0] - a[0]);
-    document.title = JSON.stringify({ top: top.slice(0, 8), tris: Math.round(tris), meshes, inst, cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)], look: [+tmpL.x.toFixed(1), +tmpL.z.toFixed(1)], i: sun.intensity, p: [sun.position.x|0, sun.position.y|0, sun.position.z|0], cs: sun.castShadow, sm: renderer.shadowMap.enabled, tp: renderer.shadowMap.type, ms: sun.shadow.mapSize.x, alloc: !!sun.shadow.map, cast, recv, tot, calls: renderer.info.render.calls, tri: renderer.info.render.triangles, env: scene.environmentIntensity, exp: renderer.toneMappingExposure, boxNDC: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)], tgt: [sun.target.position.x|0, sun.target.position.z|0] });
+    const byName = {}; scene.traverse(o => { if (!(o.isMesh || o.isInstancedMesh)) return; const g4 = o.geometry; if (!g4) return; const n4 = (g4.index ? g4.index.count : (g4.attributes.position ? g4.attributes.position.count : 0)) / 3; const k4 = o.name || ('anon:' + (o.material && o.material.color ? o.material.color.getHexString() : '?') + (o.isInstancedMesh ? ':inst' + o.count : '')); byName[k4] = (byName[k4] || 0) + Math.round(n4 * (o.isInstancedMesh ? o.count : 1)); }); document.title = JSON.stringify({ byName, top: top.slice(0, 8), tris: Math.round(tris), meshes, inst, cam: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)], look: [+tmpL.x.toFixed(1), +tmpL.z.toFixed(1)], i: sun.intensity, p: [sun.position.x|0, sun.position.y|0, sun.position.z|0], cs: sun.castShadow, sm: renderer.shadowMap.enabled, tp: renderer.shadowMap.type, ms: sun.shadow.mapSize.x, alloc: !!sun.shadow.map, cast, recv, tot, calls: renderer.info.render.calls, tri: renderer.info.render.triangles, env: scene.environmentIntensity, exp: renderer.toneMappingExposure, boxNDC: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)], tgt: [sun.target.position.x|0, sun.target.position.z|0] });
   }, 2500);
 
   return {
