@@ -589,8 +589,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 62 : 98, 31), heroIdx, 'palmCrownHero', 517);
-  const crownFar = crownGroup(crownCards(LOWPROF ? 40 : 56, 37, 1.2), farIdx, 'palmCrownFar', 613);
+  const crownHero = crownGroup(crownCards(LOWPROF ? 26 : 44, 31), heroIdx, 'palmCrownHero', 517);
+  const crownFar = crownGroup(crownCards(LOWPROF ? 14 : 22, 37, 1.2), farIdx, 'palmCrownFar', 613);
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -1297,16 +1297,18 @@ export function buildEstate(parts) {
     glassGeo.translate(0, 0, -W * 0.4975);
     glassGeo.rotateY(-Math.PI / 2);
     car.add(new THREE.Mesh(glassGeo, carGlassMat));
+    const wheelParts = [];
     for (const dx of [-0.86, 0.86]) {
       for (const dz of [-1.42, 1.42]) {
-        const w = new THREE.CylinderGeometry(0.35, 0.35, 0.24, 14);
+        const w = new THREE.CylinderGeometry(0.35, 0.35, 0.24, 12);
         w.rotateZ(Math.PI / 2);
         w.translate(dx, 0.35, dz);
-        const wm = new THREE.Mesh(w, carWheelMat);
-        wm.castShadow = true;
-        car.add(wm);
+        wheelParts.push(w);
       }
     }
+    const wheelsMesh = new THREE.Mesh(merge(wheelParts), carWheelMat);
+    wheelsMesh.castShadow = true;
+    car.add(wheelsMesh);
     // lamps at both ends, so a parked car still reads as a car at dusk
     for (const sx of [-0.6, 0.6]) {
       const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.05), headMat);
@@ -1454,7 +1456,7 @@ export function createWorld(canvas, opts = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1536, 1536);
     const c = sun.shadow.camera;
     c.left = -72; c.right = 72; c.top = 72; c.bottom = -72; c.near = 40; c.far = 900;
     sun.shadow.bias = -0.0005;
@@ -1464,6 +1466,13 @@ export function createWorld(canvas, opts = {}) {
     scene.add(sun.target);
     scene.traverse(o => { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(mm => { mm.needsUpdate = true; }); } });
   }
+
+  // nothing in the world moves except the camera and the sky dome: freeze every
+  // static matrix so the renderer stops recomposing the whole graph each frame
+  scene.traverse(o => {
+    if (o === skyDome) return;
+    if (o.isMesh || o.isInstancedMesh || o.isGroup) { o.matrixAutoUpdate = false; o.updateMatrix(); }
+  });
 
   // warm interior light so the hall reads once the camera is inside
   const porchLight = new THREE.PointLight(0xffe0b0, 1.1, 12, 2);
