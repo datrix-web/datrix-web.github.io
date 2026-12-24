@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hey Dental — Book a visit in JLT</title>
+<meta name="description" content="Book a dental visit at Hey Dental, JLT Dubai: pick what you need, see the price, choose your dentist.">
+<meta name="theme-color" content="#f7f6f2">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<style>
+:root{--ink:#1a2118;--muted:#6b7566;--line:#e6e5dd;--bg:#f7f6f2;--card:#fff;--olive:#3f5a37;--olive2:#eaf0e6;--sand:#f3efe4;--ok:#1f6b45;--okbg:#e8f4ec;--red:#a3271f;--red2:#fbeae8;--gold:#8a6a1f;--gold2:#fbf3de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--olive);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand h1{margin:0;font-size:19px}
+.brand span{display:block;font-size:13px;color:var(--muted)}
+.pill{background:var(--olive2);color:var(--olive);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+main{padding:22px 0 40px}
+.alert{background:var(--red2);color:var(--red);border-radius:14px;padding:11px 16px;font-size:14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 2px}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.intents{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.intents button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.intents button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.steps{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 2px;font-size:16.5px}
+.note{margin:0;color:var(--muted);font-size:13px}
+.step{margin:14px 0 0;font-size:12.5px;color:var(--olive);font-weight:700;letter-spacing:.3px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.per{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.per button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.per button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:13px}
+.chk input{width:auto}
+.btn{width:100%;border:0;border-radius:11px;padding:12px;background:var(--olive);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:14px}
+.msg{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:13.5px;background:var(--okbg);color:var(--ok)}
+.msg.err{background:var(--red2);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--gold2);color:var(--gold)}
+.price{font-weight:700;color:var(--olive)}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.docs span{border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:#fff}
+footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><div class="logo">H</div>
+    <div><h1>Hey Dental</h1><span>JLT, Dubai · open 7 days · +971 4 450 8717</span></div>
+  </div>
+  <div class="pill">Demo build by Datrix</div>
+</div></header>
+
+<main class="wrap">
+  <div class="alert"><span><b>It hurts?</b> Emergency dental care is available — call the clinic and come in.</span><span>+971 4 450 8717</span></div>
+
+  <section class="hero">
+    <h2>Tell us what you'd like. See the price first.</h2>
+    <p>Pick what you need from the treatment list below, choose your dentist and a time, and the clinic confirms with you. Every price here is the one published on your site, and the clinic still writes the price down before anything begins.</p>
+    <div class="kpi">
+      <div><b>14</b><span>treatments listed</span></div>
+      <div><b>5</b><span>dentists</span></div>
+      <div><b>7</b><span>days a week</span></div>
+      <div><b id="k-req">0</b><span>requests today</span></div>
+    </div>
+    <div class="intents" id="intents"></div>
+  </section>
+
+  <div class="steps">
+    <section class="box">
+      <h3>Book a visit</h3>
+      <p class="note">A request, not a confirmed booking — the clinic calls you back with the time.</p>
+
+      <div class="step">1 · TREATMENT</div>
+      <label for="svc">What you need</label>
+      <select id="svc"></select>
+      <p class="note" id="priceLine" style="margin-top:6px"></p>
+
+      <div class="step">2 · DENTIST</div>
+      <label for="doc">Who you'd like to see</label>
+      <select id="doc"></select>
+
+      <div class="step">3 · WHEN</div>
+      <div class="row">
+        <div><label for="day">Day</label>
+          <select id="day"><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select></div>
+        <div><label>Period</label>
+          <div class="per" id="per"><button type="button" data-p="Morning" class="on">Morning</button><button type="button" data-p="Afternoon">Afternoon</button></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label for="who">Name</label><input id="who" placeholder="Full name"></div>
+        <div><label for="tel">Mobile</label><input id="tel" inputmode="tel" placeholder="5x xxx xxxx"></div>
+      </div>
+      <div class="chk"><input type="checkbox" id="nervous"><label for="nervous" style="margin:0">I'm nervous about dental visits</label></div>
+      <div class="chk"><input type="checkbox" id="insurance"><label for="insurance" style="margin:0">I'd like to use insurance</label></div>
+      <button class="btn" id="go">Send request</button>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div>
+      <section class="box">
+        <h3>Requests today</h3>
+        <p class="note">Requests sent from this page, kept in this browser.</p>
+        <table>
+          <thead><tr><th>When</th><th>Patient</th><th>Treatment</th><th>Status</th></tr></thead>
+          <tbody id="list"><tr><td colspan="4" style="color:var(--muted)">No requests yet.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="box">
+        <h3>The team</h3>
+        <p class="note">The dentists named on your site, led by Dr Shaista Siddiqui.</p>
+        <div class="docs">
+          <span>Dr Shaista Siddiqui</span><span>Dr Urmi Mazumder</span><span>Dr Khadeeja Awan</span>
+          <span>Dr Samra Khalid</span><span>Dr Tina Hirani</span>
+        </div>
+        <p class="note" style="margin-top:12px">4.8 ★ from 252 Google reviews · JLT, Dubai · open 7 days</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="box">
+    <h3>Treatments and prices</h3>
+    <p class="note">Every treatment and price as published on your site. Picking one fills the form above.</p>
+    <table id="cat">
+      <thead><tr><th>Treatment</th><th>Price</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Hey Dental — JLT, Dubai · +971 4 450 8717</span>
+  <span>Demo build by Datrix — sample data, saved in your browser</span>
+</div></footer>
+
+<script>
+var T=[
+ ["Smile makeovers","Consultation AED 300","new smile"],
+ ["Invisalign®","from AED 7,250","straighter teeth"],
+ ["Porcelain veneers","from AED 3,500 + VAT","new smile"],
+ ["Composite bonding","from AED 900 + VAT","new smile"],
+ ["Teeth whitening","from AED 1,000 + VAT","whiter teeth"],
+ ["Dental implants","from AED 4,000","replace a tooth"],
+ ["Check-ups and hygiene","from AED 300","a check-up"],
+ ["Oral surgery","from AED 2,500",""],
+ ["Root canal treatment","from AED 1,800",""],
+ ["Emergency dental care","from AED 300","help, it hurts"],
+ ["Orthodontics and braces","from AED 2,000","straighter teeth"],
+ ["Children's dentistry","from AED 300",""],
+ ["Wedding smile plan","Complimentary consultation","new smile"],
+ ["Sports dentistry","Mouthguards from AED 550",""]
+];
+var DOCS=["No preference — first available","Dr Shaista Siddiqui","Dr Urmi Mazumder","Dr Khadeeja Awan","Dr Samra Khalid","Dr Tina Hirani"];
+var svc=T[0][0], per="Morning", list=[];
+try{list=JSON.parse(localStorage.getItem("heydental_req")||"[]")}catch(e){list=[]}
+function save(){localStorage.setItem("heydental_req",JSON.stringify(list))}
+var sel=document.getElementById("svc");
+T.forEach(function(t,i){var o=document.createElement("option");o.value=String(i);o.textContent=t[0]+" — "+t[1];sel.appendChild(o)});
+var doc=document.getElementById("doc");
+DOCS.forEach(function(d){var o=document.createElement("option");o.textContent=d;doc.appendChild(o)});
+function priceOf(i){return T[i][1]}
+function pick(){svc=T[+sel.value][0];document.getElementById("priceLine").textContent="Published price: "+priceOf(+sel.value)+". The clinic confirms the final price in writing before treatment.";document.getElementById("msg").style.display="none"}
+sel.onchange=pick;
+var tb=document.querySelector("#cat tbody");
+T.forEach(function(t,i){
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+t[0]+"</td><td class='price'>"+t[1]+"</td>";
+  var td=document.createElement("td");var b=document.createElement("button");
+  b.textContent="Choose";b.className="tag";b.style.cursor="pointer";b.style.border="0";
+  b.onclick=function(){sel.value=String(i);pick();document.getElementById("who").focus()};
+  td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+});
+var ib=document.getElementById("intents");
+["a check-up","whiter teeth","a new smile","straighter teeth","replace a tooth","help, it hurts"].forEach(function(x){
+  var b=document.createElement("button");b.type="button";b.textContent="I'd like "+x;
+  b.onclick=function(){var idx=T.findIndex(function(t){return t[2]===x});if(idx<0)idx=0;sel.value=String(idx);pick();document.getElementById("who").focus()};
+  ib.appendChild(b);
+});
+document.querySelectorAll("#per button").forEach(function(b){b.onclick=function(){per=b.dataset.p;document.querySelectorAll("#per button").forEach(function(y){y.classList.remove("on")});b.classList.add("on")}});
+function render(){
+  var k=document.getElementById("list");
+  if(!list.length){k.innerHTML='<tr><td colspan="4" style="color:var(--muted)">No requests yet.</td></tr>'}
+  else{k.innerHTML=list.map(function(r){return '<tr><td>'+r.day+' · '+r.per+'</td><td>'+r.who+'</td><td>'+r.svc+'</td><td><span class="tag">'+r.st+'</span></td></tr>'}).join("")}
+  document.getElementById("k-req").textContent=list.length;
+}
+function go(){
+  var m=document.getElementById("msg"), who=document.getElementById("who").value.trim(), tel=document.getElementById("tel").value.replace(/\D/g,"");
+  if(who.length<3||tel.length<7){m.className="msg err";m.textContent="Please add a name and a valid mobile number.";m.style.display="block";return}
+  var day=document.getElementById("day").value;
+  list.push({who:who,svc:svc,day:day,per:per,doc:doc.value,st:"Awaiting confirmation",nervous:document.getElementById("nervous").checked,ins:document.getElementById("insurance").checked});
+  save();render();
+  m.className="msg";
+  m.textContent="Request sent: "+svc+" ("+priceOf(T.findIndex(function(t){return t[0]===svc}))+") — "+day+" "+per.toLowerCase()+" for "+who+". "+(doc.value.indexOf("No preference")===0?"First available dentist.":doc.value+".")+" The clinic will call "+tel+" to confirm.";
+  m.style.display="block";
+  document.getElementById("who").value="";document.getElementById("tel").value="";
+}
+document.getElementById("go").onclick=go;
+pick();render();
+</script>
+</body></html>
