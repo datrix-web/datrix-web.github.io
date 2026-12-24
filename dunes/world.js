@@ -490,7 +490,7 @@ function palms(scene, spots, frondTex) {
   })();
   // crown: many narrow alpha cards in three arcing tiers, so the silhouette is
   // a dome of drooping fronds rather than a flat fan of blades
-  const crownCards = (nf, seed) => {
+  const crownCards = (nf, seed, wide = 1) => {
     const parts = [];
     const pr = rng(seed);
     const tiers = [[0, 0.40, -0.20, 0.16, 0.80], [0.40, 0.74, 0.12, 0.66, 1.05], [0.74, 1.0, 0.74, 1.48, 1.0]];
@@ -501,7 +501,7 @@ function palms(scene, spots, frondTex) {
       const u = (t01 - tier[0]) / (tier[1] - tier[0]);
       const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.18;
       const L = (4.0 + pr() * 1.15) * tier[4];
-      const W = 1.40 + pr() * 0.55;
+      const W = (1.40 + pr() * 0.55) * wide;
       const q = new THREE.PlaneGeometry(L, W);
       q.rotateX(-Math.PI / 2);
       q.translate(L / 2, 0, 0);
@@ -542,7 +542,7 @@ function palms(scene, spots, frondTex) {
     return mesh;
   };
   const crownHero = crownGroup(crownCards(LOWPROF ? 46 : 78, 31), heroIdx, 'palmCrownHero');
-  const crownFar = crownGroup(crownCards(LOWPROF ? 30 : 46, 37), farIdx, 'palmCrownFar');
+  const crownFar = crownGroup(crownCards(LOWPROF ? 34 : 54, 37, 1.38), farIdx, 'palmCrownFar');
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -1151,9 +1151,21 @@ export function buildEstate(parts) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
   })();
+  const washMat = (m) => {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vWPos;\n' + sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        '#include <map_fragment>\n  float gWash = clamp(smoothstep(-14.0, 15.0, vWPos.x) * 0.64 + smoothstep(0.5, 8.0, vWPos.y) * 0.36, 0.0, 1.0);\n  diffuseColor.rgb *= mix(vec3(1.24, 0.88, 0.64), vec3(0.76, 0.86, 1.05), gWash);');
+    };
+    m.customProgramCacheKey = () => 'wash1';
+    return m;
+  };
   const bucketMat = {
-    render: pbr('stucco', { color: 0xf2e9dc, normalScale: 0.9 }),
-    render2: pbr('stucco2', { color: 0xeedcbc, normalScale: 0.9 }),
+    render: washMat(pbr('stucco', { color: 0xf2e9dc, normalScale: 0.9 })),
+    render2: washMat(pbr('stucco2', { color: 0xeedcbc, normalScale: 0.9 })),
     stone: pbr('stucco2', { color: 0xf2e4c8, normalScale: 0.7 }),
     warm: pbr('stucco2', { color: 0xe4cfae }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
