@@ -452,52 +452,74 @@ function palms(scene, spots, frondTex) {
   const trunkGeo = merge(trunkParts);
   const trunk = new THREE.InstancedMesh(trunkGeo, pbr('stucco', { color: 0x8a7250, normalScale: 1.9, repeat: [2, 6] }), spots.length);
 
-  // crown: solid ribbon fronds. The palms the arrival frame lands on get the
-  // dense crown (32 fronds over 3 ribs); the far rings get a light one, which
-  // is where the triangle budget comes from.
-  const crownGeometry = (nf, rib, seed) => {
+  // frond card: a narrow leaf silhouette with pinnae, drawn to a canvas and
+  // used as an alpha card. Many cheap cards read as a feathery crown, which
+  // solid ribbon geometry cannot do without a huge triangle count.
+  const frondCardTex = (() => {
+    const W = 512, H = 128;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g2 = c.getContext('2d');
+    g2.clearRect(0, 0, W, H);
+    const rF = rng(9182);
+    // filled pinnae along the rachis: dense, angled, dark green. Thin strokes
+    // mip away to nothing at distance, which is what made the first card pass
+    // read as a pale starburst instead of a crown.
+    for (let i = 0; i < 300; i++) {
+      const t = i / 299;
+      const x = 10 + t * (W - 18);
+      const len = (H / 2 - 2) * (0.55 + 0.45 * Math.sin(Math.PI * (0.10 + t * 0.86)));
+      const dy = i % 2 === 0 ? -1 : 1;
+      const wid = 2.2 + rF() * 2.0;
+      const ang = dy * (0.55 + rF() * 0.55) * (0.6 + t * 0.7);
+      g2.save();
+      g2.translate(x, H / 2);
+      g2.rotate(Math.atan2(dy * len, len * 0.75) * 0.75 + (rF() - 0.5) * 0.35);
+      g2.fillStyle = `hsla(${82 + rF() * 26}, ${40 + rF() * 22}%, ${19 + rF() * 19}%, ${0.93 + rF() * 0.07})`;
+      g2.beginPath();
+      g2.ellipse(len * 0.5, 0, len * 0.55, wid, ang * 0.06, 0, 6.283);
+      g2.fill();
+      g2.restore();
+    }
+    // rachis last, so it reads as a stem over the pinnae
+    g2.strokeStyle = 'rgba(64,82,38,0.95)'; g2.lineWidth = 3.2; g2.lineCap = 'round';
+    g2.beginPath(); g2.moveTo(6, H / 2); g2.quadraticCurveTo(W * 0.55, H / 2 - 2, W - 5, H / 2); g2.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  })();
+  // crown: many narrow alpha cards in three arcing tiers, so the silhouette is
+  // a dome of drooping fronds rather than a flat fan of blades
+  const crownCards = (nf, seed) => {
     const parts = [];
     const pr = rng(seed);
+    const tiers = [[0, 0.34, -0.40, 0.14, 0.72], [0.34, 0.72, 0.10, 0.62, 1.0], [0.72, 1.0, 0.70, 1.42, 0.95]];
     for (let i = 0; i < nf; i++) {
-      const az = (i / nf) * Math.PI * 2 + pr() * 0.42;
+      const az = (i / nf) * Math.PI * 2 + pr() * 0.34;
       const t01 = i / (nf - 1);
-      const lift = 0.70 - t01 * 1.42 + pr() * 0.14;
-      const L = 3.30 + pr() * 1.00 - t01 * 0.26;
-      const W = 0.66 + pr() * 0.22;
-      const verts = [], idx = [];
-      for (let k = 0; k <= rib; k++) {
-        const t = k / rib;
-        const out = L * t * 0.96;
-        const drop = -(1.05 + pr() * 0.45) * t * t - 0.10 * t;
-        const w = W * Math.pow(1 - t, 0.55) * (0.55 + 0.75 * Math.sin(Math.PI * (0.25 + t * 0.6)));
-        const cy = lift * out * 0.55 + drop;
-        verts.push(out, cy, -w * 0.5);
-        verts.push(out, cy + w * 0.12, 0);
-        verts.push(out, cy, w * 0.5);
-      }
-      for (let k = 0; k < rib; k++) {
-        const a = k * 3, b = (k + 1) * 3;
-        idx.push(a, b, a + 1, a + 1, b, b + 1);
-        idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
-      }
-      const fg = new THREE.BufferGeometry();
-      fg.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-      fg.setIndex(idx);
-      fg.computeVertexNormals();
-      fg.rotateY(az);
-      fg.translate(0.26, HGT - 0.12, 0);
-      parts.push(fg);
+      const tier = tiers[t01 < 0.34 ? 0 : t01 < 0.72 ? 1 : 2];
+      const u = (t01 - tier[0]) / (tier[1] - tier[0]);
+      const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.18;
+      const L = (3.5 + pr() * 1.0) * tier[4];
+      const W = 1.10 + pr() * 0.45;
+      const q = new THREE.PlaneGeometry(L, W);
+      q.rotateX(-Math.PI / 2);
+      q.translate(L / 2, 0, 0);
+      q.rotateZ(-pitch);
+      q.rotateY(az);
+      q.translate(0.24, HGT - 0.14, 0);
+      parts.push(q);
     }
     return merge(parts);
   };
-  const crownMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
+  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xcfe0ae, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.42 });
   const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
   const core = new THREE.InstancedMesh(coreGeo, new THREE.MeshStandardMaterial({ color: 0x6b8a3c, roughness: 0.95 }), spots.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const cc = new THREE.Color();
-  const crownColor = (s) => cc.setHSL(0.222 + s.scale * 0.03, 0.50 + s.scale * 0.14, 0.235 + s.scale * 0.06, THREE.SRGBColorSpace);
+  const crownColor = (s) => cc.setHSL(0.228 + s.scale * 0.03, 0.52 + s.scale * 0.14, 0.40 + s.scale * 0.07, THREE.SRGBColorSpace);
   const heroIdx = [], farIdx = [];
   spots.forEach((s, i) => ((s.z > 112 && s.z < 190 && Math.abs(s.x) < 16) ? heroIdx : farIdx).push(i));
   const crownGroup = (geo, idx, name) => {
@@ -519,8 +541,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownGeometry(LOWPROF ? 18 : 32, 3, 31), heroIdx, 'palmCrownHero');
-  const crownFar = crownGroup(crownGeometry(LOWPROF ? 12 : 16, 2, 37), farIdx, 'palmCrownFar');
+  const crownHero = crownGroup(crownCards(LOWPROF ? 40 : 66, 31), heroIdx, 'palmCrownHero');
+  const crownFar = crownGroup(crownCards(LOWPROF ? 26 : 40, 37), farIdx, 'palmCrownFar');
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
