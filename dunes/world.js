@@ -758,10 +758,7 @@ function heroVilla(g, scene, interior) {
   g.metal.push(box(0.16, gh, 0.07, hx1 + 0.10, gh / 2, hzc));
   g.metal.push(box(0.16, 0.06, gw, hx1 + 0.10, 0.03, hzc));
   g.hallGlass.push(box(0.02, gh - 0.02, gw - 0.02, hx1 + 0.24, gh / 2, hzc));
-  // a shadow gap lining the opening, so the reveal reads without a bright edge
-  g.trim.push(box(0.16, gh, 0.06, hx1 + 0.13, gh / 2, hzc - gw / 2 - 0.03));
-  g.trim.push(box(0.16, gh, 0.06, hx1 + 0.13, gh / 2, hzc + gw / 2 + 0.03));
-  g.trim.push(box(0.16, 0.06, gw + 0.12, hx1 + 0.13, gh + 0.03, hzc));
+
   // a soft warm spill just inside the glass, so the room glows from the garden
   const spill = new THREE.Mesh(new THREE.PlaneGeometry(gw * 0.96, gh * 0.94),
     new THREE.MeshBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -1306,13 +1303,9 @@ const PATH = [
   { p: [1.6, 1.66, 112], l: [-1.2, 1.8, 154] },
   { p: [4.2, 1.70, 140], l: [-8, 3.0, 150] },   // crossing to the far kerb, turning to face the villa
   { p: [7.0, 1.88, 150.4], l: [-13, 3.9, 150.2] }, // arrival: head-on from the far kerb, the whole house in frame
-  { p: [4.0, 1.86, 155.0], l: [-6, 3.0, 152] },     // turning off the kerb, round the north corner
-  { p: [-3.0, 2.10, 162.5], l: [-14, 3.0, 154] },
-  { p: [-14.0, 2.45, 166.5], l: [-22, 2.6, 152] },
-  { p: [-25.0, 2.30, 164.0], l: [-28, 2.2, 151] },  // over the garden, coming down the flank
-  { p: [-29.0, 2.10, 164.0], l: [-27.5, 3.4, 151.0] }, // round the north corner, over the garden
-  { p: [-33.5, 2.30, 158.5], l: [-27.0, 3.4, 150.4] }, // dropping to garden height, three-quarter on the elevation
-  { p: [-33.4, 1.86, 147.2], l: [-25.4, 2.45, 150.6] }, // settling: massing, glazing and garden in one frame
+  { p: [5.0, 2.25, 147.0], l: [-1.6, 2.1, 172.0] }, // easing back out onto the road
+  { p: [3.4, 2.90, 139.5], l: [-2.6, 2.0, 186.0] }, // rising off the kerb, into the road
+  { p: [2.4, 3.55, 128.0], l: [-3.0, 1.9, 204.0] }, // settling: down the street at dusk, the villa on the left
 ];
 
 export function createWorld(canvas, opts = {}) {
