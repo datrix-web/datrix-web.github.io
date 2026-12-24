@@ -562,7 +562,7 @@ function palms(scene, spots, frondTex) {
       const u = (t01 - tier[0]) / (tier[1] - tier[0]);
       const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.16;
       const L = (5.1 + pr() * 1.5) * tier[4];
-      const W = (1.85 + pr() * 0.55) * wide;
+      const W = (1.10 + pr() * 0.35) * wide;
       const q = new THREE.PlaneGeometry(L, W, 5, 1);
       q.rotateX(-Math.PI / 2);            // card lies flat: x along the frond, z across it
       // bend it along its length so the outer half hangs, instead of the whole
