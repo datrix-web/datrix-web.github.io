@@ -218,7 +218,7 @@ function hedgeTexture() {
 let LOWPROF = false;
 export function buildWorld(renderer) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xf1e4d0, 700, 2600);
+  scene.fog = new THREE.Fog(0xffe6c2, 380, 1900);
 
   const groups = {
     render: [], render2: [], render3: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
@@ -231,8 +231,8 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x8fb8de).convertSRGBToLinear() },
-        hor: { value: new THREE.Color(0xf6efe2).convertSRGBToLinear() },
+        top: { value: new THREE.Color(0x86b2da).convertSRGBToLinear() },
+        hor: { value: new THREE.Color(0xffe7c6).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -243,8 +243,8 @@ export function buildWorld(renderer) {
           float h = clamp(d.y, 0.0, 1.0);
           vec3 c = mix(hor, top, smoothstep(0.02, 0.34, h));
           float s = max(dot(d, normalize(sunDir)), 0.0);
-          c += vec3(1.0, 0.94, 0.84) * pow(s, 10.0) * 0.10;
-          c += vec3(1.0, 0.95, 0.86) * pow(s, 60.0) * 0.55;
+          c += vec3(1.0, 0.92, 0.80) * pow(s, 10.0) * 0.16;
+          c += vec3(1.0, 0.93, 0.82) * pow(s, 60.0) * 0.70;
           c += vec3(1.0, 0.97, 0.90) * pow(s, 900.0) * 3.2;
           c = mix(c, hor, smoothstep(0.06, -0.12, d.y));
           gl_FragColor = vec4(c, 1.0);
@@ -278,14 +278,14 @@ export function buildWorld(renderer) {
   }
 
   /* sun: low and warm, so shadows rake a long way across the street */
-  const sun = new THREE.DirectionalLight(0xfff3dd, 5.6);
+  const sun = new THREE.DirectionalLight(0xffe0b4, 6.1);
   sun.position.copy(SUNOFF).multiplyScalar(420);
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xbdd8ee, 0xcfc0a4, 0.62));
-  const bounce = new THREE.DirectionalLight(0xffe9cc, 0.55);
+  scene.add(new THREE.HemisphereLight(0xc6d6e6, 0xd9c3a0, 0.60));
+  const bounce = new THREE.DirectionalLight(0xffd6a6, 0.72);
   bounce.position.set(140, 26, 30);
   scene.add(bounce);
-  const fill = new THREE.DirectionalLight(0xdfeaf5, 0.22);
+  const fill = new THREE.DirectionalLight(0xe8e6e0, 0.18);
   fill.position.set(60, 26, -80);
   scene.add(fill);
 
@@ -468,7 +468,7 @@ function palms(scene, spots, frondTex) {
   const SEG = 4, HGT = 12.6;
   for (let i = 0; i < SEG; i++) {
     const t0 = i / SEG, t1 = (i + 1) / SEG;
-    const r0 = 0.17 - 0.075 * t0, r1 = 0.17 - 0.075 * t1;
+    const r0 = 0.115 - 0.045 * t0, r1 = 0.115 - 0.045 * t1;
     const seg = new THREE.CylinderGeometry(r1, r0, HGT / SEG + 0.02, 6, 1);
     seg.translate(0.35 * t0 * t0, HGT * (t0 + 0.5 / SEG), 0);
     trunkParts.push(seg);
@@ -614,7 +614,7 @@ function palms(scene, spots, frondTex) {
       const az = (i / nf) * Math.PI * 2 + pr() * 0.4;
       const pitch = 0.10 + pr() * 0.95;
       const L = 4.6 + pr() * 1.7;
-      const q2 = new THREE.PlaneGeometry(L, 0.36);
+      const q2 = new THREE.PlaneGeometry(L, 0.40);
       q2.rotateX(-Math.PI / 2);
       q2.translate(L / 2, 0, 0);
       q2.rotateZ(-pitch);
@@ -625,7 +625,7 @@ function palms(scene, spots, frondTex) {
     return merge(parts);
   };
   const goboMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const gobo = new THREE.InstancedMesh(goboCards(26, 7717), goboMat, spots.length);
+  const gobo = new THREE.InstancedMesh(goboCards(32, 7717), goboMat, spots.length);
   gobo.name = 'palmGobo';
   gobo.castShadow = true;
   gobo.frustumCulled = false;
@@ -1167,14 +1167,14 @@ export function buildEstate(parts) {
   const spots = [];
   const rr = rng(7);
   for (const side of [-1, 1]) {
-    for (let z = 14; z < 252; z += 9.5 + rr() * 5.0) {
+    for (let z = 14; z < 252; z += 16 + rr() * 6.0) {
       const zz = z + rr() * 2.2;
       // keep the Villa 27 frontage clear: no trunk in the arrival frame
       if (side === -1 && zz > 128 && zz < 172) continue;
       spots.push({ x: side * (7.9 + rr() * 0.8), z: zz, rot: rr() * Math.PI, scale: 0.62 + rr() * 0.5 });
     }
     // a second row right at the kerb: their crowns throw the bands across the road
-    for (let z = 30; z < 240; z += 9 + rr() * 4) {
+    for (let z = 30; z < 240; z += 7 + rr() * 2.5) {
       const zz = z + rr() * 3;
       if (side === -1 && zz > 132 && zz < 168) continue;
       spots.push({ x: side * (5.05 + rr() * 0.3), z: zz, rot: rr() * Math.PI, scale: 0.72 + rr() * 0.4 });
@@ -1242,19 +1242,19 @@ export function buildEstate(parts) {
   // street lamps down both verges
   const lampParts = [];
   for (const side of [-1, 1]) {
-    for (let z = 30; z < 240; z += 34) {
-      const x = side * 7.4;
-      lampParts.push(box(0.12, 6.2, 0.12, x, 3.1, z));
+    for (let z = 30; z < 240; z += 26) {
+      const x = side * 5.75;
+      lampParts.push(box(0.14, 6.2, 0.14, x, 3.1, z));
       lampParts.push(box(0.5, 0.12, 1.5, x - side * 0.55, 6.2, z));
     }
   }
-  const lamps = new THREE.Mesh(merge(lampParts), mat(0x4a4a48, 0.7, 0.3));
+  const lamps = new THREE.Mesh(merge(lampParts), mat(0x565651, 0.7, 0.3));
   lamps.castShadow = true;
   scene.add(lamps);
   // warm lamp heads, and a few pools of light on the paving at dusk
   for (const side of [-1, 1]) {
-    for (let z = 30; z < 240; z += 34) {
-      const x = side * 7.4;
+    for (let z = 30; z < 240; z += 26) {
+      const x = side * 5.75;
       groups.lit.push(box(0.42, 0.1, 1.35, x - side * 0.55, 6.13, z));
       // the glowing head itself, bright enough to bloom, so the source is visible
       groups.lampGlow.push(box(0.3, 0.13, 1.05, x - side * 0.55, 6.11, z));
@@ -1265,6 +1265,22 @@ export function buildEstate(parts) {
       pl.position.set(side * 6.9, 6.0, z);
       scene.add(pl);
     }
+  }
+
+  // street signage: a plate on a post at the kerb, the way the reference has them
+  {
+    const signParts = [];
+    const plates = [];
+    for (const [sx, sz] of [[-5.65, 64], [5.65, 150], [-5.65, 205]]) {
+      signParts.push(box(0.08, 2.5, 0.08, sx, 1.25, sz));
+      plates.push(box(0.06, 0.62, 0.95, sx, 2.35, sz));
+    }
+    const signs = new THREE.Mesh(merge(signParts), mat(0x6a6a66, 0.7, 0.3));
+    signs.castShadow = true;
+    scene.add(signs);
+    const plateMesh = new THREE.Mesh(merge(plates), mat(0x24506b, 0.8, 0.2));
+    plateMesh.castShadow = true;
+    scene.add(plateMesh);
   }
 
   // parked cars on the aprons: empty kerbs are what make a street read as a model
@@ -1466,7 +1482,7 @@ export function createWorld(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.06;
 
   // golden-hour sky drives ambient light and reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
