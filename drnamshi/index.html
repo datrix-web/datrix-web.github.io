@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dr. Namshi — Book your free first consultation</title>
+<meta name="description" content="Book a first consultation at Dr. Namshi's Aesthetic Medicine & Dentistry, Al Qusais Dubai. Five departments, open every day 10am to 10pm.">
+<meta name="theme-color" content="#faf7f4">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<style>
+:root{--ink:#1d1a17;--muted:#736b62;--line:#eae3db;--bg:#faf7f4;--card:#fff;--brown:#5b3a26;--brown2:#f3e9e1;--ok:#1f6b45;--okbg:#e8f4ec;--red:#a3271f;--red2:#fbeae8;--gold:#8a6a1f;--gold2:#fbf3de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--brown);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.brand h1{margin:0;font-size:19px}
+.brand span{display:block;font-size:13px;color:var(--muted)}
+.pill{background:var(--brown2);color:var(--brown);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+main{padding:22px 0 40px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 2px}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.depts{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+@media(max-width:860px){.depts{grid-template-columns:repeat(2,1fr)}}
+.depts button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 10px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink);text-align:center}
+.depts button b{display:block;font-size:15px;margin-bottom:2px}
+.depts button.on{background:var(--brown);border-color:var(--brown);color:#fff}
+.depts button.on small{color:#f0e2d8}
+.depts button small{color:var(--muted);font-size:11.5px}
+.steps{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 2px;font-size:16.5px}
+.note{margin:0;color:var(--muted);font-size:13px}
+.step{margin:14px 0 0;font-size:12.5px;color:var(--brown);font-weight:700;letter-spacing:.3px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px;margin-top:8px}
+.slot{border:1px solid var(--line);border-radius:9px;padding:8px 0;text-align:center;font-size:12.5px;cursor:pointer;background:#fff;font-family:inherit;color:var(--ink)}
+.slot.on{background:var(--brown);color:#fff;border-color:var(--brown)}
+.slot.off{color:#cdc3b9;text-decoration:line-through;cursor:not-allowed;background:#faf7f4}
+.chk{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:13px}
+.chk input{width:auto}
+.btn{width:100%;border:0;border-radius:11px;padding:12px;background:var(--brown);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:14px}
+.msg{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:13.5px;background:var(--okbg);color:var(--ok)}
+.msg.err{background:var(--red2);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--gold2);color:var(--gold)}
+footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><div class="logo">DN</div>
+    <div><h1>Dr. Namshi</h1><span>Aesthetic medicine &amp; dentistry · Al Qusais, Dubai · +971 55 607 9049</span></div>
+  </div>
+  <div class="pill">Demo build by Datrix</div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>First consultation is free. Pick a department and a time.</h2>
+    <p>Teeth, skin and hair under one roof. Choose the department, the day and the hour, and the clinic confirms. Hours are the ones you publish: every day, 10 am to 10 pm.</p>
+    <div class="kpi">
+      <div><b>5</b><span>departments</span></div>
+      <div><b>Free</b><span>first consultation</span></div>
+      <div><b>12h</b><span>open daily</span></div>
+      <div><b id="k-req">0</b><span>bookings today</span></div>
+    </div>
+    <div class="depts" id="depts"></div>
+  </section>
+
+  <div class="steps">
+    <section class="box">
+      <h3>Book the free consultation</h3>
+      <p class="note">You meet the clinician who would treat you, and decide in your own time.</p>
+
+      <div class="step">1 · DEPARTMENT</div>
+      <label for="dept">Department</label>
+      <select id="dept"></select>
+
+      <div class="step">2 · DAY AND TIME</div>
+      <div class="row">
+        <div><label for="day">Day</label>
+          <select id="day"><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select></div>
+        <div><label for="who">Name</label><input id="who" placeholder="Full name"></div>
+      </div>
+      <label>Time</label>
+      <div class="slots" id="slots"></div>
+
+      <div class="row">
+        <div><label for="tel">Mobile</label><input id="tel" inputmode="tel" placeholder="5x xxx xxxx"></div>
+        <div><label for="lang">Preferred language</label>
+          <select id="lang"><option>English</option><option>العربية</option><option>Malayalam</option><option>Hindi</option></select></div>
+      </div>
+      <div class="chk"><input type="checkbox" id="child"><label for="child" style="margin:0">Booking for my child</label></div>
+      <button class="btn" id="go">Confirm free consultation</button>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div>
+      <section class="box">
+        <h3>Bookings today</h3>
+        <p class="note">Bookings made from this page, kept in this browser.</p>
+        <table>
+          <thead><tr><th>Time</th><th>Patient</th><th>Department</th><th>Status</th></tr></thead>
+          <tbody id="list"><tr><td colspan="4" style="color:var(--muted)">No bookings yet.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="box">
+        <h3>How a first visit works</h3>
+        <p class="note" style="margin-bottom:8px">1 · You meet the clinician who would treat you.<br>2 · They examine you and explain the options, the number of visits, the risks and the price.<br>3 · Then you decide in your own time.</p>
+        <p class="note">DHA-licensed doctors · Al Nahda First, Al Qusais 1, Dubai (near the Sharjah border) · open every day 10 am – 10 pm · 5.0 ★ from 111 Google reviews</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>Dr. Namshi's Aesthetic Medicine &amp; Dentistry — Al Qusais, Dubai · +971 55 607 9049</span>
+  <span>Demo build by Datrix — sample data, saved in your browser</span>
+</div></footer>
+
+<script>
+var DEPTS=[
+ ["Dentistry","fillings, crowns, cleaning"],
+ ["Orthodontics","braces and aligners"],
+ ["Aesthetics","skin treatments"],
+ ["Hair","hair and scalp care"],
+ ["Wellness","IV drips and more"]
+];
+var TIMES=["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
+var dept=DEPTS[0][0], slot=null, list=[];
+try{list=JSON.parse(localStorage.getItem("namshi_book")||"[]")}catch(e){list=[]}
+function save(){localStorage.setItem("namshi_book",JSON.stringify(list))}
+var sel=document.getElementById("dept");
+DEPTS.forEach(function(d,i){var o=document.createElement("option");o.value=String(i);o.textContent=d[0];sel.appendChild(o)});
+var db=document.getElementById("depts");
+DEPTS.forEach(function(d,i){
+  var b=document.createElement("button");b.type="button";b.innerHTML="<b>"+d[0]+"</b><small>"+d[1]+"</small>";
+  if(i===0)b.className="on";
+  b.onclick=function(){sel.value=String(i);dept=d[0];[].forEach.call(db.children,function(x){x.classList.remove("on")});b.classList.add("on");document.getElementById("msg").style.display="none"};
+  db.appendChild(b);
+});
+sel.onchange=function(){dept=DEPTS[+sel.value][0];[].forEach.call(db.children,function(x,i){x.classList.toggle("on",i===+sel.value)})};
+function renderSlots(){
+  var taken=list.map(function(r){return r.day+" "+r.time});
+  var box=document.getElementById("slots");box.innerHTML="";
+  TIMES.forEach(function(t){
+    var b=document.createElement("button");b.type="button";b.textContent=t;b.className="slot";
+    if(taken.indexOf(document.getElementById("day").value+" "+t)>=0){b.className="slot off";b.disabled=true}
+    if(slot===t&&!b.disabled)b.className="slot on";
+    b.onclick=function(){slot=t;renderSlots()};
+    box.appendChild(b);
+  });
+}
+document.getElementById("day").onchange=function(){slot=null;renderSlots()};
+function render(){
+  var k=document.getElementById("list");
+  if(!list.length){k.innerHTML='<tr><td colspan="4" style="color:var(--muted)">No bookings yet.</td></tr>'}
+  else{k.innerHTML=list.map(function(r){return '<tr><td>'+r.day+' · '+r.time+'</td><td>'+r.who+'</td><td>'+r.dept+'</td><td><span class="tag">'+r.st+'</span></td></tr>'}).join("")}
+  document.getElementById("k-req").textContent=list.length;
+}
+function go(){
+  var m=document.getElementById("msg"), who=document.getElementById("who").value.trim(), tel=document.getElementById("tel").value.replace(/\D/g,"");
+  if(!slot){m.className="msg err";m.textContent="Pick a time from the slots.";m.style.display="block";return}
+  if(who.length<3||tel.length<7){m.className="msg err";m.textContent="Please add a name and a valid mobile number.";m.style.display="block";return}
+  var day=document.getElementById("day").value;
+  list.push({who:who,dept:dept,day:day,time:slot,lang:document.getElementById("lang").value,st:"Confirmed request",child:document.getElementById("child").checked});
+  save();render();
+  m.className="msg";
+  m.textContent="Booked: free first consultation in "+dept+" — "+day+" at "+slot+", for "+who+". The clinic will call "+tel+" to confirm. Language: "+document.getElementById("lang").value+".";
+  m.style.display="block";
+  document.getElementById("who").value="";document.getElementById("tel").value="";slot=null;renderSlots();
+}
+document.getElementById("go").onclick=go;
+renderSlots();render();
+</script>
+</body></html>
