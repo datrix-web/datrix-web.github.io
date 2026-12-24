@@ -343,7 +343,7 @@ export function buildWorld(renderer) {
     const smat = new THREE.MeshBasicMaterial({ map: stex, transparent: true, opacity: 0.85, depthWrite: false });
     const sd = rng(7712);
     const shadowGeo = [];
-    for (let z = 96; z < 250; z += 6.5) {
+    for (let z = 96; z < 250; z += 9.5) {
       for (const sd2 of [-1, 1]) {
         if (sd() > 0.85) continue;
         const g5 = new THREE.PlaneGeometry(9.5 + sd() * 3.5, 5.4 + sd() * 2.2);
@@ -627,8 +627,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 70 : 132, 31), heroIdx, 'palmCrownHero', 517);
-  const crownFar = crownGroup(crownCards(LOWPROF ? 48 : 72, 37, 1.2), farIdx, 'palmCrownFar', 613);
+  const crownHero = crownGroup(crownCards(LOWPROF ? 62 : 98, 31), heroIdx, 'palmCrownHero', 517);
+  const crownFar = crownGroup(crownCards(LOWPROF ? 40 : 56, 37, 1.2), farIdx, 'palmCrownFar', 613);
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -1508,7 +1508,7 @@ export function createWorld(canvas, opts = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096);
+    sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera;
     c.left = -72; c.right = 72; c.top = 72; c.bottom = -72; c.near = 40; c.far = 900;
     sun.shadow.bias = -0.0005;
