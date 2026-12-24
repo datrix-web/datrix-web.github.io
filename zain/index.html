@@ -161,7 +161,7 @@ function go(){
   var t=curTime; curTime=null;
   document.getElementById("n").value=""; document.getElementById("p").value="";
   renderSlots(); renderList();
-  m.className="msg"; m.textContent="تم الحجز: "+svc+" — "+day+" الساعة "+t+" لـ "+name+"."+(plan?" سجلنا اهتمامك بخطة التقسيط.":"")+(ins?" وابعت صورة بطاقة التأمين قبل الزيارة.":"");
+  m.className="msg"; m.textContent="تم الحجز: "+svc+" — "+day+" الساعة "+t+" باسم "+name+"."+(plan?" سجلنا اهتمامك بخطة التقسيط.":"")+(ins?" وابعت صورة بطاقة التأمين قبل الزيارة.":"");
   m.style.display="block";
 }
 document.getElementById("go").onclick=go;
