@@ -222,7 +222,7 @@ export function buildWorld(renderer) {
 
   const groups = {
     render: [], render2: [], render3: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
-    interiorFloor: [], interiorWall: [], rug: [], sofa: [], cushion: [], art: [], cove: [], lamp: [], hallGlass: [], lit: [],
+    interiorFloor: [], interiorWall: [], rug: [], sofa: [], cushion: [], art: [], cove: [], lamp: [], hallGlass: [], lit: [], litSoft: [], lampGlow: [],
   };
 
   /* sky: a dome we control (the HDRI stays as the environment map for reflections) */
@@ -364,7 +364,7 @@ function villa(g, side, zc, seed, opts = {}) {
   g.stone.push(box(0.16, 0.9, w - 0.24, fx, 0.45, zc));
   if (r() > 0.35) g.warm.push(box(0.13, h1 * 0.46, w * 0.3, fx, h1 * 0.54, zc + (r() - 0.5) * w * 0.34));
   // a lit window at dusk on some of the street facades
-  if (r() > 0.42) g.lit.push(box(0.1, 1.45, 2.3, fx - side * 0.04, h1 * 0.58, zc + (r() - 0.5) * w * 0.55));
+  g.lit.push(box(0.1, 1.45, 2.3, fx - side * 0.04, h1 * 0.58, zc + (r() - 0.5) * w * 0.55));
 
   // parapet with a shadow reveal under it
   // roof deck, slightly sunken, with a parapet ring around it
@@ -408,6 +408,29 @@ function villa(g, side, zc, seed, opts = {}) {
   g.glass.push(box(0.14, h1 * 0.72, gw, x0 - side * 0.06, h1 * 0.42, gz));
   const nMul = Math.max(2, Math.round(gw / 2.4));
   for (let i = 0; i <= nMul; i++) g.trim.push(box(0.18, h1 * 0.74, 0.09, x0 - side * 0.04, h1 * 0.42, gz - gw / 2 + (gw / nMul) * i));
+  // a warm interior sitting behind the glazing, so the glass reads lit at dusk
+  if (r() > 0.25) g.litSoft.push(box(0.06, h1 * 0.58, gw * 0.8, x0 + side * 0.1, h1 * 0.42, gz));
+  // upper floor: punched windows with stone heads, sills and a mullion, every villa
+  const nUp = 2 + Math.round(r() * 2);
+  const upZ0 = zc - w * 0.3;
+  for (let i = 0; i < nUp; i++) {
+    const wz2 = upZ0 + (w * 0.6 / Math.max(1, nUp - 1)) * i;
+    const wy2 = h1 + 1.15;
+    g.glass.push(box(0.1, 1.3, 1.2, x0 - side * 0.13, wy2, wz2));
+    g.trim.push(box(0.12, 1.42, 0.09, x0 - side * 0.15, wy2, wz2));
+    g.stone.push(box(0.3, 0.11, 1.46, x0 - side * 0.15, wy2 + 0.72, wz2));
+    g.stone.push(box(0.34, 0.1, 1.5, x0 - side * 0.15, wy2 - 0.72, wz2));
+    if (r() > 0.22) g.lit.push(box(0.09, 1.12, 1.04, x0 - side * 0.19, wy2, wz2));
+  }
+  // entrance door: a timber leaf in a stone surround, under the canopy
+  const dz2 = zc + w * 0.3;
+  g.wood.push(box(0.1, 2.15, 1.05, x0 - side * 0.11, 1.08, dz2));
+  g.metal.push(box(0.06, 0.06, 0.16, x0 - side * 0.18, 1.05, dz2 + 0.34));
+  g.stone.push(box(0.18, 2.4, 0.16, x0 - side * 0.13, 1.2, dz2 - 0.6));
+  g.stone.push(box(0.18, 2.4, 0.16, x0 - side * 0.13, 1.2, dz2 + 0.6));
+  g.stone.push(box(0.22, 0.16, 1.42, x0 - side * 0.13, 2.38, dz2));
+  // a wall light beside the door, warm at dusk
+  if (r() > 0.3) g.lit.push(box(0.1, 0.22, 0.16, x0 - side * 0.16, 2.05, dz2 - 0.86));
   // warm stone fin / garage volume beside it
   const sw = w - gw - 1.2;
   if (sw > 2) {
@@ -592,22 +615,24 @@ function palms(scene, spots, frondTex) {
     }
     return merge(parts);
   };
-  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xdcecb8, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.42, emissive: 0x1e2a10, emissiveIntensity: 1 });
+  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0x93af67, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, emissive: 0x1b260e, emissiveIntensity: 1.1, envMapIntensity: 0.5 });
   const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
   const core = new THREE.InstancedMesh(coreGeo, new THREE.MeshStandardMaterial({ color: 0x6b8a3c, roughness: 0.95 }), spots.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const cc = new THREE.Color();
-  const crownColor = (s) => cc.setHSL(0.228 + s.scale * 0.03, 0.52 + s.scale * 0.14, 0.40 + s.scale * 0.07, THREE.SRGBColorSpace);
+  const crownColor = (s) => cc.setHSL(0.226 + s.scale * 0.035, 0.5 + s.scale * 0.16, 0.32 + s.scale * 0.07, THREE.SRGBColorSpace);
   const heroIdx = [], farIdx = [];
   spots.forEach((s, i) => ((s.z > 112 && s.z < 190 && Math.abs(s.x) < 16) ? heroIdx : farIdx).push(i));
-  const crownGroup = (geo, idx, name) => {
+  const crownGroup = (geo, idx, name, seed) => {
     const mesh = new THREE.InstancedMesh(geo, crownMat, idx.length);
     mesh.name = name;
+    const jr = rng(seed);
     idx.forEach((si, j) => {
       const s2 = spots[si];
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s2.rot);
+      // every crown gets its own twist, so the same card set never repeats
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s2.rot + jr() * Math.PI * 2);
       const k2 = s2.abs ? s2.abs : 0.78 + s2.scale * 0.45;
       v.set(s2.x, 0, s2.z);
       sc.set(k2 * 0.98, k2 * (0.9 + s2.scale * 0.25) * 0.95, k2 * 0.98);
@@ -621,8 +646,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 46 : 78, 31), heroIdx, 'palmCrownHero');
-  const crownFar = crownGroup(crownCards(LOWPROF ? 30 : 40, 37, 1.38), farIdx, 'palmCrownFar');
+  const crownHero = crownGroup(crownCards(LOWPROF ? 46 : 78, 31), heroIdx, 'palmCrownHero', 517);
+  const crownFar = crownGroup(crownCards(LOWPROF ? 30 : 40, 37, 1.38), farIdx, 'palmCrownFar', 613);
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -1248,6 +1273,9 @@ export function buildEstate(parts) {
     for (let z = 30; z < 240; z += 34) {
       const x = side * 7.4;
       groups.lit.push(box(0.42, 0.1, 1.35, x - side * 0.55, 6.13, z));
+      // the glowing head itself, bright enough to bloom, so the source is visible
+      groups.lampGlow.push(box(0.3, 0.13, 1.05, x - side * 0.55, 6.11, z));
+      groups.lampGlow.push(box(0.16, 0.05, 0.5, x - side * 0.55, 6.04, z));
     }
     for (const z of [98, 166]) {
       const pl = new THREE.PointLight(0xffb877, 16, 21, 2);
@@ -1256,30 +1284,58 @@ export function buildEstate(parts) {
     }
   }
 
-  // three parked cars: a rounded silhouette, not a box
-  const carBody = [], carGlass = [], carWheel = [];
-  const carSpots = [[-6.9, 66, 0.02], [7.0, 104, Math.PI], [-6.9, 178, -0.03]];
-  for (const [cx, cz, rot] of carSpots) {
-    const m = new THREE.Matrix4().makeTranslation(cx, 0, cz).multiply(new THREE.Matrix4().makeRotationY(rot));
-    const add = (list, g) => { g.applyMatrix4(m); list.push(g); };
+  // parked cars on the aprons: empty kerbs are what make a street read as a model
+  const carColours = [0xe9eae7, 0x2b3238, 0x8b8f93, 0x1e2b3c, 0x6f3b34];
+  const carSpots = [
+    [-4.95, 68, Math.PI + 0.02, 0],
+    [5.00, 104, 0.03, 1],
+    [-4.92, 178, Math.PI - 0.03, 2],
+    [4.98, 88, -0.02, 3],
+    [-4.94, 132, Math.PI + 0.01, 4],
+    [5.02, 146, 0.04, 2],
+    [-4.96, 162, Math.PI - 0.02, 0],
+  ];
+  const carShadowTex = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const g2 = c.getContext('2d');
+    const gd = g2.createRadialGradient(32, 64, 3, 32, 64, 62);
+    gd.addColorStop(0, 'rgba(0,0,0,0.66)');
+    gd.addColorStop(0.5, 'rgba(0,0,0,0.34)');
+    gd.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = gd; g2.fillRect(0, 0, 64, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const carShadowMat = new THREE.MeshBasicMaterial({ map: carShadowTex, transparent: true, depthWrite: false });
+  const carGlassMat = new THREE.MeshStandardMaterial({ color: 0x12161a, roughness: 0.12, metalness: 0.45 });
+  const carWheelMat = mat(0x14100e, 0.9);
+  const headMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.3, 1.7), toneMapped: false });
+  const tailMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.22, 0.12), toneMapped: false });
+  for (const [cx, cz, rot, ci] of carSpots) {
     const L = 4.5, W = 1.86;
+    const car = new THREE.Group();
+    car.position.set(cx, 0.09, cz);
+    car.rotation.y = rot;
+    // a paved bay under it, so the car sits on something, not on the lawn
+    groups.walk.push(box(2.5, 0.07, 5.6, cx, 0.045, cz));
     // body: a real side profile extruded across the width, so the car has a
     // bonnet, a raked screen and a boot instead of stacked boxes
     const prof = new THREE.Shape();
     prof.moveTo(-L / 2 + 0.10, 0.30);
     prof.lineTo(L / 2 - 0.28, 0.30);
     prof.quadraticCurveTo(L / 2 + 0.02, 0.34, L / 2 - 0.06, 0.60);
-    prof.quadraticCurveTo(L / 2 - 0.30, 0.78, L / 2 - 0.85, 0.84);   // bonnet
-    prof.quadraticCurveTo(L / 2 - 1.35, 0.90, L / 2 - 1.72, 1.24);   // windscreen
-    prof.quadraticCurveTo(L / 2 - 2.05, 1.34, L / 2 - 2.55, 1.35);   // roof front
-    prof.lineTo(-L / 2 + 1.15, 1.33);                                // roof
-    prof.quadraticCurveTo(-L / 2 + 0.62, 1.30, -L / 2 + 0.26, 0.92); // rear glass
+    prof.quadraticCurveTo(L / 2 - 0.30, 0.78, L / 2 - 0.85, 0.84);
+    prof.quadraticCurveTo(L / 2 - 1.35, 0.90, L / 2 - 1.72, 1.24);
+    prof.quadraticCurveTo(L / 2 - 2.05, 1.34, L / 2 - 2.55, 1.35);
+    prof.lineTo(-L / 2 + 1.15, 1.33);
+    prof.quadraticCurveTo(-L / 2 + 0.62, 1.30, -L / 2 + 0.26, 0.92);
     prof.quadraticCurveTo(-L / 2 + 0.08, 0.74, -L / 2 + 0.04, 0.56);
     prof.quadraticCurveTo(-L / 2 - 0.02, 0.36, -L / 2 + 0.10, 0.30);
     const bodyGeo = new THREE.ExtrudeGeometry(prof, { depth: W, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 5 });
     bodyGeo.translate(0, 0, -W / 2);
     bodyGeo.rotateY(-Math.PI / 2);
-    add(carBody, bodyGeo);
+    const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: carColours[ci], roughness: 0.3, metalness: 0.55 }));
+    body.castShadow = true; body.receiveShadow = true;
+    car.add(body);
     // glasshouse, inset a touch so it reads as glazing inside the body
     const gp = new THREE.Shape();
     gp.moveTo(L / 2 - 1.75, 0.92);
@@ -1290,19 +1346,31 @@ export function buildEstate(parts) {
     const glassGeo = new THREE.ExtrudeGeometry(gp, { depth: W * 0.995, bevelEnabled: false, curveSegments: 5 });
     glassGeo.translate(0, 0, -W * 0.4975);
     glassGeo.rotateY(-Math.PI / 2);
-    add(carGlass, glassGeo);
-    for (const [dx, dz] of [[-0.86, 1.36], [0.86, 1.36], [-0.86, -1.36], [0.86, -1.36]]) {
-      const w = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12);
-      w.rotateZ(Math.PI / 2);
-      w.translate(dx, 0.33, dz);
-      add(carWheel, w);
+    car.add(new THREE.Mesh(glassGeo, carGlassMat));
+    for (const dx of [-0.86, 0.86]) {
+      for (const dz of [-1.36, 1.36]) {
+        const w = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 12);
+        w.rotateZ(Math.PI / 2);
+        w.translate(dx, 0.33, dz);
+        const wm = new THREE.Mesh(w, carWheelMat);
+        wm.castShadow = true;
+        car.add(wm);
+      }
     }
+    // lamps at both ends, so a parked car still reads as a car at dusk
+    for (const sx of [-0.6, 0.6]) {
+      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.05), headMat);
+      hl.position.set(sx, 0.74, L / 2 - 0.02); car.add(hl);
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.13, 0.05), tailMat);
+      tl.position.set(sx, 0.8, -L / 2 + 0.02); car.add(tl);
+    }
+    // contact shadow, so the car is planted instead of floating
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.0, L + 1.1), carShadowMat);
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.y = 0.004;
+    car.add(sh);
+    scene.add(car);
   }
-  const cars = new THREE.Mesh(merge(carBody), new THREE.MeshStandardMaterial({ color: 0x2b3238, roughness: 0.35, metalness: 0.55 }));
-  const carGl = new THREE.Mesh(merge(carGlass), new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.1, metalness: 0.4 }));
-  const wheels = new THREE.Mesh(merge(carWheel), mat(0x14100e, 0.9));
-  cars.castShadow = true;
-  scene.add(cars, carGl, wheels);
 
   // manholes and driveway aprons on the road
   const marks = [];
@@ -1347,9 +1415,9 @@ export function buildEstate(parts) {
     return m;
   };
   const bucketMat = {
-    render: washMat(pbr('stucco', { color: 0xf2e9dc, normalScale: 0.9 })),
-    render2: washMat(pbr('stucco2', { color: 0xeedcbc, normalScale: 0.9 })),
-    render3: washMat(pbr('stucco2', { color: 0xdcc7a6, normalScale: 1.1 })),
+    render: washMat(pbr('stucco', { color: 0xf6ead2, normalScale: 0.9 })),
+    render2: washMat(pbr('stucco2', { color: 0xe3c79b, normalScale: 0.9 })),
+    render3: washMat(pbr('stucco2', { color: 0xcdd0cb, normalScale: 1.1 })),
     stone: pbr('stucco2', { color: 0xf2e4c8, normalScale: 0.7 }),
     warm: pbr('stucco2', { color: 0xe4cfae }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
@@ -1372,14 +1440,16 @@ export function buildEstate(parts) {
     hallGlass: new THREE.MeshPhysicalMaterial({ color: 0x9fb0b6, roughness: 0.06, metalness: 0.0, transparent: true, opacity: 0.10, envMapIntensity: 0.7 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
     door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
-    lit: new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }),
+    lit: new THREE.MeshBasicMaterial({ color: 0xffa648, toneMapped: false }),
+    litSoft: new THREE.MeshStandardMaterial({ color: 0x2e1d0e, emissive: 0xff9a52, emissiveIntensity: 1.35, roughness: 1 }),
+    lampGlow: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.5, 1.6), toneMapped: false }),
   };
   for (const key of Object.keys(bucketMat)) {
     const list = groups[key];
     if (!list || !list.length) continue;
     const mesh = new THREE.Mesh(merge(list), bucketMat[key]);
     mesh.name = key;
-    mesh.castShadow = key !== 'lawn' && key !== 'walk' && key !== 'lit';
+    mesh.castShadow = key !== 'lawn' && key !== 'walk' && key !== 'lit' && key !== 'litSoft' && key !== 'lampGlow';
     mesh.frustumCulled = false;
     mesh.receiveShadow = true;
     scene.add(mesh);
