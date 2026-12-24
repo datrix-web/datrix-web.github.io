@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بَلسم كلينكس — الأسعار والحجز</title>
+<meta name="description" content="نموذج صفحة أسعار وحجز لعيادة بَلسم للأسنان في دبي: تقويم وتقويم شفاف، تنظيف، علاج، زراعة، مع التأمين والتقسيط.">
+<meta name="theme-color" content="#f7f9f8">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<style>
+:root{--ink:#12201c;--muted:#63736d;--line:#dde8e4;--bg:#f7f9f8;--card:#fff;--teal:#0d5c4d;--teal2:#e4f1ec;--ok:#1f6b45;--okbg:#e8f4ec;--red:#a3271f;--red2:#fbeae8;--gold:#8a6a1f;--gold2:#fbf3de}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.75}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand h1{margin:0;font-size:19px}
+.brand span{display:block;font-size:13px;color:var(--muted)}
+.pill{background:var(--teal2);color:var(--teal);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+main{padding:22px 0 40px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 2px}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:21px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h4{margin:0;font-size:15px}
+.card .price{font-size:19px;font-weight:700;color:var(--teal)}
+.card ul{margin:2px 0 0;padding-inline-start:18px;font-size:12.5px;color:var(--muted)}
+.card button{margin-top:auto;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:10px;padding:9px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.card button:hover{background:var(--teal);color:#fff}
+.steps{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:16px}
+@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 2px;font-size:16.5px}
+.note{margin:0;color:var(--muted);font-size:13px}
+.step{margin:14px 0 0;font-size:12.5px;color:var(--teal);font-weight:700}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+.pay button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.pay button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:13px}
+.chk input{width:auto}
+.btn{width:100%;border:0;border-radius:11px;padding:12px;background:var(--teal);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:14px}
+.msg{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:13.5px;background:var(--okbg);color:var(--ok)}
+.msg.err{background:var(--red2);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--gold2);color:var(--gold)}
+footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><div class="logo">ب</div>
+    <div><h1>بَلسم كلينكس</h1><span>طب أسنان · دبي — ابتسامتك، فنّنا</span></div>
+  </div>
+  <div class="pill">عرض تجريبي من Datrix</div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h2>الأسعار واضحة قبل ما تبدأ، والحجز في دقيقة</h2>
+    <p>اختار العلاج، شوف السعر المعلن، حدّد طريقة السداد (تأمين أو تقسيط أو كاش) واليوم، وسيب رقمك. الطلب يوصل للعيادة وهي تأكد الموعد. الأسعار والخدمات كلها من المنشور على موقعكم.</p>
+    <div class="kpi">
+      <div><b>4</b><span>أسعار معلنة</span></div>
+      <div><b>تأمين</b><span>مقبول</span></div>
+      <div><b>تابي وتمارا</b><span>تقسيط</span></div>
+      <div><b id="k-req">0</b><span>طلبات اليوم</span></div>
+    </div>
+  </section>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="steps">
+    <section class="box">
+      <h3>طلب حجز</h3>
+      <p class="note">طلب مش حجز مؤكد — العيادة بتتصل على رقمك وتأكد الموعد والسعر النهائي.</p>
+
+      <div class="step">١ · العلاج</div>
+      <label for="svc">العلاج</label>
+      <select id="svc"></select>
+      <p class="note" id="priceLine" style="margin-top:6px"></p>
+
+      <div class="step">٢ · السداد</div>
+      <div class="pay" id="pay">
+        <button type="button" data-p="تأمين" class="on">تأمين</button>
+        <button type="button" data-p="تقسيط تابي أو تمارا">تقسيط تابي / تمارا</button>
+        <button type="button" data-p="كاش أو بطاقة">كاش أو بطاقة</button>
+        <button type="button" data-p="لسه مش متأكد">لسه مش متأكد</button>
+      </div>
+
+      <div class="row">
+        <div><label for="day">اليوم</label>
+          <select id="day"><option>اليوم</option><option>بكرة</option><option>آخر الأسبوع</option><option>الأسبوع الجاي</option></select></div>
+        <div><label for="lang">اللغة</label>
+          <select id="lang"><option>العربية</option><option>English</option><option>Русский</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="who">الاسم</label><input id="who" placeholder="الاسم الكامل"></div>
+        <div><label for="tel">الجوال</label><input id="tel" inputmode="tel" placeholder="5x xxx xxxx"></div>
+      </div>
+      <div class="chk"><input type="checkbox" id="fazaa"><label for="fazaa" style="margin:0">معايا بطاقة فزعة (خصم ١٥٪)</label></div>
+      <button class="btn" id="go">أرسل طلب الحجز</button>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div>
+      <section class="box">
+        <h3>طلبات اليوم</h3>
+        <p class="note">الطلبات المسجلة من الصفحة دي على المتصفح ده.</p>
+        <table>
+          <thead><tr><th>اليوم</th><th>الاسم</th><th>العلاج</th><th>الحالة</th></tr></thead>
+          <tbody id="list"><tr><td colspan="4" style="color:var(--muted)">مفيش طلبات لسه.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="box">
+        <h3>الخدمات</h3>
+        <p class="note">كل الخدمات المنشورة على موقعكم، واللي منها سعر معلن فوق.</p>
+        <p style="font-size:13px;color:var(--muted);margin:0">تقويم الأسنان · تقويم شفاف · تقويم ثابت · علاج اللثة · علاج عصب · زراعة أسنان · حشوات تجميلية · حشوات سيراميك · تيجان وجسور · فينير · تبييض · علاج تقويم مبكر للأطفال · رعاية وقائية · طب أسنان ترميمي · تجميل الأسنان · حالات طوارئ</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>بَلسم كلينكس — دبي · تأمين مقبول · تقسيط تابي وتمارا</span>
+  <span>نموذج تجريبي من Datrix — البيانات محفوظة في المتصفح</span>
+</div></footer>
+
+<script>
+var P=[
+ {n:"تقويم وتقويم شفاف",p:"من 4,500 درهم",w:"تقويم ثابت أو تقويم شفاف للكبار والأطفال",k:"ortho"},
+ {n:"تنظيف احترافي",p:"من 390 درهم",w:"تنظيف وتلميع مع فحص",k:"clean"},
+ {n:"علاج الأسنان",p:"من 350 درهم",w:"الاستشارة والأشعة الداخلية ضمن العلاج",k:"treat"},
+ {n:"زراعة أسنان",p:"السعر بعد الفحص",w:"زراعة بضمان — السعر بيتحدد بعد الأشعة",k:"implant"}
+];
+var pay="تأمين", list=[];
+try{list=JSON.parse(localStorage.getItem("balsam_req")||"[]")}catch(e){list=[]}
+function save(){localStorage.setItem("balsam_req",JSON.stringify(list))}
+var cd=document.getElementById("cards");
+P.forEach(function(o,i){
+  var c=document.createElement("div");c.className="card";
+  c.innerHTML="<h4>"+o.n+"</h4><div class='price'>"+o.p+"</div><ul><li>"+o.w+"</li></ul>";
+  var b=document.createElement("button");b.textContent="احجز";b.onclick=function(){document.getElementById("svc").value=String(i);pick();document.getElementById("who").focus()};
+  c.appendChild(b);cd.appendChild(c);
+});
+var sel=document.getElementById("svc");
+P.forEach(function(o,i){var op=document.createElement("option");op.value=String(i);op.textContent=o.n+" — "+o.p;sel.appendChild(op)});
+function pick(){var o=P[+sel.value];document.getElementById("priceLine").textContent="السعر المعلن: "+o.p+". العيادة تأكد السعر النهائي قبل بدء العلاج.";document.getElementById("msg").style.display="none"}
+sel.onchange=pick;
+document.querySelectorAll("#pay button").forEach(function(b){b.onclick=function(){pay=b.dataset.p;document.querySelectorAll("#pay button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")}});
+function render(){
+  var k=document.getElementById("list");
+  if(!list.length){k.innerHTML='<tr><td colspan="4" style="color:var(--muted)">مفيش طلبات لسه.</td></tr>'}
+  else{k.innerHTML=list.map(function(r){return '<tr><td>'+r.day+'</td><td>'+r.who+'</td><td>'+r.svc+'</td><td><span class="tag">'+r.st+'</span></td></tr>'}).join("")}
+  document.getElementById("k-req").textContent=list.length;
+}
+function go(){
+  var m=document.getElementById("msg"), who=document.getElementById("who").value.trim(), tel=document.getElementById("tel").value.replace(/\D/g,"");
+  if(who.length<3||tel.length<7){m.className="msg err";m.textContent="اكتب الاسم ورقم جوال صحيح.";m.style.display="block";return}
+  var o=P[+sel.value], day=document.getElementById("day").value;
+  list.push({who:who,svc:o.n,day:day,pay:pay,lang:document.getElementById("lang").value,st:"بانتظار التأكيد",fazaa:document.getElementById("fazaa").checked});
+  save();render();
+  m.className="msg";
+  m.textContent="تم إرسال الطلب: "+o.n+" ("+o.p+") — "+day+"، السداد: "+pay+"، اللغة: "+document.getElementById("lang").value+". العيادة بتتصل على "+tel+" لتأكيد الموعد."+(document.getElementById("fazaa").checked?" خصم فزعة ١٥٪ هيطبق في العيادة.":"");
+  m.style.display="block";
+  document.getElementById("who").value="";document.getElementById("tel").value="";
+}
+document.getElementById("go").onclick=go;
+pick();render();
+</script>
+</body></html>
