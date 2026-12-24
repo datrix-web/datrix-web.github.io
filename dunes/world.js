@@ -107,7 +107,7 @@ function frondTexture() {
 let skyDome = null;
 
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(0.55, 0.44, 0.40);
+const SUNOFF = new THREE.Vector3(0.32, 0.34, 0.88);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -167,10 +167,10 @@ function pbr(name, { color = 0xffffff, rough = 1, metal = 0, normalScale = 1, ro
 let LOWPROF = false;
 export function buildWorld(renderer) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xf7e6cb, 620, 2300);
+  scene.fog = new THREE.Fog(0xf1e4d0, 700, 2600);
 
   const groups = {
-    render: [], render2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
+    render: [], render2: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
   };
 
   /* sky: a dome we control (the HDRI stays as the environment map for reflections) */
@@ -179,8 +179,8 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x74a6d6) },
-        hor: { value: new THREE.Color(0xf7ddb0) },
+        top: { value: new THREE.Color(0xc2d8e4).convertSRGBToLinear() },
+        hor: { value: new THREE.Color(0xf4e8d6).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -189,13 +189,15 @@ export function buildWorld(renderer) {
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(hor, top, pow(h, 0.40));
+          vec3 c = mix(hor, top, pow(h, 0.55));
           float s = max(dot(d, normalize(sunDir)), 0.0);
           c += vec3(1.0, 0.80, 0.50) * pow(s, 5.0) * 0.30;
           c += vec3(1.0, 0.84, 0.56) * pow(s, 22.0) * 0.75;
           c += vec3(1.0, 0.90, 0.70) * pow(s, 240.0) * 2.6;
           c = mix(c, hor, smoothstep(0.06, -0.12, d.y));
           gl_FragColor = vec4(c, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
         }`,
     });
     const sky = new THREE.Mesh(skyGeo, skyMat);
@@ -224,11 +226,11 @@ export function buildWorld(renderer) {
   }
 
   /* sun: low and warm, so shadows rake a long way across the street */
-  const sun = new THREE.DirectionalLight(0xffc78a, 8.6);
+  const sun = new THREE.DirectionalLight(0xffc98e, 10.4);
   sun.position.copy(SUNOFF).multiplyScalar(420);
   scene.add(sun);
   scene.add(new THREE.HemisphereLight(0xbdd6ee, 0xa8875f, 0.30));
-  const bounce = new THREE.DirectionalLight(0xffd9ab, 0.70);
+  const bounce = new THREE.DirectionalLight(0xffd39a, 0.88);
   bounce.position.set(140, 26, 30);
   scene.add(bounce);
   const fill = new THREE.DirectionalLight(0xffe6c8, 0.10);
@@ -539,7 +541,7 @@ function heroVilla(g, scene, interior) {
   g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz0 + 0.12));
   g.stone.push(box(0.5, 2.55, 0.24, x0 + 0.1, 1.27, gz1 - 0.12));
   g.stone.push(box(0.5, 0.3, gz1 - gz0, x0 + 0.1, 2.57, (gz0 + gz1) / 2));
-  for (let i = 0; i < 9; i++) g.render2.push(box(0.16, 0.235, gz1 - gz0 - 0.6, x0 + 0.34, 0.15 + i * 0.27, (gz0 + gz1) / 2));
+  for (let i = 0; i < 9; i++) g.door.push(box(0.16, 0.235, gz1 - gz0 - 0.6, x0 + 0.34, 0.15 + i * 0.27, (gz0 + gz1) / 2));
   for (let i = 0; i < 8; i++) g.stone.push(box(0.1, 0.035, gz1 - gz0 - 0.6, x0 + 0.28, 0.285 + i * 0.27, (gz0 + gz1) / 2));
   // entrance: recessed glazed screen under a deep canopy on two stone piers
   g.render.push(box(d, h1 - 2.95, ez1 - ez0, xc, 2.95 + (h1 - 2.95) / 2, (ez0 + ez1) / 2));
@@ -655,6 +657,10 @@ function heroVilla(g, scene, interior) {
     // paved drive from the road to the garage, and a path to the door
     g.walk.push(box(6.5, 0.07, 5.9, -9.8, 0.05, 155.5));
     g.walk.push(box(6.5, 0.07, 2.1, -9.8, 0.05, 149.9));
+    // lawn strip between the pavement and the wall, with ornamental grass tufts
+    g.lawn.push(box(1.55, 0.10, wallZ1 - wallZ0, wx + 1.0, 0.05, (wallZ0 + wallZ1) / 2));
+    g.lawn.push(box(1.55, 0.10, wallZ2 - driveZ0, wx + 1.0, 0.05, (driveZ0 + wallZ2) / 2));
+    g.hedge.push(box(0.55, 0.46, wallZ1 - wallZ0 - 1.2, wx + 0.92, 0.28, (wallZ0 + wallZ1) / 2));
     // clipped planting inside the wall, along the garden edge
     for (let i = 0; i < 12; i++) {
       const zz = wallZ0 + 0.9 + i * 0.95;
@@ -735,7 +741,7 @@ export function buildEstate(parts) {
         }
         // low courtyard wall along the street edge
         groups.stone.push(box(0.24, 1.15, w + 1.6, x - side * (d / 2 + 3.4), 0.58, z));
-        groups.roof.push(box(d + 0.3, 0.24, w + 0.3, x, h + 0.12, z));
+        (rn() > 0.5 ? groups.roof2 : groups.roof).push(box(d + 0.3, 0.24, w + 0.3, x, h + 0.12, z));
         // rooftop plant: AC blocks and a stair head, so roofs are not blank planes
         groups.render2.push(box(1.5, 0.9, 1.2, x + (rn() - 0.5) * d * 0.4, h + 0.6, z + (rn() - 0.5) * w * 0.4));
         groups.render2.push(box(0.9, 0.5, 0.9, x + (rn() - 0.5) * d * 0.5, h + 0.4, z + (rn() - 0.5) * w * 0.5));
@@ -806,7 +812,7 @@ export function buildEstate(parts) {
             const h2 = 2.6 + re() * 1.3;
             groups.render.push(box(d * 0.7, h2, w * 0.7, x + side2 * d * 0.08, h + h2 / 2, z + (re() - 0.5) * 3));
           }
-          groups.roof.push(box(d + 0.3, 0.22, w + 0.3, x, h + 0.11, z));
+          (re() > 0.5 ? groups.roof2 : groups.roof).push(box(d + 0.3, 0.22, w + 0.3, x, h + 0.11, z));
           groups.render2.push(box(1.4, 0.85, 1.1, x + (re() - 0.5) * d * 0.4, h + 0.56, z + (re() - 0.5) * w * 0.4));
           groups.lawn.push(box(d + 7, 0.08, w + 5, x, 0.04, z));
           if (re() > 0.5) groups.hedge.push(box(1.1, 0.65, w + 2, x - side2 * (d / 2 + 2), 0.36, z));
@@ -1065,10 +1071,10 @@ export function buildEstate(parts) {
     const c = document.createElement('canvas'); c.width = 4; c.height = 128;
     const g2 = c.getContext('2d');
     const lg = g2.createLinearGradient(0, 0, 0, 128);
-    lg.addColorStop(0.00, '#a8c9de');
-    lg.addColorStop(0.28, '#6d8b9e');
-    lg.addColorStop(0.55, '#33454f');
-    lg.addColorStop(1.00, '#1b2429');
+    lg.addColorStop(0.00, '#b6d2e2');
+    lg.addColorStop(0.26, '#5c7688');
+    lg.addColorStop(0.52, '#25313a');
+    lg.addColorStop(1.00, '#12181c');
     g2.fillStyle = lg; g2.fillRect(0, 0, 4, 128);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -1080,13 +1086,15 @@ export function buildEstate(parts) {
     warm: pbr('stucco2', { color: 0xe4cfae }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
-    roof: pbr('stucco', { color: 0xeae4d6, normalScale: 0.8 }),
-    glass: new THREE.MeshPhysicalMaterial({ map: glassTex, color: 0xa9c2d2, roughness: 0.04, metalness: 0.45, envMapIntensity: 2.4, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    roof: pbr('plaster', { color: 0xd9d0ba, normalScale: 1.3, roughMul: 0.9 }),
+    roof2: pbr('plaster', { color: 0xc4bba6, normalScale: 1.5, roughMul: 0.95 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x2b3439, roughness: 0.06, metalness: 1.0, envMapIntensity: 1.9, clearcoat: 1, clearcoatRoughness: 0.03 }),
     lawn: pbr('grassg', { color: 0x9cc063 }),
     hedge: pbr('grassg', { color: 0x678c3a }),
     walk: pbr('paving', { color: 0xcfc8bb }),
     interior: pbr('stone', { color: 0xf6f0e4, normalScale: 0.4 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
+    door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
   };
   for (const key of Object.keys(bucketMat)) {
     const list = groups[key];
@@ -1124,7 +1132,7 @@ export function createWorld(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 0.95;
 
   // golden-hour sky drives ambient light and reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1135,7 +1143,7 @@ export function createWorld(canvas, opts = {}) {
     const env = pmrem.fromEquirectangular(hdr).texture;
     scene.environment = env;
 
-    scene.environmentIntensity = 0.32;
+    scene.environmentIntensity = 0.26;
     hdr.dispose(); pmrem.dispose();
   });
 
