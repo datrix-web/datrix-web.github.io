@@ -226,11 +226,11 @@ export function buildWorld(renderer) {
   }
 
   /* sun: low and warm, so shadows rake a long way across the street */
-  const sun = new THREE.DirectionalLight(0xffc98e, 10.4);
+  const sun = new THREE.DirectionalLight(0xffbe80, 11.6);
   sun.position.copy(SUNOFF).multiplyScalar(420);
   scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xbdd6ee, 0xa8875f, 0.30));
-  const bounce = new THREE.DirectionalLight(0xffd39a, 0.88);
+  scene.add(new THREE.HemisphereLight(0xc2d8ea, 0xb28f60, 0.34));
+  const bounce = new THREE.DirectionalLight(0xffc078, 1.35);
   bounce.position.set(140, 26, 30);
   scene.add(bounce);
   const fill = new THREE.DirectionalLight(0xffe6c8, 0.10);
@@ -493,15 +493,15 @@ function palms(scene, spots, frondTex) {
   const crownCards = (nf, seed) => {
     const parts = [];
     const pr = rng(seed);
-    const tiers = [[0, 0.34, -0.40, 0.14, 0.72], [0.34, 0.72, 0.10, 0.62, 1.0], [0.72, 1.0, 0.70, 1.42, 0.95]];
+    const tiers = [[0, 0.40, -0.20, 0.16, 0.80], [0.40, 0.74, 0.12, 0.66, 1.05], [0.74, 1.0, 0.74, 1.48, 1.0]];
     for (let i = 0; i < nf; i++) {
       const az = (i / nf) * Math.PI * 2 + pr() * 0.34;
       const t01 = i / (nf - 1);
-      const tier = tiers[t01 < 0.34 ? 0 : t01 < 0.72 ? 1 : 2];
+      const tier = tiers[t01 < 0.40 ? 0 : t01 < 0.74 ? 1 : 2];
       const u = (t01 - tier[0]) / (tier[1] - tier[0]);
       const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.18;
-      const L = (3.5 + pr() * 1.0) * tier[4];
-      const W = 1.10 + pr() * 0.45;
+      const L = (4.0 + pr() * 1.15) * tier[4];
+      const W = 1.40 + pr() * 0.55;
       const q = new THREE.PlaneGeometry(L, W);
       q.rotateX(-Math.PI / 2);
       q.translate(L / 2, 0, 0);
@@ -530,7 +530,7 @@ function palms(scene, spots, frondTex) {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s2.rot);
       const k2 = s2.abs ? s2.abs : 0.78 + s2.scale * 0.45;
       v.set(s2.x, 0, s2.z);
-      sc.set(k2 * 0.86, k2 * (0.9 + s2.scale * 0.25) * 0.86, k2 * 0.86);
+      sc.set(k2 * 0.98, k2 * (0.9 + s2.scale * 0.25) * 0.95, k2 * 0.98);
       m.compose(v, q, sc);
       mesh.setMatrixAt(j, m);
       mesh.setColorAt(j, crownColor(s2));
@@ -541,8 +541,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 40 : 66, 31), heroIdx, 'palmCrownHero');
-  const crownFar = crownGroup(crownCards(LOWPROF ? 26 : 40, 37), farIdx, 'palmCrownFar');
+  const crownHero = crownGroup(crownCards(LOWPROF ? 46 : 78, 31), heroIdx, 'palmCrownHero');
+  const crownFar = crownGroup(crownCards(LOWPROF ? 30 : 46, 37), farIdx, 'palmCrownFar');
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -1205,7 +1205,7 @@ export function createWorld(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 'low' ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 0.98;
 
   // golden-hour sky drives ambient light and reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
