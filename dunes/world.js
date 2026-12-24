@@ -750,24 +750,37 @@ function heroVilla(g, scene, interior) {
   // back wall, split around a full-height glazed opening onto the garden
   const gw = 5.4, gh = 2.55;
   // slim black frames and the glass itself
-  g.metal.push(box(0.1, 0.07, gw, hx1 + 0.09, gh, hzc));
-  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.09, gh / 2, hzc - gw / 2));
-  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.09, gh / 2, hzc + gw / 2));
-  g.metal.push(box(0.1, gh, 0.06, hx1 + 0.09, gh / 2, hzc));
-  g.hallGlass.push(box(0.06, gh, gw, hx1 + 0.09, gh / 2, hzc));
+  // frames sit 10 cm inside the wall plane with 16 cm of depth, and the glass
+  // is set a further 14 cm back: nothing shares a plane, so no z-fighting
+  g.metal.push(box(0.16, 0.08, gw, hx1 + 0.10, gh - 0.04, hzc));
+  g.metal.push(box(0.16, gh, 0.08, hx1 + 0.10, gh / 2, hzc - gw / 2 + 0.04));
+  g.metal.push(box(0.16, gh, 0.08, hx1 + 0.10, gh / 2, hzc + gw / 2 - 0.04));
+  g.metal.push(box(0.16, gh, 0.07, hx1 + 0.10, gh / 2, hzc));
+  g.metal.push(box(0.16, 0.06, gw, hx1 + 0.10, 0.03, hzc));
+  g.hallGlass.push(box(0.02, gh - 0.02, gw - 0.02, hx1 + 0.24, gh / 2, hzc));
+  // a shadow gap lining the opening, so the reveal reads without a bright edge
+  g.trim.push(box(0.16, gh, 0.06, hx1 + 0.13, gh / 2, hzc - gw / 2 - 0.03));
+  g.trim.push(box(0.16, gh, 0.06, hx1 + 0.13, gh / 2, hzc + gw / 2 + 0.03));
+  g.trim.push(box(0.16, 0.06, gw + 0.12, hx1 + 0.13, gh + 0.03, hzc));
   // a soft warm spill just inside the glass, so the room glows from the garden
   const spill = new THREE.Mesh(new THREE.PlaneGeometry(gw * 0.96, gh * 0.94),
-    new THREE.MeshBasicMaterial({ color: 0xffca86, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+    new THREE.MeshBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false }));
   spill.rotation.y = Math.PI / 2;
-  spill.position.set(hx1 + 0.16, gh / 2, hzc);
+  spill.position.set(hx1 + 0.30, gh / 2, hzc);
   scene.add(spill);
+  const spill2 = new THREE.Mesh(new THREE.PlaneGeometry(gw * 1.5, gh * 1.1),
+    new THREE.MeshBasicMaterial({ color: 0xffb469, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false }));
+  spill2.rotation.y = Math.PI / 2;
+  spill2.position.set(hx1 + 2.6, gh * 0.52, hzc);
+  scene.add(spill2);
   // terrace at the garden elevation, then lawn and planting beyond
   g.walk.push(box(4.4, 0.12, 13.0, hx1 - 2.2, 0.06, hzc));
+  g.walk.push(box(0.55, 0.09, 6.2, hx1 - 4.5, 0.045, hzc - 1.0));   // two steps down
+  g.walk.push(box(0.55, 0.05, 6.2, hx1 - 5.0, 0.025, hzc - 1.0));
   g.lawn.push(box(14, 0.08, 26, hx1 - 11.0, 0.04, hzc + 1.0));
   g.hedge.push(box(1.0, 0.75, 13.0, hx1 - 4.6, 0.38, hzc));
   g.hedge.push(box(12, 0.9, 1.0, hx1 - 12.0, 0.45, hzc - 12.0));
   g.hedge.push(box(2.6, 2.2, 2.6, hx1 - 8.0, 1.1, hzc - 7.4));
-  g.hedge.push(box(2.2, 1.8, 2.2, hx1 - 8.6, 0.9, hzc + 8.6));
   g.wood.push(box(0.3, 3.0, 0.3, hx1 - 8.0, 1.5, hzc - 7.4));
   // planting on the garden elevation: low clipped hedge lines and two trees
   // set wide, so nothing stands between the camera and the glass
@@ -801,6 +814,12 @@ function heroVilla(g, scene, interior) {
   g.metal.push(box(0.05, 1.5, 0.05, sx + 1.7, 0.75, sz - 0.3));
   g.lamp.push(box(0.42, 0.3, 0.42, sx + 1.7, 1.6, sz - 0.3));
   // warm light: a main fitting plus two pools, all low and warm
+  // low warm dusk sun raking across the garden elevation, so the wall models
+  // with a lit face and a shadowed return instead of flat cream
+  const rake = new THREE.SpotLight(0xffb271, 165, 70, 0.62, 0.85, 1.6);
+  rake.position.set(hx1 - 14, 7.2, hzc + 16);
+  rake.target.position.set(hx1 + 3, 1.2, hzc - 3);
+  scene.add(rake, rake.target);
   const gardenFill = new THREE.PointLight(0xffd0a0, 26, 30, 2);
   gardenFill.position.set(hx1 - 6.0, 4.2, hzc);
   scene.add(gardenFill);
@@ -1016,6 +1035,7 @@ export function buildEstate(parts) {
     const tz = -30 + rT() * 320;
     const x = side * ax;
     if (x < -7 && x > -16 && tz > 132 && tz < 168) continue;   // hero villa frontage stays clear
+    if (x < -25 && x > -50 && tz > 128 && tz < 178) continue;   // hero villa's garden stays clear
     treeSpots.push({ x, z: tz, s: (band < 0.16 ? 0.5 : 0.62) + rT() * (band < 0.16 ? 0.55 : 1.05) });
   }
   const canopy = new THREE.InstancedMesh(canopyGeo, new THREE.MeshStandardMaterial({ map: canopyTex, color: 0xffffff, roughness: 0.95 }), treeSpots.length);
@@ -1087,6 +1107,10 @@ export function buildEstate(parts) {
   }
   // the hero palm in front of Villa 27, and a smaller one at the drive
   spots.push({ x: -9.9, z: 146.0, rot: 0.7, scale: 0.25, abs: 0.70 });
+  // garden palms: one at the frame edge of the garden-elevation ending, one
+  // further back so the lawn has depth instead of a hard green edge
+  spots.push({ x: -31.2, z: 163.8, rot: 1.15, scale: 0.58 });
+  spots.push({ x: -40.5, z: 163.0, rot: 2.3, scale: 0.55 });
   palms(scene, spots, frondTex);
 
   // low planting along both verges: shrub clumps and spiky rosettes
@@ -1286,9 +1310,9 @@ const PATH = [
   { p: [-3.0, 2.10, 162.5], l: [-14, 3.0, 154] },
   { p: [-14.0, 2.45, 166.5], l: [-22, 2.6, 152] },
   { p: [-25.0, 2.30, 164.0], l: [-28, 2.2, 151] },  // over the garden, coming down the flank
-  { p: [-33.5, 1.95, 158.5], l: [-27, 2.1, 149.5] },
-  { p: [-33.0, 2.05, 154.0], l: [-26, 2.4, 149.8] }, // gliding down the garden elevation
-  { p: [-34.4, 2.12, 150.6], l: [-26.2, 2.15, 149.9] }, // settling on the garden elevation at dusk, hall glowing behind the glass
+  { p: [-29.0, 2.10, 164.0], l: [-27.5, 3.4, 151.0] }, // round the north corner, over the garden
+  { p: [-33.5, 2.30, 158.5], l: [-27.0, 3.4, 150.4] }, // dropping to garden height, three-quarter on the elevation
+  { p: [-33.4, 1.86, 147.2], l: [-25.4, 2.45, 150.6] }, // settling: massing, glazing and garden in one frame
 ];
 
 export function createWorld(canvas, opts = {}) {
