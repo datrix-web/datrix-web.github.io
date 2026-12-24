@@ -171,6 +171,7 @@ export function buildWorld(renderer) {
 
   const groups = {
     render: [], render2: [], door: [], roof2: [], stone: [], warm: [], trim: [], glass: [], lawn: [], hedge: [], walk: [], kerb: [], road: [], metal: [], wood: [], roof: [],
+    interiorFloor: [], interiorWall: [], rug: [], sofa: [], cushion: [], art: [], cove: [], lamp: [], hallGlass: [],
   };
 
   /* sky: a dome we control (the HDRI stays as the environment map for reflections) */
@@ -725,24 +726,77 @@ function heroVilla(g, scene, interior) {
     g.hedge.push(box(0.9 + (i % 3) * 0.15, 0.42 + (i % 2) * 0.18, 0.9, x0 + 1.5, 0.24, zz));
   }
 
-  /* the hall behind the door: floor, ceiling, walls, garden beyond */
+  /* the hall behind the door: floor, ceiling, walls, garden beyond.
+     Each surface gets its own material so the room reads with contrast
+     instead of one flat stone box. */
   const hallD = 8.2, hallZ = 7.6;
-  interior.push(box(11, 0.1, hallZ, x0 - 5.5, 0.05, zc));            // floor
-  interior.push(box(11, 0.12, hallZ, x0 - 5.5, 3.15, zc));           // ceiling
-  interior.push(box(11, 3.1, 0.16, x0 - 5.5, 1.55, zc - hallZ / 2)); // wall
-  interior.push(box(11, 3.1, 0.16, x0 - 5.5, 1.55, zc + hallZ / 2)); // wall
-  interior.push(box(0.16, 3.1, hallZ, x0 - 11, 1.55, zc));           // back wall
-  interior.push(box(0.14, 2.4, 5.6, x0 - 10.9, 1.35, zc));           // rear glazing
-  const hallLight = new THREE.PointLight(0xffcf9a, 7.5, 16, 2);
-  hallLight.position.set(x0 - 4.0, 2.6, zc);
+  const hx0 = x0, hx1 = x0 - 11, hzc = zc, hz0 = zc - hallZ / 2, hz1 = zc + hallZ / 2;
+  const hmid = (hx0 + hx1) / 2;
+  // floor: warm oak planks, a rug on top
+  g.interiorFloor.push(box(11, 0.08, hallZ, hmid, 0.04, hzc));
+  g.rug.push(box(5.2, 0.03, 3.6, hx0 - 5.6, 0.09, hzc));
+  // ceiling: plaster with a recessed warm cove
+  g.interiorWall.push(box(11, 0.14, hallZ, hmid, 3.12, hzc));
+  g.cove.push(box(8.4, 0.06, 1.5, hx0 - 5.2, 3.02, hzc));
+  // side walls
+  g.interiorWall.push(box(11, 3.1, 0.16, hmid, 1.55, hz0));
+  g.interiorWall.push(box(11, 3.1, 0.16, hmid, 1.55, hz1));
+  // back wall, split around a full-height glazed opening onto the garden
+  const gw = 5.2, gh = 2.55;
+  g.interiorWall.push(box(0.18, 3.1, (hallZ - gw) / 2, hx1, 1.55, hz0 + (hallZ - gw) / 4));
+  g.interiorWall.push(box(0.18, 3.1, (hallZ - gw) / 2, hx1, 1.55, hz1 - (hallZ - gw) / 4));
+  g.interiorWall.push(box(0.18, 3.1 - gh, gw, hx1, gh + (3.1 - gh) / 2, hzc));
+  // slim black frames and the glass itself
+  g.metal.push(box(0.1, 0.07, gw, hx1 + 0.02, gh, hzc));
+  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.02, gh / 2, hzc - gw / 2));
+  g.metal.push(box(0.1, gh, 0.07, hx1 + 0.02, gh / 2, hzc + gw / 2));
+  g.metal.push(box(0.1, gh, 0.06, hx1 + 0.02, gh / 2, hzc));
+  g.hallGlass.push(box(0.06, gh, gw, hx1 + 0.02, gh / 2, hzc));
+  // the garden the glazing looks onto: lawn, clipped hedge, a tree
+  g.lawn.push(box(10, 0.08, 13, hx1 - 5.2, 0.04, hzc));
+  g.hedge.push(box(1.0, 1.95, 16, hx1 - 4.2, 0.97, hzc));
+  g.hedge.push(box(9.0, 1.6, 16, hx1 - 5.4, 3.1, hzc));
+  g.hedge.push(box(2.2, 3.2, 2.2, hx1 - 5.6, 1.6, hzc - 3.6));
+  g.hedge.push(box(2.0, 2.8, 2.0, hx1 - 5.6, 1.4, hzc + 3.8));
+  g.hedge.push(box(1.2, 2.9, 16, hx1 - 7.4, 1.45, hzc));
+  g.hedge.push(box(2.2, 0.9, 1.0, hx1 - 2.6, 0.45, hzc + 4.6));
+  g.wood.push(box(0.26, 2.6, 0.26, hx1 - 3.4, 1.3, hzc - 3.9));
+  g.hedge.push(box(2.4, 1.9, 2.4, hx1 - 3.4, 3.1, hzc - 3.9));
+  g.hedge.push(box(1.7, 1.3, 1.7, hx1 - 2.5, 2.7, hzc - 3.0));
+  // furniture: a low sofa facing the garden, a coffee table, a console, art
+  const sx = hx0 - 5.6, sz = hz0 + 1.3;
+  g.sofa.push(box(3.0, 0.34, 1.05, sx, 0.26, sz));                  // seat base
+  g.sofa.push(box(3.0, 0.62, 0.22, sx, 0.62, sz - 0.42));           // back
+  g.sofa.push(box(0.22, 0.5, 1.05, sx - 1.39, 0.55, sz));           // arm
+  g.sofa.push(box(0.22, 0.5, 1.05, sx + 1.39, 0.55, sz));           // arm
+  for (let i = 0; i < 3; i++) g.sofa.push(box(0.9, 0.16, 0.9, sx - 0.96 + i * 0.96, 0.5, sz + 0.02));
+  g.cushion.push(box(0.42, 0.42, 0.14, sx - 0.95, 0.62, sz - 0.3));
+  g.cushion.push(box(0.42, 0.42, 0.14, sx + 0.95, 0.62, sz - 0.3));
+  g.wood.push(box(1.7, 0.07, 0.95, sx - 0.1, 0.4, sz + 1.9));       // table top
+  for (const dx of [-0.72, 0.72]) for (const dz of [-0.36, 0.36]) g.metal.push(box(0.05, 0.4, 0.05, sx - 0.1 + dx, 0.2, sz + 1.9 + dz));
+  g.stone.push(box(0.55, 0.06, 0.55, sx - 0.2, 0.46, sz + 1.9));    // a tray on the table
+  // console against the back wall and art above it
+  g.wood.push(box(2.0, 0.06, 0.42, hx0 - 8.2, 0.82, hz0 + 0.32));
+  g.metal.push(box(0.05, 0.8, 0.05, hx0 - 9.1, 0.4, hz0 + 0.32));
+  g.metal.push(box(0.05, 0.8, 0.05, hx0 - 7.3, 0.4, hz0 + 0.32));
+  g.art.push(box(1.5, 1.05, 0.05, hx0 - 8.2, 1.75, hz0 + 0.18));
+  g.trim.push(box(1.62, 1.17, 0.03, hx0 - 8.2, 1.75, hz0 + 0.15));
+  g.art.push(box(1.1, 0.8, 0.04, hx0 - 4.4, 1.9, hz1 - 0.12));
+  // a plant in the corner and a floor lamp by the sofa
+  g.wood.push(box(0.42, 0.44, 0.42, hx0 - 9.9, 0.22, hz1 - 0.6));
+  g.hedge.push(box(1.1, 1.5, 1.1, hx0 - 9.9, 1.15, hz1 - 0.6));
+  g.metal.push(box(0.05, 1.5, 0.05, sx + 1.7, 0.75, sz - 0.3));
+  g.lamp.push(box(0.42, 0.3, 0.42, sx + 1.7, 1.6, sz - 0.3));
+  // warm light: a main fitting plus two pools, all low and warm
+  const hallLight = new THREE.PointLight(0xffcf9a, 9.5, 15, 2);
+  hallLight.position.set(hx0 - 4.6, 2.7, hzc);
   scene.add(hallLight);
-  const ceilGlow = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 2.4), new THREE.MeshBasicMaterial({ color: 0xffe0b4 }));
-  ceilGlow.rotation.x = Math.PI / 2;
-  ceilGlow.position.set(x0 - 4.5, 3.05, zc);
-  scene.add(ceilGlow);
-  // a low bench and a console so the hall has depth
-  interior.push(box(2.4, 0.42, 0.9, x0 - 7.4, 0.42, zc - 2.4));
-  interior.push(box(0.5, 1.0, 2.2, x0 - 9.6, 0.5, zc + 2.6));
+  const hallLight2 = new THREE.PointLight(0xffd9a8, 4.5, 10, 2);
+  hallLight2.position.set(hx0 - 8.6, 2.6, hzc + 0.6);
+  scene.add(hallLight2);
+  const hallLight3 = new THREE.PointLight(0xffd2a0, 3.6, 9, 2);
+  hallLight3.position.set(hx0 - 1.6, 2.4, hzc - 1.2);
+  scene.add(hallLight3);
 }
 
 /* ── assemble the estate ─────────────────────────────────────── */
@@ -1177,6 +1231,15 @@ export function buildEstate(parts) {
     hedge: pbr('grassg', { color: 0x678c3a }),
     walk: pbr('paving', { color: 0xcfc8bb }),
     interior: pbr('stone', { color: 0xe6dcc7, normalScale: 0.55 }),
+    interiorFloor: pbr('paving', { color: 0xcdb695, normalScale: 0.35, roughMul: 0.85 }),
+    interiorWall: new THREE.MeshStandardMaterial({ color: 0xf1e8d6, roughness: 0.92 }),
+    rug: new THREE.MeshStandardMaterial({ color: 0x6b5b48, roughness: 0.98 }),
+    sofa: new THREE.MeshStandardMaterial({ color: 0x9a9184, roughness: 0.95 }),
+    cushion: new THREE.MeshStandardMaterial({ color: 0xb8794f, roughness: 0.95 }),
+    art: new THREE.MeshStandardMaterial({ color: 0x2c2a26, roughness: 0.7 }),
+    cove: new THREE.MeshBasicMaterial({ color: 0xffdcb0 }),
+    lamp: new THREE.MeshBasicMaterial({ color: 0xffe6c0 }),
+    hallGlass: new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, roughness: 0.05, metalness: 0.0, transparent: true, opacity: 0.18, envMapIntensity: 1.6 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
     door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
   };
@@ -1206,8 +1269,8 @@ const PATH = [
   { p: [-1.0, 1.68, 148.6], l: [-13, 3.0, 150.2] },
   { p: [-6.0, 1.66, 149.6], l: [-15, 2.0, 150] },
   { p: [-11.0, 1.64, 149.2], l: [-20, 1.6, 150] },
-  { p: [-14.6, 1.62, 149.9], l: [-24, 1.6, 150] }, // through the door
-  { p: [-17.4, 1.60, 150.0], l: [-26, 1.6, 150] }, // stops mid-hall, glazing and garden beyond
+  { p: [-13.8, 1.62, 149.9], l: [-24, 1.6, 150] }, // through the door
+  { p: [-15.6, 1.60, 150.2], l: [-26, 1.5, 148.6] }, // stops mid-hall, glazing and garden beyond
 ];
 
 export function createWorld(canvas, opts = {}) {
