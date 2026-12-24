@@ -58,7 +58,8 @@ function buildPills(ids) {
 buildPills(['30', '25', '28', '27']);
 
 /* ── boot the 3D world ───────────────────────────────────────── */
-const smallScreen = matchMedia('(max-width: 820px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+const qp = new URLSearchParams(location.search).get('q');
+const smallScreen = qp === 'low' || (qp !== 'high' && (matchMedia('(max-width: 820px)').matches || (navigator.deviceMemory || 8) <= 2));
 world = createWorld(canvas, { quality: smallScreen ? 'low' : 'auto' });
 world.setProgressNow(0);
 
