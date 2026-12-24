@@ -106,8 +106,9 @@ function frondTexture() {
 
 let skyDome = null;
 
+
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(-0.55, 0.62, -0.22);
+const SUNOFF = new THREE.Vector3(-0.50, 0.60, -0.62);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -234,18 +235,23 @@ export function buildWorld(renderer) {
         top: { value: new THREE.Color(0x86b2da).convertSRGBToLinear() },
         hor: { value: new THREE.Color(0xffe7c6).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
+        glareDir: { value: new THREE.Vector3(SUNOFF.x, 0.17, SUNOFF.z).normalize() },
       },
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: `
-        uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; varying vec3 vD;
+        uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 glareDir; varying vec3 vD;
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
           vec3 c = mix(hor, top, smoothstep(0.02, 0.34, h));
           float s = max(dot(d, normalize(sunDir)), 0.0);
-          c += vec3(1.0, 0.92, 0.80) * pow(s, 10.0) * 0.16;
-          c += vec3(1.0, 0.93, 0.82) * pow(s, 60.0) * 0.70;
+          c += vec3(1.0, 0.90, 0.76) * pow(s, 10.0) * 0.26;
+          c += vec3(1.0, 0.92, 0.80) * pow(s, 60.0) * 0.95;
           c += vec3(1.0, 0.97, 0.90) * pow(s, 900.0) * 3.2;
+          float g = max(dot(d, normalize(glareDir)), 0.0);
+          c += vec3(1.0, 0.86, 0.68) * pow(g, 6.0) * 0.42;
+          c += vec3(1.0, 0.90, 0.74) * pow(g, 40.0) * 1.15;
+          c += vec3(1.0, 0.96, 0.88) * pow(g, 700.0) * 5.0;
           c = mix(c, hor, smoothstep(0.06, -0.12, d.y));
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -271,8 +277,8 @@ export function buildWorld(renderer) {
     rg.addColorStop(1, 'rgba(255,196,140,0)');
     g2.fillStyle = rg; g2.fillRect(0, 0, 256, 256);
     const gt = new THREE.CanvasTexture(c); gt.colorSpace = THREE.SRGBColorSpace;
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(200, 130),
-      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.30 }));
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(280, 180),
+      new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
     glow.position.set(-110, 26, 300);
     scene.add(glow);
   }
@@ -614,7 +620,7 @@ function palms(scene, spots, frondTex) {
       const az = (i / nf) * Math.PI * 2 + pr() * 0.4;
       const pitch = 0.10 + pr() * 0.95;
       const L = 4.6 + pr() * 1.7;
-      const q2 = new THREE.PlaneGeometry(L, 0.40);
+      const q2 = new THREE.PlaneGeometry(L, 0.52);
       q2.rotateX(-Math.PI / 2);
       q2.translate(L / 2, 0, 0);
       q2.rotateZ(-pitch);
@@ -625,7 +631,7 @@ function palms(scene, spots, frondTex) {
     return merge(parts);
   };
   const goboMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const gobo = new THREE.InstancedMesh(goboCards(32, 7717), goboMat, spots.length);
+  const gobo = new THREE.InstancedMesh(goboCards(40, 7717), goboMat, spots.length);
   gobo.name = 'palmGobo';
   gobo.castShadow = true;
   gobo.frustumCulled = false;
@@ -1167,14 +1173,14 @@ export function buildEstate(parts) {
   const spots = [];
   const rr = rng(7);
   for (const side of [-1, 1]) {
-    for (let z = 14; z < 252; z += 16 + rr() * 6.0) {
+    for (let z = 14; z < 252; z += 24 + rr() * 8.0) {
       const zz = z + rr() * 2.2;
       // keep the Villa 27 frontage clear: no trunk in the arrival frame
       if (side === -1 && zz > 128 && zz < 172) continue;
       spots.push({ x: side * (7.9 + rr() * 0.8), z: zz, rot: rr() * Math.PI, scale: 0.62 + rr() * 0.5 });
     }
     // a second row right at the kerb: their crowns throw the bands across the road
-    for (let z = 30; z < 240; z += 7 + rr() * 2.5) {
+    for (let z = 30; z < 240; z += 12 + rr() * 2) {
       const zz = z + rr() * 3;
       if (side === -1 && zz > 132 && zz < 168) continue;
       spots.push({ x: side * (5.05 + rr() * 0.3), z: zz, rot: rr() * Math.PI, scale: 0.72 + rr() * 0.4 });
@@ -1533,6 +1539,7 @@ export function createWorld(canvas, opts = {}) {
   scene.add(hallLight);
 
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 6000);
+
 
   let composer = null, bloom = null;
   const NOCOMP = location.search.includes('nocomp');
