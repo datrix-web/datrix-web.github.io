@@ -107,7 +107,7 @@ function frondTexture() {
 let skyDome = null;
 
 /* key light bearing: low sun, offset from the camera, so shadows rake the street */
-const SUNOFF = new THREE.Vector3(-0.62, 0.30, -0.24);
+const SUNOFF = new THREE.Vector3(-0.66, 0.22, -0.22);
 
 /* ── palette: warm golden hour ───────────────────────────────── */
 const PAL = {
@@ -231,7 +231,7 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x9fc0dc).convertSRGBToLinear() },
+        top: { value: new THREE.Color(0x8fb8de).convertSRGBToLinear() },
         hor: { value: new THREE.Color(0xf6efe2).convertSRGBToLinear() },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
@@ -241,11 +241,11 @@ export function buildWorld(renderer) {
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(hor, top, smoothstep(0.02, 0.62, h));
+          vec3 c = mix(hor, top, smoothstep(0.02, 0.34, h));
           float s = max(dot(d, normalize(sunDir)), 0.0);
           c += vec3(1.0, 0.94, 0.84) * pow(s, 10.0) * 0.10;
-          c += vec3(1.0, 0.95, 0.86) * pow(s, 60.0) * 0.30;
-          c += vec3(1.0, 0.97, 0.90) * pow(s, 900.0) * 2.2;
+          c += vec3(1.0, 0.95, 0.86) * pow(s, 60.0) * 0.55;
+          c += vec3(1.0, 0.97, 0.90) * pow(s, 900.0) * 3.2;
           c = mix(c, hor, smoothstep(0.06, -0.12, d.y));
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -412,7 +412,9 @@ function villa(g, side, zc, seed, opts = {}) {
   }
   // ── verge: a wide bright lawn strip and a low clipped hedge ──
   g.lawn.push(box(2.4, 0.12, lotW - 0.4, side * 5.85, 0.07, zc));
-  g.hedge.push(box(0.72, 0.4, lotW - 1.4, side * 6.6, 0.28, zc));
+  g.hedge.push(box(0.78, 0.26, lotW - 1.4, side * 6.6, 0.2, zc));
+  g.hedge.push(box(0.66, 0.16, lotW - 1.9, side * 6.6, 0.38, zc));
+  g.hedge.push(box(0.52, 0.1, lotW - 2.4, side * 6.6, 0.49, zc));
   // driveway apron from the road to the gate
   g.walk.push(box(3.3, 0.09, gap - 0.5, side * 5.45, 0.06, zc));
   return { zc, side, front, w, d, h1 };
@@ -467,17 +469,17 @@ function palms(scene, spots, frondTex) {
     // filled pinnae along the rachis: dense, angled, dark green. Thin strokes
     // mip away to nothing at distance, which is what made the first card pass
     // read as a pale starburst instead of a crown.
-    for (let i = 0; i < 300; i++) {
-      const t = i / 299;
+    for (let i = 0; i < 620; i++) {
+      const t = i / 619;
       const x = 10 + t * (W - 18);
       const len = (H / 2 - 2) * (0.55 + 0.45 * Math.sin(Math.PI * (0.10 + t * 0.86)));
       const dy = i % 2 === 0 ? -1 : 1;
-      const wid = 2.2 + rF() * 2.0;
+      const wid = 1.15 + rF() * 1.25;
       const ang = dy * (0.55 + rF() * 0.55) * (0.6 + t * 0.7);
       g2.save();
       g2.translate(x, H / 2);
       g2.rotate(Math.atan2(dy * len, len * 0.75) * 0.75 + (rF() - 0.5) * 0.35);
-      g2.fillStyle = `hsla(${82 + rF() * 26}, ${40 + rF() * 22}%, ${19 + rF() * 19}%, ${0.93 + rF() * 0.07})`;
+      g2.fillStyle = `hsla(${84 + rF() * 24}, ${42 + rF() * 20}%, ${26 + rF() * 24}%, ${0.9 + rF() * 0.1})`;
       g2.beginPath();
       g2.ellipse(len * 0.5, 0, len * 0.55, wid, ang * 0.06, 0, 6.283);
       g2.fill();
@@ -503,8 +505,8 @@ function palms(scene, spots, frondTex) {
       const tier = tiers[t01 < 0.40 ? 0 : t01 < 0.74 ? 1 : 2];
       const u = (t01 - tier[0]) / (tier[1] - tier[0]);
       const pitch = tier[2] + u * (tier[3] - tier[2]) + (pr() - 0.5) * 0.18;
-      const L = (4.0 + pr() * 1.15) * tier[4];
-      const W = (1.40 + pr() * 0.55) * wide;
+      const L = (4.5 + pr() * 1.25) * tier[4];
+      const W = (0.92 + pr() * 0.42) * wide;
       const q = new THREE.PlaneGeometry(L, W);
       q.rotateX(-Math.PI / 2);
       q.translate(L / 2, 0, 0);
@@ -515,14 +517,14 @@ function palms(scene, spots, frondTex) {
     }
     return merge(parts);
   };
-  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0x93af67, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, emissive: 0x1b260e, emissiveIntensity: 1.1, envMapIntensity: 0.5 });
+  const crownMat = new THREE.MeshStandardMaterial({ map: frondCardTex, color: 0xa8c47c, roughness: 1, metalness: 0, side: THREE.DoubleSide, transparent: true, alphaTest: 0.34, emissive: 0x33451a, emissiveIntensity: 0.9, envMapIntensity: 0.5 });
   const coreGeo = new THREE.SphereGeometry(0.52, 6, 4);
   coreGeo.scale(1, 0.55, 1);
   coreGeo.translate(0.18, HGT - 0.16, 0);
   const core = new THREE.InstancedMesh(coreGeo, new THREE.MeshStandardMaterial({ color: 0x6b8a3c, roughness: 0.95 }), spots.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const cc = new THREE.Color();
-  const crownColor = (s) => cc.setHSL(0.226 + s.scale * 0.035, 0.5 + s.scale * 0.16, 0.32 + s.scale * 0.07, THREE.SRGBColorSpace);
+  const crownColor = (s) => cc.setHSL(0.224 + s.scale * 0.03, 0.46 + s.scale * 0.16, 0.38 + s.scale * 0.08, THREE.SRGBColorSpace);
   const heroIdx = [], farIdx = [];
   spots.forEach((s, i) => ((s.z > 112 && s.z < 190 && Math.abs(s.x) < 16) ? heroIdx : farIdx).push(i));
   const crownGroup = (geo, idx, name, seed) => {
@@ -546,8 +548,8 @@ function palms(scene, spots, frondTex) {
     scene.add(mesh);
     return mesh;
   };
-  const crownHero = crownGroup(crownCards(LOWPROF ? 46 : 78, 31), heroIdx, 'palmCrownHero', 517);
-  const crownFar = crownGroup(crownCards(LOWPROF ? 30 : 40, 37, 1.38), farIdx, 'palmCrownFar', 613);
+  const crownHero = crownGroup(crownCards(LOWPROF ? 70 : 132, 31), heroIdx, 'palmCrownHero', 517);
+  const crownFar = crownGroup(crownCards(LOWPROF ? 48 : 72, 37, 1.2), farIdx, 'palmCrownFar', 613);
   spots.forEach((s, i) => {
     q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.rot);
     const k = s.abs ? s.abs : 0.78 + s.scale * 0.45;
@@ -1309,7 +1311,7 @@ export function buildEstate(parts) {
         '#include <begin_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = 'varying vec3 vWPos;\n' + sh.fragmentShader.replace(
         '#include <map_fragment>',
-        '#include <map_fragment>\n  float gWash = clamp(smoothstep(-14.0, 15.0, vWPos.x) * 0.64 + smoothstep(0.5, 8.0, vWPos.y) * 0.36, 0.0, 1.0);\n  diffuseColor.rgb *= mix(vec3(1.24, 0.88, 0.64), vec3(0.76, 0.86, 1.05), gWash);');
+        '#include <map_fragment>\n  float gWash = clamp(smoothstep(-14.0, 15.0, vWPos.x) * 0.64 + smoothstep(0.5, 8.0, vWPos.y) * 0.36, 0.0, 1.0);\n  diffuseColor.rgb *= mix(vec3(1.02, 1.00, 0.97), vec3(0.97, 0.99, 1.04), gWash);');
     };
     m.customProgramCacheKey = () => 'wash1';
     return m;
@@ -1318,8 +1320,8 @@ export function buildEstate(parts) {
     render: washMat(pbr('stucco', { color: 0xfbf9f4, normalScale: 0.85 })),
     render2: washMat(pbr('stucco2', { color: 0xf1ebe0, normalScale: 0.9 })),
     render3: washMat(pbr('stucco2', { color: 0xe4e3dd, normalScale: 1.0 })),
-    stone: pbr('stucco2', { color: 0xf2e4c8, normalScale: 0.7 }),
-    warm: pbr('stucco2', { color: 0xe4cfae }),
+    stone: pbr('stucco2', { color: 0xf8f4ea, normalScale: 0.7 }),
+    warm: pbr('stucco2', { color: 0xf3ece0 }),
     trim: pbr('wood', { color: 0x8f7350, roughMul: 0.85 }),
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
     timber: pbr('wood', { color: 0x5a4633, roughMul: 0.72, normalScale: 1.1 }),
