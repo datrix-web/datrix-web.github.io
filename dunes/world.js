@@ -733,7 +733,7 @@ function heroVilla(g, scene, interior) {
   interior.push(box(11, 3.1, 0.16, x0 - 5.5, 1.55, zc + hallZ / 2)); // wall
   interior.push(box(0.16, 3.1, hallZ, x0 - 11, 1.55, zc));           // back wall
   interior.push(box(0.14, 2.4, 5.6, x0 - 10.9, 1.35, zc));           // rear glazing
-  const hallLight = new THREE.PointLight(0xffcf9a, 22, 16, 2);
+  const hallLight = new THREE.PointLight(0xffcf9a, 7.5, 16, 2);
   hallLight.position.set(x0 - 4.0, 2.6, zc);
   scene.add(hallLight);
   const ceilGlow = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 2.4), new THREE.MeshBasicMaterial({ color: 0xffe0b4 }));
@@ -1176,7 +1176,7 @@ export function buildEstate(parts) {
     lawn: pbr('grassg', { color: 0x9cc063 }),
     hedge: pbr('grassg', { color: 0x678c3a }),
     walk: pbr('paving', { color: 0xcfc8bb }),
-    interior: pbr('stone', { color: 0xf6f0e4, normalScale: 0.4 }),
+    interior: pbr('stone', { color: 0xe6dcc7, normalScale: 0.55 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
     door: pbr('stucco', { color: 0xdad0bb, normalScale: 0.45, roughMul: 0.62 }),
   };
@@ -1206,8 +1206,8 @@ const PATH = [
   { p: [-1.0, 1.68, 148.6], l: [-13, 3.0, 150.2] },
   { p: [-6.0, 1.66, 149.6], l: [-15, 2.0, 150] },
   { p: [-11.0, 1.64, 149.2], l: [-20, 1.6, 150] },
-  { p: [-15.0, 1.62, 149.6], l: [-24, 1.5, 150] }, // through the door
-  { p: [-20.0, 1.60, 149.6], l: [-27, 1.4, 150] },
+  { p: [-14.6, 1.62, 149.9], l: [-24, 1.6, 150] }, // through the door
+  { p: [-17.4, 1.60, 150.0], l: [-26, 1.6, 150] }, // stops mid-hall, glazing and garden beyond
 ];
 
 export function createWorld(canvas, opts = {}) {
@@ -1256,7 +1256,7 @@ export function createWorld(canvas, opts = {}) {
   const porchLight = new THREE.PointLight(0xffe0b0, 1.1, 12, 2);
   porchLight.position.set(-12.0, 2.6, 150);
   scene.add(porchLight);
-  const hallLight = new THREE.PointLight(0xffd9a8, 11, 26, 2);
+  const hallLight = new THREE.PointLight(0xffd9a8, 3.5, 26, 2);
   hallLight.position.set(-18, 2.6, 150);
   scene.add(hallLight);
 
