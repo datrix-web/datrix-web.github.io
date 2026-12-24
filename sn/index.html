@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SN Clinics — Book a visit</title>
+<meta name="description" content="Book a dental visit at SN Clinics Kuwait: choose your branch, service and clinician. 360 Mall and Mazaya V.">
+<meta name="theme-color" content="#fbf7f9">
+<link rel="stylesheet" href="../assets/fonts/cairo.css">
+<style>
+:root{--ink:#1b1520;--muted:#6d6472;--line:#ebe2e8;--bg:#fbf7f9;--card:#fff;--plum:#6d1f4a;--plum2:#f7e9f0;--rose:#a3275a;--gold:#8a6a1f;--gold2:#fbf3de;--ok:#1f6b45;--okbg:#e8f4ec;--red:#a3271f;--red2:#fbeae8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--plum);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.5px}
+.brand h1{margin:0;font-size:19px}
+.brand span{display:block;font-size:13px;color:var(--muted)}
+.pill{background:var(--plum2);color:var(--plum);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+main{padding:22px 0 40px}
+.alert{background:var(--red2);color:var(--red);border-radius:14px;padding:11px 16px;font-size:14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.alert b{font-weight:700}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h2{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;color:var(--muted);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 2px}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12.5px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+@media(max-width:880px){.steps{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.box h3{margin:0 0 2px;font-size:16.5px}
+.step{margin:14px 0 0;font-size:12.5px;color:var(--plum);font-weight:700;letter-spacing:.3px}
+.note{margin:0;color:var(--muted);font-size:13px}
+.br{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.br button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.br button b{display:block;font-size:14px}
+.br button small{color:var(--muted);font-size:12px}
+.br button.on{border-color:var(--plum);background:var(--plum2)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.8px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.per{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.per button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.per button.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.chk{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:13px}
+.chk input{width:auto}
+.btn{width:100%;border:0;border-radius:11px;padding:12px;background:var(--plum);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:14px}
+.msg{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font-size:13.5px;background:var(--okbg);color:var(--ok)}
+.msg.err{background:var(--red2);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--gold2);color:var(--gold)}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.docs span{border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:#fff}
+footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <div class="brand"><div class="logo">SN</div>
+    <div><h1>SN Clinics</h1><span>Dental &amp; cosmetic · 360 Mall and Mazaya V · Kuwait</span></div>
+  </div>
+  <div class="pill">Demo build by Datrix</div>
+</div></header>
+
+<main class="wrap">
+  <div class="alert"><span><b>Dental emergency?</b> Call 1808111 — the emergency line is staffed for urgent pain, injuries and infections.</span><span>1 808 111</span></div>
+
+  <section class="hero">
+    <h2>Book a visit in four steps</h2>
+    <p>Pick your branch, the treatment, and the clinician, then leave your number. Your request reaches the clinic and the team confirms the time with you. Services, clinicians and branches below are the ones published on your site.</p>
+    <div class="kpi">
+      <div><b>2</b><span>branches</span></div>
+      <div><b>13</b><span>clinicians listed</span></div>
+      <div><b>10</b><span>services</span></div>
+      <div><b id="k-req">0</b><span>requests today</span></div>
+    </div>
+  </section>
+
+  <div class="steps">
+    <section class="box">
+      <h3>Request an appointment</h3>
+      <p class="note">A request, not a confirmed booking — the clinic calls you back to lock the time.</p>
+
+      <div class="step">1 · BRANCH</div>
+      <div class="br" id="br">
+        <button type="button" data-b="SN 360 — 360 Mall" class="on"><b>SN 360</b><small>360 Mall · opened Feb 2024 · first dental specialty clinic in the mall</small></button>
+        <button type="button" data-b="SN Mazaya V"><b>SN Mazaya V</b><small>Opened Jun 2020 · the only dental clinic in Kuwait with a dedicated dental operating room</small></button>
+      </div>
+
+      <div class="step">2 · TREATMENT</div>
+      <div class="chips" id="svcs"></div>
+
+      <div class="step">3 · CLINICIAN</div>
+      <label for="doc">Who would you like to see</label>
+      <select id="doc"></select>
+
+      <div class="step">4 · WHEN</div>
+      <div class="row">
+        <div><label for="day">Day</label>
+          <select id="day"><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next week</option></select></div>
+        <div><label>Period</label>
+          <div class="per" id="per"><button type="button" data-p="Morning" class="on">Morning</button><button type="button" data-p="Evening">Evening</button></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label for="who">Name</label><input id="who" placeholder="Full name"></div>
+        <div><label for="tel">Mobile</label><input id="tel" inputmode="tel" placeholder="5xxx xxxx"></div>
+      </div>
+      <div class="chk"><input type="checkbox" id="kid"><label for="kid" style="margin:0">The patient is a child or has special needs</label></div>
+      <div class="chk"><input type="checkbox" id="ga"><label for="ga" style="margin:0">Ask about treatment under general anaesthesia</label></div>
+      <button class="btn" id="go">Send request</button>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <div>
+      <section class="box">
+        <h3>Requests today</h3>
+        <p class="note">Requests sent from this page, kept in this browser.</p>
+        <table>
+          <thead><tr><th>When</th><th>Patient</th><th>Branch</th><th>Treatment</th><th>Status</th></tr></thead>
+          <tbody id="list"><tr><td colspan="5" style="color:var(--muted)">No requests yet.</td></tr></tbody>
+        </table>
+      </section>
+
+      <section class="box">
+        <h3>Our clinicians</h3>
+        <p class="note">Every clinician published on your site, with the title you list.</p>
+        <div class="docs">
+          <span>Dr. Yousef Almuffarej — Consultant Orthodontist</span>
+          <span>Dr. Abdullah Alkandari — Consultant Endodontist</span>
+          <span>Dr. Salman Sarkhouh — Specialist Orthodontist</span>
+          <span>Dr. Ali Almuhanna — Advanced General Dentistry</span>
+          <span>Dr. Abdullah Mataqi — Advanced General Dentistry</span>
+          <span>Dr. Ahmed Alkhaldi — General Practitioner</span>
+          <span>Dr. Mishal Aldubais — General Practitioner</span>
+          <span>Dr. Eman Elshorbagy — General Practitioner</span>
+          <span>Dr. Mohammed Almuhtab — Pediatrics &amp; Special Needs</span>
+          <span>Dr. Santosh Mahadev — Pediatrics &amp; Special Needs</span>
+          <span>Dr. Aseel Obaid — Pediatrics &amp; Special Needs</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="box">
+    <h3>Treatments</h3>
+    <p class="note">The ten services listed on your site, each one selectable in the request above.</p>
+    <div class="chips" id="catalog"></div>
+    <p class="note" style="margin-top:12px">20,000+ smiles since 2020 · emergency line 1808111 · info@snclinics.com</p>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>SN Clinics — 360 Mall and Mazaya V, Kuwait · 1808111</span>
+  <span>Demo build by Datrix — sample data, saved in your browser</span>
+</div></footer>
+
+<script>
+var SVCS=[
+ ["Braces & aligners","Traditional braces and clear aligners such as Invisalign."],
+ ["Dental fillings","Natural-looking fillings for cavities and minor damage."],
+ ["Dental implants","Replacing missing teeth with implants."],
+ ["Scaling & whitening","Professional cleaning and whitening."],
+ ["Emergency dental care","Urgent toothache, injury and infection care."],
+ ["Teeth extractions","Removing damaged or decayed teeth."],
+ ["Cosmetics & prosthodontics","Veneers, crowns and prosthetics."],
+ ["Kids & special needs","Gentle care for children and patients with special needs."],
+ ["Root canal treatment","Treating infected teeth and relieving pain."],
+ ["Treatment under general anaesthesia","Dental care for patients who need a pain-free, stress-free visit."]
+];
+var DOCS=["No preference — first available",
+ "Dr. Yousef Almuffarej — Consultant Orthodontist",
+ "Dr. Abdullah Alkandari — Consultant Endodontist",
+ "Dr. Salman Sarkhouh — Specialist Orthodontist",
+ "Dr. Ali Almuhanna — Advanced General Dentistry",
+ "Dr. Abdullah Mataqi — Advanced General Dentistry",
+ "Dr. Ahmed Alkhaldi — General Practitioner",
+ "Dr. Mishal Aldubais — General Practitioner",
+ "Dr. Eman Elshorbagy — General Practitioner",
+ "Dr. Mohammed Almuhtab — Pediatrics & Special Needs",
+ "Dr. Santosh Mahadev — Pediatrics & Special Needs",
+ "Dr. Aseel Obaid — Pediatrics & Special Needs"];
+var branch="SN 360 — 360 Mall", svc=SVCS[0][0], per="Morning", list=[];
+try{list=JSON.parse(localStorage.getItem("sn_req")||"[]")}catch(e){list=[]}
+function save(){localStorage.setItem("sn_req",JSON.stringify(list))}
+var box=document.getElementById("svcs");
+SVCS.forEach(function(s,i){
+  var b=document.createElement("button");b.type="button";b.className="chip"+(i===0?" on":"");b.textContent=s[0];
+  b.onclick=function(){svc=s[0];[].forEach.call(box.children,function(x){x.classList.remove("on")});b.classList.add("on");document.getElementById("msg").style.display="none"};
+  box.appendChild(b);
+});
+var cat=document.getElementById("catalog");
+SVCS.forEach(function(s){var d=document.createElement("span");d.style.cssText="border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12.5px;background:#fff";d.innerHTML="<b>"+s[0]+"</b> — "+s[1];cat.appendChild(d)});
+var doc=document.getElementById("doc");
+DOCS.forEach(function(d){var o=document.createElement("option");o.textContent=d;doc.appendChild(o)});
+document.querySelectorAll("#br button").forEach(function(b){b.onclick=function(){branch=b.dataset.b;document.querySelectorAll("#br button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")}});
+document.querySelectorAll("#per button").forEach(function(b){b.onclick=function(){per=b.dataset.p;document.querySelectorAll("#per button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")}});
+function render(){
+  var k=document.getElementById("list");
+  if(!list.length){k.innerHTML='<tr><td colspan="5" style="color:var(--muted)">No requests yet.</td></tr>'}
+  else{k.innerHTML=list.map(function(r){return '<tr><td>'+r.day+' · '+r.per+'</td><td>'+r.who+'</td><td>'+r.branch.replace(" — ","<br>")+'</td><td>'+r.svc+'</td><td><span class="tag">'+r.st+'</span></td></tr>'}).join("")}
+  document.getElementById("k-req").textContent=list.length;
+}
+function go(){
+  var m=document.getElementById("msg"), who=document.getElementById("who").value.trim(), tel=document.getElementById("tel").value.replace(/\D/g,"");
+  if(who.length<3||tel.length<7){m.className="msg err";m.textContent="Please add a name and a valid mobile number.";m.style.display="block";return}
+  var day=document.getElementById("day").value;
+  list.push({who:who,branch:branch,svc:svc,doc:doc.value,day:day,per:per,st:"Awaiting confirmation",kid:document.getElementById("kid").checked,ga:document.getElementById("ga").checked});
+  save();render();
+  m.className="msg";
+  m.textContent="Request sent: "+svc+" at "+branch+", "+day+" "+per.toLowerCase()+", for "+who+". "+(doc.value.indexOf("No preference")===0?"First available clinician.":doc.value.split(" — ")[0]+".")+" The clinic will call "+tel+" to confirm.";
+  m.style.display="block";
+  document.getElementById("who").value="";document.getElementById("tel").value="";
+}
+document.getElementById("go").onclick=go;
+render();
+</script>
+</body></html>
