@@ -179,7 +179,7 @@ export function buildWorld(renderer) {
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x6aa0cf) },
+        top: { value: new THREE.Color(0x74a6d6) },
         hor: { value: new THREE.Color(0xf7ddb0) },
         sunDir: { value: SUNOFF.clone().normalize() },
       },
@@ -189,10 +189,11 @@ export function buildWorld(renderer) {
         void main(){
           vec3 d = normalize(vD);
           float h = clamp(d.y, 0.0, 1.0);
-          vec3 c = mix(hor, top, pow(h, 0.46));
+          vec3 c = mix(hor, top, pow(h, 0.40));
           float s = max(dot(d, normalize(sunDir)), 0.0);
-          c += vec3(1.0, 0.78, 0.48) * pow(s, 14.0) * 0.85;
-          c += vec3(1.0, 0.88, 0.66) * pow(s, 260.0) * 2.3;
+          c += vec3(1.0, 0.80, 0.50) * pow(s, 5.0) * 0.30;
+          c += vec3(1.0, 0.84, 0.56) * pow(s, 22.0) * 0.75;
+          c += vec3(1.0, 0.90, 0.70) * pow(s, 240.0) * 2.6;
           c = mix(c, hor, smoothstep(0.06, -0.12, d.y));
           gl_FragColor = vec4(c, 1.0);
         }`,
@@ -1081,8 +1082,8 @@ export function buildEstate(parts) {
     wood: pbr('paving', { color: 0xb98a5a, roughMul: 0.85 }),
     roof: pbr('stucco', { color: 0xeae4d6, normalScale: 0.8 }),
     glass: new THREE.MeshPhysicalMaterial({ map: glassTex, color: 0xa9c2d2, roughness: 0.04, metalness: 0.45, envMapIntensity: 2.4, clearcoat: 1, clearcoatRoughness: 0.04 }),
-    lawn: pbr('grassg', { color: 0xa8b878 }),
-    hedge: pbr('grassg', { color: 0x5e7740 }),
+    lawn: pbr('grassg', { color: 0x9cc063 }),
+    hedge: pbr('grassg', { color: 0x678c3a }),
     walk: pbr('paving', { color: 0xcfc8bb }),
     interior: pbr('stone', { color: 0xf6f0e4, normalScale: 0.4 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.72 }),
