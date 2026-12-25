@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عيادات بلاتينيوم — احجز في التجمع أو الدقي أو المعادي</title>
 <meta name="description" content="عيادات بلاتينيوم: أسنان، جلدية وتجميل، قلب، أنف وأذن، مخ وأعصاب، أطفال. اختر التخصص والفرع والطبيب واطلب موعدك.">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f8f7f2">
 <style>
 :root{--ink:#16211c;--muted:#6b7566;--line:#e6e5dd;--bg:#f8f7f2;--card:#fff;--green:#1f6b45;--green2:#e8f4ec;--gold:#8a6a1f;--gold2:#fbf3de;--red:#a3271f;--red2:#fbeae8}
@@ -50,6 +51,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
 </style>
 </head>
 <body>
+<div style="background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;font-family:system-ui,Tahoma,Arial,sans-serif">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد</div>
 <header><div class="wrap head">
   <div class="brand"><div class="logo">P</div><div><h1>عيادات بلاتينيوم</h1><span class="sub">التجمع الخامس · الدقي · المعادي</span></div></div>
   <a class="call" href="tel:+201226446633">اتصل</a>
@@ -59,11 +61,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
   <section class="hero">
     <h2>احجز كشفك في خطوتين</h2>
     <p>عيادات بلاتينيوم في التجمع الخامس والدقي والمعادي. اختار التخصص والفرع والطبيب، وسيب رقمك، والعيادة تكلمك تأكد الموعد.</p>
-    <div class="kpi">
-      <div><b>6</b><span>تخصصات</span></div>
-      <div><b>3</b><span>فروع</span></div>
-      <div><b>+20</b><span>طبيب</span></div>
-    </div>
+    <p class="note" style="margin-top:14px">التخصصات والفروع والأطباء المعروضة هنا هي كما هي منشورة على موقع العيادة، بدون أرقام من عندنا.</p>
     <div class="chips">
       <a href="#book">احجز الآن</a>
       <a href="tel:+201226446633">اتصال مباشر</a>
@@ -149,7 +147,7 @@ document.getElementById('go').onclick=function(){
   if(!who||tel.replace(/\D/g,'').length<10){m.className='msg err';m.textContent='اكتب اسمك ورقم موبايل صحيح.';return}
   var svc=document.getElementById('svc').value, br=document.getElementById('br').value, doc=document.getElementById('doc').value;
   m.className='msg';
-  m.textContent='تم إرسال طلبك ('+svc+' — فرع '+br+' — '+doc+'، '+document.getElementById('day').value+'، '+document.getElementById('per').value+'). العيادة هتكلمك تأكد الموعد.';
+  m.textContent='نموذج تجريبي — لن يتصل بك أحد. معاينة الطلب ('+svc+' — فرع '+br+' — '+doc+'، '+document.getElementById('day').value+'، '+document.getElementById('per').value+'). العيادة هتكلمك تأكد الموعد.';
   document.getElementById('go').textContent='تم الإرسال ✓';
 };
 </script>
