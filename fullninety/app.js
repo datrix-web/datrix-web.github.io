@@ -106,7 +106,7 @@
       '<main class="wrap">' +
         '<section id="today">' +
           "<h2>" + esc(t("todayTitle")) + "</h2>" +
-          '<p class="sub">' + esc(t("todaySub")) + "</p>" +
+          '<p class="sub">' + esc(t("todaySub")) + ' <span class="tz">' + esc(t("tz")) + "</span></p>" +
           FN.matches.map(matchCard).join("") +
           '<div class="card"><h3 class="mini">' + esc(t("also")) + "</h3>" +
             '<p class="tiny">' + esc(t("alsoSub")) + "</p>" +
