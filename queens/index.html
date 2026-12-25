@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Queens Medical Center — Book a visit in Dubai</title>
 <meta name="description" content="Book a dental or skin appointment at Queens Medical Center, Dubai: choose your branch, see the treatment, and the clinic confirms.">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f7f6f2">
 <link rel="stylesheet" href="../assets/fonts/cairo.css">
 <style>
@@ -61,6 +62,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
+<div style="background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13px;font-weight:700;line-height:1.5;font-family:system-ui,Tahoma,Arial,sans-serif">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة<br><span style="font-weight:600">Demo by Datrix — not the clinic's official site. Nothing is sent and nobody will call.</span></div>
 <header><div class="wrap head">
   <div class="brand"><div class="logo">Q</div>
     <div><h1>Queens Medical Center</h1><span>Al Diyafah · Burjuman · Al Rigga, Dubai</span></div>
@@ -176,7 +178,7 @@ document.getElementById('go').onclick=()=>{
  msg.style.display='block';
  if(!who||tel.replace(/\D/g,'').length<8){msg.className='msg err';msg.textContent='Please add your name and a valid mobile number.';return}
  reqs.unshift({t:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),who,svc:selS.value+' — '+selB.value});
- render();msg.className='msg';msg.textContent=`Request sent (${selS.value}, ${selB.value}, ${document.getElementById('day').value}, ${period}). Reception will call you to confirm.`;
+ render();msg.className='msg';msg.textContent=`Demo only - nobody will call. Request preview (${selS.value}, ${selB.value}, ${document.getElementById('day').value}, ${period}). Reception will call you to confirm.`;
 };
 render();
 </script>
