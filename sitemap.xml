@@ -11,4 +11,13 @@
   <url><loc>https://datrix-web.github.io/ecu/families.html</loc></url>
   <url><loc>https://datrix-web.github.io/ecu/families-en.html</loc></url>
   <url><loc>https://datrix-web.github.io/ecu/send/</loc></url>
+  <url><loc>https://datrix-web.github.io/services/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/dental/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/clinics/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/pharmacies/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/restaurants/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/gyms/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/stores/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/workshops/</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://datrix-web.github.io/services/delivery/</loc><changefreq>monthly</changefreq></url>
 </urlset>
