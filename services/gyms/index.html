@@ -22,7 +22,7 @@ a:hover{text-decoration:underline}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 header.top{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
-.brand{font-weight:700;font-size:20px;letter-spacing:.5px;color:var(--ink)}
+.brand{direction:ltr;unicode-bidi:isolate;font-weight:700;font-size:20px;letter-spacing:.5px;color:var(--ink)}
 .brand span{color:var(--acc)}
 nav a{margin-inline-start:18px;font-size:15px;color:var(--mut)}
 h1{font-size:34px;line-height:1.35;margin:34px 0 14px}
@@ -107,6 +107,8 @@ footer a{color:var(--mut)}
 <button class="btn" type="submit" style="margin-top:16px">ابعت الطلب</button>
 </form>
 
+<div id="sent" style="display:none;background:#e8f5ef;border:1px solid #bfe3d3;padding:14px 16px;border-radius:10px;margin:12px 0">وصلت رسالتك. هرد عليك في أقرب وقت.</div>
+<script>if(location.search.indexOf('sent=1')>-1){var e=document.getElementById('sent');if(e)e.style.display='block';}</script>
 <h2>خدمات تانية</h2>
 <div class="sect-links"><a href="/services/">كل الخدمات</a><a href="/services/dental/">مواقع عيادات الأسنان</a><a href="/services/clinics/">مواقع العيادات والمراكز الطبية</a><a href="/services/pharmacies/">مواقع وأنظمة الصيدليات</a><a href="/services/restaurants/">مواقع المطاعم والكافيهات</a><a href="/services/stores/">المتاجر الإلكترونية</a><a href="/services/workshops/">مواقع وأنظمة الورش</a><a href="/services/delivery/">أنظمة شركات التوصيل</a><a href="/">مواقع وأنظمة Datrix</a></div>
 </main>
