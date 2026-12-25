@@ -95,9 +95,8 @@ footer a{color:var(--mut)}
 
 <h2 id="contact">اتكلم معايا</h2>
 <p>ابعت تفاصيل مكانك وإيه اللي محتاجه، وأنا أرد عليك بنفسي. لو عندك ديمو جاهز تحبه أو لينك صفحتك الحالية، حطه في الرسالة.</p>
-<form class="cta" action="https://formspree.io/f/xeakvqbg" method="POST">
+<form class="cta" id="leadform" action="https://formspree.io/f/xeakvqbg" method="POST">
 <input type="hidden" name="_subject" value="Datrix — مواقع عيادات الأسنان">
-<input type="hidden" name="_next" value="https://datrix-web.github.io/services/dental/?sent=1">
 <label for="n">اسمك</label><input id="n" name="الاسم" required>
 <label for="p">تليفون أو واتساب</label><input id="p" name="التليفون" inputmode="tel" required>
 <label for="c">المدينة أو المنطقة</label><input id="c" name="المدينة">
@@ -106,7 +105,18 @@ footer a{color:var(--mut)}
 </form>
 
 <div id="sent" style="display:none;background:#e8f5ef;border:1px solid #bfe3d3;padding:14px 16px;border-radius:10px;margin:12px 0">وصلت رسالتك. هرد عليك في أقرب وقت.</div>
-<script>if(location.search.indexOf('sent=1')>-1){var e=document.getElementById('sent');if(e)e.style.display='block';}</script>
+<script>
+document.getElementById('leadform').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var f=e.target, b=f.querySelector('button'), old=b.textContent;
+  b.disabled=true; b.textContent='بيتبعت…';
+  try{
+    var r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}});
+    if(r.ok){ f.style.display='none'; var s=document.getElementById('sent'); if(s){s.style.display='block'; s.scrollIntoView({block:'center'});} }
+    else { b.disabled=false; b.textContent=old; alert('معلش، الرسالة ما اتبعتتش. جرّب تاني أو ابعت على viewrsai1@gmail.com'); }
+  }catch(err){ b.disabled=false; b.textContent=old; alert('معلش، الرسالة ما اتبعتتش. جرّب تاني أو ابعت على viewrsai1@gmail.com'); }
+});
+</script>
 <h2>خدمات تانية</h2>
 <div class="sect-links"><a href="/services/">كل الخدمات</a><a href="/services/clinics/">مواقع العيادات والمراكز الطبية</a><a href="/services/pharmacies/">مواقع وأنظمة الصيدليات</a><a href="/services/restaurants/">مواقع المطاعم والكافيهات</a><a href="/services/gyms/">مواقع وأنظمة الجيم</a><a href="/services/stores/">المتاجر الإلكترونية</a><a href="/services/workshops/">مواقع وأنظمة الورش</a><a href="/services/delivery/">أنظمة شركات التوصيل</a><a href="/">مواقع وأنظمة Datrix</a></div>
 </main>
