@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fantasy Points Calculator · Datrix</title>
+<meta name="description" content="Work out any player's Fantasy Premier League points from a match stat line. The full scoring rules are on the page, and everything runs in your browser.">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1220'/%3E%3Cpath d='M20 16h12c10 0 16 6 16 16s-6 16-16 16H20V16zm8 7v18h4c6 0 9-3 9-9s-3-9-9-9h-4z' fill='%234C9BFF'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F5F7FB; --card:#FFFFFF; --ink:#0B1220; --muted:#5A6577; --line:#E3E8F0;
+  --brand:#1B6BFF; --brand-ink:#0A3FA8; --dark:#0B1220;
+  --red:#D62F3C; --green:#0E7A46; --red-bg:#FDECEE; --green-bg:#EAF7F0; --blue-bg:#EFF5FF;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:660px;margin:0 auto;padding:0 16px 40px}
+header.top{background:var(--dark);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 20px;margin-bottom:18px}
+.top .wrap{padding-bottom:0}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:#16233A;display:grid;place-items:center}
+.logo svg{width:22px;height:22px;display:block}
+.bname{font-weight:800;font-size:19px;letter-spacing:-.2px}
+.bname small{display:block;font-weight:500;font-size:11px;color:#8FA3BF;letter-spacing:.6px;text-transform:uppercase}
+h1{font-size:24px;line-height:1.3;margin:16px 0 6px;font-weight:800;letter-spacing:-.4px}
+.sub{color:#B9C7DA;font-size:14px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 4px;font-weight:800}
+.card .note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
+@media (min-width:520px){.seg{grid-template-columns:repeat(4,1fr)}}
+.seg button{font-family:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#FBFCFE;color:var(--ink);border-radius:12px;padding:12px 6px;min-height:48px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field label{font-size:15px;font-weight:600}
+.field small{display:block;font-weight:500;font-size:12px;color:var(--muted);line-height:1.4}
+input[type=number]{width:78px;flex:0 0 78px;text-align:center;padding:9px 6px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px;font-weight:700;background:#FBFCFE;color:var(--ink);min-height:44px}
+input[type=number]:focus{outline:none;border-color:var(--brand);background:#fff}
+.chk input{width:22px;height:22px;accent-color:var(--brand)}
+.hide{display:none !important}
+select{width:auto;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:15px;font-weight:700;background:#FBFCFE;color:var(--ink);min-height:44px}
+.total{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--dark);color:#fff;border:0}
+.total .num{font-size:42px;font-weight:800;line-height:1;letter-spacing:-1px;direction:ltr}
+.total .lbl{font-size:13px;color:#B9C7DA;text-transform:uppercase;letter-spacing:.6px}
+.total .cap{font-size:12px;color:#8FA3BF;margin-top:6px}
+.breakdown{list-style:none;padding:0;margin:0}
+.breakdown li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.breakdown li:last-child{border-bottom:0}
+.breakdown .p{font-weight:800;white-space:nowrap;direction:ltr}
+.neg{color:var(--red)}
+.pos{color:var(--green)}
+.empty{font-size:14px;color:var(--muted);margin:0}
+table.rules{width:100%;border-collapse:collapse;font-size:14px}
+table.rules th,table.rules td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.rules th{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+table.rules td:last-child{font-weight:800;white-space:nowrap;text-align:right;direction:ltr}
+.rulesnote{font-size:13px;color:var(--muted);margin:12px 0 0}
+.privacy{display:flex;gap:8px;align-items:flex-start;background:var(--blue-bg);border:1px solid #D6E4FF;border-radius:12px;padding:10px 12px;font-size:13px;color:#243A5E;margin-top:12px}
+.src{font-size:13px;color:var(--muted);margin-top:10px}
+.src a{color:var(--brand);font-weight:700;text-decoration:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ghost{font-family:inherit;font-size:15px;font-weight:700;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:12px 16px;cursor:pointer;min-height:46px;flex:1 1 auto}
+.ghost:active{background:#F0F3F8}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:8px 0 0}
+footer b{color:var(--ink)}
+@media (min-width:720px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cols .card{margin-bottom:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 16h12c10 0 16 6 16 16s-6 16-16 16H20V16zm8 7v18h4c6 0 9-3 9-9s-3-9-9-9h-4z" fill="#4C9BFF"/></svg></div>
+      <div class="bname">Datrix<small>Free tools</small></div>
+    </div>
+    <h1>Fantasy Points Calculator</h1>
+    <p class="sub">Type in a player's match stats and get their Fantasy Premier League points. Every scoring rule is listed below, and the maths runs in your browser.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Player</h2>
+    <p class="note">Pick the position first: goal and clean-sheet points depend on it.</p>
+    <div class="seg" role="group" aria-label="Player position">
+      <button type="button" data-pos="GK" aria-pressed="false">Goalkeeper</button>
+      <button type="button" data-pos="DEF" aria-pressed="false">Defender</button>
+      <button type="button" data-pos="MID" aria-pressed="true">Midfielder</button>
+      <button type="button" data-pos="FWD" aria-pressed="false">Forward</button>
+    </div>
+    <div class="field">
+      <label for="min">Minutes played<small>Stoppage time does not count</small></label>
+      <input type="number" id="min" min="0" max="130" step="1" value="90" inputmode="numeric">
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Attacking</h2>
+      <div class="field">
+        <label for="goals">Goals</label>
+        <input type="number" id="goals" min="0" max="9" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="assists">Assists</label>
+        <input type="number" id="assists" min="0" max="9" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="penmiss">Penalties missed</label>
+        <input type="number" id="penmiss" min="0" max="3" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="own">Own goals</label>
+        <input type="number" id="own" min="0" max="3" step="1" value="0" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Defending</h2>
+      <div class="field" id="f-conc">
+        <label for="conc">Goals conceded while on the pitch<small>Minus one for every two</small></label>
+        <input type="number" id="conc" min="0" max="15" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="field" id="f-saves">
+        <label for="saves">Saves<small>One point for every three</small></label>
+        <input type="number" id="saves" min="0" max="25" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="field" id="f-pensave">
+        <label for="pensave">Penalties saved</label>
+        <input type="number" id="pensave" min="0" max="3" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="field" id="f-cs">
+        <label for="cs">Clean sheet<small>Needs 60 minutes or more</small></label>
+        <span class="chk"><input type="checkbox" id="cs"></span>
+      </div>
+      <div class="field" id="f-cbi">
+        <label for="cbi"><span id="cbi-lbl">Defensive contributions</span><small id="cbi-hint">Clearances, blocks, interceptions, tackles</small></label>
+        <input type="number" id="cbi" min="0" max="40" step="1" value="0" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cards and bonus</h2>
+    <div class="field">
+      <label for="yellow">Yellow cards</label>
+      <input type="number" id="yellow" min="0" max="2" step="1" value="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="red">Red cards<small>A red card already includes the yellow</small></label>
+      <input type="number" id="red" min="0" max="1" step="1" value="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="bonus">Bonus points<small>0 to 3, awarded after the match</small></label>
+      <input type="number" id="bonus" min="0" max="3" step="1" value="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="captain">Captain<small>If this player is your captain</small></label>
+      <select id="captain">
+        <option value="1">No</option>
+        <option value="2">Captain (x2)</option>
+        <option value="3">Triple captain (x3)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card total">
+    <div>
+      <div class="lbl">Player points</div>
+      <div class="cap" id="cap-note"></div>
+    </div>
+    <div class="num" id="total">0</div>
+  </div>
+
+  <div class="card">
+    <h2>Breakdown</h2>
+    <ul class="breakdown" id="breakdown"></ul>
+    <div class="row"><button type="button" class="ghost" id="reset">Clear and start again</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Scoring rules</h2>
+    <p class="note">These are the Fantasy Premier League rules for the current season, as published on the official site.</p>
+    <table class="rules">
+      <thead><tr><th>Action</th><th>Points</th></tr></thead>
+      <tbody>
+        <tr><td>Playing up to 60 minutes</td><td>1</td></tr>
+        <tr><td>Playing 60 minutes or more</td><td>2</td></tr>
+        <tr><td>Goal scored by a goalkeeper</td><td>10</td></tr>
+        <tr><td>Goal scored by a defender</td><td>6</td></tr>
+        <tr><td>Goal scored by a midfielder</td><td>5</td></tr>
+        <tr><td>Goal scored by a forward</td><td>4</td></tr>
+        <tr><td>Assist</td><td>3</td></tr>
+        <tr><td>Clean sheet, goalkeeper or defender</td><td>4</td></tr>
+        <tr><td>Clean sheet, midfielder</td><td>1</td></tr>
+        <tr><td>Every three saves, goalkeeper</td><td>1</td></tr>
+        <tr><td>Defender: 10 or more clearances, blocks, interceptions and tackles</td><td>2</td></tr>
+        <tr><td>Midfielder or forward: 12 or more clearances, blocks, interceptions, tackles and recoveries</td><td>2</td></tr>
+        <tr><td>Penalty save</td><td>5</td></tr>
+        <tr><td>Penalty missed</td><td>-2</td></tr>
+        <tr><td>Every two goals conceded, goalkeeper or defender</td><td>-1</td></tr>
+        <tr><td>Yellow card</td><td>-1</td></tr>
+        <tr><td>Red card</td><td>-3</td></tr>
+        <tr><td>Own goal</td><td>-2</td></tr>
+        <tr><td>Bonus points</td><td>1 to 3</td></tr>
+      </tbody>
+    </table>
+    <p class="rulesnote">
+      A clean sheet only counts if the player was on the pitch for at least 60 minutes and their side did not concede while they were on. Defensive contribution points do not stack: a defender with 20 contributions still gets 2 points. A red card deduction already includes the yellow card.
+    </p>
+    <p class="src">Source: <a href="https://fantasy.premierleague.com/help/rules" target="_blank" rel="noopener">the official Fantasy Premier League rules</a>. Checked 26 December 2026.</p>
+    <div class="privacy"><span>Everything runs on your device. No sign-up, no payment, and no data leaves the page.</span></div>
+  </div>
+
+  <footer>A free tool by <b>Datrix</b></footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var pos = 'MID';
+  var GOAL = {GK:10, DEF:6, MID:5, FWD:4};
+
+  function val(id){ var n = parseInt($(id).value, 10); return isNaN(n) || n < 0 ? 0 : n; }
+
+  function applyPos(){
+    var isGK = pos === 'GK';
+    var isDef = pos === 'DEF';
+    var isDefLike = isGK || isDef;
+
+    $('f-saves').classList.toggle('hide', !isGK);
+    $('f-pensave').classList.toggle('hide', !isGK);
+    $('f-conc').classList.toggle('hide', !isDefLike);
+    $('f-cs').classList.toggle('hide', pos === 'FWD');
+    $('f-cbi').classList.toggle('hide', isGK);
+
+    if (isDef) {
+      $('cbi-lbl').textContent = 'Defensive contributions';
+      $('cbi-hint').textContent = '10 or more scores 2 points: clearances, blocks, interceptions, tackles';
+    } else if (pos === 'MID' || pos === 'FWD') {
+      $('cbi-lbl').textContent = 'Defensive contributions';
+      $('cbi-hint').textContent = '12 or more scores 2 points: clearances, blocks, interceptions, tackles, recoveries';
+    }
+    if (isGK) { $('cbi').value = 0; }
+    if (!isDefLike) { $('conc').value = 0; }
+    if (!isGK) { $('saves').value = 0; $('pensave').value = 0; }
+    calc();
+  }
+
+  function calc(){
+    var minutes = val('min'), goals = val('goals'), assists = val('assists');
+    var penmiss = val('penmiss'), own = val('own'), conc = val('conc');
+    var saves = val('saves'), pensave = val('pensave'), cbi = val('cbi');
+    var yellow = val('yellow'), red = val('red'), bonus = val('bonus');
+    var cs = $('cs').checked;
+    var cap = parseInt($('captain').value, 10) || 1;
+
+    var lines = [], total = 0;
+    function add(points, label){ if (points !== 0) { lines.push({p:points, l:label}); total += points; } }
+
+    if (minutes <= 0) {
+      lines.push({p:0, l:'Did not play, so no points'});
+    } else {
+      add(minutes >= 60 ? 2 : 1, minutes >= 60 ? 'Played 60 minutes or more' : 'Played under 60 minutes');
+      if (goals > 0) add(goals * GOAL[pos], goals === 1 ? 'Goal' : goals + ' goals');
+      if (assists > 0) add(assists * 3, assists === 1 ? 'Assist' : assists + ' assists');
+      if (cs && minutes >= 60) {
+        if (pos === 'GK' || pos === 'DEF') add(4, 'Clean sheet');
+        else if (pos === 'MID') add(1, 'Clean sheet (midfielder)');
+      }
+      if (pos === 'GK' && saves > 0) {
+        var sp = Math.floor(saves / 3);
+        if (sp > 0) add(sp, 'Saves: ' + saves + ' (one per three)');
+      }
+      if (pos === 'DEF' && cbi >= 10) add(2, 'Defensive contributions: ' + cbi);
+      if ((pos === 'MID' || pos === 'FWD') && cbi >= 12) add(2, 'Defensive contributions: ' + cbi);
+      if ((pos === 'GK' || pos === 'DEF') && conc > 0) {
+        var cp = Math.floor(conc / 2);
+        if (cp > 0) add(-cp, 'Goals conceded: ' + conc);
+      }
+      if (pos === 'GK' && pensave > 0) add(pensave * 5, pensave === 1 ? 'Penalty save' : pensave + ' penalty saves');
+      if (penmiss > 0) add(-2 * penmiss, penmiss === 1 ? 'Penalty missed' : penmiss + ' penalties missed');
+      if (own > 0) add(-2 * own, own === 1 ? 'Own goal' : own + ' own goals');
+      if (red > 0) add(-3 * red, 'Red card');
+      else if (yellow > 0) add(-1 * yellow, yellow === 1 ? 'Yellow card' : yellow + ' yellow cards');
+      if (bonus > 0) add(bonus, 'Bonus');
+    }
+
+    var final = total * cap;
+    $('total').textContent = final;
+    $('cap-note').textContent = cap > 1 ? 'Base ' + total + ' x ' + cap : '';
+
+    var out = lines.map(function(x){
+      var cls = x.p > 0 ? 'pos' : (x.p < 0 ? 'neg' : '');
+      var sign = x.p > 0 ? '+' + x.p : String(x.p);
+      return '<li><span>' + x.l + '</span><span class="p ' + cls + '">' + sign + '</span></li>';
+    }).join('');
+    $('breakdown').innerHTML = out || '<li class="empty">Nothing to score yet</li>';
+  }
+
+  var segs = document.querySelectorAll('.seg button');
+  Array.prototype.forEach.call(segs, function(b){
+    b.addEventListener('click', function(){
+      Array.prototype.forEach.call(segs, function(x){ x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      pos = b.getAttribute('data-pos');
+      applyPos();
+    });
+  });
+
+  ['min','goals','assists','penmiss','own','conc','saves','pensave','cbi','yellow','red','bonus'].forEach(function(id){
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });
+  $('cs').addEventListener('change', calc);
+  $('captain').addEventListener('change', calc);
+
+  $('reset').addEventListener('click', function(){
+    ['goals','assists','penmiss','own','conc','saves','pensave','cbi','yellow','red','bonus'].forEach(function(id){ $(id).value = 0; });
+    $('min').value = 90;
+    $('cs').checked = false;
+    $('captain').value = '1';
+    calc();
+  });
+
+  applyPos();
+})();
+</script>
+</body>
+</html>
