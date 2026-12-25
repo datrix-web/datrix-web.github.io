@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موقع صيدلية ونظام مخزون وروشتة | تصميم موقع صيدلية — Datrix</title>
+<meta name="description" content="موقع لصيدليتك مع مخزون وعدّاد روشتة وتنبيه للأدوية اللي قربت تنتهي، وطلب أونلاين. ديمو شغال وسعر من 4,500 ج.م.">
+<link rel="canonical" href="https://datrix-web.github.io/services/pharmacies/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="موقع صيدلية ونظام مخزون وروشتة | تصميم موقع صيدلية — Datrix">
+<meta property="og:description" content="موقع لصيدليتك مع مخزون وعدّاد روشتة وتنبيه للأدوية اللي قربت تنتهي، وطلب أونلاين. ديمو شغال وسعر من 4,500 ج.م.">
+<meta property="og:url" content="https://datrix-web.github.io/services/pharmacies/">
+<meta property="og:image" content="https://datrix-web.github.io/shots/pharmacy.jpg">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="../../assets/fonts/cairo.css">
+<style>
+:root{--ink:#0e1726;--mut:#5a6472;--line:#e4e8ee;--bg:#f7f8fa;--acc:#0b6b5b;--acc2:#f0f7f5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,'Segoe UI',Tahoma,sans-serif;color:var(--ink);background:#fff;line-height:1.85;font-size:17px}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{font-weight:700;font-size:20px;letter-spacing:.5px;color:var(--ink)}
+.brand span{color:var(--acc)}
+nav a{margin-inline-start:18px;font-size:15px;color:var(--mut)}
+h1{font-size:34px;line-height:1.35;margin:34px 0 14px}
+h2{font-size:24px;margin:38px 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+.lead{font-size:19px;color:#2b3442}
+.crumbs{font-size:13px;color:var(--mut);margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.card img{width:100%;display:block;aspect-ratio:9/14;object-fit:cover;object-position:top;background:var(--bg)}
+.card .b{padding:14px 16px}
+.card p{margin:6px 0 10px;color:var(--mut);font-size:15px}
+.btn{display:inline-block;background:var(--acc);color:#fff;padding:13px 26px;border-radius:10px;font-weight:700;font-size:17px;border:0;cursor:pointer}
+.btn:hover{text-decoration:none;opacity:.92}
+.btn.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+ul.ticks{list-style:none;padding:0;margin:12px 0}
+ul.ticks li{padding-inline-start:26px;position:relative;margin:9px 0}
+ul.ticks li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--acc);font-weight:700}
+.offer{background:var(--acc2);border:1px solid #cfe4df;border-radius:16px;padding:22px 24px;margin:26px 0}
+.offer table{width:100%;border-collapse:collapse;font-size:16px}
+.offer td{padding:8px 0;border-bottom:1px dashed #c9dcd7}
+.offer td:last-child{text-align:left;white-space:nowrap;font-weight:700}
+.note{font-size:14px;color:var(--mut)}
+ol.steps{padding-inline-start:20px}
+ol.steps li{margin:10px 0}
+.faq{border-top:1px solid var(--line);padding:16px 0}
+.faq h3{font-size:18px}
+.faq p{margin:4px 0;color:#39424f}
+form.cta{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg);margin:26px 0}
+form.cta label{display:block;font-size:14px;margin:10px 0 4px;color:var(--mut)}
+form.cta input,form.cta textarea{width:100%;padding:12px;border:1px solid #cfd6e0;border-radius:9px;font-family:inherit;font-size:16px;background:#fff}
+form.cta textarea{min-height:92px}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;font-size:14px;color:var(--mut)}
+footer a{color:var(--mut)}
+.sect-links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sect-links a{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--ink)}
+@media(max-width:600px){h1{font-size:26px}h2{font-size:21px}.lead{font-size:17px}body{font-size:16px}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "موقع صيدلية يوصّلك مرضى، ونظام يقولك الدوا موجود ولا لأ قبل ما تصرفه", "serviceType": "موقع ونظام إدارة صيدلية", "provider": {"@type": "ProfessionalService", "name": "Datrix", "url": "https://datrix-web.github.io/", "areaServed": [{"@type": "Country", "name": "Egypt"}, {"@type": "Country", "name": "Saudi Arabia"}, {"@type": "Country", "name": "United Arab Emirates"}], "email": "viewrsai1@gmail.com"}, "areaServed": "EG", "url": "https://datrix-web.github.io/services/pharmacies/", "description": "موقع لصيدليتك مع مخزون وعدّاد روشتة وتنبيه للأدوية اللي قربت تنتهي، وطلب أونلاين. ديمو شغال وسعر من 4,500 ج.م.", "offers": {"@type": "Offer", "priceCurrency": "EGP", "price": "4500", "description": "من 4,500 ج.م للموقع، ومن 6,000 ج.م لنظام المخزون والروشتة"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كام سعر موقع صيدلية؟", "acceptedAnswer": {"@type": "Answer", "text": "من 4,500 ج.م للموقع، ومن 6,000 ج.م لنظام المخزون والروشتة، ومن 8,500 ج.م للاتنين. المتجر الأونلاين الكامل من 18,000 ج.م."}}, {"@type": "Question", "name": "بيتوصل مع برنامج الكاشير اللي عندي؟", "acceptedAnswer": {"@type": "Answer", "text": "لو البرنامج بيدعم تصدير Excel أو عنده API، نوصل. لو مقفول، بنمشي بملف أصناف بيتحدّث، وباقولهالك قبل ما نبدأ."}}, {"@type": "Question", "name": "عدّاد الروشتة بيشتغل إزاي؟", "acceptedAnswer": {"@type": "Answer", "text": "بتكتب اسم الدوا أو الكود، بيطلعلك المتاح والصلاحية والسعر، وبيرفض يصرف صنف منتهي. ده موجود في الديمو."}}, {"@type": "Question", "name": "النظام شغال على موبايل؟", "acceptedAnswer": {"@type": "Answer", "text": "أيوه، من متصفح الموبايل من غير تطبيق. ولو محتاج تطبيق على المتجر، ده شغل زيادة بسعره."}}, {"@type": "Question", "name": "أقدر أضيف أصناف بنفسي؟", "acceptedAnswer": {"@type": "Answer", "text": "أيوه، من لوحة الإدارة أو بملف Excel، وبدرّبك عليه وقت التسليم."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Datrix", "item": "https://datrix-web.github.io/"}, {"@type": "ListItem", "position": 2, "name": "الخدمات", "item": "https://datrix-web.github.io/services/"}, {"@type": "ListItem", "position": 3, "name": "مواقع وأنظمة الصيدليات", "item": "https://datrix-web.github.io/services/pharmacies/"}]}]}</script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/">DATRIX<span>.</span></a>
+<nav><a href="/">الرئيسية</a><a href="/services/">كل الخدمات</a><a href="/#contact">اتكلم معايا</a></nav></div></header>
+<main class="wrap">
+<div class="crumbs"><a href="/">Datrix</a> / <a href="/services/">الخدمات</a> / مواقع وأنظمة الصيدليات</div>
+<h1>موقع صيدلية يوصّلك مرضى، ونظام يقولك الدوا موجود ولا لأ قبل ما تصرفه</h1>
+<p class="lead">أغلب الصيدليات بتخسر مريض لأن الرد على التليفون «مش موجود» أو لأن حد واقف يدوّر على دوا في الرفوف. الحل مش موقع شكل بس: مخزون بيتحدّث، وعدّاد بيقول للصيدلي الدوا متاح ولا لأ في ثانية.</p>
+<p>تحت نموذجين: لوحة صيدلية فيها المخزون والصلاحية وعدّاد الروشتة، وموقع صيدلية بطلب أونلاين. الاتنين شغالين ببيانات تجريبية.</p>
+
+<h2>شوف الشغل نفسه قبل أي كلام</h2>
+<p>دي نماذج شغالة ببيانات تجريبية، مش صور. افتحها من الموبايل وجرّبها بنفسك:</p>
+<div class="grid"><div class="card"><img src="https://datrix-web.github.io/shots/pharmacy.jpg" alt="ديمو لوحة صيدلية" loading="lazy"><div class="b"><h3>صيدلية النيل — لوحة الصيدلية</h3><p>المخزون، اللي قرب ينتهي، وعدّاد الروشتة اللي بيقولك الدوا موجود ولا لأ قبل الصرف.</p><a href="https://datrix-web.github.io/pharmacy/" target="_blank" rel="noopener">افتح الديمو ↗</a></div></div><div class="card"><div class="b"><h3>سوق النيل — طلب أونلاين</h3><p>نموذج متجر بيستقبل طلبات وأقسام وعروض، ومناسب لو حبيت تستقبل طلبات الصيدلية أونلاين.</p><a href="https://datrix-web.github.io/market/" target="_blank" rel="noopener">افتح الديمو ↗</a></div></div></div>
+<p class="note">النماذج دي أمثلة عرض من Datrix وبياناتها تجريبية — مش عملاء حقيقيين، وكل اسم أو رقم فيها وهمي.</p>
+
+<h2>إيه اللي بتاخده</h2>
+<ul class="ticks"><li>صفحة صيدلية تظهر على جوجل وفي خرائط جوجل بالعنوان والمواعيد</li><li>مخزون بالأصناف والصلاحية، وتنبيه قبل ما الصنف يخلص أو ينتهي</li><li>عدّاد الروشتة: تكتب الأصناف وتشوف المتاح فوراً</li><li>طلب أونلاين أو حجز دوا، ويوصل على واتساب</li><li>سجل صرف وسجل توريد بيغيّر الرصيد أول بأول</li><li>عربي، سريع، وشغال على موبايل الكاشير والموبايل الشخصي</li></ul>
+
+<div class="offer">
+<h3 style="margin-bottom:8px">السعر والوقت</h3>
+<table><tr><td>موقع الصيدلية (3–5 صفحات)</td><td>من 4,500 ج.م</td></tr><tr><td>نظام مخزون وعدّاد روشتة</td><td>من 6,000 ج.م</td></tr><tr><td>الموقع + النظام</td><td>من 8,500 ج.م</td></tr><tr><td>متجر أونلاين كامل بطلب وتوصيل وتقارير</td><td>من 18,000 ج.م</td></tr></table>
+<p class="note" style="margin-top:10px">الأسعار بالجنيه المصري. السعر النهائي بيتحدد بعد ما أعرف عدد الأصناف وطريقة العمل (كام كاشير، فيه فروع؟)، وقبل البدء.</p>
+<p class="note">الموقع: 5–7 أيام. النظام: 7–10 أيام. المتجر الكامل: 2–3 أسابيع.</p>
+</div>
+
+<h2>بيمشي إزاي</h2>
+<ol class="steps"><li>تبعتلي قائمة أصنافك أو جزء منها، وطريقة الشغل الحالية.</li><li>أعملك نسخة أولى بالمخزون بتاعك على لينك تجريبي.</li><li>نجرب مع الكاشير بتاعك، ونعدّل لحد ما تمشي مع الشغل اليومي.</li><li>نسلّم، وأدرّب اللي هيستخدمه.</li></ol>
+
+<h2>أسئلة بتتكرر</h2>
+<div class="faq"><h3>كام سعر موقع صيدلية؟</h3><p>من 4,500 ج.م للموقع، ومن 6,000 ج.م لنظام المخزون والروشتة، ومن 8,500 ج.م للاتنين. المتجر الأونلاين الكامل من 18,000 ج.م.</p></div><div class="faq"><h3>بيتوصل مع برنامج الكاشير اللي عندي؟</h3><p>لو البرنامج بيدعم تصدير Excel أو عنده API، نوصل. لو مقفول، بنمشي بملف أصناف بيتحدّث، وباقولهالك قبل ما نبدأ.</p></div><div class="faq"><h3>عدّاد الروشتة بيشتغل إزاي؟</h3><p>بتكتب اسم الدوا أو الكود، بيطلعلك المتاح والصلاحية والسعر، وبيرفض يصرف صنف منتهي. ده موجود في الديمو.</p></div><div class="faq"><h3>النظام شغال على موبايل؟</h3><p>أيوه، من متصفح الموبايل من غير تطبيق. ولو محتاج تطبيق على المتجر، ده شغل زيادة بسعره.</p></div><div class="faq"><h3>أقدر أضيف أصناف بنفسي؟</h3><p>أيوه، من لوحة الإدارة أو بملف Excel، وبدرّبك عليه وقت التسليم.</p></div>
+
+<h2 id="contact">اتكلم معايا</h2>
+<p>ابعت تفاصيل مكانك وإيه اللي محتاجه، وأنا أرد عليك بنفسي. لو عندك ديمو جاهز تحبه أو لينك صفحتك الحالية، حطه في الرسالة.</p>
+<form class="cta" action="https://formsubmit.co/viewrsai1@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="Datrix — مواقع وأنظمة الصيدليات">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://datrix-web.github.io/services/pharmacies/?sent=1">
+<label for="n">اسمك</label><input id="n" name="الاسم" required>
+<label for="p">تليفون أو واتساب</label><input id="p" name="التليفون" inputmode="tel" required>
+<label for="c">المدينة أو المنطقة</label><input id="c" name="المدينة">
+<label for="m">عايز إيه بالظبط؟</label><textarea id="m" name="الطلب" placeholder="اسم الصيدلية، المحافظة، عدد الأصناف، وعندك برنامج كاشير ولا لأ؟"></textarea>
+<button class="btn" type="submit" style="margin-top:16px">ابعت الطلب</button>
+</form>
+
+<h2>خدمات تانية</h2>
+<div class="sect-links"><a href="/services/">كل الخدمات</a><a href="/services/dental/">مواقع عيادات الأسنان</a><a href="/services/clinics/">مواقع العيادات والمراكز الطبية</a><a href="/services/restaurants/">مواقع المطاعم والكافيهات</a><a href="/services/gyms/">مواقع وأنظمة الجيم</a><a href="/services/stores/">المتاجر الإلكترونية</a><a href="/services/workshops/">مواقع وأنظمة الورش</a><a href="/services/delivery/">أنظمة شركات التوصيل</a><a href="/">مواقع وأنظمة Datrix</a></div>
+</main>
+<footer><div class="wrap">
+Datrix — مواقع وأنظمة للمحلات والعيادات والشركات. صفحة مواقع وأنظمة الصيدليات.<br>
+إيميل: <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a> · <a href="/services/">كل الخدمات</a> · <a href="/">الرئيسية</a> · <a href="/demos/">كل النماذج</a>
+</div></footer>
+</body></html>
