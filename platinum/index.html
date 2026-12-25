@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>عيادات بلاتينيوم — احجز في التجمع أو الدقي أو المعادي</title>
-<meta name="description" content="عيادات بلاتينيوم: أسنان، جلدية، قلب، أطفال وأنف وأذن. اختر التخصص والفرع والطبيب واحجز في خطوتين.">
-<meta name="theme-color" content="#f7f6f2">
+<meta name="description" content="عيادات بلاتينيوم: أسنان، جلدية وتجميل، قلب، أنف وأذن، مخ وأعصاب، أطفال. اختر التخصص والفرع والطبيب واطلب موعدك.">
+<meta name="theme-color" content="#f8f7f2">
 <style>
 :root{--ink:#16211c;--muted:#6b7566;--line:#e6e5dd;--bg:#f8f7f2;--card:#fff;--green:#1f6b45;--green2:#e8f4ec;--gold:#8a6a1f;--gold2:#fbf3de;--red:#a3271f;--red2:#fbeae8}
 *{box-sizing:border-box}
@@ -22,6 +22,10 @@ main{padding:16px 0 34px}
 .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
 .hero h2{margin:0 0 6px;font-size:20px}
 .hero p{margin:0;color:var(--muted);font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:18px}
+.kpi span{font-size:12px;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chips a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;color:var(--ink);text-decoration:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -37,7 +41,9 @@ input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:
 ul.svc{list-style:none;padding:0;margin:8px 0 0}
 ul.svc li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 ul.svc li:last-child{border-bottom:0}
-ul.svc span{color:var(--muted);font-size:12.5px}
+ul.svc span{color:var(--muted);font-size:12.5px;text-align:left}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.docs span{border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:#fff}
 footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;color:var(--muted);font-size:12.5px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:420px){.row{grid-template-columns:1fr}}
@@ -51,20 +57,24 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
 
 <main class="wrap">
   <section class="hero">
-    <h2>احجز موعدك في خطوتين</h2>
+    <h2>احجز كشفك في خطوتين</h2>
     <p>عيادات بلاتينيوم في التجمع الخامس والدقي والمعادي. اختار التخصص والفرع والطبيب، وسيب رقمك، والعيادة تكلمك تأكد الموعد.</p>
+    <div class="kpi">
+      <div><b>6</b><span>تخصصات</span></div>
+      <div><b>3</b><span>فروع</span></div>
+      <div><b>+20</b><span>طبيب</span></div>
+    </div>
     <div class="chips">
       <a href="#book">احجز الآن</a>
-      <a href="#services">التخصصات</a>
       <a href="tel:+201226446633">اتصال مباشر</a>
-      <a href="#services">الخدمات</a>
+      <a href="#services">التخصصات</a>
     </div>
   </section>
 
   <section class="card" id="book">
     <h3>طلب موعد</h3>
     <p class="note">طلب فقط — العيادة تؤكد الوقت معاك بالتليفون.</p>
-    <div class="step">١ · الخدمة</div>
+    <div class="step">١ · التخصص</div>
     <select id="svc">
       <option>أسنان — كشف وتركيبات</option>
       <option>جلدية وتجميل</option>
@@ -74,6 +84,24 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
       <option>أطفال</option>
       <option>مش عارف — محتاج استشارة</option>
     </select>
+    <div class="step">٢ · الفرع</div>
+    <select id="br">
+      <option>التجمع الخامس</option>
+      <option>الدقي</option>
+      <option>المعادي</option>
+      <option>مصر الجديدة</option>
+    </select>
+    <div class="step">٣ · الطبيب (اختياري)</div>
+    <select id="doc">
+      <option>لا يهم — اختاروا لي</option>
+      <option>د. أحمد الهوبي (أسنان)</option>
+      <option>د. محمد طه (أسنان)</option>
+      <option>د. أندرو رأفت (جلدية وتجميل)</option>
+      <option>د. محمد عمر (قلب)</option>
+      <option>د. أيمن زكريا (أنف وأذن)</option>
+      <option>د. محمد الهادي (مخ وأعصاب)</option>
+    </select>
+    <div class="step">٤ · الوقت</div>
     <div class="row">
       <div><label for="day">اليوم</label>
         <select id="day"><option>النهاردة</option><option>بكرة</option><option>الاسبوع ده</option></select></div>
@@ -88,7 +116,7 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
   </section>
 
   <section class="card" id="services">
-    <h3>الخدمات</h3>
+    <h3>التخصصات</h3>
     <ul class="svc">
       <li>طب الأسنان <span>كشف، تركيبات، حشوات</span></li>
       <li>جلدية وتجميل <span>استشارة وتقييم</span></li>
@@ -97,12 +125,15 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
       <li>مخ وأعصاب <span>استشارة</span></li>
       <li>أطفال <span>استشارة</span></li>
     </ul>
-    <p class="note" style="margin-top:10px">الأسعار تُحدد بعد الفحص، والعيادة تكتب لك التكلفة قبل أي إجراء.</p>
   </section>
 
   <section class="card">
-    <h3>مكان العيادة</h3>
-    <p class="note">Healthcare City (HCC) — القاهرة الجديدة. للاتصال: <a href="tel:+201226446633" dir="ltr">012 2644 6633</a></p>
+    <h3>الفروع</h3>
+    <p class="note">التجمع الخامس: CMC مول، شارع ٩ الشمالي، خلف مستشفى الجوي، عيادة ٤٠٣<br>الدقي: ٧١ شارع الزهراء، الجيزة<br>للاتصال: <a href="tel:+201226446633" dir="ltr">012 2644 6633</a></p>
+    <div class="docs">
+      <span>د. أحمد الهوبي — أسنان</span><span>د. محمد طه — أسنان</span><span>د. أندرو رأفت — جلدية</span>
+      <span>د. محمد عمر — قلب</span><span>د. أيمن زكريا — أنف وأذن</span><span>د. محمد الهادي — مخ وأعصاب</span>
+    </div>
   </section>
 </main>
 
@@ -112,15 +143,13 @@ footer{border-top:1px solid var(--line);background:var(--card);padding:16px 0;co
 </div></footer>
 
 <script>
-var reqs=[];
 document.getElementById('go').onclick=function(){
   var who=document.getElementById('who').value.trim(), tel=document.getElementById('tel').value.trim(), m=document.getElementById('msg');
   m.style.display='block';
   if(!who||tel.replace(/\D/g,'').length<10){m.className='msg err';m.textContent='اكتب اسمك ورقم موبايل صحيح.';return}
-  var svc=document.getElementById('svc').value;
-  reqs.unshift({who:who,svc:svc});
+  var svc=document.getElementById('svc').value, br=document.getElementById('br').value, doc=document.getElementById('doc').value;
   m.className='msg';
-  m.textContent='تم إرسال طلبك ('+svc+' — فرع '+document.getElementById('br').value+'، '+document.getElementById('day').value+'، '+document.getElementById('per').value+'). العيادة هتكلمك تأكد الموعد.';
+  m.textContent='تم إرسال طلبك ('+svc+' — فرع '+br+' — '+doc+'، '+document.getElementById('day').value+'، '+document.getElementById('per').value+'). العيادة هتكلمك تأكد الموعد.';
   document.getElementById('go').textContent='تم الإرسال ✓';
 };
 </script>
