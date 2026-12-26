@@ -85,6 +85,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
   </nav>
 </div></header>
 <main class="wrap">
+<p class="note" role="note">ديمو Datrix ببيانات تجريبية. لا يوجد مطعم حقيقي يستقبل الطلبات؛ التأكيد يفتح مسودة بريد فقط.</p>
 <h1>السلة</h1>
 <p class="sub">راجع طلبك، اختار توصيل أو استلام، وأكّد.</p>
 <div class="box"><div id="items"></div><div class="msg" id="msg"></div></div>
@@ -137,14 +138,24 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
     var phone=document.getElementById('phone').value.trim();
     if(type==='توصيل' && !addr){ document.getElementById('msg').textContent='اكتب العنوان للتوصيل'; return; }
     if(!name||!phone){ document.getElementById('msg').textContent='اكتب الاسم والتليفون'; return; }
+    var items=W.cart();
+    var lines=Object.keys(items).map(function(code){
+      var d=W.dish(code);
+      return d ? '- '+d.name+' × '+items[code]+' = '+W.money(d.price*items[code]) : '';
+    }).filter(Boolean);
     var r=W.placeOrder({type:type, addr:addr, name:name, phone:phone, note:document.getElementById('note').value.trim()});
+    var subject='طلب تجريبي '+r.code+' — مطعم النيل';
+    var body=['طلب تجريبي لمطعم النيل','رقم الطلب: '+r.code,'الأصناف:',lines.join('\n'),'نوع الطلب: '+type,'الإجمالي: '+W.money(r.total),'هذه مسودة من ديمو Datrix. لا يوجد مطعم حقيقي يستقبل الطلب، ولم يتم إرسال البريد تلقائيًا.'].join('\n');
+    var mailto='mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     document.getElementById('formbox').style.display='none';
-    document.getElementById('items').innerHTML='<p class="empty">تم إرسال الطلب.</p>';
-    document.getElementById('done').innerHTML='<div class="done"><div class="note">رقم الطلب</div>'
+    document.getElementById('items').innerHTML='<p class="empty">مسودة البريد جاهزة، راجعها واضغط إرسال في برنامج البريد لو حابب تكمل الاختبار.</p>';
+    document.getElementById('done').innerHTML='<div class="done"><div class="note">رقم الطلب التجريبي</div>'
       +'<div class="code">'+r.code+'</div>'
-      +'<p class="note">'+type+' · الإجمالي '+W.money(r.total)+' — المطبخ بدأ يجهّز، والوقت المتوقع 35 دقيقة.</p>'
-      +'<div class="bar"><a class="btn sm ghost" href="menu.html">اطلب تاني</a><a class="btn sm ghost" href="book.html">احجز ترابيزة</a></div></div>';
+      +'<p class="note">الإجمالي '+W.money(r.total)+' · الطلب محفوظ محليًا للعرض فقط. الأصناف والإجمالي ورقم الطلب فقط في مسودة البريد.</p>'
+      +'<a class="btn sm" target="_blank" rel="noopener" href="'+mailto+'">افتح مسودة البريد</a>'
+      +'<p class="note">المسودة لا تُرسل وحدها، ولا يوجد مطعم حقيقي يستقبل الطلب.</p></div>';
     document.querySelector('.cartlink').textContent='السلة (0)';
+    window.location.href=mailto;
   });
   draw();
 })();
