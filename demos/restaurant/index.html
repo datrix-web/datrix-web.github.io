@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191914">
+<meta name="description" content="A Datrix restaurant website demo. Preview a table hold for two at Osteria Nero. Demo only, no real booking is made.">
+<title>Osteria Nero | Restaurant demo by Datrix</title>
+<style>
+:root{color-scheme:dark;--ink:#f3f0e7;--muted:#b7b29f;--gold:#d5bd83;--olive:#65674e;--panel:#22231d;--line:rgba(240,233,210,.16);--green:#67845a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#171813;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#393a2d 0,#171813 58%)}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+.brand{font-weight:700;letter-spacing:.2em;color:var(--gold)}
+.toplinks{display:flex;gap:24px;color:var(--muted)}
+.notice{margin:18px auto 0;padding:10px 13px;border:1px solid rgba(213,189,131,.35);border-radius:3px;background:rgba(213,189,131,.08);color:#e7d9b7;font-size:12px;line-height:1.5;text-align:center;max-width:1160px}
+main{padding:38px 0 50px}
+.intro{text-align:center;margin:0 auto 30px;max-width:660px}
+.kicker{color:var(--gold);font-size:10px;letter-spacing:.28em;text-transform:uppercase}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,7vw,66px);font-weight:400;letter-spacing:.17em;margin:10px 0 6px}
+.intro p{color:var(--muted);font-family:Georgia,serif;font-size:16px;font-style:italic;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:18px;align-items:stretch}
+.scene{position:relative;min-height:520px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 52% 78%,rgba(223,203,153,.19),transparent 45%),linear-gradient(180deg,#64644d 0%,#4f5141 38%,#2c2d25 39%,#24251f 100%)}
+.wall-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 12%,rgba(248,224,158,.3),transparent 21%),linear-gradient(90deg,transparent 0 14%,rgba(20,20,15,.22) 14.2% 14.5%,transparent 14.7% 85%,rgba(20,20,15,.22) 85.2% 85.5%,transparent 85.7%);pointer-events:none}
+.lamp{position:absolute;top:0;width:1px;height:120px;background:rgba(243,229,188,.65);left:30%}
+.lamp:after{content:"";position:absolute;top:118px;left:-31px;width:63px;height:21px;border-radius:50% 50% 6px 6px;background:linear-gradient(#e5d6ad,#8e8260);box-shadow:0 10px 38px 13px rgba(240,210,140,.13)}
+.lamp.two{left:72%;height:95px}.lamp.two:after{top:93px}
+.paneling{position:absolute;left:0;right:0;bottom:0;height:40%;background:repeating-linear-gradient(90deg,#24241f 0 44px,#34342c 45px 48px,#20211c 49px 91px);border-top:8px solid rgba(20,20,16,.6);box-shadow:inset 0 8px 15px rgba(0,0,0,.18)}
+.table{position:absolute;width:80%;height:38%;left:10%;bottom:3%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#d5cbb2 0 39%,#9e9277 40% 42%,#463b2c 43% 100%);box-shadow:0 28px 42px rgba(0,0,0,.5);transform:perspective(500px) rotateX(16deg)}
+.runner{position:absolute;width:23%;height:76%;left:38.5%;top:10%;background:linear-gradient(90deg,#cbbd9b,#f0e6cc 50%,#b7a77f);opacity:.9}
+.plate{position:absolute;width:25%;aspect-ratio:1;border-radius:50%;top:32%;background:radial-gradient(circle,#ece6d7 0 44%,#aaa18a 45% 48%,#e5dfd0 49% 70%,#b1a88f 71% 73%,transparent 74%);filter:drop-shadow(0 7px 6px rgba(0,0,0,.25))}
+.plate.left{left:7%}.plate.right{right:7%}
+.glass{position:absolute;top:14%;left:46%;width:8%;height:24%;border:1px solid rgba(244,241,225,.55);border-top:0;border-radius:0 0 30% 30%;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.32),rgba(255,255,255,.05))}
+.centerpiece{position:absolute;top:42%;left:46%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff0c5,#c7a967 48%,#654e29 75%);box-shadow:0 0 30px rgba(226,191,114,.24)}
+.scene-caption{position:absolute;left:22px;right:22px;bottom:22px;display:flex;justify-content:space-between;align-items:end;gap:16px;text-transform:uppercase;letter-spacing:.12em}
+.scene-caption strong{font-family:Georgia,serif;font-size:22px;font-weight:400;letter-spacing:.08em}
+.scene-caption span{display:block;color:#d8d1bc;font-size:9px;margin-top:5px}
+.clock{color:#f0e7cf;font-size:13px}
+.booking{background:linear-gradient(160deg,#292a23,#1e1f1a);border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;justify-content:space-between;min-height:520px}
+.section-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+h2{font-family:Georgia,serif;font-weight:400;font-size:29px;line-height:1.2;margin:10px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 26px}
+.rule{height:1px;background:var(--line);margin:20px 0}
+.detail{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.detail span:first-child{color:var(--muted)}
+.detail span:last-child{color:#f0ead8}
+.hold{width:100%;padding:15px 18px;border:1px solid var(--gold);background:var(--gold);color:#1b1b15;font-family:inherit;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease}
+.hold:hover{transform:translateY(-1px);background:#e4d3aa}
+.hold:focus-visible,.reset:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hold.is-held{background:var(--green);border-color:var(--green);color:#fff}
+.status{min-height:42px;margin:13px 0 0;color:#d9d2bd;font-size:12px;line-height:1.6}
+.status[hidden]{display:block;visibility:hidden}
+.reset{display:none;background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:12px;padding:0;cursor:pointer}
+.reset.show{display:inline-block}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:17px;color:#9e9b8d;font-size:10px;letter-spacing:.06em}
+.footer b{color:var(--gold);font-weight:600}
+@media(max-width:760px){.wrap{width:min(100% - 26px,560px)}.topbar{height:58px}.toplinks{gap:12px;font-size:9px}.notice{margin-top:12px;font-size:11px}main{padding:30px 0 34px}.intro{margin-bottom:22px}.layout{grid-template-columns:1fr}.scene{min-height:370px}.booking{min-height:0;padding:22px}.scene-caption{left:16px;right:16px;bottom:16px}.scene-caption strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar">
+  <a class="brand" href="https://datrix-web.github.io/">DATRIX</a>
+  <nav class="toplinks" aria-label="Site navigation"><a href="https://datrix-web.github.io/">Datrix home</a><a href="https://datrix-web.github.io/demos/">More demos</a></nav>
+</header>
+<div class="notice"><strong>Concept demo.</strong> Osteria Nero is fictional. This page does not contact a restaurant or create a real reservation.</div>
+<main>
+  <section class="intro" aria-labelledby="restaurant-name">
+    <div class="kicker">A restaurant experience by Datrix</div>
+    <h1 id="restaurant-name">OSTERIA NERO</h1>
+    <p>An evening at the table, without the phone call.</p>
+  </section>
+  <section class="layout" aria-label="Table hold demo">
+    <div class="scene" role="img" aria-label="Illustrated candlelit restaurant table set for two">
+      <div class="wall-glow"></div><div class="lamp"></div><div class="lamp two"></div><div class="paneling"></div>
+      <div class="table"><div class="runner"></div><div class="plate left"></div><div class="plate right"></div><div class="glass"></div><div class="centerpiece"></div></div>
+      <div class="scene-caption"><div><strong>Table for two</strong><span>Tonight · concept slot</span></div><div class="clock">7:30 PM</div></div>
+    </div>
+    <div class="booking">
+      <div>
+        <div class="section-label">Reservation preview</div>
+        <h2>Choose your table.</h2>
+        <p class="sub">A simple table hold flow, shown with demo data.</p>
+        <div class="rule"></div>
+        <div class="detail"><span>Guests</span><span>2 people</span></div>
+        <div class="detail"><span>Time</span><span>7:30 PM</span></div>
+        <div class="detail"><span>Table</span><span>Table 02</span></div>
+        <div class="detail"><span>Status</span><span id="table-state">Available</span></div>
+      </div>
+      <div>
+        <button class="hold" id="hold-button" type="button" aria-describedby="demo-status">Hold this table</button>
+        <p class="status" id="demo-status" aria-live="polite" hidden>Demo only. No real reservation was sent.</p>
+        <button class="reset" id="reset-button" type="button">Reset demo</button>
+      </div>
+    </div>
+  </section>
+  <footer class="footer"><span><b>DATRIX</b> · Interactive restaurant concept</span><span>Demo actions stay in this page. Nothing is sent.</span></footer>
+</main>
+</div>
+<script>
+(function(){
+  var hold=document.getElementById('hold-button');
+  var reset=document.getElementById('reset-button');
+  var state=document.getElementById('table-state');
+  var status=document.getElementById('demo-status');
+  hold.addEventListener('click',function(){
+    hold.textContent='Table held · see you at 7:30';
+    hold.classList.add('is-held');
+    state.textContent='Held · demo';
+    status.textContent='Table held in this demo. No real reservation was made. Refresh the page to reset.';
+    status.hidden=false;
+    reset.classList.add('show');
+  });
+  reset.addEventListener('click',function(){
+    hold.textContent='Hold this table';
+    hold.classList.remove('is-held');
+    state.textContent='Available';
+    status.textContent='Demo only. No real reservation was sent.';
+    status.hidden=true;
+    reset.classList.remove('show');
+  });
+})();
+</script>
+</body>
+</html>
