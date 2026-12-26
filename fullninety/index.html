@@ -139,6 +139,20 @@ a{color:var(--brand)}
 footer{text-align:center;padding:24px 0 0}
 .foot{font-size:13px;font-weight:700;color:var(--ink);margin:0}
 [dir="rtl"] .brand-lg:before{margin-inline-end:0;margin-inline-start:10px}
+
+/* world card */
+.mini .count{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:0}
+.world{border-top:1px solid var(--line)}
+.world:first-of-type{border-top:0}
+.world summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+.world summary::-webkit-details-marker{display:none}
+.world summary:before{content:"+";display:inline-block;width:14px;color:var(--muted);font-weight:800}
+.world[open] summary:before{content:"\2212"}
+.wc{flex:1}
+.wn{font-size:12px;font-weight:800;color:var(--muted);background:#EEF1F6;border-radius:999px;padding:3px 9px;direction:ltr}
+.world .alsolist{margin:0 0 10px 14px}
+.score{font-weight:800;direction:ltr;background:#EEF1F6;border-radius:8px;padding:2px 7px;font-size:13px}
+.confbreak{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
 </style>
 </head>
 <body>

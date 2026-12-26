@@ -58,7 +58,7 @@
       '<div class="mhead"><span class="comp">' + esc(L(m.comp)) + "</span>" +
       '<span class="ko">' + esc(m.ko) + "</span></div>" +
       '<h3 class="teams">' + esc(L(m.home)) + ' <span class="v">v</span> ' + esc(L(m.away)) + "</h3>" +
-      '<div class="venue">' + esc(t("venue")) + ": " + esc(m.venue) + "</div>" +
+      (m.venue ? '<div class="venue">' + esc(t("venue")) + ": " + esc(m.venue) + "</div>" : "") +
       '<div class="watchlabel">' + esc(t("watch")) + "</div>" +
       "<ul class=\"pts\">" + L(m.points).map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" +
       '<div class="callrow"><div><span class="lbl">' + esc(t("call")) + "</span><strong>" + esc(L(m.call)) + "</strong></div>" +
@@ -68,7 +68,23 @@
 
   function alsoRow(m) {
     return '<li><span class="ko">' + esc(m.ko) + "</span> " + esc(L(m.home)) + " v " + esc(L(m.away)) +
-      ' <span class="tiny">' + esc(L(m.comp)) + "</span></li>";
+      (m.score ? ' <span class="score">' + esc(m.score) + "</span>" : "") + "</li>";
+  }
+
+  function worldCard() {
+    if (!FN.world || !FN.world.length) return "";
+    var total = FN.world.reduce(function (n, w) { return n + w.matches.length; }, 0);
+    return '<div class="card"><h3 class="mini">' + esc(t("worldTitle")) + ' <span class="count">' +
+      total + " · " + FN.world.length + "</span></h3>" +
+      '<p class="tiny">' + esc(t("worldSub")) + "</p>" +
+      FN.world.map(function (w) {
+        return '<details class="world"><summary><span class="wc">' + esc(L(w.comp)) + '</span><span class="wn">' +
+          w.matches.length + "</span></summary><ul class=\"alsolist\">" +
+          w.matches.map(function (m) {
+            return "<li><span class=\"ko\">" + esc(m.ko) + "</span> " + esc(L(m.home)) + " v " + esc(L(m.away)) +
+              (m.score ? ' <span class="score">' + esc(m.score) + "</span>" : "") + "</li>";
+          }).join("") + "</ul></details>";
+      }).join("") + "</div>";
   }
 
   function recordRows() {
@@ -85,6 +101,32 @@
     var c = 0, w = 0, p = 0;
     FN.record.forEach(function (r) { if (r.result === "correct") c++; else if (r.result === "wrong") w++; else p++; });
     return { c: c, w: w, p: p };
+  }
+
+  function byConf() {
+    var out = { high: [0, 0], med: [0, 0], low: [0, 0] };
+    FN.record.forEach(function (r) {
+      if (r.result !== "correct" && r.result !== "wrong") return;
+      var o = out[r.conf] || out.med;
+      o[1]++;
+      if (r.result === "correct") o[0]++;
+    });
+    return out;
+  }
+
+  function confBreak() {
+    var b = byConf();
+    if (b.high[1] + b.med[1] + b.low[1] === 0) return "";
+    return '<div class="confbreak"><span class="tiny">' + esc(t("byConf")) + "</span>" +
+      ["high", "med", "low"].map(function (k) {
+        return '<span class="chip ' + k + '">' + esc(confLabel(k)) + " " + b[k][0] + "/" + b[k][1] + "</span>";
+      }).join("") + "</div>";
+  }
+
+  function covChip(status) {
+    if (status === "covered") return '<span class="chip high">' + esc(t("covered")) + "</span>";
+    if (status === "idle") return '<span class="chip">' + esc(t("nofix")) + "</span>";
+    return '<span class="chip low">' + esc(t("nodata")) + "</span>";
   }
 
   function renderSite() {
@@ -108,12 +150,10 @@
           "<h2>" + esc(t("todayTitle")) + "</h2>" +
           '<p class="sub">' + esc(t("todaySub")) + ' <span class="tz">' + esc(t("tz")) + "</span></p>" +
           FN.matches.map(matchCard).join("") +
-          '<div class="card"><h3 class="mini">' + esc(t("also")) + "</h3>" +
+          (FN.alsoOn.length ? '<div class="card"><h3 class="mini">' + esc(L(FN.matches[0].comp)) + " · " + esc(t("also")) + "</h3>" +
             '<p class="tiny">' + esc(t("alsoSub")) + "</p>" +
-            '<ul class="alsolist">' + FN.alsoOn.map(alsoRow).join("") + "</ul></div>" +
-          '<div class="card"><h3 class="mini">' + esc(L(FN.matches[0].comp)) + " · " + esc(t("also")) + "</h3>" +
-            '<ul class="alsolist">' + FN.egypt.map(alsoRow).join("") + "</ul>" +
-            '<p class="tiny">' + esc(L(FN.egyptNote)) + "</p></div>" +
+            '<ul class="alsolist">' + FN.alsoOn.map(alsoRow).join("") + "</ul></div>" : "") +
+          worldCard() +
         "</section>" +
 
         '<section id="record">' +
@@ -124,6 +164,7 @@
           '<div class="tally"><div><span class="num">' + ta.c + "</span>" + esc(t("correct")) + "</div>" +
           '<div><span class="num">' + ta.w + "</span>" + esc(t("wrong")) + "</div>" +
           '<div><span class="num">' + ta.p + "</span>" + esc(t("pending")) + "</div></div>" +
+          confBreak() +
           (ta.c + ta.w === 0 ? '<p class="tiny">' + esc(t("none")) + "</p>" : "") +
           "</div>" +
           '<div class="card"><h3 class="mini">' + esc(t("rulesTitle")) + "</h3><ol class=\"rules\">" +
@@ -140,14 +181,13 @@
           '<div class="card rulebox"><strong>' + esc(t("covRule")) + "</strong></div>" +
           '<div class="card"><table class="tbl"><thead><tr><th>' + esc(t("comp")) + "</th><th>" + esc(t("status")) + "</th></tr></thead><tbody>" +
           FN.coverage.map(function (c) {
-            var s = c.status === "covered" ? '<span class="chip high">' + esc(t("covered")) + "</span>" : '<span class="chip">' + esc(t("nodata")) + "</span>";
-            return "<tr><td>" + esc(c.comp) + "</td><td>" + s + "</td></tr>";
+            return "<tr><td>" + esc(c.comp) + "</td><td>" + covChip(c.status) + "</td></tr>";
           }).join("") + "</tbody></table></div>" +
         "</section>" +
 
         '<section id="calc">' + calcHTML() + "</section>" +
 
-        '<footer><p class="foot">' + esc(t("foot")) + "</p><p class=\"tiny\">" + esc(FN.brand) + " · " + esc(FN.date) + "</p></footer>" +
+        '<footer><p class="foot">' + esc(t("foot")) + "</p><p class=\"tiny\">" + esc(FN.brand) + " · " + esc(L(FN.date)) + "</p></footer>" +
       "</main>";
 
     document.getElementById("change").addEventListener("click", renderPicker);
