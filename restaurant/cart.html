@@ -85,6 +85,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
   </nav>
 </div></header>
 <main class="wrap">
+<p class="note" role="note">ديمو Datrix ببيانات تجريبية. لا يوجد مطعم حقيقي يستقبل الطلبات؛ التأكيد يفتح مسودة بريد فقط.</p>
 <h1>السلة</h1>
 <p class="sub">راجع طلبك، اختار توصيل أو استلام، وأكّد.</p>
 <div class="box"><div id="items"></div><div class="msg" id="msg"></div></div>
@@ -137,13 +138,40 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
     var phone=document.getElementById('phone').value.trim();
     if(type==='توصيل' && !addr){ document.getElementById('msg').textContent='اكتب العنوان للتوصيل'; return; }
     if(!name||!phone){ document.getElementById('msg').textContent='اكتب الاسم والتليفون'; return; }
+    var items=W.cart();
+    var lines=Object.keys(items).map(function(code){
+      var d=W.dish(code);
+      return d ? '- '+d.name+' × '+items[code]+' = '+W.money(d.price*items[code]) : '';
+    }).filter(Boolean);
     var r=W.placeOrder({type:type, addr:addr, name:name, phone:phone, note:document.getElementById('note').value.trim()});
+    var subject='طلب تجريبي '+r.code+' — مطعم النيل';
+    var body=['طلب تجريبي لمطعم النيل','رقم الطلب: '+r.code,'الأصناف:',lines.join('\n'),'نوع الطلب: '+type,'الإجمالي: '+W.money(r.total),'هذه مسودة من ديمو Datrix. لا يوجد مطعم حقيقي يستقبل الطلب، ولم يتم إرسال البريد تلقائيًا.'].join('\n');
+    var mailto='mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     document.getElementById('formbox').style.display='none';
-    document.getElementById('items').innerHTML='<p class="empty">تم إرسال الطلب.</p>';
-    document.getElementById('done').innerHTML='<div class="done"><div class="note">رقم الطلب</div>'
+    document.getElementById('items').innerHTML='<p class="empty">الطلب التجريبي جاهز. اختار واتساب أو البريد لمشاركته.</p>';
+    document.getElementById('done').innerHTML='<div class="done"><div class="note">رقم الطلب التجريبي</div>'
       +'<div class="code">'+r.code+'</div>'
-      +'<p class="note">'+type+' · الإجمالي '+W.money(r.total)+' — المطبخ بدأ يجهّز، والوقت المتوقع 35 دقيقة.</p>'
-      +'<div class="bar"><a class="btn sm ghost" href="menu.html">اطلب تاني</a><a class="btn sm ghost" href="book.html">احجز ترابيزة</a></div></div>';
+      +'<p class="note">الإجمالي '+W.money(r.total)+' · الطلب محفوظ محليًا للعرض فقط. الأصناف والإجمالي ورقم الطلب فقط في مسودة البريد.</p>'
+      +'<button class="btn sm" type="button" id="share-order">ابعت الطلب على واتساب</button>'
+      +'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+mailto+'">ابعت على الإيميل</a>'
+      +'<p class="note" id="share-status">اختار واتساب من ورقة المشاركة.</p>'
+      +'<textarea id="share-fallback" rows="5" readonly hidden style="width:100%;margin-top:8px" aria-label="نص الطلب للنسخ"></textarea>'
+      +'<p class="note">المسودة لا تُرسل وحدها، ولا يوجد مطعم حقيقي يستقبل الطلب.</p></div>';
+    function showShareFallback(){
+      var box=document.getElementById('share-fallback');
+      box.hidden=false; box.value=body;
+      document.getElementById('share-status').textContent='المشاركة غير متاحة هنا. انسخ النص الظاهر والصقه في واتساب.';
+      box.focus(); box.select();
+    }
+    document.getElementById('share-order').addEventListener('click',function(){
+      if(typeof navigator.share!=='function'){ showShareFallback(); return; }
+      navigator.share({title:subject,text:body}).then(function(){
+        document.getElementById('share-status').textContent='انتهت المشاركة. راجع واتساب لإكمال الإرسال.';
+      }).catch(function(err){
+        if(err&&err.name==='AbortError'){ document.getElementById('share-status').textContent='أُغلقت ورقة المشاركة.'; return; }
+        showShareFallback();
+      });
+    });
     document.querySelector('.cartlink').textContent='السلة (0)';
   });
   draw();
