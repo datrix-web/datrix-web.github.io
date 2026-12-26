@@ -37,8 +37,23 @@ h1{font-size:20px;margin:16px 0 4px}
     +'<div class="box">'+lines.map(function(line){return '<div class="line">'+line+'</div>';}).join('')
     +(o.discount?'<div class="line"><span>خصم Happy Hour</span><b>− '+C.money(o.discount)+'</b></div>':'')
     +'<div class="line"><span>الإجمالي</span><b>'+C.money(o.total)+'</b></div></div>'
-    +'<div class="box"><p class="note">زر البريد يفتح مسودة إلى Datrix بالأصناف والكميات والإجمالي ورقم الطلب. لا تُرسل المسودة تلقائيًا.</p><a class="btn" target="_blank" rel="noopener" href="'+mailto+'">افتح مسودة البريد</a></div>'
+    +'<div class="box"><p class="note">الطلب ديمو فقط. زر المشاركة يفتح ورقة المشاركة بنص الطلب، واختر واتساب بنفسك؛ لا يوجد كافيه حقيقي يستقبله.</p><button class="btn" type="button" id="share-order">ابعت الطلب على واتساب</button><a class="btn" target="_blank" rel="noopener" href="'+mailto+'">ابعت على الإيميل</a><p class="note" id="share-status">اختار واتساب من ورقة المشاركة.</p><textarea id="share-fallback" rows="5" readonly hidden style="width:100%;margin-top:8px" aria-label="نص الطلب للنسخ"></textarea></div>'
     +'<a class="btn" href="index.html">ارجع للمنيو</a>';
   document.getElementById('app').innerHTML=html;
+  function showShareFallback(){
+    var box=document.getElementById('share-fallback');
+    box.hidden=false; box.value=body;
+    document.getElementById('share-status').textContent='المشاركة غير متاحة هنا. انسخ النص الظاهر والصقه في واتساب.';
+    box.focus(); box.select();
+  }
+  document.getElementById('share-order').addEventListener('click',function(){
+    if(typeof navigator.share!=='function'){ showShareFallback(); return; }
+    navigator.share({title:subject,text:body}).then(function(){
+      document.getElementById('share-status').textContent='انتهت المشاركة. راجع واتساب لإكمال الإرسال.';
+    }).catch(function(err){
+      if(err&&err.name==='AbortError'){ document.getElementById('share-status').textContent='أُغلقت ورقة المشاركة.'; return; }
+      showShareFallback();
+    });
+  });
 })();
 </script></body></html>
