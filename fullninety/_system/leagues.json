@@ -1,0 +1,882 @@
+[
+ {
+  "slug": "fifa.world",
+  "name": "FIFA World Cup"
+ },
+ {
+  "slug": "fifa.wwc",
+  "name": "FIFA Women's World Cup"
+ },
+ {
+  "slug": "uefa.champions",
+  "name": "UEFA Champions League"
+ },
+ {
+  "slug": "eng.1",
+  "name": "English Premier League"
+ },
+ {
+  "slug": "esp.1",
+  "name": "Spanish LALIGA"
+ },
+ {
+  "slug": "usa.1",
+  "name": "MLS"
+ },
+ {
+  "slug": "usa.nwsl",
+  "name": "NWSL"
+ },
+ {
+  "slug": "uefa.europa",
+  "name": "UEFA Europa League"
+ },
+ {
+  "slug": "uefa.europa.conf",
+  "name": "UEFA Conference League"
+ },
+ {
+  "slug": "eng.league_cup",
+  "name": "English Carabao Cup"
+ },
+ {
+  "slug": "concacaf.nations.league",
+  "name": "Concacaf Nations League"
+ },
+ {
+  "slug": "uefa.nations",
+  "name": "UEFA Nations League"
+ },
+ {
+  "slug": "ger.1",
+  "name": "German Bundesliga"
+ },
+ {
+  "slug": "ita.1",
+  "name": "Italian Serie A"
+ },
+ {
+  "slug": "mex.1",
+  "name": "Mexican Liga BBVA MX"
+ },
+ {
+  "slug": "fifa.intercontinental_cup",
+  "name": "FIFA Intercontinental Cup"
+ },
+ {
+  "slug": "fifa.friendly",
+  "name": "International Friendly"
+ },
+ {
+  "slug": "concacaf.leagues.cup",
+  "name": "Leagues Cup"
+ },
+ {
+  "slug": "campeones.cup",
+  "name": "Campeones Cup"
+ },
+ {
+  "slug": "usa.nwsl.cup",
+  "name": "NWSL Challenge Cup"
+ },
+ {
+  "slug": "fifa.shebelieves",
+  "name": "HerLENS Cup"
+ },
+ {
+  "slug": "uefa.wchampions",
+  "name": "UEFA Women's Champions League"
+ },
+ {
+  "slug": "eng.w.1",
+  "name": "English Women's Super League"
+ },
+ {
+  "slug": "fra.1",
+  "name": "French Ligue 1"
+ },
+ {
+  "slug": "eng.fa",
+  "name": "English FA Cup"
+ },
+ {
+  "slug": "esp.copa_del_rey",
+  "name": "Spanish Copa del Rey"
+ },
+ {
+  "slug": "ger.dfb_pokal",
+  "name": "German Cup"
+ },
+ {
+  "slug": "ita.coppa_italia",
+  "name": "Coppa Italia"
+ },
+ {
+  "slug": "fra.coupe_de_france",
+  "name": "Coupe de France"
+ },
+ {
+  "slug": "ned.1",
+  "name": "Dutch Eredivisie"
+ },
+ {
+  "slug": "esp.super_cup",
+  "name": "Spanish Supercopa"
+ },
+ {
+  "slug": "ita.super_cup",
+  "name": "Italian Supercoppa"
+ },
+ {
+  "slug": "fra.super_cup",
+  "name": "French Trophee des Champions"
+ },
+ {
+  "slug": "ger.playoff.relegation",
+  "name": "German Bundesliga Promotion/Relegation Playoff"
+ },
+ {
+  "slug": "ger.super_cup",
+  "name": "German Supercup"
+ },
+ {
+  "slug": "eng.2",
+  "name": "English League Championship"
+ },
+ {
+  "slug": "eng.charity",
+  "name": "English FA Community Shield"
+ },
+ {
+  "slug": "eng.w.promotion.relegation",
+  "name": "English Women's Super League Promotion/Relegation Playoff"
+ },
+ {
+  "slug": "concacaf.womens.championship",
+  "name": "Concacaf W Championship"
+ },
+ {
+  "slug": "fifa.wworldq.uefa",
+  "name": "FIFA Women's World Cup Qualifying - UEFA"
+ },
+ {
+  "slug": "fifa.friendly.w",
+  "name": "Women's International Friendly"
+ },
+ {
+  "slug": "usa.open",
+  "name": "U.S. Open Cup"
+ },
+ {
+  "slug": "conmebol.libertadores",
+  "name": "CONMEBOL Libertadores"
+ },
+ {
+  "slug": "concacaf.champions",
+  "name": "Concacaf Champions Cup"
+ },
+ {
+  "slug": "fifa.worldq.uefa",
+  "name": "FIFA World Cup Qualifying - UEFA"
+ },
+ {
+  "slug": "fifa.wcq.ply",
+  "name": "FIFA World Cup Qualifying - Playoff Tournament"
+ },
+ {
+  "slug": "fifa.worldq.concacaf",
+  "name": "FIFA World Cup Qualifying - Concacaf"
+ },
+ {
+  "slug": "fifa.worldq.afc",
+  "name": "FIFA World Cup Qualifying - AFC"
+ },
+ {
+  "slug": "fifa.worldq.caf",
+  "name": "FIFA World Cup Qualifying - CAF"
+ },
+ {
+  "slug": "fifa.worldq.conmebol",
+  "name": "FIFA World Cup Qualifying - CONMEBOL"
+ },
+ {
+  "slug": "fifa.worldq.ofc",
+  "name": "FIFA World Cup Qualifying - OFC"
+ },
+ {
+  "slug": "fifa.wwcq.ply",
+  "name": "FIFA Women's World Cup Qualifying - Playoff Tournament"
+ },
+ {
+  "slug": "uefa.w.nations",
+  "name": "UEFA Women's Nations League"
+ },
+ {
+  "slug": "usa.w.usl.1",
+  "name": "USL Super League"
+ },
+ {
+  "slug": "uefa.champions_qual",
+  "name": "UEFA Champions League Qualifying"
+ },
+ {
+  "slug": "uefa.wchampions_qual",
+  "name": "UEFA Women's Champions League Qualifying"
+ },
+ {
+  "slug": "eng.w.fa",
+  "name": "English Women's FA Cup"
+ },
+ {
+  "slug": "eng.w.league_cup",
+  "name": "English WSL Players Cup"
+ },
+ {
+  "slug": "esp.w.1",
+  "name": "Spanish Liga F"
+ },
+ {
+  "slug": "esp.copa_de_la_reina",
+  "name": "Spanish Copa de la Reina"
+ },
+ {
+  "slug": "fra.w.1",
+  "name": "French Premi\u00e8re Ligue"
+ },
+ {
+  "slug": "fifa.w.champions_cup",
+  "name": "FIFA Women's Champions Cup"
+ },
+ {
+  "slug": "ned.cup",
+  "name": "Dutch KNVB Beker"
+ },
+ {
+  "slug": "sco.1",
+  "name": "Scottish Premiership"
+ },
+ {
+  "slug": "sco.tennents",
+  "name": "Scottish Cup"
+ },
+ {
+  "slug": "sco.cis",
+  "name": "Scottish League Cup"
+ },
+ {
+  "slug": "aus.1",
+  "name": "Australian A-League Men"
+ },
+ {
+  "slug": "aus.w.1",
+  "name": "Australian A-League Women"
+ },
+ {
+  "slug": "ksa.1",
+  "name": "Saudi Pro League"
+ },
+ {
+  "slug": "ksa.kings.cup",
+  "name": "Saudi King's Cup"
+ },
+ {
+  "slug": "por.1",
+  "name": "Portuguese Primeira Liga"
+ },
+ {
+  "slug": "por.taca.portugal",
+  "name": "Taca de Portugal"
+ },
+ {
+  "slug": "tur.1",
+  "name": "Turkish Super Lig"
+ },
+ {
+  "slug": "caf.nations",
+  "name": "Africa Cup of Nations"
+ },
+ {
+  "slug": "afc.champions",
+  "name": "AFC Champions League Elite"
+ },
+ {
+  "slug": "caf.nations_qual",
+  "name": "Africa Cup of Nations Qualifying"
+ },
+ {
+  "slug": "afc.cup",
+  "name": "AFC Champions League Two"
+ },
+ {
+  "slug": "fifa.cwc",
+  "name": "FIFA Club World Cup"
+ },
+ {
+  "slug": "fifa.olympics",
+  "name": "Men's Olympic Soccer Tournament"
+ },
+ {
+  "slug": "fifa.w.olympics",
+  "name": "Women's Olympic Soccer Tournament"
+ },
+ {
+  "slug": "concacaf.gold",
+  "name": "Concacaf Gold Cup"
+ },
+ {
+  "slug": "concacaf.gold_qual",
+  "name": "Concacaf Gold Cup Qualifying"
+ },
+ {
+  "slug": "concacaf.w.gold",
+  "name": "Concacaf W Gold Cup"
+ },
+ {
+  "slug": "concacaf.confederations_playoff",
+  "name": "Concacaf Cup"
+ },
+ {
+  "slug": "concacaf.w.champions_cup",
+  "name": "Concacaf W Champions Cup"
+ },
+ {
+  "slug": "uefa.euro",
+  "name": "UEFA European Championship"
+ },
+ {
+  "slug": "uefa.euroq",
+  "name": "UEFA European Championship Qualifying"
+ },
+ {
+  "slug": "uefa.weuro",
+  "name": "UEFA Women's European Championship"
+ },
+ {
+  "slug": "uefa.euro_u21",
+  "name": "UEFA European Under-21 Championship"
+ },
+ {
+  "slug": "uefa.super_cup",
+  "name": "UEFA Super Cup"
+ },
+ {
+  "slug": "conmebol.america",
+  "name": "Copa Am\u00e9rica"
+ },
+ {
+  "slug": "conmebol.america.femenina",
+  "name": "Copa Am\u00e9rica Femenina"
+ },
+ {
+  "slug": "usa.usl.1",
+  "name": "USL Championship"
+ },
+ {
+  "slug": "usa.usl.l1",
+  "name": "USL League One"
+ },
+ {
+  "slug": "usa.usl.l1.cup",
+  "name": "USL Cup"
+ },
+ {
+  "slug": "mex.2",
+  "name": "Mexican Liga de Expansi\u00f3n MX"
+ },
+ {
+  "slug": "mex.w.1",
+  "name": "Mexican Liga BBVA MX Femenil"
+ },
+ {
+  "slug": "global.finalissima",
+  "name": "CONMEBOL-UEFA Cup of Champions"
+ },
+ {
+  "slug": "global.u20.intercontinental_cup",
+  "name": "CONMEBOL-UEFA U20 Intercontinental Cup"
+ },
+ {
+  "slug": "global.w.finalissima",
+  "name": "CONMEBOL-UEFA Women's Cup of Champions"
+ },
+ {
+  "slug": "fifa.world.u20",
+  "name": "FIFA Under-20 World Cup"
+ },
+ {
+  "slug": "afc.asian.cup",
+  "name": "AFC Asian Cup"
+ },
+ {
+  "slug": "afc.w.asian.cup",
+  "name": "AFC Women's Asian Cup"
+ },
+ {
+  "slug": "afc.cupq",
+  "name": "AFC Asian Cup Qualifiers"
+ },
+ {
+  "slug": "aff.championship",
+  "name": "ASEAN Championship"
+ },
+ {
+  "slug": "caf.w.nations",
+  "name": "Women's Africa Cup of Nations"
+ },
+ {
+  "slug": "caf.championship",
+  "name": "African Nations Championship"
+ },
+ {
+  "slug": "can.w.nsl",
+  "name": "Northern Super League"
+ },
+ {
+  "slug": "uefa.europa_qual",
+  "name": "UEFA Europa League Qualifying"
+ },
+ {
+  "slug": "uefa.europa.conf_qual",
+  "name": "UEFA Conference League Qualifying"
+ },
+ {
+  "slug": "uefa.w.europa",
+  "name": "UEFA Women's Europa Cup"
+ },
+ {
+  "slug": "afc.champions_qual",
+  "name": "AFC Champions League Elite Qualifying"
+ },
+ {
+  "slug": "afc.cup_qual",
+  "name": "AFC Champions League Two Qualifying"
+ },
+ {
+  "slug": "club.friendly",
+  "name": "Club Friendly"
+ },
+ {
+  "slug": "nonfifa",
+  "name": "Non-FIFA Friendly"
+ },
+ {
+  "slug": "rus.1",
+  "name": "Russian Premier League"
+ },
+ {
+  "slug": "rus.1.promotion.relegation",
+  "name": "Russian Premier League Relegation/Promotion Playoffs"
+ },
+ {
+  "slug": "bel.1",
+  "name": "Belgian Pro League"
+ },
+ {
+  "slug": "bel.promotion.relegation",
+  "name": "Belgian Pro League Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "esp.2",
+  "name": "Spanish LALIGA 2"
+ },
+ {
+  "slug": "ger.2",
+  "name": "German 2. Bundesliga"
+ },
+ {
+  "slug": "ita.2",
+  "name": "Italian Serie B"
+ },
+ {
+  "slug": "fra.1.promotion.relegation",
+  "name": "French Ligue 1 Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "fra.2",
+  "name": "French Ligue 2"
+ },
+ {
+  "slug": "por.1.promotion.relegation",
+  "name": "Portuguese Primeira Liga Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "aut.1",
+  "name": "Austrian Bundesliga"
+ },
+ {
+  "slug": "gre.1",
+  "name": "Greek Super League"
+ },
+ {
+  "slug": "chn.1",
+  "name": "Chinese Super League"
+ },
+ {
+  "slug": "global.club_challenge",
+  "name": "CONMEBOL-UEFA Club Challenge"
+ },
+ {
+  "slug": "ned.supercup",
+  "name": "Dutch Johan Cruyff Shield"
+ },
+ {
+  "slug": "global.pinatar_cup",
+  "name": "Pinatar Cup"
+ },
+ {
+  "slug": "friendly.emirates_cup",
+  "name": "Emirates Cup"
+ },
+ {
+  "slug": "esp.joan_gamper",
+  "name": "Trofeo Joan Gamper"
+ },
+ {
+  "slug": "jpn.world_challenge",
+  "name": "Japanese J.League World Challenge"
+ },
+ {
+  "slug": "global.arnold.clark_cup",
+  "name": "Arnold Clark Cup"
+ },
+ {
+  "slug": "fifa.conmebol.olympicsq",
+  "name": "CONMEBOL Pre-Olympic Tournament"
+ },
+ {
+  "slug": "fifa.concacaf.olympicsq",
+  "name": "Men's Olympic Qualifying Playoff"
+ },
+ {
+  "slug": "fifa.w.concacaf.olympicsq",
+  "name": "Concacaf Women's Olympic Qualifying"
+ },
+ {
+  "slug": "fifa.world.u17",
+  "name": "FIFA Under-17 World Cup"
+ },
+ {
+  "slug": "fifa.wworld.u17",
+  "name": "FIFA Under-17 Women's World Cup"
+ },
+ {
+  "slug": "uefa.euro_u21_qual",
+  "name": "UEFA European Under-21 Championship Qualifying"
+ },
+ {
+  "slug": "uefa.euro.u19",
+  "name": "UEFA European Under-19 Championship"
+ },
+ {
+  "slug": "fifa.friendly_u21",
+  "name": "Under-21 International Friendly"
+ },
+ {
+  "slug": "ger.2.promotion.relegation",
+  "name": "German Bundesliga 2. Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "eng.trophy",
+  "name": "English EFL Trophy"
+ },
+ {
+  "slug": "eng.3",
+  "name": "English League One"
+ },
+ {
+  "slug": "eng.4",
+  "name": "English League Two"
+ },
+ {
+  "slug": "eng.5",
+  "name": "English National League"
+ },
+ {
+  "slug": "eng.fa_qual",
+  "name": "English FA Cup Qualifying"
+ },
+ {
+  "slug": "sco.1.promotion.relegation",
+  "name": "Scottish Premiership Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "sco.2",
+  "name": "Scottish Championship"
+ },
+ {
+  "slug": "sco.2.promotion.relegation",
+  "name": "Scottish Championship Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "sco.challenge",
+  "name": "Scottish League Challenge Cup"
+ },
+ {
+  "slug": "sco.tennents_qual",
+  "name": "Scottish Cup Qualifying"
+ },
+ {
+  "slug": "ned.playoff.relegation",
+  "name": "Dutch Eredivisie Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "ned.2",
+  "name": "Dutch Keuken Kampioen Divisie"
+ },
+ {
+  "slug": "ned.3.promotion.relegation",
+  "name": "Dutch Tweede Divisie Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "ned.w.knvb_cup",
+  "name": "Dutch KNVB Beker Vrouwen"
+ },
+ {
+  "slug": "ned.w.1",
+  "name": "Dutch Vrouwen Eredivisie"
+ },
+ {
+  "slug": "swe.1",
+  "name": "Swedish Allsvenskan"
+ },
+ {
+  "slug": "swe.1.promotion.relegation",
+  "name": "Swedish Allsvenskan Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "den.1",
+  "name": "Danish Superliga"
+ },
+ {
+  "slug": "nor.1.promotion.relegation",
+  "name": "Norwegian Eliteserien Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "nor.1",
+  "name": "Norwegian Eliteserien"
+ },
+ {
+  "slug": "conmebol.sudamericana",
+  "name": "CONMEBOL Sudamericana"
+ },
+ {
+  "slug": "conmebol.recopa",
+  "name": "CONMEBOL Recopa"
+ },
+ {
+  "slug": "arg.1",
+  "name": "Argentine Liga Profesional de F\u00fatbol"
+ },
+ {
+  "slug": "arg.copa",
+  "name": "Copa Argentina"
+ },
+ {
+  "slug": "arg.copa_de_la_superliga",
+  "name": "Argentine Copa de la Superliga"
+ },
+ {
+  "slug": "arg.trofeo_de_la_campeones",
+  "name": "Argentine Trofeo de Campeones"
+ },
+ {
+  "slug": "arg.2",
+  "name": "Argentine Nacional B"
+ },
+ {
+  "slug": "arg.supercopa",
+  "name": "Argentine Supercopa"
+ },
+ {
+  "slug": "arg.supercopa.internacional",
+  "name": "Argentine Supercopa Internacional"
+ },
+ {
+  "slug": "arg.3",
+  "name": "Argentine Primera B"
+ },
+ {
+  "slug": "bra.supercopa_do_brazil",
+  "name": "Brazilian Supercopa Rei"
+ },
+ {
+  "slug": "bra.1",
+  "name": "Brazilian Serie A"
+ },
+ {
+  "slug": "bra.2",
+  "name": "Brazilian Serie B"
+ },
+ {
+  "slug": "bra.copa_do_brazil",
+  "name": "Copa do Brasil"
+ },
+ {
+  "slug": "bra.camp.carioca",
+  "name": "Brazilian Campeonato Carioca"
+ },
+ {
+  "slug": "bra.camp.paulista",
+  "name": "Brazilian Campeonato Paulista"
+ },
+ {
+  "slug": "bra.camp.gaucho",
+  "name": "Brazilian Campeonato Gaucho"
+ },
+ {
+  "slug": "bra.camp.mineiro",
+  "name": "Brazilian Campeonato Mineiro"
+ },
+ {
+  "slug": "chi.super_cup",
+  "name": "Chilean Supercopa"
+ },
+ {
+  "slug": "chi.1",
+  "name": "Chilean Primera Divisi\u00f3n"
+ },
+ {
+  "slug": "chi.1.promotion.relegation",
+  "name": "Chilean Primera Divisi\u00f3n Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "chi.copa_chi",
+  "name": "Copa Chile"
+ },
+ {
+  "slug": "uru.1",
+  "name": "Liga AUF Uruguaya"
+ },
+ {
+  "slug": "uru.2",
+  "name": "Segunda Divisi\u00f3n de Uruguay"
+ },
+ {
+  "slug": "col.superliga",
+  "name": "Colombian Superliga"
+ },
+ {
+  "slug": "col.1",
+  "name": "Colombian Primera A"
+ },
+ {
+  "slug": "col.copa",
+  "name": "Copa Colombia"
+ },
+ {
+  "slug": "per.1",
+  "name": "Peruvian Liga 1"
+ },
+ {
+  "slug": "par.1",
+  "name": "Paraguayan Primera Divisi\u00f3n"
+ },
+ {
+  "slug": "par.1.supercopa",
+  "name": "Paraguayan Supercopa"
+ },
+ {
+  "slug": "ecu.1",
+  "name": "LigaPro Ecuador"
+ },
+ {
+  "slug": "ven.1",
+  "name": "Venezuelan Primera Divisi\u00f3n"
+ },
+ {
+  "slug": "bol.ply.rel",
+  "name": "Bolivian Liga Profesional Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "bol.copa",
+  "name": "Copa Bolivia"
+ },
+ {
+  "slug": "bol.1",
+  "name": "Bolivian Liga Profesional"
+ },
+ {
+  "slug": "jpn.1",
+  "name": "Japanese J.League"
+ },
+ {
+  "slug": "mex.campeon",
+  "name": "Mexican Campeon de Campeones"
+ },
+ {
+  "slug": "concacaf.central.american.cup",
+  "name": "Concacaf Central American Cup"
+ },
+ {
+  "slug": "concacaf.champions_cup",
+  "name": "CONCACAF Champions Cup"
+ },
+ {
+  "slug": "concacaf.u23",
+  "name": "CONCACAF U23 Tournament"
+ },
+ {
+  "slug": "hon.1",
+  "name": "Honduran Liga Nacional"
+ },
+ {
+  "slug": "crc.1",
+  "name": "Costa Rican Primera Division"
+ },
+ {
+  "slug": "gua.1",
+  "name": "Guatemalan Liga Nacional"
+ },
+ {
+  "slug": "slv.1",
+  "name": "Salvadoran Primera Division"
+ },
+ {
+  "slug": "fifa.intercontinental.cup",
+  "name": "Intercontinental Cup (India)"
+ },
+ {
+  "slug": "afc.saff.championship",
+  "name": "SAFF Championship"
+ },
+ {
+  "slug": "chn.1.promotion.relegation",
+  "name": "Chinese Super League Promotion/Relegation Playoffs"
+ },
+ {
+  "slug": "ind.1",
+  "name": "Indian Super League"
+ },
+ {
+  "slug": "ind.2",
+  "name": "Indian Football League"
+ },
+ {
+  "slug": "global.gulf_cup",
+  "name": "Arabian Gulf Cup"
+ },
+ {
+  "slug": "caf.cosafa",
+  "name": "COSAFA Cup"
+ },
+ {
+  "slug": "caf.champions",
+  "name": "CAF Champions League"
+ },
+ {
+  "slug": "caf.confed",
+  "name": "CAF Confederation Cup"
+ },
+ {
+  "slug": "rsa.1",
+  "name": "South African Premiership"
+ },
+ {
+  "slug": "usa.ncaa.m.1",
+  "name": "NCAA Men's Soccer"
+ },
+ {
+  "slug": "usa.ncaa.w.1",
+  "name": "NCAA Women's Soccer"
+ }
+]

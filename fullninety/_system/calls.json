@@ -1,0 +1,86 @@
+[
+ {
+  "date": "2026-12-26",
+  "match": "Aston Villa v Leeds United",
+  "ko": "26 Dec, 12:30",
+  "call": {
+   "en": "Aston Villa to win",
+   "ar": "فوز أستون فيلا",
+   "es": "Gana el Aston Villa",
+   "fr": "Victoire d'Aston Villa",
+   "pt": "Vitória do Aston Villa"
+  },
+  "conf": "med",
+  "result": "pending"
+ },
+ {
+  "date": "2026-12-26",
+  "match": "Hull City v Liverpool",
+  "ko": "26 Dec, 17:30",
+  "call": {
+   "en": "Liverpool to win",
+   "ar": "فوز ليفربول",
+   "es": "Gana el Liverpool",
+   "fr": "Victoire de Liverpool",
+   "pt": "Vitória do Liverpool"
+  },
+  "conf": "med",
+  "result": "pending"
+ },
+ {
+  "date": "2026-12-26",
+  "match": "Newcastle United v Manchester City",
+  "ko": "26 Dec, 20:00",
+  "call": {
+   "en": "Manchester City to win",
+   "ar": "فوز مانشستر سيتي",
+   "es": "Gana el Manchester City",
+   "fr": "Victoire de Manchester City",
+   "pt": "Vitória do Manchester City"
+  },
+  "conf": "low",
+  "result": "pending"
+ },
+ {
+  "date": "2026-12-27",
+  "match": "Manchester United v Nottingham Forest",
+  "ko": "27 Dec, 16:30",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Nottingham Forest to win",
+   "ar": "فوز نوتنغهام فورست",
+   "es": "Gana el Nottingham Forest",
+   "fr": "Victoire de Nottingham Forest",
+   "pt": "Vitória do Nottingham Forest"
+  }
+ },
+ {
+  "date": "2026-12-27",
+  "match": "Pyramids v Zamalek",
+  "ko": "27 Dec, 18:00",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Pyramids to win",
+   "ar": "فوز بيراميدز",
+   "es": "Gana el Pyramids",
+   "fr": "Victoire de Pyramids",
+   "pt": "Vitória do Pyramids"
+  }
+ },
+ {
+  "date": "2026-12-27",
+  "match": "Crystal Palace v Arsenal",
+  "ko": "27 Dec, 19:00",
+  "conf": "high",
+  "result": "pending",
+  "call": {
+   "en": "Arsenal to win",
+   "ar": "فوز أرسنال",
+   "es": "Gana el Arsenal",
+   "fr": "Victoire d'Arsenal",
+   "pt": "Vitória do Arsenal"
+  }
+ }
+]
