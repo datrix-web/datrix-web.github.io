@@ -1,0 +1,10 @@
+{
+ "_note": "Fixtures from competitions our main fixture source does not carry. Verified against Egyptian press on 26 December 2026 (FilGoal, Youm7, Yallakora, Btolat all list the same two matches for 27 December). Times stored in UTC; Cairo is UTC+2 in December.",
+ "leagues": {
+  "egy.1": [
+   { "utc": "2026-12-27T15:00:00Z", "home": "Enppi", "away": "Bank El Ahly", "venue": "Al Salam Stadium", "state": "pre", "hs": null, "as": null },
+   { "utc": "2026-12-27T18:00:00Z", "home": "Pyramids", "away": "Zamalek", "venue": "Air Defense Stadium", "state": "pre", "hs": null, "as": null }
+  ]
+ },
+ "names": { "egy.1": "Egyptian Premier League" }
+}

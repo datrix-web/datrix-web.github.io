@@ -1,0 +1,12 @@
+{
+ "_note": "Egyptian Premier League round 13, Monday 28 December 2026. From FilGoal (26 Dec 2026) and Youm7 (26 Dec 2026). The two outlets disagree on the kick-off time of Zed v Smouha, so that match is left out until a third source settles it. Cairo is UTC+2 in December.",
+ "leagues": {
+  "egy.1": [
+   { "utc": "2026-12-28T15:00:00Z", "home": "El Gouna", "away": "Ghazl El Mahalla", "venue": "Khaled Bichara Stadium", "state": "pre", "hs": null, "as": null },
+   { "utc": "2026-12-28T15:00:00Z", "home": "El Mokawloon", "away": "Abu Qir Fertilizers", "venue": "El Mokawloon Stadium", "state": "pre", "hs": null, "as": null },
+   { "utc": "2026-12-28T18:00:00Z", "home": "Al Ahly", "away": "Al Ittihad Alexandria", "venue": "Al Salam Stadium", "state": "pre", "hs": null, "as": null },
+   { "utc": "2026-12-28T18:00:00Z", "home": "El Qanah", "away": "Petrojet", "venue": "Suez Canal Authority Stadium", "state": "pre", "hs": null, "as": null }
+  ]
+ },
+ "names": { "egy.1": "Egyptian Premier League" }
+}
