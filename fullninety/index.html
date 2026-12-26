@@ -141,7 +141,7 @@ footer{text-align:center;padding:24px 0 0}
 [dir="rtl"] .brand-lg:before{margin-inline-end:0;margin-inline-start:10px}
 
 /* world card */
-.mini .count{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:0}
+.mini .count{font-weight:700;color:var(--muted);font-size:12px;letter-spacing:0;direction:ltr;unicode-bidi:isolate}
 .world{border-top:1px solid var(--line)}
 .world:first-of-type{border-top:0}
 .world summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
@@ -153,6 +153,13 @@ footer{text-align:center;padding:24px 0 0}
 .world .alsolist{margin:0 0 10px 14px}
 .score{font-weight:800;direction:ltr;background:#EEF1F6;border-radius:8px;padding:2px 7px;font-size:13px}
 .confbreak{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.conf-inline{display:none}
+@media (max-width:560px){
+  #record .tbl th:nth-child(3),#record .tbl td:nth-child(3){display:none}
+  #record .tbl{font-size:13px}
+  #record .tbl th,#record .tbl td{padding:9px 4px}
+  .conf-inline{display:inline-block;margin-top:6px}
+}
 </style>
 </head>
 <body>

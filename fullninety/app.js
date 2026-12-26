@@ -92,7 +92,8 @@
       var res = r.result === "correct" ? '<span class="chip high">' + esc(t("correct")) + "</span>"
         : r.result === "wrong" ? '<span class="chip low">' + esc(t("wrong")) + "</span>"
         : '<span class="chip">' + esc(t("pending")) + "</span>";
-      return "<tr><td><strong>" + esc(r.match) + '</strong><div class="tiny">' + esc(r.ko) + (r.score ? " · " + esc(r.score) : "") + "</div></td>" +
+      return "<tr><td><strong>" + esc(r.match) + '</strong><div class="tiny">' + esc(r.ko) + "</div>" +
+        '<span class="chip ' + r.conf + ' conf-inline">' + esc(confLabel(r.conf)) + "</span></td>" +
         "<td>" + esc(L(r.call)) + '</td><td><span class="chip ' + r.conf + '">' + esc(confLabel(r.conf)) + "</span></td><td>" + res + "</td></tr>";
     }).join("");
   }
@@ -149,8 +150,9 @@
         '<section id="today">' +
           "<h2>" + esc(t("todayTitle")) + "</h2>" +
           '<p class="sub">' + esc(t("todaySub")) + ' <span class="tz">' + esc(t("tz")) + "</span></p>" +
-          FN.matches.map(matchCard).join("") +
-          (FN.alsoOn.length ? '<div class="card"><h3 class="mini">' + esc(L(FN.matches[0].comp)) + " · " + esc(t("also")) + "</h3>" +
+          (FN.matches.length ? FN.matches.map(matchCard).join("")
+            : '<div class="card"><p class="tiny">' + esc(t("noRead")) + "</p></div>") +
+          (FN.alsoOn.length ? '<div class="card"><h3 class="mini">' + (FN.matches.length ? esc(L(FN.matches[0].comp)) + " · " : "") + esc(t("also")) + "</h3>" +
             '<p class="tiny">' + esc(t("alsoSub")) + "</p>" +
             '<ul class="alsolist">' + FN.alsoOn.map(alsoRow).join("") + "</ul></div>" : "") +
           worldCard() +
