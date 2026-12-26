@@ -85,7 +85,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
   </nav>
 </div></header>
 <main class="wrap">
-<p class="note" role="note">ديمو Datrix ببيانات تجريبية. لا يوجد مطعم حقيقي يستقبل الطلبات؛ التأكيد يفتح مسودة بريد فقط.</p>
+<p class="note" role="note">ديمو Datrix ببيانات تجريبية. تأكيد الطلب يجهّز رسالة للمشاركة عبر واتساب أو البريد فقط؛ لا يوجد مطعم حقيقي يستقبلها.</p>
 <h1>السلة</h1>
 <p class="sub">راجع طلبك، اختار توصيل أو استلام، وأكّد.</p>
 <div class="box"><div id="items"></div><div class="msg" id="msg"></div></div>
@@ -151,7 +151,7 @@ footer .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
     document.getElementById('items').innerHTML='<p class="empty">الطلب التجريبي جاهز. اختار واتساب أو البريد لمشاركته.</p>';
     document.getElementById('done').innerHTML='<div class="done"><div class="note">رقم الطلب التجريبي</div>'
       +'<div class="code">'+r.code+'</div>'
-      +'<p class="note">الإجمالي '+W.money(r.total)+' · الطلب محفوظ محليًا للعرض فقط. الأصناف والإجمالي ورقم الطلب فقط في مسودة البريد.</p>'
+      +'<p class="note">الإجمالي '+W.money(r.total)+' · الطلب محفوظ محليًا للعرض فقط. الأصناف والإجمالي ورقم الطلب فقط في رسالة المشاركة.</p>'
       +'<button class="btn sm" type="button" id="share-order">ابعت الطلب على واتساب</button>'
       +'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+mailto+'">ابعت على الإيميل</a>'
       +'<p class="note" id="share-status">اختار واتساب من ورقة المشاركة.</p>'
