@@ -53,11 +53,11 @@
 
 ;document.addEventListener('DOMContentLoaded',function(){
   var existing=document.getElementById('datrix-demo-strip');
-  var note=' طلب ديمو فقط: يفتح مسودة بريد ولا يذهب لمطعم حقيقي، ولا يُرسل تلقائيًا.';
+  var note=' طلب ديمو فقط: يجهز نص الطلب للمشاركة عبر واتساب أو البريد، ولا يوجد نشاط حقيقي يستقبله.';
   if(existing){ existing.appendChild(document.createTextNode(note)); return; }
   var banner=document.createElement('div');
   banner.id='datrix-demo-strip';
   banner.setAttribute('style','direction:rtl;background:#0e1726;color:#fff;font-family:Cairo,Tahoma,Arial,sans-serif;font-size:14px;line-height:1.7;padding:9px 14px;text-align:center;position:relative;z-index:2147483647;box-sizing:border-box');
-  banner.textContent='ديمو من Datrix ببيانات تجريبية. لا يوجد نشاط حقيقي يستقبل الطلبات. زر التأكيد يجهز مسودة بريد فقط ولا يرسلها تلقائيًا.';
+  banner.textContent='ديمو من Datrix ببيانات تجريبية. لا يوجد نشاط حقيقي يستقبل الطلبات. التأكيد يجهز مشاركة عبر واتساب أو مسودة بريد، ولا يتم الإرسال تلقائيًا.';
   document.body.insertBefore(banner,document.body.firstChild);
 });
