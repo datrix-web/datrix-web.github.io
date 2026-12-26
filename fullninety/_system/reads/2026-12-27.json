@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-27",
+ "matches": [
+  {
+   "id": "mun-nfo",
+   "ko": "16:30",
+   "comp": { "en": "Premier League", "ar": "الدوري الإنجليزي الممتاز", "es": "Premier League", "fr": "Premier League", "pt": "Premier League" },
+   "home": { "en": "Manchester United", "ar": "مانشستر يونايتد", "es": "Manchester United", "fr": "Manchester United", "pt": "Manchester United" },
+   "away": { "en": "Nottingham Forest", "ar": "نوتنغهام فورست", "es": "Nottingham Forest", "fr": "Nottingham Forest", "pt": "Nottingham Forest" },
+   "conf": "med",
+   "points": {
+    "en": [
+     "United are bottom of the table: two wins in sixteen, 35 goals conceded.",
+     "Forest are thirteenth on 18 points and have conceded 21, six fewer than United from the same number of games.",
+     "Home advantage is the only thing pulling this back toward United, and 11 points from 16 games says it has not been worth much."
+    ],
+    "ar": [
+     "مانشستر يونايتد في القاع: فوزان في ست عشرة مباراة، و35 هدفًا في شباكه.",
+     "نوتنغهام فورست في المركز الثالث عشر بـ18 نقطة، واستقبل 21 هدفًا، أي أقل بستة من يونايتد في نفس عدد المباريات.",
+     "عامل الأرض هو الشيء الوحيد الذي يرجّح كفة يونايتد، و11 نقطة من 16 مباراة تقول إنه لم يكن يساوي كثيرًا."
+    ],
+    "es": [
+     "El United es último: dos victorias en dieciséis partidos y 35 goles encajados.",
+     "El Forest es decimotercero con 18 puntos y ha encajado 21, seis menos que el United en el mismo número de partidos.",
+     "Jugar en casa es lo único que inclina esto hacia el United, y 11 puntos en 16 partidos dicen que no ha valido mucho."
+    ],
+    "fr": [
+     "United est dernier : deux victoires en seize matchs et 35 buts encaissés.",
+     "Forest est treizième avec 18 points et a encaissé 21 buts, six de moins que United sur le même nombre de matchs.",
+     "L'avantage du terrain est la seule chose qui ramène ce match vers United, et 11 points en 16 matchs disent que cela n'a pas pesé lourd."
+    ],
+    "pt": [
+     "O United é o último colocado: duas vitórias em dezesseis jogos e 35 gols sofridos.",
+     "O Forest é o décimo terceiro com 18 pontos e sofreu 21 gols, seis a menos que o United no mesmo número de jogos.",
+     "Jogar em casa é a única coisa que puxa isso para o United, e 11 pontos em 16 jogos dizem que não valeu muito."
+    ]
+   },
+   "call": { "en": "Nottingham Forest to win", "ar": "فوز نوتنغهام فورست", "es": "Gana el Nottingham Forest", "fr": "Victoire de Nottingham Forest", "pt": "Vitória do Nottingham Forest" }
+  },
+  {
+   "id": "pyr-zam",
+   "ko": "18:00",
+   "venue": "Air Defense Stadium, Cairo",
+   "comp": { "en": "Egyptian Premier League", "ar": "الدوري المصري الممتاز", "es": "Liga Egipcia", "fr": "Championnat d'Égypte", "pt": "Liga Egípcia" },
+   "home": { "en": "Pyramids", "ar": "بيراميدز", "es": "Pyramids", "fr": "Pyramids", "pt": "Pyramids" },
+   "away": { "en": "Zamalek", "ar": "الزمالك", "es": "Zamalek", "fr": "Zamalek", "pt": "Zamalek" },
+   "conf": "med",
+   "points": {
+    "en": [
+     "Pyramids have not lost in twelve: eleven wins, one draw, 25 scored and four conceded.",
+     "Zamalek are third on 26 points with the second-best defence in the league, seven conceded.",
+     "The gap is eight points. A Zamalek win cuts it to five, and this is the only match in the round between two of the top three."
+    ],
+    "ar": [
+     "بيراميدز لم يخسر في اثنتي عشرة مباراة: أحد عشر فوزًا وتعادل واحد، وسجل 25 واستقبل أربعة.",
+     "الزمالك ثالث بـ26 نقطة، وله ثاني أفضل دفاع في الدوري بسبعة أهداف مستقبلة.",
+     "الفارق ثماني نقاط، وفوز الزمالك يقلصه إلى خمس. وهي المباراة الوحيدة في هذه الجولة بين فريقين من الثلاثة الأوائل."
+    ],
+    "es": [
+     "El Pyramids no ha perdido en doce: once victorias, un empate, 25 goles a favor y cuatro en contra.",
+     "El Zamalek es tercero con 26 puntos y tiene la segunda mejor defensa del campeonato, con siete goles encajados.",
+     "La diferencia es de ocho puntos. Una victoria del Zamalek la deja en cinco, y es el único partido de la jornada entre dos de los tres primeros."
+    ],
+    "fr": [
+     "Pyramids n'a pas perdu en douze matchs : onze victoires, un nul, 25 buts marqués et quatre encaissés.",
+     "Zamalek est troisième avec 26 points et la deuxième meilleure défense du championnat, sept buts encaissés.",
+     "L'écart est de huit points. Une victoire de Zamalek le ramène à cinq, et c'est le seul match de la journée entre deux des trois premiers."
+    ],
+    "pt": [
+     "O Pyramids não perdeu em doze jogos: onze vitórias, um empate, 25 gols marcados e quatro sofridos.",
+     "O Zamalek é terceiro com 26 pontos e tem a segunda melhor defesa do campeonato, com sete gols sofridos.",
+     "A diferença é de oito pontos. Uma vitória do Zamalek reduz para cinco, e é o único jogo da rodada entre duas das três primeiras."
+    ]
+   },
+   "call": { "en": "Pyramids to win", "ar": "فوز بيراميدز", "es": "Gana el Pyramids", "fr": "Victoire de Pyramids", "pt": "Vitória do Pyramids" }
+  },
+  {
+   "id": "cry-ars",
+   "ko": "19:00",
+   "comp": { "en": "Premier League", "ar": "الدوري الإنجليزي الممتاز", "es": "Premier League", "fr": "Premier League", "pt": "Premier League" },
+   "home": { "en": "Crystal Palace", "ar": "كريستال بالاس", "es": "Crystal Palace", "fr": "Crystal Palace", "pt": "Crystal Palace" },
+   "away": { "en": "Arsenal", "ar": "أرسنال", "es": "Arsenal", "fr": "Arsenal", "pt": "Arsenal" },
+   "conf": "high",
+   "points": {
+    "en": [
+     "Arsenal have lost once in sixteen and conceded 14, the fewest in the league.",
+     "Palace have conceded 38, the most in the league, and have won three of sixteen.",
+     "Palace's route is set pieces and the crowd. Arsenal's is patience. Over 90 minutes the table usually wins."
+    ],
+    "ar": [
+     "أرسنال خسر مرة واحدة في ست عشرة مباراة واستقبل 14 هدفًا، وهو الأقل في الدوري.",
+     "كريستال بالاس استقبل 38 هدفًا، وهو الأعلى في الدوري، وفاز في ثلاث من ست عشرة.",
+     "طريق بالاس هو الكرات الثابتة والجمهور، وطريق أرسنال هو الصبر. وعلى مدى تسعين دقيقة، الجدول عادةً هو الذي يفوز."
+    ],
+    "es": [
+     "El Arsenal ha perdido una vez en dieciséis y ha encajado 14, la cifra más baja de la liga.",
+     "El Palace ha encajado 38, la más alta de la liga, y ha ganado tres de dieciséis.",
+     "La vía del Palace es el balón parado y la grada. La del Arsenal es la paciencia. En 90 minutos, la tabla suele ganar."
+    ],
+    "fr": [
+     "Arsenal n'a perdu qu'une fois en seize matchs et a encaissé 14 buts, le total le plus faible du championnat.",
+     "Palace a encaissé 38 buts, le total le plus élevé du championnat, et n'a gagné que trois de ses seize matchs.",
+     "La voie de Palace, ce sont les coups de pied arrêtés et le public. Celle d'Arsenal, c'est la patience. Sur 90 minutes, le classement gagne souvent."
+    ],
+    "pt": [
+     "O Arsenal perdeu uma vez em dezesseis jogos e sofreu 14 gols, o menor número da liga.",
+     "O Palace sofreu 38 gols, o maior número da liga, e venceu três de dezesseis.",
+     "O caminho do Palace são as bolas paradas e a torcida. O do Arsenal é a paciência. Em 90 minutos, a tabela costuma vencer."
+    ]
+   },
+   "call": { "en": "Arsenal to win", "ar": "فوز أرسنال", "es": "Gana el Arsenal", "fr": "Victoire d'Arsenal", "pt": "Vitória do Arsenal" }
+  }
+ ]
+}

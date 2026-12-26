@@ -1,0 +1,188 @@
+{
+ "date": "2026-12-26",
+ "matches": [
+  {
+   "id": "avl-lee",
+   "ko": "12:30",
+   "venue": "Villa Park",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
+   },
+   "home": {
+    "en": "Aston Villa",
+    "ar": "أستون فيلا",
+    "es": "Aston Villa",
+    "fr": "Aston Villa",
+    "pt": "Aston Villa"
+   },
+   "away": {
+    "en": "Leeds United",
+    "ar": "ليدز يونايتد",
+    "es": "Leeds United",
+    "fr": "Leeds United",
+    "pt": "Leeds United"
+   },
+   "conf": "med",
+   "points": {
+    "en": [
+     "The first 20 minutes matter more than usual: the opening game of a Boxing Day card tends to start loose.",
+     "Set pieces decide games like this far more often than open play does.",
+     "The stronger bench wins the last half hour, and that is usually the home side here."
+    ],
+    "ar": [
+     "أول عشرين دقيقة أهم من المعتاد: المباراة الافتتاحية في يوم الملاكمة تبدأ عادةً مرتبكة.",
+     "الكرات الثابتة تحسم مباريات كهذه أكثر بكثير من اللعب المفتوح.",
+     "الدكة الأقوى تكسب النصف ساعة الأخيرة، وهذا غالبًا صاحب الأرض هنا."
+    ],
+    "es": [
+     "Los primeros 20 minutos importan más de lo habitual: el primer partido del día suele empezar suelto.",
+     "Las jugadas a balón parado deciden partidos así mucho más que el juego abierto.",
+     "El banquillo más fuerte gana la última media hora, y aquí suele ser el local."
+    ],
+    "fr": [
+     "Les 20 premières minutes comptent plus que d'habitude : le premier match du jour démarre souvent sans rythme.",
+     "Les coups de pied arrêtés décident de matchs comme celui-ci bien plus que le jeu ouvert.",
+     "Le banc le plus fort gagne la dernière demi-heure, et ici c'est souvent l'équipe à domicile."
+    ],
+    "pt": [
+     "Os primeiros 20 minutos importam mais que o normal: o primeiro jogo do dia costuma começar solto.",
+     "Bolas paradas decidem jogos assim muito mais do que o jogo aberto.",
+     "O banco mais forte ganha a última meia hora, e aqui normalmente é o mandante."
+    ]
+   },
+   "call": {
+    "en": "Aston Villa to win",
+    "ar": "فوز أستون فيلا",
+    "es": "Gana el Aston Villa",
+    "fr": "Victoire d'Aston Villa",
+    "pt": "Vitória do Aston Villa"
+   }
+  },
+  {
+   "id": "hul-liv",
+   "ko": "17:30",
+   "venue": "MKM Stadium",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
+   },
+   "home": {
+    "en": "Hull City",
+    "ar": "هال سيتي",
+    "es": "Hull City",
+    "fr": "Hull City",
+    "pt": "Hull City"
+   },
+   "away": {
+    "en": "Liverpool",
+    "ar": "ليفربول",
+    "es": "Liverpool",
+    "fr": "Liverpool",
+    "pt": "Liverpool"
+   },
+   "conf": "med",
+   "points": {
+    "en": [
+     "Hull's first 20 minutes: if they survive the press, the crowd stays in the game.",
+     "Set pieces are Hull's shortest route to a goal, and they will know it.",
+     "Liverpool's bench is the difference in the last 20 minutes."
+    ],
+    "ar": [
+     "أول عشرين دقيقة لهال: إذا نجوا من الضغط، سيبقى الجمهور في المباراة.",
+     "الكرات الثابتة أقصر طريق لهال إلى هدف، وهم يعرفون ذلك.",
+     "دكة ليفربول هي الفارق في آخر عشرين دقيقة."
+    ],
+    "es": [
+     "Los primeros 20 minutos del Hull: si sobreviven a la presión, la grada sigue en el partido.",
+     "El balón parado es la vía más corta del Hull al gol, y lo saben.",
+     "El banquillo del Liverpool marca la diferencia en los últimos 20 minutos."
+    ],
+    "fr": [
+     "Les 20 premières minutes de Hull : s'ils survivent au pressing, le public reste dans le match.",
+     "Les coups de pied arrêtés sont la voie la plus courte vers le but pour Hull, et ils le savent.",
+     "Le banc de Liverpool fait la différence dans les 20 dernières minutes."
+    ],
+    "pt": [
+     "Os primeiros 20 minutos do Hull: se sobreviverem à pressão, a torcida continua no jogo.",
+     "A bola parada é o caminho mais curto do Hull ao gol, e eles sabem disso.",
+     "O banco do Liverpool é a diferença nos últimos 20 minutos."
+    ]
+   },
+   "call": {
+    "en": "Liverpool to win",
+    "ar": "فوز ليفربول",
+    "es": "Gana el Liverpool",
+    "fr": "Victoire de Liverpool",
+    "pt": "Vitória do Liverpool"
+   }
+  },
+  {
+   "id": "new-mci",
+   "ko": "20:00",
+   "venue": "St James' Park",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
+   },
+   "home": {
+    "en": "Newcastle United",
+    "ar": "نيوكاسل يونايتد",
+    "es": "Newcastle United",
+    "fr": "Newcastle United",
+    "pt": "Newcastle United"
+   },
+   "away": {
+    "en": "Manchester City",
+    "ar": "مانشستر سيتي",
+    "es": "Manchester City",
+    "fr": "Manchester City",
+    "pt": "Manchester City"
+   },
+   "conf": "low",
+   "points": {
+    "en": [
+     "Newcastle's press from the first whistle: City struggle when they cannot play out from the back.",
+     "Space behind the full-backs. City leave it, and Newcastle have the pace to use it.",
+     "Quality in the decisive moments. That is where the gap usually shows."
+    ],
+    "ar": [
+     "ضغط نيوكاسل من الصافرة الأولى: سيتي يتعب عندما لا يستطيع الخروج بالكرة من الخلف.",
+     "المساحة خلف الأظهرة. سيتي يتركها، ونيوكاسل يملك السرعة لاستغلالها.",
+     "الجودة في اللحظات الحاسمة. هناك يظهر الفارق عادةً."
+    ],
+    "es": [
+     "La presión del Newcastle desde el primer minuto: el City sufre cuando no puede salir jugando.",
+     "El espacio a la espalda de los laterales. El City lo deja y el Newcastle tiene velocidad para usarlo.",
+     "La calidad en los momentos decisivos. Ahí suele aparecer la diferencia."
+    ],
+    "fr": [
+     "Le pressing de Newcastle dès le coup d'envoi : City souffre quand il ne peut pas ressortir proprement.",
+     "L'espace dans le dos des latéraux. City le laisse, et Newcastle a la vitesse pour l'exploiter.",
+     "La qualité dans les moments décisifs. C'est là que l'écart se voit d'habitude."
+    ],
+    "pt": [
+     "A pressão do Newcastle desde o apito inicial: o City sofre quando não consegue sair jogando.",
+     "O espaço nas costas dos laterais. O City deixa, e o Newcastle tem velocidade para usar.",
+     "Qualidade nos momentos decisivos. É aí que a diferença costuma aparecer."
+    ]
+   },
+   "call": {
+    "en": "Manchester City to win",
+    "ar": "فوز مانشستر سيتي",
+    "es": "Gana el Manchester City",
+    "fr": "Victoire de Manchester City",
+    "pt": "Vitória do Manchester City"
+   }
+  }
+ ]
+}
