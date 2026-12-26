@@ -85,9 +85,23 @@ input,select,textarea{font-family:inherit;font-size:13.5px;border:1px solid #e8d
     var body=['طلب تجريبي لكافيه الساحة','رقم الطلب: '+r.code,'الأصناف:',lines.join('\n'),discount?'خصم Happy Hour: − '+C.money(discount):'', 'مكان الطلب: '+(place==='طاولة'?'طاولة '+table:place),'الإجمالي: '+C.money(r.total),'هذه مسودة من ديمو Datrix. لا يوجد كافيه حقيقي يستقبل الطلب، ولم يتم إرسال البريد تلقائيًا.'].filter(Boolean).join('\n');
     var mailto='mailto:viewrsai1@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     document.getElementById('form').style.display='none';
-    document.getElementById('items').innerHTML='<div class="box"><div class="note">رقم الطلب التجريبي</div><div class="code">'+r.code+'</div><p class="note">الإجمالي '+C.money(r.total)+' · الطلب محفوظ محليًا للعرض فقط. الأصناف والإجمالي ورقم الطلب فقط في مسودة البريد.</p><p class="note">المسودة لا تُرسل وحدها، ولا يوجد كافيه حقيقي يستقبل الطلب.</p><a class="btn" target="_blank" rel="noopener" href="'+mailto+'">افتح مسودة البريد</a></div>';
+    document.getElementById('items').innerHTML='<div class="box"><div class="note">رقم الطلب التجريبي</div><div class="code">'+r.code+'</div><p class="note">الإجمالي '+C.money(r.total)+' · الطلب محفوظ محليًا للعرض فقط. الأصناف والإجمالي ورقم الطلب فقط في رسالة المشاركة.</p><p class="note">المسودة لا تُرسل وحدها، ولا يوجد كافيه حقيقي يستقبل الطلب.</p><button class="btn" type="button" id="share-order">ابعت الطلب على واتساب</button><a class="btn ghost" target="_blank" rel="noopener" href="'+mailto+'">ابعت على الإيميل</a><p class="note" id="share-status">اختار واتساب من ورقة المشاركة.</p><textarea id="share-fallback" rows="5" readonly hidden style="width:100%;margin-top:8px" aria-label="نص الطلب للنسخ"></textarea></div>';
+    function showShareFallback(){
+      var box=document.getElementById('share-fallback');
+      box.hidden=false; box.value=body;
+      document.getElementById('share-status').textContent='المشاركة غير متاحة هنا. انسخ النص الظاهر والصقه في واتساب.';
+      box.focus(); box.select();
+    }
+    document.getElementById('share-order').addEventListener('click',function(){
+      if(typeof navigator.share!=='function'){ showShareFallback(); return; }
+      navigator.share({title:subject,text:body}).then(function(){
+        document.getElementById('share-status').textContent='انتهت المشاركة. راجع واتساب لإكمال الإرسال.';
+      }).catch(function(err){
+        if(err&&err.name==='AbortError'){ document.getElementById('share-status').textContent='أُغلقت ورقة المشاركة.'; return; }
+        showShareFallback();
+      });
+    });
     document.getElementById('empty').style.display='none';
-    window.location.href=mailto;
   });
   paint();
 })();
