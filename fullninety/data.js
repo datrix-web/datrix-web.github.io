@@ -103,8 +103,7 @@ window.FN = {
    "worldTitle": "Everywhere else today",
    "worldSub": "Every competition with a confirmed fixture. Listed, not called.",
    "nofix": "No fixture today",
-   "byConf": "By confidence",
-   "noRead": "No match gets a full read today. The card and the record still go up."
+   "byConf": "By confidence"
   },
   "ar": {
    "tag": "تحليل كرة القدم، قبل صافرة البداية وبعدها.",
@@ -190,8 +189,7 @@ window.FN = {
    "worldTitle": "بقية العالم اليوم",
    "worldSub": "كل بطولة لديها مباريات مؤكدة. مذكورة بلا توقع.",
    "nofix": "لا مباريات اليوم",
-   "byConf": "بحسب الثقة",
-   "noRead": "لا مباراة تحصل على قراءة كاملة اليوم. الكارت والسجل ينزلان كما هما."
+   "byConf": "بحسب الثقة"
   },
   "es": {
    "tag": "Análisis de fútbol, antes y después del pitido.",
@@ -277,8 +275,7 @@ window.FN = {
    "worldTitle": "El resto del mundo hoy",
    "worldSub": "Todas las competiciones con partidos confirmados. Listadas, sin pronóstico.",
    "nofix": "Sin partidos hoy",
-   "byConf": "Por confianza",
-   "noRead": "Hoy ningún partido tiene análisis completo. La jornada y el registro se publican igual."
+   "byConf": "Por confianza"
   },
   "fr": {
    "tag": "L'analyse du football, avant et après le coup de sifflet.",
@@ -364,8 +361,7 @@ window.FN = {
    "worldTitle": "Le reste du monde aujourd'hui",
    "worldSub": "Toutes les compétitions avec des matchs confirmés. Listées, sans pronostic.",
    "nofix": "Aucun match aujourd'hui",
-   "byConf": "Par confiance",
-   "noRead": "Aucun match n'a d'analyse complète aujourd'hui. Le programme et le bilan sortent quand même."
+   "byConf": "Par confiance"
   },
   "pt": {
    "tag": "Análise de futebol, antes e depois do apito.",
@@ -451,8 +447,7 @@ window.FN = {
    "worldTitle": "O resto do mundo hoje",
    "worldSub": "Todas as competições com jogos confirmados. Listadas, sem palpite.",
    "nofix": "Sem jogos hoje",
-   "byConf": "Por confiança",
-   "noRead": "Nenhum jogo tem análise completa hoje. A rodada e o registro saem do mesmo jeito."
+   "byConf": "Por confiança"
   }
  },
  "countries": [
@@ -752,7 +747,7 @@ window.FN = {
     ],
     "pt": [
      "O United é o último colocado: duas vitórias em dezesseis jogos e 35 gols sofridos.",
-     "O Forest é o décimo terceiro com 18 pontos e sofreu 21 gols, quatorze a menos que o United no mesmo número de jogos.",
+     "O Forest é o décimo terceiro com 18 pontos e sofreu 21 gols, catorze a menos que o United no mesmo número de jogos.",
      "Jogar em casa é a única coisa que puxa isso para o United, e 11 pontos em 16 jogos dizem que não valeu muito."
     ]
    },
@@ -853,27 +848,27 @@ window.FN = {
    "conf": "high",
    "points": {
     "en": [
-     "Arsenal have lost once in sixteen and conceded 14. Only Brighton have conceded fewer.",
+     "Arsenal have lost once in sixteen and conceded 14, fewer than anyone in the league except Brighton's 11.",
      "Palace have conceded 38, the most in the league, and have won three of sixteen.",
      "Palace's route is set pieces and the crowd. Arsenal's is patience. Over 90 minutes the table usually wins."
     ],
     "ar": [
-     "أرسنال خسر مرة واحدة في ست عشرة مباراة واستقبل 14 هدفًا، ولم يستقبل أقل منه سوى برايتون.",
+     "أرسنال خسر مرة واحدة في ست عشرة مباراة واستقبل 14 هدفًا، ولا أحد في الدوري أقل منه إلا برايتون بـ11.",
      "كريستال بالاس استقبل 38 هدفًا، وهو الأعلى في الدوري، وفاز في ثلاث من ست عشرة.",
      "طريق بالاس هو الكرات الثابتة والجمهور، وطريق أرسنال هو الصبر. وعلى مدى تسعين دقيقة، الجدول عادةً هو الذي يفوز."
     ],
     "es": [
-     "El Arsenal ha perdido una vez en dieciséis y ha encajado 14; solo el Brighton ha encajado menos.",
+     "El Arsenal ha perdido una vez en dieciséis y ha encajado 14, menos que cualquier otro equipo de la liga salvo el Brighton (11).",
      "El Palace ha encajado 38, la más alta de la liga, y ha ganado tres de dieciséis.",
      "La vía del Palace es el balón parado y la grada. La del Arsenal es la paciencia. En 90 minutos, la tabla suele ganar."
     ],
     "fr": [
-     "Arsenal n'a perdu qu'une fois en seize matchs et a encaissé 14 buts ; seul Brighton en a encaissé moins.",
+     "Arsenal n'a perdu qu'une fois en seize matchs et a encaissé 14 buts ; seul Brighton fait mieux (11).",
      "Palace a encaissé 38 buts, le total le plus élevé du championnat, et n'a gagné que trois de ses seize matchs.",
      "La voie de Palace, ce sont les coups de pied arrêtés et le public. Celle d'Arsenal, c'est la patience. Sur 90 minutes, le classement gagne souvent."
     ],
     "pt": [
-     "O Arsenal perdeu uma vez em dezesseis jogos e sofreu 14 gols; só o Brighton sofreu menos.",
+     "O Arsenal perdeu uma vez em dezesseis jogos e sofreu 14 gols, menos do que qualquer outro time da liga, com exceção do Brighton (11).",
      "O Palace sofreu 38 gols, o maior número da liga, e venceu três de dezesseis.",
      "O caminho do Palace são as bolas paradas e a torcida. O do Arsenal é a paciência. Em 90 minutos, a tabela costuma vencer."
     ]
@@ -914,7 +909,8 @@ window.FN = {
     "pt": "Vitória do Arsenal"
    },
    "conf": "high",
-   "result": "pending"
+   "result": "pending",
+   "score": ""
   },
   {
    "match": "Pyramids v Zamalek",
@@ -927,7 +923,8 @@ window.FN = {
     "pt": "Vitória do Pyramids"
    },
    "conf": "med",
-   "result": "pending"
+   "result": "pending",
+   "score": ""
   },
   {
    "match": "Manchester United v Nottingham Forest",
@@ -940,7 +937,8 @@ window.FN = {
     "pt": "Vitória do Nottingham Forest"
    },
    "conf": "med",
-   "result": "pending"
+   "result": "pending",
+   "score": ""
   },
   {
    "match": "Newcastle United v Manchester City",
@@ -953,7 +951,8 @@ window.FN = {
     "pt": "Vitória do Manchester City"
    },
    "conf": "low",
-   "result": "correct"
+   "result": "correct",
+   "score": "1-2"
   },
   {
    "match": "Hull City v Liverpool",
@@ -966,7 +965,8 @@ window.FN = {
     "pt": "Vitória do Liverpool"
    },
    "conf": "med",
-   "result": "wrong"
+   "result": "wrong",
+   "score": "1-1"
   },
   {
    "match": "Aston Villa v Leeds United",
@@ -979,7 +979,8 @@ window.FN = {
     "pt": "Vitória do Aston Villa"
    },
    "conf": "med",
-   "result": "correct"
+   "result": "correct",
+   "score": "2-0"
   }
  ],
  "coverage": [
@@ -1687,26 +1688,10 @@ window.FN = {
     {
      "ko": "05:50",
      "home": {
-      "en": "Adelaide United "
+      "en": "Adelaide United"
      },
      "away": {
       "en": "Central Coast Mariners"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "International friendly"
-   },
-   "matches": [
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Saudi Arabia"
-     },
-     "away": {
-      "en": "Qatar"
      }
     }
    ]

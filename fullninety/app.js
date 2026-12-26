@@ -92,7 +92,7 @@
       var res = r.result === "correct" ? '<span class="chip high">' + esc(t("correct")) + "</span>"
         : r.result === "wrong" ? '<span class="chip low">' + esc(t("wrong")) + "</span>"
         : '<span class="chip">' + esc(t("pending")) + "</span>";
-      return "<tr><td><strong>" + esc(r.match) + '</strong><div class="tiny">' + esc(r.ko) + "</div>" +
+      return "<tr><td><strong>" + esc(r.match) + '</strong><div class="tiny">' + esc(r.ko) + (r.score ? " · " + esc(r.score) : "") + "</div>" +
         '<span class="chip ' + r.conf + ' conf-inline">' + esc(confLabel(r.conf)) + "</span></td>" +
         "<td>" + esc(L(r.call)) + '</td><td><span class="chip ' + r.conf + '">' + esc(confLabel(r.conf)) + "</span></td><td>" + res + "</td></tr>";
     }).join("");
