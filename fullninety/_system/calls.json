@@ -11,7 +11,9 @@
    "pt": "Vitória do Aston Villa"
   },
   "conf": "med",
-  "result": "pending"
+  "result": "correct",
+  "score": "2-0",
+  "graded": "2026-12-27, ESPN final scores"
  },
  {
   "date": "2026-12-26",
@@ -25,7 +27,9 @@
    "pt": "Vitória do Liverpool"
   },
   "conf": "med",
-  "result": "pending"
+  "result": "wrong",
+  "score": "1-1",
+  "graded": "2026-12-27, ESPN final scores"
  },
  {
   "date": "2026-12-26",
@@ -39,7 +43,9 @@
    "pt": "Vitória do Manchester City"
   },
   "conf": "low",
-  "result": "pending"
+  "result": "correct",
+  "score": "1-2",
+  "graded": "2026-12-27, ESPN final scores"
  },
  {
   "date": "2026-12-27",

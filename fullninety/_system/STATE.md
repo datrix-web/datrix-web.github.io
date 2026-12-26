@@ -2,7 +2,7 @@
 
 Handoff note for whoever runs this next. Read this first, then the daily loop below.
 
-Last updated: 26 December 2026, evening (Cairo).
+Last updated: 27 December 2026, early morning (Cairo), by the daily-cycle task.
 
 ## What this is
 
@@ -62,7 +62,7 @@ Times are Cairo. The scheduled task fires at 05:30.
 
 ## The pack File
 
-- File ID `file-01MAQRMXXAACKJ8M65R3YB7SDH`, project checked out at `/downloads/fnpack` (source: `src/App.tsx`, `src/style.css`, `src/main.tsx`, `src/photos/ball.png`).
+- File ID `file-01MAQRMXXAACKJ8M65R3YB7SDH`. Restore the project with `tools file checkout --file-id file-01MAQRMXXAACKJ8M65R3YB7SDH --path /workspace/fnpack`, edit `src/App.tsx` (source: `src/App.tsx`, `src/style.css`, `src/main.tsx`, `src/photos/ball.png`), then build and publish.
 - Revise it in place: the File keeps one link and the audience stays PRIVATE.
 - Build: `tools file build --file-id file-01MAQRMXXAACKJ8M65R3YB7SDH --operation-id <new stable id> --path /downloads/fnpack`
 - Check the preview at 390px and 1280px, then publish: `tools file publish --file-id ... --generation <current> --operation-id <new stable id> --revision-id <from build> --preview-images src/photos/ball.png --preview-description "<first sentence of the intro>"`
@@ -86,14 +86,25 @@ Times are Cairo. The scheduled task fires at 05:30.
 
 ## Where it stands
 
+Last run: 27 December 2026, early morning.
+
 Done and verified:
 
-- The site, the calculator, the pack File, the avatar and banner images.
-- The pipeline above, generating the site from real data with no hand-typed fixtures.
-- Coverage: 102 competitions in the table, each with a real status for the day.
-- The record: six calls published, three graded.
+- **26 December graded.** Final scores from ESPN (`state: post`): Aston Villa 2-0 Leeds United (correct), Hull City 1-1 Liverpool (wrong), Newcastle United 1-2 Manchester City (correct). `calls.json` carries `score`, `result` and a `graded` note on each; `build.py` passes the score through to the record and `app.js` prints it beside the kick-off.
+- **27 December pack built.** `data.js` for 2026-12-27: 3 reads, 1 also-on (Coventry City v Chelsea), 24 fixtures in 9 competitions, 6 record rows, 102 coverage rows.
+- **The pack File** (`file-01MAQRMXXAACKJ8M65R3YB7SDH`) revised to pack 3: Saturday's filled results post, Sunday's card, three reads, tonight's results template, the record at 2/3, and the two corrected numbers.
+- The pipeline lives in the repo, so a fresh workspace rebuilds from a clone (`git clone` the repo, work in `fullninety/`).
 
-Not done, and not ours to do:
+Fixed this run, worth knowing:
 
-- Renaming the Telegram channel to Full Ninety and uploading the avatar and banner (owner's job in Telegram settings).
+- `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored, so the Egyptian fixtures were missing from the build. Renamed to `_system/extra/2026-12-27.json`.
+- Two numbers in the draft 27 December reads were wrong against the table: Forest trail United by 14 goals, not 6; Arsenal's 14 conceded is second to Brighton's 11, not the lowest. Corrected in all five languages before publication.
+- `build.py` now drops events whose status says cancelled, postponed or abandoned. ESPN returns Saudi Arabia v Qatar (friendly, 27 Dec) as `post` / `Canceled`, and it had been going onto the card.
+
+Open questions for the owner:
+
+- Nothing blocking. The Telegram channel rename and avatar upload are still the owner's job in Telegram settings.
+
+Not ours to do:
+
 - The Arabic channel pack is the old Egyptian-framed one, kept as a secondary option only.

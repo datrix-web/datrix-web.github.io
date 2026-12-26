@@ -200,7 +200,10 @@ def main():
                 continue
             if (e["home"], e["away"]) in read_keys:
                 continue
-            row = {"ko": uk(e["utc"]), "home": nm(e["home"]), "away": nm(e["away"])}
+            det = (e.get("detail") or "").lower()
+            if "cancel" in det or "postpon" in det or "abandon" in det:
+                continue
+            row = {"ko": uk(e["utc"]), "home": nm(e["home"].strip()), "away": nm(e["away"].strip())}
             future = datetime.datetime.fromisoformat(e["utc"].replace("Z", "+00:00")).replace(tzinfo=None) > datetime.datetime.utcnow()
             if e.get("state") == "post" and e.get("hs") is not None and not future:
                 row["score"] = f'{e["hs"]}-{e["as"]}'
@@ -240,6 +243,7 @@ def main():
         rec.append({
             "match": c["match"], "ko": c["ko"], "call": c["call"],
             "conf": c["conf"], "result": c.get("result", "pending"),
+            "score": c.get("score", ""),
         })
 
     # ---- write ----
