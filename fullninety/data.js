@@ -1,6 +1,6 @@
 window.FN = {
  "brand": "Full Ninety",
- "date": "26 December 2026",
+ "date": "27 December 2026",
  "langs": [
   "en",
   "ar",
@@ -700,9 +700,8 @@ window.FN = {
  ],
  "matches": [
   {
-   "id": "avl-lee",
-   "ko": "12:30",
-   "venue": "Villa Park",
+   "id": "mun-nfo",
+   "ko": "16:30",
    "comp": {
     "en": "Premier League",
     "ar": "الدوري الإنجليزي الممتاز",
@@ -711,120 +710,120 @@ window.FN = {
     "pt": "Premier League"
    },
    "home": {
-    "en": "Aston Villa",
-    "ar": "أستون فيلا",
-    "es": "Aston Villa",
-    "fr": "Aston Villa",
-    "pt": "Aston Villa"
+    "en": "Manchester United",
+    "ar": "مانشستر يونايتد",
+    "es": "Manchester United",
+    "fr": "Manchester United",
+    "pt": "Manchester United"
    },
    "away": {
-    "en": "Leeds United",
-    "ar": "ليدز يونايتد",
-    "es": "Leeds United",
-    "fr": "Leeds United",
-    "pt": "Leeds United"
+    "en": "Nottingham Forest",
+    "ar": "نوتنغهام فورست",
+    "es": "Nottingham Forest",
+    "fr": "Nottingham Forest",
+    "pt": "Nottingham Forest"
    },
    "conf": "med",
    "points": {
     "en": [
-     "The first 20 minutes matter more than usual: the opening game of a Boxing Day card tends to start loose.",
-     "Set pieces decide games like this far more often than open play does.",
-     "The stronger bench wins the last half hour, and that is usually the home side here."
+     "United are bottom of the table: two wins in sixteen, 35 goals conceded.",
+     "Forest are thirteenth on 18 points and have conceded 21, fourteen fewer than United from the same number of games.",
+     "Home advantage is the only thing pulling this back toward United, and 11 points from 16 games says it has not been worth much."
     ],
     "ar": [
-     "أول عشرين دقيقة أهم من المعتاد: المباراة الافتتاحية في يوم الملاكمة تبدأ عادةً مرتبكة.",
-     "الكرات الثابتة تحسم مباريات كهذه أكثر بكثير من اللعب المفتوح.",
-     "الدكة الأقوى تكسب النصف ساعة الأخيرة، وهذا غالبًا صاحب الأرض هنا."
+     "مانشستر يونايتد في القاع: فوزان في ست عشرة مباراة، و35 هدفًا في شباكه.",
+     "نوتنغهام فورست في المركز الثالث عشر بـ18 نقطة، واستقبل 21 هدفًا، أي أقل بأربعة عشر من يونايتد في نفس عدد المباريات.",
+     "عامل الأرض هو الشيء الوحيد الذي يرجّح كفة يونايتد، و11 نقطة من 16 مباراة تقول إنه لم يكن يساوي كثيرًا."
     ],
     "es": [
-     "Los primeros 20 minutos importan más de lo habitual: el primer partido del día suele empezar suelto.",
-     "Las jugadas a balón parado deciden partidos así mucho más que el juego abierto.",
-     "El banquillo más fuerte gana la última media hora, y aquí suele ser el local."
+     "El United es último: dos victorias en dieciséis partidos y 35 goles encajados.",
+     "El Forest es decimotercero con 18 puntos y ha encajado 21, catorce menos que el United en el mismo número de partidos.",
+     "Jugar en casa es lo único que inclina esto hacia el United, y 11 puntos en 16 partidos dicen que no ha valido mucho."
     ],
     "fr": [
-     "Les 20 premières minutes comptent plus que d'habitude : le premier match du jour démarre souvent sans rythme.",
-     "Les coups de pied arrêtés décident de matchs comme celui-ci bien plus que le jeu ouvert.",
-     "Le banc le plus fort gagne la dernière demi-heure, et ici c'est souvent l'équipe à domicile."
+     "United est dernier : deux victoires en seize matchs et 35 buts encaissés.",
+     "Forest est treizième avec 18 points et a encaissé 21 buts, quatorze de moins que United sur le même nombre de matchs.",
+     "L'avantage du terrain est la seule chose qui ramène ce match vers United, et 11 points en 16 matchs disent que cela n'a pas pesé lourd."
     ],
     "pt": [
-     "Os primeiros 20 minutos importam mais que o normal: o primeiro jogo do dia costuma começar solto.",
-     "Bolas paradas decidem jogos assim muito mais do que o jogo aberto.",
-     "O banco mais forte ganha a última meia hora, e aqui normalmente é o mandante."
+     "O United é o último colocado: duas vitórias em dezesseis jogos e 35 gols sofridos.",
+     "O Forest é o décimo terceiro com 18 pontos e sofreu 21 gols, catorze a menos que o United no mesmo número de jogos.",
+     "Jogar em casa é a única coisa que puxa isso para o United, e 11 pontos em 16 jogos dizem que não valeu muito."
     ]
    },
    "call": {
-    "en": "Aston Villa to win",
-    "ar": "فوز أستون فيلا",
-    "es": "Gana el Aston Villa",
-    "fr": "Victoire d'Aston Villa",
-    "pt": "Vitória do Aston Villa"
-   }
+    "en": "Nottingham Forest to win",
+    "ar": "فوز نوتنغهام فورست",
+    "es": "Gana el Nottingham Forest",
+    "fr": "Victoire de Nottingham Forest",
+    "pt": "Vitória do Nottingham Forest"
+   },
+   "venue": "Old Trafford"
   },
   {
-   "id": "hul-liv",
-   "ko": "17:30",
-   "venue": "MKM Stadium",
+   "id": "pyr-zam",
+   "ko": "18:00",
+   "venue": "Air Defense Stadium, Cairo",
    "comp": {
-    "en": "Premier League",
-    "ar": "الدوري الإنجليزي الممتاز",
-    "es": "Premier League",
-    "fr": "Premier League",
-    "pt": "Premier League"
+    "en": "Egyptian Premier League",
+    "ar": "الدوري المصري الممتاز",
+    "es": "Liga Egipcia",
+    "fr": "Championnat d'Égypte",
+    "pt": "Liga Egípcia"
    },
    "home": {
-    "en": "Hull City",
-    "ar": "هال سيتي",
-    "es": "Hull City",
-    "fr": "Hull City",
-    "pt": "Hull City"
+    "en": "Pyramids",
+    "ar": "بيراميدز",
+    "es": "Pyramids",
+    "fr": "Pyramids",
+    "pt": "Pyramids"
    },
    "away": {
-    "en": "Liverpool",
-    "ar": "ليفربول",
-    "es": "Liverpool",
-    "fr": "Liverpool",
-    "pt": "Liverpool"
+    "en": "Zamalek",
+    "ar": "الزمالك",
+    "es": "Zamalek",
+    "fr": "Zamalek",
+    "pt": "Zamalek"
    },
    "conf": "med",
    "points": {
     "en": [
-     "Hull's first 20 minutes: if they survive the press, the crowd stays in the game.",
-     "Set pieces are Hull's shortest route to a goal, and they will know it.",
-     "Liverpool's bench is the difference in the last 20 minutes."
+     "Pyramids have not lost in twelve: eleven wins, one draw, 25 scored and four conceded.",
+     "Zamalek are third on 26 points with the second-best defence in the league, seven conceded.",
+     "The gap is eight points. A Zamalek win cuts it to five, and this is the only match in the round between two of the top three."
     ],
     "ar": [
-     "أول عشرين دقيقة لهال: إذا نجوا من الضغط، سيبقى الجمهور في المباراة.",
-     "الكرات الثابتة أقصر طريق لهال إلى هدف، وهم يعرفون ذلك.",
-     "دكة ليفربول هي الفارق في آخر عشرين دقيقة."
+     "بيراميدز لم يخسر في اثنتي عشرة مباراة: أحد عشر فوزًا وتعادل واحد، وسجل 25 واستقبل أربعة.",
+     "الزمالك ثالث بـ26 نقطة، وله ثاني أفضل دفاع في الدوري بسبعة أهداف مستقبلة.",
+     "الفارق ثماني نقاط، وفوز الزمالك يقلصه إلى خمس. وهي المباراة الوحيدة في هذه الجولة بين فريقين من الثلاثة الأوائل."
     ],
     "es": [
-     "Los primeros 20 minutos del Hull: si sobreviven a la presión, la grada sigue en el partido.",
-     "El balón parado es la vía más corta del Hull al gol, y lo saben.",
-     "El banquillo del Liverpool marca la diferencia en los últimos 20 minutos."
+     "El Pyramids no ha perdido en doce: once victorias, un empate, 25 goles a favor y cuatro en contra.",
+     "El Zamalek es tercero con 26 puntos y tiene la segunda mejor defensa del campeonato, con siete goles encajados.",
+     "La diferencia es de ocho puntos. Una victoria del Zamalek la deja en cinco, y es el único partido de la jornada entre dos de los tres primeros."
     ],
     "fr": [
-     "Les 20 premières minutes de Hull : s'ils survivent au pressing, le public reste dans le match.",
-     "Les coups de pied arrêtés sont la voie la plus courte vers le but pour Hull, et ils le savent.",
-     "Le banc de Liverpool fait la différence dans les 20 dernières minutes."
+     "Pyramids n'a pas perdu en douze matchs : onze victoires, un nul, 25 buts marqués et quatre encaissés.",
+     "Zamalek est troisième avec 26 points et la deuxième meilleure défense du championnat, sept buts encaissés.",
+     "L'écart est de huit points. Une victoire de Zamalek le ramène à cinq, et c'est le seul match de la journée entre deux des trois premiers."
     ],
     "pt": [
-     "Os primeiros 20 minutos do Hull: se sobreviverem à pressão, a torcida continua no jogo.",
-     "A bola parada é o caminho mais curto do Hull ao gol, e eles sabem disso.",
-     "O banco do Liverpool é a diferença nos últimos 20 minutos."
+     "O Pyramids não perdeu em doze jogos: onze vitórias, um empate, 25 gols marcados e quatro sofridos.",
+     "O Zamalek é terceiro com 26 pontos e tem a segunda melhor defesa do campeonato, com sete gols sofridos.",
+     "A diferença é de oito pontos. Uma vitória do Zamalek reduz para cinco, e é o único jogo da rodada entre duas das três primeiras."
     ]
    },
    "call": {
-    "en": "Liverpool to win",
-    "ar": "فوز ليفربول",
-    "es": "Gana el Liverpool",
-    "fr": "Victoire de Liverpool",
-    "pt": "Vitória do Liverpool"
+    "en": "Pyramids to win",
+    "ar": "فوز بيراميدز",
+    "es": "Gana el Pyramids",
+    "fr": "Victoire de Pyramids",
+    "pt": "Vitória do Pyramids"
    }
   },
   {
-   "id": "new-mci",
-   "ko": "20:00",
-   "venue": "St James' Park",
+   "id": "cry-ars",
+   "ko": "19:00",
    "comp": {
     "en": "Premier League",
     "ar": "الدوري الإنجليزي الممتاز",
@@ -833,107 +832,114 @@ window.FN = {
     "pt": "Premier League"
    },
    "home": {
-    "en": "Newcastle United",
-    "ar": "نيوكاسل يونايتد",
-    "es": "Newcastle United",
-    "fr": "Newcastle United",
-    "pt": "Newcastle United"
+    "en": "Crystal Palace",
+    "ar": "كريستال بالاس",
+    "es": "Crystal Palace",
+    "fr": "Crystal Palace",
+    "pt": "Crystal Palace"
    },
    "away": {
-    "en": "Manchester City",
-    "ar": "مانشستر سيتي",
-    "es": "Manchester City",
-    "fr": "Manchester City",
-    "pt": "Manchester City"
+    "en": "Arsenal",
+    "ar": "أرسنال",
+    "es": "Arsenal",
+    "fr": "Arsenal",
+    "pt": "Arsenal"
    },
-   "conf": "low",
+   "conf": "high",
    "points": {
     "en": [
-     "Newcastle's press from the first whistle: City struggle when they cannot play out from the back.",
-     "Space behind the full-backs. City leave it, and Newcastle have the pace to use it.",
-     "Quality in the decisive moments. That is where the gap usually shows."
+     "Arsenal have lost once in sixteen and conceded 14, fewer than anyone in the league except Brighton's 11.",
+     "Palace have conceded 38, the most in the league, and have won three of sixteen.",
+     "Palace's route is set pieces and the crowd. Arsenal's is patience. Over 90 minutes the table usually wins."
     ],
     "ar": [
-     "ضغط نيوكاسل من الصافرة الأولى: سيتي يتعب عندما لا يستطيع الخروج بالكرة من الخلف.",
-     "المساحة خلف الأظهرة. سيتي يتركها، ونيوكاسل يملك السرعة لاستغلالها.",
-     "الجودة في اللحظات الحاسمة. هناك يظهر الفارق عادةً."
+     "أرسنال خسر مرة واحدة في ست عشرة مباراة واستقبل 14 هدفًا، ولا أحد في الدوري أقل منه إلا برايتون بـ11.",
+     "كريستال بالاس استقبل 38 هدفًا، وهو الأعلى في الدوري، وفاز في ثلاث من ست عشرة.",
+     "طريق بالاس هو الكرات الثابتة والجمهور، وطريق أرسنال هو الصبر. وعلى مدى تسعين دقيقة، الجدول عادةً هو الذي يفوز."
     ],
     "es": [
-     "La presión del Newcastle desde el primer minuto: el City sufre cuando no puede salir jugando.",
-     "El espacio a la espalda de los laterales. El City lo deja y el Newcastle tiene velocidad para usarlo.",
-     "La calidad en los momentos decisivos. Ahí suele aparecer la diferencia."
+     "El Arsenal ha perdido una vez en dieciséis y ha encajado 14, menos que cualquier otro equipo de la liga salvo el Brighton (11).",
+     "El Palace ha encajado 38, la más alta de la liga, y ha ganado tres de dieciséis.",
+     "La vía del Palace es el balón parado y la grada. La del Arsenal es la paciencia. En 90 minutos, la tabla suele ganar."
     ],
     "fr": [
-     "Le pressing de Newcastle dès le coup d'envoi : City souffre quand il ne peut pas ressortir proprement.",
-     "L'espace dans le dos des latéraux. City le laisse, et Newcastle a la vitesse pour l'exploiter.",
-     "La qualité dans les moments décisifs. C'est là que l'écart se voit d'habitude."
+     "Arsenal n'a perdu qu'une fois en seize matchs et a encaissé 14 buts ; seul Brighton fait mieux (11).",
+     "Palace a encaissé 38 buts, le total le plus élevé du championnat, et n'a gagné que trois de ses seize matchs.",
+     "La voie de Palace, ce sont les coups de pied arrêtés et le public. Celle d'Arsenal, c'est la patience. Sur 90 minutes, le classement gagne souvent."
     ],
     "pt": [
-     "A pressão do Newcastle desde o apito inicial: o City sofre quando não consegue sair jogando.",
-     "O espaço nas costas dos laterais. O City deixa, e o Newcastle tem velocidade para usar.",
-     "Qualidade nos momentos decisivos. É aí que a diferença costuma aparecer."
+     "O Arsenal perdeu uma vez em dezesseis jogos e sofreu 14 gols, menos do que qualquer outro time da liga, com exceção do Brighton (11).",
+     "O Palace sofreu 38 gols, o maior número da liga, e venceu três de dezesseis.",
+     "O caminho do Palace são as bolas paradas e a torcida. O do Arsenal é a paciência. Em 90 minutos, a tabela costuma vencer."
     ]
    },
    "call": {
-    "en": "Manchester City to win",
-    "ar": "فوز مانشستر سيتي",
-    "es": "Gana el Manchester City",
-    "fr": "Victoire de Manchester City",
-    "pt": "Vitória do Manchester City"
-   }
+    "en": "Arsenal to win",
+    "ar": "فوز أرسنال",
+    "es": "Gana el Arsenal",
+    "fr": "Victoire d'Arsenal",
+    "pt": "Vitória do Arsenal"
+   },
+   "venue": "Selhurst Park"
   }
  ],
  "alsoOn": [
   {
-   "ko": "15:00",
+   "ko": "14:00",
    "home": {
-    "en": "Everton"
+    "en": "Coventry City"
    },
    "away": {
-    "en": "Sunderland"
+    "en": "Chelsea"
    },
    "comp": {
-    "en": "English Premier League"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Fulham"
-   },
-   "away": {
-    "en": "Brighton & Hove Albion"
-   },
-   "comp": {
-    "en": "English Premier League"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Ipswich Town"
-   },
-   "away": {
-    "en": "Brentford"
-   },
-   "comp": {
-    "en": "English Premier League"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Tottenham Hotspur"
-   },
-   "away": {
-    "en": "AFC Bournemouth"
-   },
-   "comp": {
-    "en": "English Premier League"
+    "en": "Premier League (England)"
    }
   }
  ],
  "record": [
+  {
+   "match": "Crystal Palace v Arsenal",
+   "ko": "27 Dec, 19:00",
+   "call": {
+    "en": "Arsenal to win",
+    "ar": "فوز أرسنال",
+    "es": "Gana el Arsenal",
+    "fr": "Victoire d'Arsenal",
+    "pt": "Vitória do Arsenal"
+   },
+   "conf": "high",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Pyramids v Zamalek",
+   "ko": "27 Dec, 18:00",
+   "call": {
+    "en": "Pyramids to win",
+    "ar": "فوز بيراميدز",
+    "es": "Gana el Pyramids",
+    "fr": "Victoire de Pyramids",
+    "pt": "Vitória do Pyramids"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Manchester United v Nottingham Forest",
+   "ko": "27 Dec, 16:30",
+   "call": {
+    "en": "Nottingham Forest to win",
+    "ar": "فوز نوتنغهام فورست",
+    "es": "Gana el Nottingham Forest",
+    "fr": "Victoire de Nottingham Forest",
+    "pt": "Vitória do Nottingham Forest"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
   {
    "match": "Newcastle United v Manchester City",
    "ko": "26 Dec, 20:00",
@@ -945,7 +951,8 @@ window.FN = {
     "pt": "Vitória do Manchester City"
    },
    "conf": "low",
-   "result": "pending"
+   "result": "correct",
+   "score": "1-2"
   },
   {
    "match": "Hull City v Liverpool",
@@ -958,7 +965,8 @@ window.FN = {
     "pt": "Vitória do Liverpool"
    },
    "conf": "med",
-   "result": "pending"
+   "result": "wrong",
+   "score": "1-1"
   },
   {
    "match": "Aston Villa v Leeds United",
@@ -971,7 +979,8 @@ window.FN = {
     "pt": "Vitória do Aston Villa"
    },
    "conf": "med",
-   "result": "pending"
+   "result": "correct",
+   "score": "2-0"
   }
  ],
  "coverage": [
@@ -997,7 +1006,7 @@ window.FN = {
   },
   {
    "comp": "AFC Champions League Elite",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "AFC Champions League Two",
@@ -1021,19 +1030,19 @@ window.FN = {
   },
   {
    "comp": "Championship (England)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "League One (England)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "League Two (England)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "National League (England)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "FA Cup (England)",
@@ -1049,7 +1058,7 @@ window.FN = {
   },
   {
    "comp": "Scottish Championship",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "LaLiga (Spain)",
@@ -1109,7 +1118,7 @@ window.FN = {
   },
   {
    "comp": "Primeira Liga (Portugal)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "Taca de Portugal",
@@ -1181,7 +1190,7 @@ window.FN = {
   },
   {
    "comp": "Primera Division (Costa Rica)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Liga Nacional (Honduras)",
@@ -1313,7 +1322,7 @@ window.FN = {
   },
   {
    "comp": "International friendly",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "Africa Cup of Nations",
@@ -1337,7 +1346,7 @@ window.FN = {
   },
   {
    "comp": "Egyptian Premier League",
-   "status": "nodata"
+   "status": "covered"
   },
   {
    "comp": "Botola (Morocco)",
@@ -1469,460 +1478,16 @@ window.FN = {
  "world": [
   {
    "comp": {
-    "en": "English League Championship"
+    "en": "AFC Champions League Elite"
    },
    "matches": [
     {
-     "ko": "12:30",
+     "ko": "16:00",
      "home": {
-      "en": "Bolton Wanderers"
+      "en": "Al Nassr"
      },
      "away": {
-      "en": "Burnley"
-     }
-    },
-    {
-     "ko": "12:30",
-     "home": {
-      "en": "Sheffield United"
-     },
-     "away": {
-      "en": "Middlesbrough"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Blackburn Rovers"
-     },
-     "away": {
-      "en": "Birmingham City"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Cardiff City"
-     },
-     "away": {
-      "en": "Millwall"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Charlton Athletic"
-     },
-     "away": {
-      "en": "Southampton"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Lincoln City"
-     },
-     "away": {
-      "en": "West Bromwich Albion"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Portsmouth"
-     },
-     "away": {
-      "en": "Watford"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Preston North End"
-     },
-     "away": {
-      "en": "Derby County"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Queens Park Rangers"
-     },
-     "away": {
-      "en": "Bristol City"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Stoke City"
-     },
-     "away": {
-      "en": "Wrexham"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "West Ham United"
-     },
-     "away": {
-      "en": "Norwich City"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Wolverhampton Wanderers"
-     },
-     "away": {
-      "en": "Swansea City"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "English League One"
-   },
-   "matches": [
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Bradford City"
-     },
-     "away": {
-      "en": "Stockport County"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Burton Albion"
-     },
-     "away": {
-      "en": "Sheffield Wednesday"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Doncaster Rovers"
-     },
-     "away": {
-      "en": "Wigan Athletic"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Huddersfield Town"
-     },
-     "away": {
-      "en": "Blackpool"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Leicester City"
-     },
-     "away": {
-      "en": "AFC Wimbledon"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Luton Town"
-     },
-     "away": {
-      "en": "Bromley"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Mansfield Town"
-     },
-     "away": {
-      "en": "Barnsley"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Milton Keynes Dons"
-     },
-     "away": {
-      "en": "Leyton Orient"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Notts County"
-     },
-     "away": {
-      "en": "Cambridge United"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Oxford United"
-     },
-     "away": {
-      "en": "Plymouth Argyle"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Peterborough United"
-     },
-     "away": {
-      "en": "Wycombe Wanderers"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Stevenage"
-     },
-     "away": {
-      "en": "Reading"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "English League Two"
-   },
-   "matches": [
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Barnet"
-     },
-     "away": {
-      "en": "Colchester United"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Bristol Rovers"
-     },
-     "away": {
-      "en": "Walsall"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Cheltenham Town"
-     },
-     "away": {
-      "en": "Port Vale"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Chesterfield"
-     },
-     "away": {
-      "en": "Northampton Town"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Crawley Town"
-     },
-     "away": {
-      "en": "Gillingham"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Exeter City"
-     },
-     "away": {
-      "en": "Newport County"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Fleetwood Town"
-     },
-     "away": {
-      "en": "Crewe Alexandra"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Oldham Athletic"
-     },
-     "away": {
-      "en": "York City"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Rotherham United"
-     },
-     "away": {
-      "en": "Rochdale"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Salford City"
-     },
-     "away": {
-      "en": "Grimsby Town"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Shrewsbury Town"
-     },
-     "away": {
-      "en": "Swindon Town"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Tranmere Rovers"
-     },
-     "away": {
-      "en": "Accrington Stanley"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "English National League"
-   },
-   "matches": [
-    {
-     "ko": "12:30",
-     "home": {
-      "en": "Aldershot Town"
-     },
-     "away": {
-      "en": "Woking"
-     }
-    },
-    {
-     "ko": "12:30",
-     "home": {
-      "en": "Eastleigh"
-     },
-     "away": {
-      "en": "Worthing"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Barrow"
-     },
-     "away": {
-      "en": "AFC Fylde"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Boreham Wood"
-     },
-     "away": {
-      "en": "Wealdstone"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Gateshead"
-     },
-     "away": {
-      "en": "Carlisle United"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Harrogate Town"
-     },
-     "away": {
-      "en": "FC Halifax Town"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Hartlepool United"
-     },
-     "away": {
-      "en": "Boston United"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Kidderminster Harriers"
-     },
-     "away": {
-      "en": "Forest Green Rovers"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Scunthorpe United"
-     },
-     "away": {
-      "en": "Altrincham"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Solihull Moors"
-     },
-     "away": {
-      "en": "Tamworth"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Southend United"
-     },
-     "away": {
-      "en": "AFC Hornchurch"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Yeovil Town"
-     },
-     "away": {
-      "en": "Sutton United"
+      "en": "Al Wasl"
      }
     }
    ]
@@ -1933,199 +1498,216 @@ window.FN = {
    },
    "matches": [
     {
-     "ko": "15:00",
+     "ko": "12:00",
      "home": {
-      "en": "Celtic"
+      "en": "Heart of Midlothian"
      },
      "away": {
-      "en": "Motherwell"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Dundee"
-     },
-     "away": {
-      "en": "St Mirren"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Falkirk"
-     },
-     "away": {
-      "en": "Dundee United"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "St Johnstone"
-     },
-     "away": {
-      "en": "Aberdeen"
-     }
-    },
-    {
-     "ko": "17:45",
-     "home": {
-      "en": "Kilmarnock"
-     },
-     "away": {
-      "en": "Rangers"
+      "en": "Hibernian"
      }
     }
    ]
   },
   {
    "comp": {
-    "en": "Scottish Championship"
+    "en": "Serie B (Italy)"
    },
    "matches": [
     {
-     "ko": "15:00",
+     "ko": "11:30",
      "home": {
-      "en": "Dunfermline Athletic"
+      "en": "Modena"
      },
      "away": {
-      "en": "Raith Rovers"
+      "en": "Palermo"
      }
     },
     {
-     "ko": "15:00",
+     "ko": "14:00",
      "home": {
-      "en": "Livingston"
+      "en": "Arezzo"
      },
      "away": {
-      "en": "Stenhousemuir"
+      "en": "Vicenza"
      }
     },
     {
-     "ko": "15:00",
+     "ko": "14:00",
      "home": {
-      "en": "Partick Thistle"
+      "en": "Catanzaro"
      },
      "away": {
-      "en": "Queen's Park"
+      "en": "Empoli"
      }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "Italian Serie B"
-   },
-   "matches": [
+    },
+    {
+     "ko": "14:00",
+     "home": {
+      "en": "Cremonese"
+     },
+     "away": {
+      "en": "Ascoli"
+     }
+    },
+    {
+     "ko": "14:00",
+     "home": {
+      "en": "Mantova"
+     },
+     "away": {
+      "en": "Padova"
+     }
+    },
+    {
+     "ko": "14:00",
+     "home": {
+      "en": "Sudtirol"
+     },
+     "away": {
+      "en": "Carrarese"
+     }
+    },
+    {
+     "ko": "14:00",
+     "home": {
+      "en": "Virtus Entella"
+     },
+     "away": {
+      "en": "Benevento"
+     }
+    },
     {
      "ko": "16:15",
      "home": {
-      "en": "US Avellino"
+      "en": "Cesena"
      },
      "away": {
-      "en": "Juve Stabia"
+      "en": "Pisa"
+     }
+    },
+    {
+     "ko": "18:30",
+     "home": {
+      "en": "Sampdoria"
+     },
+     "away": {
+      "en": "Hellas Verona"
      }
     }
    ]
   },
   {
    "comp": {
-    "en": "Belgian Pro League"
+    "en": "Primeira Liga (Portugal)"
+   },
+   "matches": [
+    {
+     "ko": "15:30",
+     "home": {
+      "en": "Santa Clara"
+     },
+     "away": {
+      "en": "Estrela"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "Pro League (Belgium)"
    },
    "matches": [
     {
      "ko": "12:30",
      "home": {
-      "en": "Club Brugge"
+      "en": "Anderlecht"
      },
      "away": {
-      "en": "Royal Charleroi SC"
+      "en": "Sint-Truidense"
      }
     },
     {
      "ko": "15:00",
      "home": {
-      "en": "KV Kortrijk"
+      "en": "Racing Genk"
      },
      "away": {
-      "en": "Cercle Brugge KSV"
+      "en": "Lommel SK"
      }
     },
     {
-     "ko": "17:15",
+     "ko": "17:30",
      "home": {
-      "en": "OH Leuven"
+      "en": "KAA Gent"
      },
      "away": {
-      "en": "KVC Westerlo"
+      "en": "Antwerp"
      }
     },
     {
-     "ko": "19:45",
+     "ko": "18:15",
      "home": {
-      "en": "RAAL La Louvière"
+      "en": "KV Mechelen"
      },
      "away": {
-      "en": "Waasland-Beveren"
-     }
-    },
-    {
-     "ko": "19:45",
-     "home": {
-      "en": "Standard Liege"
-     },
-     "away": {
-      "en": "Union St.-Gilloise"
+      "en": "Zulte-Waregem"
      }
     }
    ]
   },
   {
    "comp": {
-    "en": "Costa Rican Primera Division"
+    "en": "A-League Men (Australia)"
    },
    "matches": [
     {
-     "ko": "02:00",
+     "ko": "07:00",
      "home": {
-      "en": "Cartaginés"
+      "en": "Melbourne City FC"
      },
      "away": {
-      "en": "Alajuelense"
+      "en": "Auckland FC"
+     }
+    },
+    {
+     "ko": "09:00",
+     "home": {
+      "en": "Adelaide United FC"
+     },
+     "away": {
+      "en": "Central Coast Mariners FC"
      }
     }
    ]
   },
   {
    "comp": {
-    "en": "Australian A-League Men"
+    "en": "A-League Women (Australia)"
    },
    "matches": [
     {
-     "ko": "08:40",
+     "ko": "05:50",
      "home": {
-      "en": "Western Sydney Wanderers FC"
+      "en": "Adelaide United"
      },
      "away": {
-      "en": "Newcastle Jets"
-     },
-     "score": "4-2"
+      "en": "Central Coast Mariners"
+     }
     }
    ]
   },
   {
    "comp": {
-    "en": "Australian A-League Women"
+    "en": "Egyptian Premier League"
    },
    "matches": [
     {
-     "ko": "04:15",
+     "ko": "15:00",
      "home": {
-      "en": "Melbourne City"
+      "en": "Enppi"
      },
      "away": {
-      "en": "Sydney FC "
+      "en": "Bank El Ahly"
      }
     }
    ]
