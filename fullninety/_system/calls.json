@@ -11,7 +11,9 @@
    "pt": "Vitória do Aston Villa"
   },
   "conf": "med",
-  "result": "correct"
+  "result": "correct",
+  "score": "2-0",
+  "graded": "2026-12-27, ESPN final scores"
  },
  {
   "date": "2026-12-26",
@@ -25,7 +27,9 @@
    "pt": "Vitória do Liverpool"
   },
   "conf": "med",
-  "result": "wrong"
+  "result": "wrong",
+  "score": "1-1",
+  "graded": "2026-12-27, ESPN final scores"
  },
  {
   "date": "2026-12-26",
@@ -39,48 +43,56 @@
    "pt": "Vitória do Manchester City"
   },
   "conf": "low",
-  "result": "correct"
+  "result": "correct",
+  "score": "1-2",
+  "graded": "2026-12-27, ESPN final scores"
  },
  {
   "date": "2026-12-27",
   "match": "Manchester United v Nottingham Forest",
   "ko": "27 Dec, 16:30",
   "conf": "med",
-  "result": "pending",
+  "result": "wrong",
   "call": {
    "en": "Nottingham Forest to win",
    "ar": "فوز نوتنغهام فورست",
    "es": "Gana el Nottingham Forest",
    "fr": "Victoire de Nottingham Forest",
    "pt": "Vitória do Nottingham Forest"
-  }
+  },
+  "score": "2-0",
+  "graded": "2026-12-27, ESPN final"
  },
  {
   "date": "2026-12-27",
   "match": "Pyramids v Zamalek",
   "ko": "27 Dec, 18:00",
   "conf": "med",
-  "result": "pending",
+  "result": "correct",
   "call": {
    "en": "Pyramids to win",
    "ar": "فوز بيراميدز",
    "es": "Gana el Pyramids",
    "fr": "Victoire de Pyramids",
    "pt": "Vitória do Pyramids"
-  }
+  },
+  "score": "1-0",
+  "graded": "2026-12-27, Al Jazeera, SPA, Youm7, CNN Arabic, 365Scores all report 1-0 (Naser Maher pen 6')"
  },
  {
   "date": "2026-12-27",
   "match": "Crystal Palace v Arsenal",
   "ko": "27 Dec, 19:00",
   "conf": "high",
-  "result": "pending",
+  "result": "wrong",
   "call": {
    "en": "Arsenal to win",
    "ar": "فوز أرسنال",
    "es": "Gana el Arsenal",
    "fr": "Victoire d'Arsenal",
    "pt": "Vitória do Arsenal"
-  }
+  },
+  "score": "1-1",
+  "graded": "2026-12-27, ESPN final"
  }
 ]
