@@ -763,7 +763,7 @@ window.FN = {
   {
    "id": "pyr-zam",
    "ko": "18:00",
-   "venue": "Air Defense Stadium, Cairo",
+   "venue": "Cairo",
    "comp": {
     "en": "Egyptian Premier League",
     "ar": "الدوري المصري الممتاز",
@@ -909,8 +909,8 @@ window.FN = {
     "pt": "Vitória do Arsenal"
    },
    "conf": "high",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "1-1"
   },
   {
    "match": "Pyramids v Zamalek",
@@ -923,8 +923,8 @@ window.FN = {
     "pt": "Vitória do Pyramids"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "1-0"
   },
   {
    "match": "Manchester United v Nottingham Forest",
@@ -937,8 +937,8 @@ window.FN = {
     "pt": "Vitória do Nottingham Forest"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "2-0"
   },
   {
    "match": "Newcastle United v Manchester City",
