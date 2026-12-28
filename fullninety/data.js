@@ -993,8 +993,8 @@ window.FN = {
     "pt": "Vitória do Porto"
    },
    "conf": "high",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "3-1"
   },
   {
    "match": "Al Ahly v Al Ittihad Alexandria",
