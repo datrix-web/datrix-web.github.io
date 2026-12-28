@@ -1007,8 +1007,8 @@ window.FN = {
     "pt": "Vitória do Al Ahly"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "3-0"
   },
   {
    "match": "Carlisle United v Hartlepool United",
@@ -1021,8 +1021,8 @@ window.FN = {
     "pt": "Vitória do Carlisle United"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "1-2"
   },
   {
    "match": "Crystal Palace v Arsenal",
