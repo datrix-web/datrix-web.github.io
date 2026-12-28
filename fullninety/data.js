@@ -1,6 +1,6 @@
 window.FN = {
  "brand": "Full Ninety",
- "date": "27 December 2026",
+ "date": "28 December 2026",
  "langs": [
   "en",
   "ar",
@@ -700,70 +700,69 @@ window.FN = {
  ],
  "matches": [
   {
-   "id": "mun-nfo",
-   "ko": "16:30",
+   "id": "car-har",
+   "ko": "15:00",
    "comp": {
-    "en": "Premier League",
-    "ar": "الدوري الإنجليزي الممتاز",
-    "es": "Premier League",
-    "fr": "Premier League",
-    "pt": "Premier League"
+    "en": "National League",
+    "ar": "الدوري الوطني الإنجليزي",
+    "es": "National League (Inglaterra)",
+    "fr": "National League (Angleterre)",
+    "pt": "National League (Inglaterra)"
    },
    "home": {
-    "en": "Manchester United",
-    "ar": "مانشستر يونايتد",
-    "es": "Manchester United",
-    "fr": "Manchester United",
-    "pt": "Manchester United"
+    "en": "Carlisle United",
+    "ar": "كارلايل يونايتد",
+    "es": "Carlisle United",
+    "fr": "Carlisle United",
+    "pt": "Carlisle United"
    },
    "away": {
-    "en": "Nottingham Forest",
-    "ar": "نوتنغهام فورست",
-    "es": "Nottingham Forest",
-    "fr": "Nottingham Forest",
-    "pt": "Nottingham Forest"
+    "en": "Hartlepool United",
+    "ar": "هارتلبول يونايتد",
+    "es": "Hartlepool United",
+    "fr": "Hartlepool United",
+    "pt": "Hartlepool United"
    },
    "conf": "med",
+   "venue": "Brunton Park",
    "points": {
     "en": [
-     "United are bottom of the table: two wins in sixteen, 35 goals conceded.",
-     "Forest are thirteenth on 18 points and have conceded 21, fourteen fewer than United from the same number of games.",
-     "Home advantage is the only thing pulling this back toward United, and 11 points from 16 games says it has not been worth much."
+     "Carlisle are third on 44 points from 23 games; Hartlepool are fourteenth on 30 from 24.",
+     "A win takes Carlisle above Southend into second: 47 points from 24 games against Southend's 45 from 24.",
+     "Carlisle have scored 49 goals, the third-best in the division. Hartlepool have scored 32 and conceded 34."
     ],
     "ar": [
-     "مانشستر يونايتد في القاع: فوزان في ست عشرة مباراة، و35 هدفًا في شباكه.",
-     "نوتنغهام فورست في المركز الثالث عشر بـ18 نقطة، واستقبل 21 هدفًا، أي أقل بأربعة عشر من يونايتد في نفس عدد المباريات.",
-     "عامل الأرض هو الشيء الوحيد الذي يرجّح كفة يونايتد، و11 نقطة من 16 مباراة تقول إنه لم يكن يساوي كثيرًا."
+     "كارلايل ثالث بـ44 نقطة من 23 مباراة، وهارتلبول رابع عشر بـ30 نقطة من 24.",
+     "الفوز يرفع كارلايل فوق ساوثند إلى المركز الثاني: 47 نقطة من 24 مباراة مقابل 45 لساوثند من نفس العدد.",
+     "كارلايل سجل 49 هدفًا، وهو ثالث أفضل هجوم في الدوري، وهارتلبول سجل 32 واستقبل 34."
     ],
     "es": [
-     "El United es último: dos victorias en dieciséis partidos y 35 goles encajados.",
-     "El Forest es decimotercero con 18 puntos y ha encajado 21, catorce menos que el United en el mismo número de partidos.",
-     "Jugar en casa es lo único que inclina esto hacia el United, y 11 puntos en 16 partidos dicen que no ha valido mucho."
+     "El Carlisle es tercero con 44 puntos en 23 partidos; el Hartlepool es decimocuarto con 30 en 24.",
+     "Una victoria mete al Carlisle por delante del Southend en el segundo puesto: 47 puntos en 24 partidos frente a los 45 del Southend en los mismos 24.",
+     "El Carlisle ha marcado 49 goles, el tercer mejor registro de la categoría. El Hartlepool ha marcado 32 y encajado 34."
     ],
     "fr": [
-     "United est dernier : deux victoires en seize matchs et 35 buts encaissés.",
-     "Forest est treizième avec 18 points et a encaissé 21 buts, quatorze de moins que United sur le même nombre de matchs.",
-     "L'avantage du terrain est la seule chose qui ramène ce match vers United, et 11 points en 16 matchs disent que cela n'a pas pesé lourd."
+     "Carlisle est troisième avec 44 points en 23 matchs ; Hartlepool est quatorzième avec 30 points en 24 matchs.",
+     "Une victoire place Carlisle devant Southend à la deuxième place : 47 points en 24 matchs contre 45 pour Southend sur la même période.",
+     "Carlisle a marqué 49 buts, troisième meilleure attaque de la division. Hartlepool a marqué 32 et encaissé 34."
     ],
     "pt": [
-     "O United é o último colocado: duas vitórias em dezesseis jogos e 35 gols sofridos.",
-     "O Forest é o décimo terceiro com 18 pontos e sofreu 21 gols, catorze a menos que o United no mesmo número de jogos.",
-     "Jogar em casa é a única coisa que puxa isso para o United, e 11 pontos em 16 jogos dizem que não valeu muito."
+     "O Carlisle é terceiro com 44 pontos em 23 jogos; o Hartlepool é décimo quarto com 30 em 24.",
+     "Uma vitória coloca o Carlisle à frente do Southend no segundo lugar: 47 pontos em 24 jogos contra os 45 do Southend nos mesmos 24.",
+     "O Carlisle marcou 49 gols, o terceiro melhor ataque da divisão. O Hartlepool marcou 32 e sofreu 34."
     ]
    },
    "call": {
-    "en": "Nottingham Forest to win",
-    "ar": "فوز نوتنغهام فورست",
-    "es": "Gana el Nottingham Forest",
-    "fr": "Victoire de Nottingham Forest",
-    "pt": "Vitória do Nottingham Forest"
-   },
-   "venue": "Old Trafford"
+    "en": "Carlisle United to win",
+    "ar": "فوز كارلايل يونايتد",
+    "es": "Gana el Carlisle United",
+    "fr": "Victoire de Carlisle United",
+    "pt": "Vitória do Carlisle United"
+   }
   },
   {
-   "id": "pyr-zam",
+   "id": "ahly-ittihad",
    "ko": "18:00",
-   "venue": "Cairo",
    "comp": {
     "en": "Egyptian Premier League",
     "ar": "الدوري المصري الممتاز",
@@ -772,132 +771,259 @@ window.FN = {
     "pt": "Liga Egípcia"
    },
    "home": {
-    "en": "Pyramids",
-    "ar": "بيراميدز",
-    "es": "Pyramids",
-    "fr": "Pyramids",
-    "pt": "Pyramids"
+    "en": "Al Ahly",
+    "ar": "الأهلي",
+    "es": "Al Ahly",
+    "fr": "Al Ahly",
+    "pt": "Al Ahly"
    },
    "away": {
-    "en": "Zamalek",
-    "ar": "الزمالك",
-    "es": "Zamalek",
-    "fr": "Zamalek",
-    "pt": "Zamalek"
+    "en": "Al Ittihad Alexandria",
+    "ar": "الاتحاد السكندري",
+    "es": "Al Ittihad",
+    "fr": "Al Ittihad",
+    "pt": "Al Ittihad"
    },
    "conf": "med",
+   "venue": "Al Salam Stadium, Cairo",
    "points": {
     "en": [
-     "Pyramids have not lost in twelve: eleven wins, one draw, 25 scored and four conceded.",
-     "Zamalek are third on 26 points with the second-best defence in the league, seven conceded.",
-     "The gap is eight points. A Zamalek win cuts it to five, and this is the only match in the round between two of the top three."
+     "Al Ahly are second on 27 points from twelve games; Al Ittihad are fourth on 22.",
+     "Pyramids won the Cairo derby on Sunday to reach 37 points from thirteen, so Al Ahly start ten points off the top with a game in hand.",
+     "Al Ahly dropped two points in round twelve, drawing 2-2 with Ceramica. Al Ittihad beat Zed 2-0 in the same round and have conceded nine goals in twelve games."
     ],
     "ar": [
-     "بيراميدز لم يخسر في اثنتي عشرة مباراة: أحد عشر فوزًا وتعادل واحد، وسجل 25 واستقبل أربعة.",
-     "الزمالك ثالث بـ26 نقطة، وله ثاني أفضل دفاع في الدوري بسبعة أهداف مستقبلة.",
-     "الفارق ثماني نقاط، وفوز الزمالك يقلصه إلى خمس. وهي المباراة الوحيدة في هذه الجولة بين فريقين من الثلاثة الأوائل."
+     "الأهلي ثانٍ بـ27 نقطة من اثنتي عشرة مباراة، والاتحاد السكندري رابع بـ22 نقطة.",
+     "بيراميدز فاز في قمة الأحد ووصل إلى 37 نقطة من ثلاث عشرة مباراة، فيبدأ الأهلي المباراة متأخرًا بعشر نقاط مع مباراة أقل.",
+     "الأهلي فقد نقطتين في الجولة الثانية عشرة بتعادله 2-2 مع سيراميكا. الاتحاد السكندري فاز على زد 2-0 في نفس الجولة، واستقبل تسعة أهداف في اثنتي عشرة مباراة."
     ],
     "es": [
-     "El Pyramids no ha perdido en doce: once victorias, un empate, 25 goles a favor y cuatro en contra.",
-     "El Zamalek es tercero con 26 puntos y tiene la segunda mejor defensa del campeonato, con siete goles encajados.",
-     "La diferencia es de ocho puntos. Una victoria del Zamalek la deja en cinco, y es el único partido de la jornada entre dos de los tres primeros."
+     "El Al Ahly es segundo con 27 puntos en doce partidos; el Al Ittihad es cuarto con 22.",
+     "El Pyramids ganó el derbi del domingo y llegó a 37 puntos en trece partidos, así que el Al Ahly empieza diez puntos por detrás con un partido menos.",
+     "El Al Ahly cedió dos puntos en la jornada doce al empatar 2-2 con el Ceramica. El Al Ittihad ganó 2-0 al Zed en esa misma jornada y ha encajado nueve goles en doce partidos."
     ],
     "fr": [
-     "Pyramids n'a pas perdu en douze matchs : onze victoires, un nul, 25 buts marqués et quatre encaissés.",
-     "Zamalek est troisième avec 26 points et la deuxième meilleure défense du championnat, sept buts encaissés.",
-     "L'écart est de huit points. Une victoire de Zamalek le ramène à cinq, et c'est le seul match de la journée entre deux des trois premiers."
+     "Al Ahly est deuxième avec 27 points en douze matchs ; Al Ittihad est quatrième avec 22 points.",
+     "Pyramids a remporté le derby du Caire dimanche et compte 37 points en treize matchs ; Al Ahly débute donc à dix points du sommet avec un match en moins.",
+     "Al Ahly a perdu deux points lors de la douzième journée en faisant 2-2 contre Ceramica. Al Ittihad a battu Zed 2-0 lors de la même journée et a encaissé neuf buts en douze matchs."
     ],
     "pt": [
-     "O Pyramids não perdeu em doze jogos: onze vitórias, um empate, 25 gols marcados e quatro sofridos.",
-     "O Zamalek é terceiro com 26 pontos e tem a segunda melhor defesa do campeonato, com sete gols sofridos.",
-     "A diferença é de oito pontos. Uma vitória do Zamalek reduz para cinco, e é o único jogo da rodada entre duas das três primeiras."
+     "O Al Ahly é segundo com 27 pontos em doze jogos; o Al Ittihad é quarto com 22.",
+     "O Pyramids venceu o dérbi de domingo e chegou a 37 pontos em treze jogos, então o Al Ahly começa dez pontos atrás com um jogo a menos.",
+     "O Al Ahly perdeu dois pontos na décima segunda rodada ao empatar 2-2 com o Ceramica. O Al Ittihad venceu o Zed por 2-0 na mesma rodada e sofreu nove gols em doze jogos."
     ]
    },
    "call": {
-    "en": "Pyramids to win",
-    "ar": "فوز بيراميدز",
-    "es": "Gana el Pyramids",
-    "fr": "Victoire de Pyramids",
-    "pt": "Vitória do Pyramids"
+    "en": "Al Ahly to win",
+    "ar": "فوز الأهلي",
+    "es": "Gana el Al Ahly",
+    "fr": "Victoire d'Al Ahly",
+    "pt": "Vitória do Al Ahly"
    }
   },
   {
-   "id": "cry-ars",
-   "ko": "19:00",
+   "id": "por-nac",
+   "ko": "20:45",
    "comp": {
-    "en": "Premier League",
-    "ar": "الدوري الإنجليزي الممتاز",
-    "es": "Premier League",
-    "fr": "Premier League",
-    "pt": "Premier League"
+    "en": "Primeira Liga",
+    "ar": "الدوري البرتغالي الممتاز",
+    "es": "Primeira Liga",
+    "fr": "Primeira Liga",
+    "pt": "Primeira Liga"
    },
    "home": {
-    "en": "Crystal Palace",
-    "ar": "كريستال بالاس",
-    "es": "Crystal Palace",
-    "fr": "Crystal Palace",
-    "pt": "Crystal Palace"
+    "en": "FC Porto",
+    "ar": "بورتو",
+    "es": "Porto",
+    "fr": "Porto",
+    "pt": "Porto"
    },
    "away": {
-    "en": "Arsenal",
-    "ar": "أرسنال",
-    "es": "Arsenal",
-    "fr": "Arsenal",
-    "pt": "Arsenal"
+    "en": "C.D. Nacional",
+    "ar": "ناسيونال",
+    "es": "Nacional",
+    "fr": "Nacional",
+    "pt": "Nacional"
    },
    "conf": "high",
+   "venue": "Estádio do Dragão",
    "points": {
     "en": [
-     "Arsenal have lost once in sixteen and conceded 14, fewer than anyone in the league except Brighton's 11.",
-     "Palace have conceded 38, the most in the league, and have won three of sixteen.",
-     "Palace's route is set pieces and the crowd. Arsenal's is patience. Over 90 minutes the table usually wins."
+     "Porto are top and unbeaten: fifteen games, fourteen wins, one draw, 43 points, 38 scored and 12 conceded.",
+     "Nacional are eleventh on 17 points, twenty-six behind, with 15 scored and 25 conceded.",
+     "Benfica are three points back, so a home game against a bottom-half side is the kind that decides a two-team title race."
     ],
     "ar": [
-     "أرسنال خسر مرة واحدة في ست عشرة مباراة واستقبل 14 هدفًا، ولا أحد في الدوري أقل منه إلا برايتون بـ11.",
-     "كريستال بالاس استقبل 38 هدفًا، وهو الأعلى في الدوري، وفاز في ثلاث من ست عشرة.",
-     "طريق بالاس هو الكرات الثابتة والجمهور، وطريق أرسنال هو الصبر. وعلى مدى تسعين دقيقة، الجدول عادةً هو الذي يفوز."
+     "بورتو في القمة بلا خسارة: خمس عشرة مباراة، أربعة عشر فوزًا وتعادل واحد، 43 نقطة، وسجل 38 واستقبل 12.",
+     "ناسيونال في المركز الحادي عشر بـ17 نقطة، بفارق ست وعشرين نقطة، وسجل 15 واستقبل 25.",
+     "بنفيكا خلفه بثلاث نقاط، لذا مباراة على أرضه أمام فريق من النصف الثاني هي النوع الذي يحسم صراع اللقب بين فريقين."
     ],
     "es": [
-     "El Arsenal ha perdido una vez en dieciséis y ha encajado 14, menos que cualquier otro equipo de la liga salvo el Brighton (11).",
-     "El Palace ha encajado 38, la más alta de la liga, y ha ganado tres de dieciséis.",
-     "La vía del Palace es el balón parado y la grada. La del Arsenal es la paciencia. En 90 minutos, la tabla suele ganar."
+     "El Porto es líder e invicto: quince partidos, catorce victorias, un empate, 43 puntos, 38 goles a favor y 12 en contra.",
+     "El Nacional es undécimo con 17 puntos, a veintiséis, con 15 goles a favor y 25 en contra.",
+     "El Benfica está a tres puntos, así que un partido en casa contra un equipo de la mitad baja es de los que deciden una liga de dos."
     ],
     "fr": [
-     "Arsenal n'a perdu qu'une fois en seize matchs et a encaissé 14 buts ; seul Brighton fait mieux (11).",
-     "Palace a encaissé 38 buts, le total le plus élevé du championnat, et n'a gagné que trois de ses seize matchs.",
-     "La voie de Palace, ce sont les coups de pied arrêtés et le public. Celle d'Arsenal, c'est la patience. Sur 90 minutes, le classement gagne souvent."
+     "Porto est leader et invaincu : quinze matchs, quatorze victoires, un nul, 43 points, 38 buts marqués et 12 encaissés.",
+     "Nacional est onzième avec 17 points, à vingt-six longueurs, avec 15 buts marqués et 25 encaissés.",
+     "Benfica est à trois points, donc un match à domicile contre une équipe de la seconde moitié du tableau est de ceux qui décident un championnat à deux."
     ],
     "pt": [
-     "O Arsenal perdeu uma vez em dezesseis jogos e sofreu 14 gols, menos do que qualquer outro time da liga, com exceção do Brighton (11).",
-     "O Palace sofreu 38 gols, o maior número da liga, e venceu três de dezesseis.",
-     "O caminho do Palace são as bolas paradas e a torcida. O do Arsenal é a paciência. Em 90 minutos, a tabela costuma vencer."
+     "O Porto é líder e está invicto: quinze jogos, catorze vitórias, um empate, 43 pontos, 38 gols marcados e 12 sofridos.",
+     "O Nacional é décimo primeiro com 17 pontos, vinte e seis atrás, com 15 marcados e 25 sofridos.",
+     "O Benfica está três pontos atrás, então um jogo em casa contra um time da metade de baixo é dos que decidem um título disputado por dois."
     ]
    },
    "call": {
-    "en": "Arsenal to win",
-    "ar": "فوز أرسنال",
-    "es": "Gana el Arsenal",
-    "fr": "Victoire d'Arsenal",
-    "pt": "Vitória do Arsenal"
-   },
-   "venue": "Selhurst Park"
+    "en": "Porto to win",
+    "ar": "فوز بورتو",
+    "es": "Gana el Porto",
+    "fr": "Victoire de Porto",
+    "pt": "Vitória do Porto"
+   }
   }
  ],
  "alsoOn": [
   {
-   "ko": "14:00",
+   "ko": "15:00",
    "home": {
-    "en": "Coventry City"
+    "en": "AFC Fylde"
    },
    "away": {
-    "en": "Chelsea"
+    "en": "Gateshead"
    },
    "comp": {
-    "en": "Premier League (England)"
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "AFC Hornchurch"
+   },
+   "away": {
+    "en": "Boreham Wood"
+   },
+   "comp": {
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Altrincham"
+   },
+   "away": {
+    "en": "Barrow"
+   },
+   "comp": {
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "FC Halifax Town"
+   },
+   "away": {
+    "en": "Scunthorpe United"
+   },
+   "comp": {
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Sutton United"
+   },
+   "away": {
+    "en": "Southend United"
+   },
+   "comp": {
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Tamworth"
+   },
+   "away": {
+    "en": "Kidderminster Harriers"
+   },
+   "comp": {
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Woking"
+   },
+   "away": {
+    "en": "Yeovil Town"
+   },
+   "comp": {
+    "en": "National League (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Worthing"
+   },
+   "away": {
+    "en": "Aldershot Town"
+   },
+   "comp": {
+    "en": "National League (England)"
    }
   }
  ],
  "record": [
+  {
+   "match": "FC Porto v C.D. Nacional",
+   "ko": "28 Dec, 20:45",
+   "call": {
+    "en": "Porto to win",
+    "ar": "فوز بورتو",
+    "es": "Gana el Porto",
+    "fr": "Victoire de Porto",
+    "pt": "Vitória do Porto"
+   },
+   "conf": "high",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Al Ahly v Al Ittihad Alexandria",
+   "ko": "28 Dec, 18:00",
+   "call": {
+    "en": "Al Ahly to win",
+    "ar": "فوز الأهلي",
+    "es": "Gana el Al Ahly",
+    "fr": "Victoire d'Al Ahly",
+    "pt": "Vitória do Al Ahly"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Carlisle United v Hartlepool United",
+   "ko": "28 Dec, 15:00",
+   "call": {
+    "en": "Carlisle United to win",
+    "ar": "فوز كارلايل يونايتد",
+    "es": "Gana el Carlisle United",
+    "fr": "Victoire de Carlisle United",
+    "pt": "Vitória do Carlisle United"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
   {
    "match": "Crystal Palace v Arsenal",
    "ko": "27 Dec, 19:00",
@@ -1006,7 +1132,7 @@ window.FN = {
   },
   {
    "comp": "AFC Champions League Elite",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "AFC Champions League Two",
@@ -1026,7 +1152,7 @@ window.FN = {
   },
   {
    "comp": "Premier League (England)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Championship (England)",
@@ -1042,7 +1168,7 @@ window.FN = {
   },
   {
    "comp": "National League (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "FA Cup (England)",
@@ -1054,7 +1180,7 @@ window.FN = {
   },
   {
    "comp": "Scottish Premiership",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Scottish Championship",
@@ -1078,7 +1204,7 @@ window.FN = {
   },
   {
    "comp": "Serie B (Italy)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Coppa Italia",
@@ -1130,7 +1256,7 @@ window.FN = {
   },
   {
    "comp": "Pro League (Belgium)",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Bundesliga (Austria)",
@@ -1322,7 +1448,7 @@ window.FN = {
   },
   {
    "comp": "International friendly",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Africa Cup of Nations",
@@ -1478,179 +1604,25 @@ window.FN = {
  "world": [
   {
    "comp": {
-    "en": "AFC Champions League Elite"
-   },
-   "matches": [
-    {
-     "ko": "16:00",
-     "home": {
-      "en": "Al Nassr"
-     },
-     "away": {
-      "en": "Al Wasl"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "Scottish Premiership"
-   },
-   "matches": [
-    {
-     "ko": "12:00",
-     "home": {
-      "en": "Heart of Midlothian"
-     },
-     "away": {
-      "en": "Hibernian"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "Serie B (Italy)"
-   },
-   "matches": [
-    {
-     "ko": "11:30",
-     "home": {
-      "en": "Modena"
-     },
-     "away": {
-      "en": "Palermo"
-     }
-    },
-    {
-     "ko": "14:00",
-     "home": {
-      "en": "Arezzo"
-     },
-     "away": {
-      "en": "Vicenza"
-     }
-    },
-    {
-     "ko": "14:00",
-     "home": {
-      "en": "Catanzaro"
-     },
-     "away": {
-      "en": "Empoli"
-     }
-    },
-    {
-     "ko": "14:00",
-     "home": {
-      "en": "Cremonese"
-     },
-     "away": {
-      "en": "Ascoli"
-     }
-    },
-    {
-     "ko": "14:00",
-     "home": {
-      "en": "Mantova"
-     },
-     "away": {
-      "en": "Padova"
-     }
-    },
-    {
-     "ko": "14:00",
-     "home": {
-      "en": "Sudtirol"
-     },
-     "away": {
-      "en": "Carrarese"
-     }
-    },
-    {
-     "ko": "14:00",
-     "home": {
-      "en": "Virtus Entella"
-     },
-     "away": {
-      "en": "Benevento"
-     }
-    },
-    {
-     "ko": "16:15",
-     "home": {
-      "en": "Cesena"
-     },
-     "away": {
-      "en": "Pisa"
-     }
-    },
-    {
-     "ko": "18:30",
-     "home": {
-      "en": "Sampdoria"
-     },
-     "away": {
-      "en": "Hellas Verona"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
     "en": "Primeira Liga (Portugal)"
    },
    "matches": [
     {
-     "ko": "15:30",
+     "ko": "18:00",
      "home": {
-      "en": "Santa Clara"
+      "en": "Maritimo"
      },
      "away": {
-      "en": "Estrela"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "Pro League (Belgium)"
-   },
-   "matches": [
-    {
-     "ko": "12:30",
-     "home": {
-      "en": "Anderlecht"
-     },
-     "away": {
-      "en": "Sint-Truidense"
+      "en": "Braga"
      }
     },
     {
-     "ko": "15:00",
+     "ko": "18:45",
      "home": {
-      "en": "Racing Genk"
+      "en": "Gil Vicente"
      },
      "away": {
-      "en": "Lommel SK"
-     }
-    },
-    {
-     "ko": "17:30",
-     "home": {
-      "en": "KAA Gent"
-     },
-     "away": {
-      "en": "Antwerp"
-     }
-    },
-    {
-     "ko": "18:15",
-     "home": {
-      "en": "KV Mechelen"
-     },
-     "away": {
-      "en": "Zulte-Waregem"
+      "en": "Arouca"
      }
     }
    ]
@@ -1661,21 +1633,12 @@ window.FN = {
    },
    "matches": [
     {
-     "ko": "07:00",
+     "ko": "08:00",
      "home": {
-      "en": "Melbourne City FC"
+      "en": "Sydney FC"
      },
      "away": {
-      "en": "Auckland FC"
-     }
-    },
-    {
-     "ko": "09:00",
-     "home": {
-      "en": "Adelaide United FC"
-     },
-     "away": {
-      "en": "Central Coast Mariners FC"
+      "en": "Macarthur FC"
      }
     }
    ]
@@ -1686,12 +1649,37 @@ window.FN = {
    },
    "matches": [
     {
-     "ko": "05:50",
+     "ko": "06:00",
      "home": {
-      "en": "Adelaide United"
+      "en": "Western Sydney"
      },
      "away": {
-      "en": "Central Coast Mariners"
+      "en": "Canberra United"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "Club Friendly"
+   },
+   "matches": [
+    {
+     "ko": "20:00",
+     "home": {
+      "en": "Necaxa"
+     },
+     "away": {
+      "en": "Club Atlético Morelia"
+     }
+    },
+    {
+     "ko": "20:00",
+     "home": {
+      "en": "Tijuana"
+     },
+     "away": {
+      "en": "Puebla"
      }
     }
    ]
@@ -1704,10 +1692,28 @@ window.FN = {
     {
      "ko": "15:00",
      "home": {
-      "en": "Enppi"
+      "en": "El Gouna"
      },
      "away": {
-      "en": "Bank El Ahly"
+      "en": "Ghazl El Mahalla"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "El Mokawloon"
+     },
+     "away": {
+      "en": "Abu Qir Fertilizers"
+     }
+    },
+    {
+     "ko": "18:00",
+     "home": {
+      "en": "El Qanah"
+     },
+     "away": {
+      "en": "Petrojet"
      }
     }
    ]
