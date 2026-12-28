@@ -125,6 +125,7 @@ LABEL = {s: n for s, n in COVER}
 LABEL.setdefault("egy.1", "Egyptian Premier League")
 # which fixture list the day's first read belongs to (drives the "also on" card)
 READ_SLUG = {"Premier League": "eng.1", "Egyptian Premier League": "egy.1",
+             "National League": "eng.5", "Primeira Liga": "por.1",
              "Championship": "eng.2", "LaLiga": "esp.1", "Serie A": "ita.1",
              "Bundesliga": "ger.1", "Ligue 1": "fra.1"}
 
@@ -247,7 +248,12 @@ def main():
         })
 
     # ---- write ----
-    base["date"] = base.get("dateMap", {}).get(date, base.get("date"))
+    dm = base.get("dateMap", {})
+    if date in dm:
+        base["date"] = dm[date]
+    else:
+        dd = datetime.date.fromisoformat(date)
+        base["date"] = "%d %s" % (dd.day, dd.strftime("%B %Y"))
     base["matches"] = matches
     base["alsoOn"] = also
     base["world"] = world

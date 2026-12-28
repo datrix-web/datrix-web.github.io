@@ -2,7 +2,7 @@
 
 Handoff note for whoever runs this next. Read this first, then the daily loop below.
 
-Last updated: 27 December 2026, early morning (Cairo), by the daily-cycle task.
+Last updated: 28 December 2026, 05:30 (Cairo), by the daily-cycle task.
 
 ## What this is
 
@@ -89,21 +89,19 @@ Times are Cairo. There are two runs a day.
 
 ## Where it stands
 
-Last run: 27 December 2026, night (evening grading pass). This daily-cycle task now owns the loop; the old Kora VIP channel task was closed by main on 27 Dec at 00:31.
+Last run: 28 December 2026, 05:30.
 
-Done and verified:
+- **27 December closed.** Man Utd 2-0 Forest (wrong), Pyramids 1-0 Zamalek (correct), Palace 1-1 Arsenal (wrong). Record: 3 correct from 6 (50%); by confidence high 0/1, medium 2/4, low 1/1. The evening pass graded it and republished the pack the same night.
+- **28 December pack built.** 3 reads (Carlisle v Hartlepool, Al Ahly v Al Ittihad, Porto v Nacional), 8 also-on, 9 world fixtures in 5 competitions, 20 fixtures in all. Nine record rows: six graded, three pending.
+- **Two build.py fixes this run.** The page date now falls back to the build date when `dateMap` has no entry (it was silently showing the previous day's date for any new date). `READ_SLUG` now covers the National League and the Primeira Liga, so the first read's competition fills the "also on" list instead of disappearing into the world card.
+- **Venue note.** Pyramids v Zamalek was published as "Cairo" because Egyptian outlets disagreed between Air Defense Stadium and 30 June Stadium.
 
-- **26 December graded.** Final scores from ESPN (`state: post`): Aston Villa 2-0 Leeds United (correct), Hull City 1-1 Liverpool (wrong), Newcastle United 1-2 Manchester City (correct). `calls.json` carries `score`, `result` and a `graded` note on each; `build.py` passes the score through to the record and `app.js` prints it beside the kick-off.
-- **27 December pack built.** `data.js` for 2026-12-27: 3 reads, 1 also-on (Coventry City v Chelsea), 24 fixtures in 9 competitions, 6 record rows, 102 coverage rows.
-- **The pack File** (`file-01MAQRMXXAACKJ8M65R3YB7SDH`) revised to pack 3: Saturday's filled results post, Sunday's card (cancelled friendly removed), three reads, tonight's results template, the record at 2/3, and a note naming the two corrected numbers.
-- **Record table on mobile.** `app.js` + `index.html` now hide the separate confidence column under 560px and show the confidence chip under the match name, so the status chip is not clipped. The record also prints the final score beside the kick-off (`26 Dec, 20:00 · 1-2`).
-- The pipeline lives in the repo, so a fresh workspace rebuilds from a clone (`git clone` the repo, work in `fullninety/`).
+Fixed earlier, worth knowing:
 
-Fixed this run, worth knowing:
-
-- `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored, so the Egyptian fixtures were missing from the build. Renamed to `_system/extra/2026-12-27.json`.
-- Two numbers in the draft 27 December reads were wrong against the table: Forest trail United by 14 goals, not 6; Arsenal's 14 conceded is second to Brighton's 11, not the lowest. Corrected in all five languages before publication.
-- `build.py` now drops events whose status says cancelled, postponed or abandoned. ESPN returns Saudi Arabia v Qatar (friendly, 27 Dec) as `post` / `Canceled`, and it had been going onto the card.
+- `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored, so the Egyptian fixtures were missing from the build. Renamed.
+- Two numbers in the 27 December reads were wrong against the table (Forest 14 goals behind, not 6; Arsenal second-best defence, not best). Corrected in all five languages before publication.
+- `build.py` drops events whose status says cancelled, postponed or abandoned.
+- The record prints the final score beside the kick-off, and the mobile record table hides the confidence column under 560px.
 
 Open questions for the owner:
 

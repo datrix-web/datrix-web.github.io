@@ -94,5 +94,47 @@
   },
   "score": "1-1",
   "graded": "2026-12-27, ESPN final"
+ },
+ {
+  "date": "2026-12-28",
+  "match": "Carlisle United v Hartlepool United",
+  "ko": "28 Dec, 15:00",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Carlisle United to win",
+   "ar": "فوز كارلايل يونايتد",
+   "es": "Gana el Carlisle United",
+   "fr": "Victoire de Carlisle United",
+   "pt": "Vitória do Carlisle United"
+  }
+ },
+ {
+  "date": "2026-12-28",
+  "match": "Al Ahly v Al Ittihad Alexandria",
+  "ko": "28 Dec, 18:00",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Al Ahly to win",
+   "ar": "فوز الأهلي",
+   "es": "Gana el Al Ahly",
+   "fr": "Victoire d'Al Ahly",
+   "pt": "Vitória do Al Ahly"
+  }
+ },
+ {
+  "date": "2026-12-28",
+  "match": "FC Porto v C.D. Nacional",
+  "ko": "28 Dec, 20:45",
+  "conf": "high",
+  "result": "pending",
+  "call": {
+   "en": "Porto to win",
+   "ar": "فوز بورتو",
+   "es": "Gana el Porto",
+   "fr": "Victoire de Porto",
+   "pt": "Vitória do Porto"
+  }
  }
 ]
