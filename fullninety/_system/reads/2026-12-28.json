@@ -1,0 +1,188 @@
+{
+ "date": "2026-12-28",
+ "matches": [
+  {
+   "id": "car-har",
+   "ko": "15:00",
+   "comp": {
+    "en": "National League",
+    "ar": "الدوري الوطني الإنجليزي",
+    "es": "National League (Inglaterra)",
+    "fr": "National League (Angleterre)",
+    "pt": "National League (Inglaterra)"
+   },
+   "home": {
+    "en": "Carlisle United",
+    "ar": "كارلايل يونايتد",
+    "es": "Carlisle United",
+    "fr": "Carlisle United",
+    "pt": "Carlisle United"
+   },
+   "away": {
+    "en": "Hartlepool United",
+    "ar": "هارتلبول يونايتد",
+    "es": "Hartlepool United",
+    "fr": "Hartlepool United",
+    "pt": "Hartlepool United"
+   },
+   "conf": "med",
+   "venue": "Brunton Park",
+   "points": {
+    "en": [
+     "Carlisle are third on 44 points from 23 games; Hartlepool are fourteenth on 30 from 24.",
+     "A win takes Carlisle above Southend into second: 47 points from 24 games against Southend's 45 from 24.",
+     "Carlisle have scored 49 goals, the third-best in the division. Hartlepool have scored 32 and conceded 34."
+    ],
+    "ar": [
+     "كارلايل ثالث بـ44 نقطة من 23 مباراة، وهارتلبول رابع عشر بـ30 نقطة من 24.",
+     "الفوز يرفع كارلايل فوق ساوثند إلى المركز الثاني: 47 نقطة من 24 مباراة مقابل 45 لساوثند من نفس العدد.",
+     "كارلايل سجل 49 هدفًا، وهو ثالث أفضل هجوم في الدوري، وهارتلبول سجل 32 واستقبل 34."
+    ],
+    "es": [
+     "El Carlisle es tercero con 44 puntos en 23 partidos; el Hartlepool es decimocuarto con 30 en 24.",
+     "Una victoria mete al Carlisle por delante del Southend en el segundo puesto: 47 puntos en 24 partidos frente a los 45 del Southend en los mismos 24.",
+     "El Carlisle ha marcado 49 goles, el tercer mejor registro de la categoría. El Hartlepool ha marcado 32 y encajado 34."
+    ],
+    "fr": [
+     "Carlisle est troisième avec 44 points en 23 matchs ; Hartlepool est quatorzième avec 30 points en 24 matchs.",
+     "Une victoire place Carlisle devant Southend à la deuxième place : 47 points en 24 matchs contre 45 pour Southend sur la même période.",
+     "Carlisle a marqué 49 buts, troisième meilleure attaque de la division. Hartlepool a marqué 32 et encaissé 34."
+    ],
+    "pt": [
+     "O Carlisle é terceiro com 44 pontos em 23 jogos; o Hartlepool é décimo quarto com 30 em 24.",
+     "Uma vitória coloca o Carlisle à frente do Southend no segundo lugar: 47 pontos em 24 jogos contra os 45 do Southend nos mesmos 24.",
+     "O Carlisle marcou 49 gols, o terceiro melhor ataque da divisão. O Hartlepool marcou 32 e sofreu 34."
+    ]
+   },
+   "call": {
+    "en": "Carlisle United to win",
+    "ar": "فوز كارلايل يونايتد",
+    "es": "Gana el Carlisle United",
+    "fr": "Victoire de Carlisle United",
+    "pt": "Vitória do Carlisle United"
+   }
+  },
+  {
+   "id": "ahly-ittihad",
+   "ko": "18:00",
+   "comp": {
+    "en": "Egyptian Premier League",
+    "ar": "الدوري المصري الممتاز",
+    "es": "Liga Egipcia",
+    "fr": "Championnat d'Égypte",
+    "pt": "Liga Egípcia"
+   },
+   "home": {
+    "en": "Al Ahly",
+    "ar": "الأهلي",
+    "es": "Al Ahly",
+    "fr": "Al Ahly",
+    "pt": "Al Ahly"
+   },
+   "away": {
+    "en": "Al Ittihad Alexandria",
+    "ar": "الاتحاد السكندري",
+    "es": "Al Ittihad",
+    "fr": "Al Ittihad",
+    "pt": "Al Ittihad"
+   },
+   "conf": "med",
+   "venue": "Al Salam Stadium, Cairo",
+   "points": {
+    "en": [
+     "Al Ahly are second on 27 points from twelve games; Al Ittihad are fourth on 22.",
+     "Pyramids won the Cairo derby on Sunday to reach 37 points from thirteen, so Al Ahly start ten points off the top with a game in hand.",
+     "Al Ahly dropped two points in round twelve, drawing 2-2 with Ceramica. Al Ittihad beat Zed 2-0 in the same round and have conceded nine goals in twelve games."
+    ],
+    "ar": [
+     "الأهلي ثانٍ بـ27 نقطة من اثنتي عشرة مباراة، والاتحاد السكندري رابع بـ22 نقطة.",
+     "بيراميدز فاز في قمة الأحد ووصل إلى 37 نقطة من ثلاث عشرة مباراة، فيبدأ الأهلي المباراة متأخرًا بعشر نقاط مع مباراة أقل.",
+     "الأهلي فقد نقطتين في الجولة الثانية عشرة بتعادله 2-2 مع سيراميكا. الاتحاد السكندري فاز على زد 2-0 في نفس الجولة، واستقبل تسعة أهداف في اثنتي عشرة مباراة."
+    ],
+    "es": [
+     "El Al Ahly es segundo con 27 puntos en doce partidos; el Al Ittihad es cuarto con 22.",
+     "El Pyramids ganó el derbi del domingo y llegó a 37 puntos en trece partidos, así que el Al Ahly empieza diez puntos por detrás con un partido menos.",
+     "El Al Ahly cedió dos puntos en la jornada doce al empatar 2-2 con el Ceramica. El Al Ittihad ganó 2-0 al Zed en esa misma jornada y ha encajado nueve goles en doce partidos."
+    ],
+    "fr": [
+     "Al Ahly est deuxième avec 27 points en douze matchs ; Al Ittihad est quatrième avec 22 points.",
+     "Pyramids a remporté le derby du Caire dimanche et compte 37 points en treize matchs ; Al Ahly débute donc à dix points du sommet avec un match en moins.",
+     "Al Ahly a perdu deux points lors de la douzième journée en faisant 2-2 contre Ceramica. Al Ittihad a battu Zed 2-0 lors de la même journée et a encaissé neuf buts en douze matchs."
+    ],
+    "pt": [
+     "O Al Ahly é segundo com 27 pontos em doze jogos; o Al Ittihad é quarto com 22.",
+     "O Pyramids venceu o dérbi de domingo e chegou a 37 pontos em treze jogos, então o Al Ahly começa dez pontos atrás com um jogo a menos.",
+     "O Al Ahly perdeu dois pontos na décima segunda rodada ao empatar 2-2 com o Ceramica. O Al Ittihad venceu o Zed por 2-0 na mesma rodada e sofreu nove gols em doze jogos."
+    ]
+   },
+   "call": {
+    "en": "Al Ahly to win",
+    "ar": "فوز الأهلي",
+    "es": "Gana el Al Ahly",
+    "fr": "Victoire d'Al Ahly",
+    "pt": "Vitória do Al Ahly"
+   }
+  },
+  {
+   "id": "por-nac",
+   "ko": "20:45",
+   "comp": {
+    "en": "Primeira Liga",
+    "ar": "الدوري البرتغالي الممتاز",
+    "es": "Primeira Liga",
+    "fr": "Primeira Liga",
+    "pt": "Primeira Liga"
+   },
+   "home": {
+    "en": "FC Porto",
+    "ar": "بورتو",
+    "es": "Porto",
+    "fr": "Porto",
+    "pt": "Porto"
+   },
+   "away": {
+    "en": "C.D. Nacional",
+    "ar": "ناسيونال",
+    "es": "Nacional",
+    "fr": "Nacional",
+    "pt": "Nacional"
+   },
+   "conf": "high",
+   "venue": "Estádio do Dragão",
+   "points": {
+    "en": [
+     "Porto are top and unbeaten: fifteen games, fourteen wins, one draw, 43 points, 38 scored and 12 conceded.",
+     "Nacional are eleventh on 17 points, twenty-six behind, with 15 scored and 25 conceded.",
+     "Benfica are three points back, so a home game against a bottom-half side is the kind that decides a two-team title race."
+    ],
+    "ar": [
+     "بورتو في القمة بلا خسارة: خمس عشرة مباراة، أربعة عشر فوزًا وتعادل واحد، 43 نقطة، وسجل 38 واستقبل 12.",
+     "ناسيونال في المركز الحادي عشر بـ17 نقطة، بفارق ست وعشرين نقطة، وسجل 15 واستقبل 25.",
+     "بنفيكا خلفه بثلاث نقاط، لذا مباراة على أرضه أمام فريق من النصف الثاني هي النوع الذي يحسم صراع اللقب بين فريقين."
+    ],
+    "es": [
+     "El Porto es líder e invicto: quince partidos, catorce victorias, un empate, 43 puntos, 38 goles a favor y 12 en contra.",
+     "El Nacional es undécimo con 17 puntos, a veintiséis, con 15 goles a favor y 25 en contra.",
+     "El Benfica está a tres puntos, así que un partido en casa contra un equipo de la mitad baja es de los que deciden una liga de dos."
+    ],
+    "fr": [
+     "Porto est leader et invaincu : quinze matchs, quatorze victoires, un nul, 43 points, 38 buts marqués et 12 encaissés.",
+     "Nacional est onzième avec 17 points, à vingt-six longueurs, avec 15 buts marqués et 25 encaissés.",
+     "Benfica est à trois points, donc un match à domicile contre une équipe de la seconde moitié du tableau est de ceux qui décident un championnat à deux."
+    ],
+    "pt": [
+     "O Porto é líder e está invicto: quinze jogos, catorze vitórias, um empate, 43 pontos, 38 gols marcados e 12 sofridos.",
+     "O Nacional é décimo primeiro com 17 pontos, vinte e seis atrás, com 15 marcados e 25 sofridos.",
+     "O Benfica está três pontos atrás, então um jogo em casa contra um time da metade de baixo é dos que decidem um título disputado por dois."
+    ]
+   },
+   "call": {
+    "en": "Porto to win",
+    "ar": "فوز بورتو",
+    "es": "Gana el Porto",
+    "fr": "Victoire de Porto",
+    "pt": "Vitória do Porto"
+   }
+  }
+ ]
+}
