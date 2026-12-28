@@ -1,0 +1,42 @@
+Datrix calibration reads from OpenGK
+====================================
+
+Source: https://github.com/OpenGK-org/opengk-simk (EEPROMS folders)
+Licence: Apache License, Version 2.0. Full text: LICENCES/APACHE-2.0-opengk-simk.txt
+Attribution: OpenGK.org contributors.
+
+What Datrix uses them for
+-------------------------
+21 full EEPROM reads are registered in the asset library as known stock files
+(fingerprint -> size -> family). They are used to recognise a file a user opens
+and to say whether it is a stock read we have seen. No reference firmware image
+is shipped, hosted or redistributed by Datrix: the library stores SHA-256
+fingerprints and sizes only.
+
+Coverage added
+--------------
+Four calibration ids were not in the library before: ca662001, ca662092,
+ca663020, ca663021. The other 17 reads are verification fixtures for
+calibrations the library already covered.
+
+Changes made to the reads
+-------------------------
+- VIN bytes zeroed where a read carried a vehicle identification number:
+  ca662001 J5NCSQ7A at 0x3E26 and ca663050 G6NCSP2B at 0x3E26, 17 bytes each.
+- No other byte was modified.
+
+One source file needed a size fix before it could be registered
+---------------------------------------------------------------
+ca663056_G7FCMP6C was delivered as 524,290 bytes: a 524,288-byte image plus a
+2-byte trailer (fa 00). With the trailer removed the image passes all three
+SIMK zone checksums (Boot f3fe, Calibration 57fb, Program dbd5), so the image
+itself is intact and the trailer is packaging, not data. The library registers
+both fingerprints: the 524,288-byte image as the stock read, and the 524,290-byte
+file so a user who opens the untrimmed copy is still recognised.
+
+Excluded on purpose
+-------------------
+- every file whose name contains IMMO or IMMO-OFF;
+- every Update.bin (modified binaries);
+- every *_PARTIAL / UNKNOWN_PARTIAL read.
+None of these are in the library, in the repository, or in any build.
