@@ -1,6 +1,6 @@
 window.FN = {
  "brand": "Full Ninety",
- "date": "28 December 2026",
+ "date": "29 December 2026",
  "langs": [
   "en",
   "ar",
@@ -700,129 +700,129 @@ window.FN = {
  ],
  "matches": [
   {
-   "id": "car-har",
-   "ko": "15:00",
+   "id": "tot-bha",
+   "ko": "19:30",
    "comp": {
-    "en": "National League",
-    "ar": "الدوري الوطني الإنجليزي",
-    "es": "National League (Inglaterra)",
-    "fr": "National League (Angleterre)",
-    "pt": "National League (Inglaterra)"
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
    },
    "home": {
-    "en": "Carlisle United",
-    "ar": "كارلايل يونايتد",
-    "es": "Carlisle United",
-    "fr": "Carlisle United",
-    "pt": "Carlisle United"
+    "en": "Tottenham Hotspur",
+    "ar": "توتنهام",
+    "es": "Tottenham",
+    "fr": "Tottenham",
+    "pt": "Tottenham"
    },
    "away": {
-    "en": "Hartlepool United",
-    "ar": "هارتلبول يونايتد",
-    "es": "Hartlepool United",
-    "fr": "Hartlepool United",
-    "pt": "Hartlepool United"
+    "en": "Brighton & Hove Albion",
+    "ar": "برايتون",
+    "es": "Brighton",
+    "fr": "Brighton",
+    "pt": "Brighton"
    },
    "conf": "med",
-   "venue": "Brunton Park",
+   "venue": "Tottenham Hotspur Stadium",
    "points": {
     "en": [
-     "Carlisle are third on 44 points from 23 games; Hartlepool are fourteenth on 30 from 24.",
-     "A win takes Carlisle above Southend into second: 47 points from 24 games against Southend's 45 from 24.",
-     "Carlisle have scored 49 goals, the third-best in the division. Hartlepool have scored 32 and conceded 34."
+     "Brighton are third on 33 points from 17 games; Tottenham are eleventh on 23.",
+     "Brighton have conceded 11 goals, the fewest in the league, and scored 36, the most of any side outside the top two.",
+     "Tottenham have scored 18 goals in 17 games, the fewest of any side in the top half."
     ],
     "ar": [
-     "كارلايل ثالث بـ44 نقطة من 23 مباراة، وهارتلبول رابع عشر بـ30 نقطة من 24.",
-     "الفوز يرفع كارلايل فوق ساوثند إلى المركز الثاني: 47 نقطة من 24 مباراة مقابل 45 لساوثند من نفس العدد.",
-     "كارلايل سجل 49 هدفًا، وهو ثالث أفضل هجوم في الدوري، وهارتلبول سجل 32 واستقبل 34."
+     "برايتون ثالث بـ33 نقطة من 17 مباراة، وتوتنهام الحادي عشر بـ23 نقطة.",
+     "برايتون استقبل 11 هدفًا، وهو الأقل في الدوري، وسجل 36، وهو الأعلى خارج المتصدر والوصيف.",
+     "توتنهام سجل 18 هدفًا في 17 مباراة، وهو الأقل بين فرق النصف الأول من الجدول."
     ],
     "es": [
-     "El Carlisle es tercero con 44 puntos en 23 partidos; el Hartlepool es decimocuarto con 30 en 24.",
-     "Una victoria mete al Carlisle por delante del Southend en el segundo puesto: 47 puntos en 24 partidos frente a los 45 del Southend en los mismos 24.",
-     "El Carlisle ha marcado 49 goles, el tercer mejor registro de la categoría. El Hartlepool ha marcado 32 y encajado 34."
+     "El Brighton es tercero con 33 puntos en 17 partidos; el Tottenham es undécimo con 23.",
+     "El Brighton ha encajado 11 goles, la cifra más baja de la liga, y ha marcado 36, la más alta fuera de los dos primeros.",
+     "El Tottenham ha marcado 18 goles en 17 partidos, la cifra más baja de cualquier equipo de la mitad alta."
     ],
     "fr": [
-     "Carlisle est troisième avec 44 points en 23 matchs ; Hartlepool est quatorzième avec 30 points en 24 matchs.",
-     "Une victoire place Carlisle devant Southend à la deuxième place : 47 points en 24 matchs contre 45 pour Southend sur la même période.",
-     "Carlisle a marqué 49 buts, troisième meilleure attaque de la division. Hartlepool a marqué 32 et encaissé 34."
+     "Brighton est troisième avec 33 points en 17 matchs ; Tottenham est onzième avec 23 points.",
+     "Brighton a encaissé 11 buts, le total le plus faible du championnat, et en a marqué 36, le plus élevé en dehors des deux premiers.",
+     "Tottenham a marqué 18 buts en 17 matchs, le total le plus faible de toutes les équipes de la première moitié du tableau."
     ],
     "pt": [
-     "O Carlisle é terceiro com 44 pontos em 23 jogos; o Hartlepool é décimo quarto com 30 em 24.",
-     "Uma vitória coloca o Carlisle à frente do Southend no segundo lugar: 47 pontos em 24 jogos contra os 45 do Southend nos mesmos 24.",
-     "O Carlisle marcou 49 gols, o terceiro melhor ataque da divisão. O Hartlepool marcou 32 e sofreu 34."
+     "O Brighton é terceiro com 33 pontos em 17 jogos; o Tottenham é décimo primeiro com 23.",
+     "O Brighton sofreu 11 gols, o menor número da liga, e marcou 36, o maior de qualquer time fora dos dois primeiros.",
+     "O Tottenham marcou 18 gols em 17 jogos, o menor número de qualquer time da metade de cima da tabela."
     ]
    },
    "call": {
-    "en": "Carlisle United to win",
-    "ar": "فوز كارلايل يونايتد",
-    "es": "Gana el Carlisle United",
-    "fr": "Victoire de Carlisle United",
-    "pt": "Vitória do Carlisle United"
+    "en": "Brighton to win",
+    "ar": "فوز برايتون",
+    "es": "Gana el Brighton",
+    "fr": "Victoire de Brighton",
+    "pt": "Vitória do Brighton"
    }
   },
   {
-   "id": "ahly-ittihad",
-   "ko": "18:00",
+   "id": "eve-mci",
+   "ko": "20:15",
    "comp": {
-    "en": "Egyptian Premier League",
-    "ar": "الدوري المصري الممتاز",
-    "es": "Liga Egipcia",
-    "fr": "Championnat d'Égypte",
-    "pt": "Liga Egípcia"
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
    },
    "home": {
-    "en": "Al Ahly",
-    "ar": "الأهلي",
-    "es": "Al Ahly",
-    "fr": "Al Ahly",
-    "pt": "Al Ahly"
+    "en": "Everton",
+    "ar": "إيفرتون",
+    "es": "Everton",
+    "fr": "Everton",
+    "pt": "Everton"
    },
    "away": {
-    "en": "Al Ittihad Alexandria",
-    "ar": "الاتحاد السكندري",
-    "es": "Al Ittihad",
-    "fr": "Al Ittihad",
-    "pt": "Al Ittihad"
+    "en": "Manchester City",
+    "ar": "مانشستر سيتي",
+    "es": "Manchester City",
+    "fr": "Manchester City",
+    "pt": "Manchester City"
    },
    "conf": "med",
-   "venue": "Al Salam Stadium, Cairo",
+   "venue": "Hill Dickinson Stadium",
    "points": {
     "en": [
-     "Al Ahly are second on 27 points from twelve games; Al Ittihad are fourth on 22.",
-     "Pyramids won the Cairo derby on Sunday to reach 37 points from thirteen, so Al Ahly start ten points off the top with a game in hand.",
-     "Al Ahly dropped two points in round twelve, drawing 2-2 with Ceramica. Al Ittihad beat Zed 2-0 in the same round and have conceded nine goals in twelve games."
+     "City are second on 34 points from 17 games; Everton are fourteenth on 18.",
+     "City have scored 34 goals, the second-most in the league, and Arsenal lead them by four points.",
+     "Everton have won four of 17 games and scored 18 goals, and their goal difference is minus seven."
     ],
     "ar": [
-     "الأهلي ثانٍ بـ27 نقطة من اثنتي عشرة مباراة، والاتحاد السكندري رابع بـ22 نقطة.",
-     "بيراميدز فاز في قمة الأحد ووصل إلى 37 نقطة من ثلاث عشرة مباراة، فيبدأ الأهلي المباراة متأخرًا بعشر نقاط مع مباراة أقل.",
-     "الأهلي فقد نقطتين في الجولة الثانية عشرة بتعادله 2-2 مع سيراميكا. الاتحاد السكندري فاز على زد 2-0 في نفس الجولة، واستقبل تسعة أهداف في اثنتي عشرة مباراة."
+     "سيتي ثانٍ بـ34 نقطة من 17 مباراة، وإيفرتون الرابع عشر بـ18 نقطة.",
+     "سيتي سجل 34 هدفًا، وهو ثاني أفضل هجوم في الدوري، وأرسنال يتقدمه بأربع نقاط.",
+     "إيفرتون فاز في أربع من 17 مباراة وسجل 18 هدفًا، وفارق أهدافه سالب سبعة."
     ],
     "es": [
-     "El Al Ahly es segundo con 27 puntos en doce partidos; el Al Ittihad es cuarto con 22.",
-     "El Pyramids ganó el derbi del domingo y llegó a 37 puntos en trece partidos, así que el Al Ahly empieza diez puntos por detrás con un partido menos.",
-     "El Al Ahly cedió dos puntos en la jornada doce al empatar 2-2 con el Ceramica. El Al Ittihad ganó 2-0 al Zed en esa misma jornada y ha encajado nueve goles en doce partidos."
+     "El City es segundo con 34 puntos en 17 partidos; el Everton es decimocuarto con 18.",
+     "El City ha marcado 34 goles, el segundo mejor registro de la liga, y el Arsenal le saca cuatro puntos.",
+     "El Everton ha ganado cuatro de 17 partidos y ha marcado 18 goles, con una diferencia de goles de menos siete."
     ],
     "fr": [
-     "Al Ahly est deuxième avec 27 points en douze matchs ; Al Ittihad est quatrième avec 22 points.",
-     "Pyramids a remporté le derby du Caire dimanche et compte 37 points en treize matchs ; Al Ahly débute donc à dix points du sommet avec un match en moins.",
-     "Al Ahly a perdu deux points lors de la douzième journée en faisant 2-2 contre Ceramica. Al Ittihad a battu Zed 2-0 lors de la même journée et a encaissé neuf buts en douze matchs."
+     "City est deuxième avec 34 points en 17 matchs ; Everton est quatorzième avec 18 points.",
+     "City a marqué 34 buts, deuxième meilleure attaque du championnat, et Arsenal le devance de quatre points.",
+     "Everton a gagné quatre de ses 17 matchs et marqué 18 buts, pour une différence de buts de moins sept."
     ],
     "pt": [
-     "O Al Ahly é segundo com 27 pontos em doze jogos; o Al Ittihad é quarto com 22.",
-     "O Pyramids venceu o dérbi de domingo e chegou a 37 pontos em treze jogos, então o Al Ahly começa dez pontos atrás com um jogo a menos.",
-     "O Al Ahly perdeu dois pontos na décima segunda rodada ao empatar 2-2 com o Ceramica. O Al Ittihad venceu o Zed por 2-0 na mesma rodada e sofreu nove gols em doze jogos."
+     "O City é segundo com 34 pontos em 17 jogos; o Everton é décimo quarto com 18.",
+     "O City marcou 34 gols, o segundo melhor ataque da liga, e o Arsenal está quatro pontos à frente.",
+     "O Everton venceu quatro de 17 jogos e marcou 18 gols, com saldo de menos sete."
     ]
    },
    "call": {
-    "en": "Al Ahly to win",
-    "ar": "فوز الأهلي",
-    "es": "Gana el Al Ahly",
-    "fr": "Victoire d'Al Ahly",
-    "pt": "Vitória do Al Ahly"
+    "en": "Manchester City to win",
+    "ar": "فوز مانشستر سيتي",
+    "es": "Gana el Manchester City",
+    "fr": "Victoire de Manchester City",
+    "pt": "Vitória do Manchester City"
    }
   },
   {
-   "id": "por-nac",
+   "id": "ben-scp",
    "ko": "20:45",
    "comp": {
     "en": "Primeira Liga",
@@ -832,156 +832,114 @@ window.FN = {
     "pt": "Primeira Liga"
    },
    "home": {
-    "en": "FC Porto",
-    "ar": "بورتو",
-    "es": "Porto",
-    "fr": "Porto",
-    "pt": "Porto"
+    "en": "Benfica",
+    "ar": "بنفيكا",
+    "es": "Benfica",
+    "fr": "Benfica",
+    "pt": "Benfica"
    },
    "away": {
-    "en": "C.D. Nacional",
-    "ar": "ناسيونال",
-    "es": "Nacional",
-    "fr": "Nacional",
-    "pt": "Nacional"
+    "en": "Sporting CP",
+    "ar": "سبورتنغ لشبونة",
+    "es": "Sporting CP",
+    "fr": "Sporting CP",
+    "pt": "Sporting CP"
    },
-   "conf": "high",
-   "venue": "Estádio do Dragão",
+   "conf": "med",
+   "venue": "Estádio da Luz",
    "points": {
     "en": [
-     "Porto are top and unbeaten: fifteen games, fourteen wins, one draw, 43 points, 38 scored and 12 conceded.",
-     "Nacional are eleventh on 17 points, twenty-six behind, with 15 scored and 25 conceded.",
-     "Benfica are three points back, so a home game against a bottom-half side is the kind that decides a two-team title race."
+     "Benfica are second on 40 points from 15 games, with 13 wins, one draw and one defeat; Sporting are third on 33.",
+     "Benfica have scored 46 goals, the most in the league. Sporting have scored 34 and conceded 16.",
+     "Porto are top on 46 points from 16, so a Benfica win closes the gap to three with a game in hand."
     ],
     "ar": [
-     "بورتو في القمة بلا خسارة: خمس عشرة مباراة، أربعة عشر فوزًا وتعادل واحد، 43 نقطة، وسجل 38 واستقبل 12.",
-     "ناسيونال في المركز الحادي عشر بـ17 نقطة، بفارق ست وعشرين نقطة، وسجل 15 واستقبل 25.",
-     "بنفيكا خلفه بثلاث نقاط، لذا مباراة على أرضه أمام فريق من النصف الثاني هي النوع الذي يحسم صراع اللقب بين فريقين."
+     "بنفيكا ثانٍ بـ40 نقطة من 15 مباراة، بـ13 فوزًا وتعادل واحد وهزيمة واحدة، وسبورتنغ ثالث بـ33 نقطة.",
+     "بنفيكا سجل 46 هدفًا، وهو الأفضل في الدوري. سبورتنغ سجل 34 واستقبل 16.",
+     "بورتو في القمة بـ46 نقطة من 16 مباراة، لذا فوز بنفيكا يقلص الفارق إلى ثلاث نقاط مع مباراة أقل."
     ],
     "es": [
-     "El Porto es líder e invicto: quince partidos, catorce victorias, un empate, 43 puntos, 38 goles a favor y 12 en contra.",
-     "El Nacional es undécimo con 17 puntos, a veintiséis, con 15 goles a favor y 25 en contra.",
-     "El Benfica está a tres puntos, así que un partido en casa contra un equipo de la mitad baja es de los que deciden una liga de dos."
+     "El Benfica es segundo con 40 puntos en 15 partidos, con 13 victorias, un empate y una derrota; el Sporting es tercero con 33.",
+     "El Benfica ha marcado 46 goles, el mejor registro de la liga. El Sporting ha marcado 34 y encajado 16.",
+     "El Porto es líder con 46 puntos en 16 partidos, así que una victoria del Benfica recorta la distancia a tres con un partido menos."
     ],
     "fr": [
-     "Porto est leader et invaincu : quinze matchs, quatorze victoires, un nul, 43 points, 38 buts marqués et 12 encaissés.",
-     "Nacional est onzième avec 17 points, à vingt-six longueurs, avec 15 buts marqués et 25 encaissés.",
-     "Benfica est à trois points, donc un match à domicile contre une équipe de la seconde moitié du tableau est de ceux qui décident un championnat à deux."
+     "Benfica est deuxième avec 40 points en 15 matchs, avec 13 victoires, un nul et une défaite ; le Sporting est troisième avec 33 points.",
+     "Benfica a marqué 46 buts, la meilleure attaque du championnat. Le Sporting a marqué 34 et encaissé 16.",
+     "Porto est leader avec 46 points en 16 matchs ; une victoire de Benfica ramènerait l'écart à trois points avec un match en moins."
     ],
     "pt": [
-     "O Porto é líder e está invicto: quinze jogos, catorze vitórias, um empate, 43 pontos, 38 gols marcados e 12 sofridos.",
-     "O Nacional é décimo primeiro com 17 pontos, vinte e seis atrás, com 15 marcados e 25 sofridos.",
-     "O Benfica está três pontos atrás, então um jogo em casa contra um time da metade de baixo é dos que decidem um título disputado por dois."
+     "O Benfica é segundo com 40 pontos em 15 jogos, com 13 vitórias, um empate e uma derrota; o Sporting é terceiro com 33.",
+     "O Benfica marcou 46 gols, o melhor ataque da liga. O Sporting marcou 34 e sofreu 16.",
+     "O Porto lidera com 46 pontos em 16 jogos, então uma vitória do Benfica reduz a diferença para três com um jogo a menos."
     ]
    },
    "call": {
-    "en": "Porto to win",
-    "ar": "فوز بورتو",
-    "es": "Gana el Porto",
-    "fr": "Victoire de Porto",
-    "pt": "Vitória do Porto"
+    "en": "Benfica to win",
+    "ar": "فوز بنفيكا",
+    "es": "Gana el Benfica",
+    "fr": "Victoire de Benfica",
+    "pt": "Vitória do Benfica"
    }
   }
  ],
  "alsoOn": [
   {
-   "ko": "15:00",
+   "ko": "19:30",
    "home": {
-    "en": "AFC Fylde"
+    "en": "Hull City"
    },
    "away": {
-    "en": "Gateshead"
+    "en": "Leeds United"
    },
    "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "AFC Hornchurch"
-   },
-   "away": {
-    "en": "Boreham Wood"
-   },
-   "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Altrincham"
-   },
-   "away": {
-    "en": "Barrow"
-   },
-   "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "FC Halifax Town"
-   },
-   "away": {
-    "en": "Scunthorpe United"
-   },
-   "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Sutton United"
-   },
-   "away": {
-    "en": "Southend United"
-   },
-   "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Tamworth"
-   },
-   "away": {
-    "en": "Kidderminster Harriers"
-   },
-   "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Woking"
-   },
-   "away": {
-    "en": "Yeovil Town"
-   },
-   "comp": {
-    "en": "National League (England)"
-   }
-  },
-  {
-   "ko": "15:00",
-   "home": {
-    "en": "Worthing"
-   },
-   "away": {
-    "en": "Aldershot Town"
-   },
-   "comp": {
-    "en": "National League (England)"
+    "en": "Premier League (England)"
    }
   }
  ],
  "record": [
+  {
+   "match": "Benfica v Sporting CP",
+   "ko": "29 Dec, 20:45",
+   "call": {
+    "en": "Benfica to win",
+    "ar": "فوز بنفيكا",
+    "es": "Gana el Benfica",
+    "fr": "Victoire de Benfica",
+    "pt": "Vitória do Benfica"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Everton v Manchester City",
+   "ko": "29 Dec, 20:15",
+   "call": {
+    "en": "Manchester City to win",
+    "ar": "فوز مانشستر سيتي",
+    "es": "Gana el Manchester City",
+    "fr": "Victoire de Manchester City",
+    "pt": "Vitória do Manchester City"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Tottenham Hotspur v Brighton & Hove Albion",
+   "ko": "29 Dec, 19:30",
+   "call": {
+    "en": "Brighton to win",
+    "ar": "فوز برايتون",
+    "es": "Gana el Brighton",
+    "fr": "Victoire de Brighton",
+    "pt": "Vitória do Brighton"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
   {
    "match": "FC Porto v C.D. Nacional",
    "ko": "28 Dec, 20:45",
@@ -1152,19 +1110,19 @@ window.FN = {
   },
   {
    "comp": "Premier League (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "Championship (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "League One (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "League Two (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "National League (England)",
@@ -1472,7 +1430,7 @@ window.FN = {
   },
   {
    "comp": "Egyptian Premier League",
-   "status": "covered"
+   "status": "nodata"
   },
   {
    "comp": "Botola (Morocco)",
@@ -1604,25 +1562,395 @@ window.FN = {
  "world": [
   {
    "comp": {
-    "en": "Primeira Liga (Portugal)"
+    "en": "Championship (England)"
    },
    "matches": [
     {
      "ko": "18:00",
      "home": {
-      "en": "Maritimo"
+      "en": "Wrexham"
      },
      "away": {
-      "en": "Braga"
+      "en": "Blackburn Rovers"
      }
     },
     {
-     "ko": "18:45",
+     "ko": "19:45",
      "home": {
-      "en": "Gil Vicente"
+      "en": "Bristol City"
      },
      "away": {
-      "en": "Arouca"
+      "en": "Stoke City"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Burnley"
+     },
+     "away": {
+      "en": "Lincoln City"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Derby County"
+     },
+     "away": {
+      "en": "Sheffield United"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Middlesbrough"
+     },
+     "away": {
+      "en": "Bolton Wanderers"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Millwall"
+     },
+     "away": {
+      "en": "Portsmouth"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Norwich City"
+     },
+     "away": {
+      "en": "Charlton Athletic"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Swansea City"
+     },
+     "away": {
+      "en": "Queens Park Rangers"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Watford"
+     },
+     "away": {
+      "en": "Wolverhampton Wanderers"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "West Bromwich Albion"
+     },
+     "away": {
+      "en": "Preston North End"
+     }
+    },
+    {
+     "ko": "20:00",
+     "home": {
+      "en": "Birmingham City"
+     },
+     "away": {
+      "en": "Cardiff City"
+     }
+    },
+    {
+     "ko": "20:15",
+     "home": {
+      "en": "Southampton"
+     },
+     "away": {
+      "en": "West Ham United"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "League One (England)"
+   },
+   "matches": [
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "AFC Wimbledon"
+     },
+     "away": {
+      "en": "Luton Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Barnsley"
+     },
+     "away": {
+      "en": "Burton Albion"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Blackpool"
+     },
+     "away": {
+      "en": "Bradford City"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Bromley"
+     },
+     "away": {
+      "en": "Oxford United"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Cambridge United"
+     },
+     "away": {
+      "en": "Doncaster Rovers"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Leyton Orient"
+     },
+     "away": {
+      "en": "Leicester City"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Plymouth Argyle"
+     },
+     "away": {
+      "en": "Milton Keynes Dons"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Sheffield Wednesday"
+     },
+     "away": {
+      "en": "Mansfield Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Stockport County"
+     },
+     "away": {
+      "en": "Huddersfield Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Wigan Athletic"
+     },
+     "away": {
+      "en": "Notts County"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Wycombe Wanderers"
+     },
+     "away": {
+      "en": "Stevenage"
+     }
+    },
+    {
+     "ko": "20:00",
+     "home": {
+      "en": "Reading"
+     },
+     "away": {
+      "en": "Peterborough United"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "League Two (England)"
+   },
+   "matches": [
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Accrington Stanley"
+     },
+     "away": {
+      "en": "Rotherham United"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Colchester United"
+     },
+     "away": {
+      "en": "Crawley Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Crewe Alexandra"
+     },
+     "away": {
+      "en": "Tranmere Rovers"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Gillingham"
+     },
+     "away": {
+      "en": "Barnet"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Grimsby Town"
+     },
+     "away": {
+      "en": "Oldham Athletic"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Newport County"
+     },
+     "away": {
+      "en": "Shrewsbury Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Northampton Town"
+     },
+     "away": {
+      "en": "Cheltenham Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Port Vale"
+     },
+     "away": {
+      "en": "Bristol Rovers"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Rochdale"
+     },
+     "away": {
+      "en": "Salford City"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Swindon Town"
+     },
+     "away": {
+      "en": "Exeter City"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Walsall"
+     },
+     "away": {
+      "en": "Chesterfield"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "York City"
+     },
+     "away": {
+      "en": "Fleetwood Town"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "National League (England)"
+   },
+   "matches": [
+    {
+     "ko": "19:00",
+     "home": {
+      "en": "Forest Green Rovers"
+     },
+     "away": {
+      "en": "Solihull Moors"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Boston United"
+     },
+     "away": {
+      "en": "Harrogate Town"
+     }
+    },
+    {
+     "ko": "19:45",
+     "home": {
+      "en": "Wealdstone"
+     },
+     "away": {
+      "en": "Eastleigh"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "Primeira Liga (Portugal)"
+   },
+   "matches": [
+    {
+     "ko": "18:45",
+     "home": {
+      "en": "Casa Pia"
+     },
+     "away": {
+      "en": "FC Famalicao"
      }
     }
    ]
@@ -1633,28 +1961,12 @@ window.FN = {
    },
    "matches": [
     {
-     "ko": "08:00",
+     "ko": "08:45",
      "home": {
-      "en": "Sydney FC"
+      "en": "Melbourne Victory"
      },
      "away": {
-      "en": "Macarthur FC"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "A-League Women (Australia)"
-   },
-   "matches": [
-    {
-     "ko": "06:00",
-     "home": {
-      "en": "Western Sydney"
-     },
-     "away": {
-      "en": "Canberra United"
+      "en": "Wellington Phoenix"
      }
     }
    ]
@@ -1665,55 +1977,30 @@ window.FN = {
    },
    "matches": [
     {
-     "ko": "20:00",
+     "ko": "13:00",
      "home": {
-      "en": "Necaxa"
+      "en": "Londrina"
      },
      "away": {
-      "en": "Club Atlético Morelia"
-     }
-    },
-    {
-     "ko": "20:00",
-     "home": {
-      "en": "Tijuana"
-     },
-     "away": {
-      "en": "Puebla"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "Egyptian Premier League"
-   },
-   "matches": [
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "El Gouna"
-     },
-     "away": {
-      "en": "Ghazl El Mahalla"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "El Mokawloon"
-     },
-     "away": {
-      "en": "Abu Qir Fertilizers"
+      "en": "Operário MS"
      }
     },
     {
      "ko": "18:00",
      "home": {
-      "en": "El Qanah"
+      "en": "Tropezón"
      },
      "away": {
-      "en": "Petrojet"
+      "en": "Rayo Cantabria"
+     }
+    },
+    {
+     "ko": "21:00",
+     "home": {
+      "en": "Tigres UANL"
+     },
+     "away": {
+      "en": "Club Jaiba Brava"
      }
     }
    ]
