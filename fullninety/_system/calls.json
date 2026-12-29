@@ -164,27 +164,31 @@
   "match": "Everton v Manchester City",
   "ko": "29 Dec, 20:15",
   "conf": "med",
-  "result": "pending",
+  "result": "wrong",
   "call": {
    "en": "Manchester City to win",
    "ar": "فوز مانشستر سيتي",
    "es": "Gana el Manchester City",
    "fr": "Victoire de Manchester City",
    "pt": "Vitória do Manchester City"
-  }
+  },
+  "score": "0-0",
+  "graded": "2026-12-29, ESPN final"
  },
  {
   "date": "2026-12-29",
   "match": "Benfica v Sporting CP",
   "ko": "29 Dec, 20:45",
   "conf": "med",
-  "result": "pending",
+  "result": "correct",
   "call": {
    "en": "Benfica to win",
    "ar": "فوز بنفيكا",
    "es": "Gana el Benfica",
    "fr": "Victoire de Benfica",
    "pt": "Vitória do Benfica"
-  }
+  },
+  "score": "3-1",
+  "graded": "2026-12-29, ESPN final"
  }
 ]
