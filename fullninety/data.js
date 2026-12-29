@@ -909,8 +909,8 @@ window.FN = {
     "pt": "Vitória do Benfica"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "3-1"
   },
   {
    "match": "Everton v Manchester City",
@@ -923,8 +923,8 @@ window.FN = {
     "pt": "Vitória do Manchester City"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "0-0"
   },
   {
    "match": "Tottenham Hotspur v Brighton & Hove Albion",
