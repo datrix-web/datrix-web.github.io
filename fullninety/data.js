@@ -937,8 +937,8 @@ window.FN = {
     "pt": "Vitória do Brighton"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "1-1"
   },
   {
    "match": "FC Porto v C.D. Nacional",
