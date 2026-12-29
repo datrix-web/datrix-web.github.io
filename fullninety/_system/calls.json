@@ -142,5 +142,47 @@
   },
   "score": "3-1",
   "graded": "2026-12-28, ESPN final (Primeira Liga)"
+ },
+ {
+  "date": "2026-12-29",
+  "match": "Tottenham Hotspur v Brighton & Hove Albion",
+  "ko": "29 Dec, 19:30",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Brighton to win",
+   "ar": "فوز برايتون",
+   "es": "Gana el Brighton",
+   "fr": "Victoire de Brighton",
+   "pt": "Vitória do Brighton"
+  }
+ },
+ {
+  "date": "2026-12-29",
+  "match": "Everton v Manchester City",
+  "ko": "29 Dec, 20:15",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Manchester City to win",
+   "ar": "فوز مانشستر سيتي",
+   "es": "Gana el Manchester City",
+   "fr": "Victoire de Manchester City",
+   "pt": "Vitória do Manchester City"
+  }
+ },
+ {
+  "date": "2026-12-29",
+  "match": "Benfica v Sporting CP",
+  "ko": "29 Dec, 20:45",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Benfica to win",
+   "ar": "فوز بنفيكا",
+   "es": "Gana el Benfica",
+   "fr": "Victoire de Benfica",
+   "pt": "Vitória do Benfica"
+  }
  }
 ]

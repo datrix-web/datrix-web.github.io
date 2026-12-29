@@ -2,7 +2,7 @@
 
 Handoff note for whoever runs this next. Read this first, then the daily loop below.
 
-Last updated: 28 December 2026, 05:30 (Cairo), by the daily-cycle task.
+Last updated: 29 December 2026, 05:30 (Cairo), by the daily-cycle task.
 
 ## What this is
 
@@ -89,18 +89,18 @@ Times are Cairo. There are two runs a day.
 
 ## Where it stands
 
-Last run: 28 December 2026, 05:30.
+Last run: 29 December 2026, 05:30.
 
-- **27 December closed.** Man Utd 2-0 Forest (wrong), Pyramids 1-0 Zamalek (correct), Palace 1-1 Arsenal (wrong). Record: 3 correct from 6 (50%); by confidence high 0/1, medium 2/4, low 1/1. The evening pass graded it and republished the pack the same night.
-- **28 December pack built.** 3 reads (Carlisle v Hartlepool, Al Ahly v Al Ittihad, Porto v Nacional), 8 also-on, 9 world fixtures in 5 competitions, 20 fixtures in all. Nine record rows: six graded, three pending.
-- **Two build.py fixes this run.** The page date now falls back to the build date when `dateMap` has no entry (it was silently showing the previous day's date for any new date). `READ_SLUG` now covers the National League and the Primeira Liga, so the first read's competition fills the "also on" list instead of disappearing into the world card.
-- **Venue note.** Pyramids v Zamalek was published as "Cairo" because Egyptian outlets disagreed between Air Defense Stadium and 30 June Stadium.
+- **28 December closed.** Carlisle 1-2 Hartlepool (wrong), Al Ahly 3-0 Al Ittihad (correct), Porto 3-1 Nacional (correct). Porto kicked off 20:45 UK and finished after midnight, so the 23:45 pass published two of three and a one-shot 00:50 wake finished it. That follow-up pattern now lives in the 23:45 prompt.
+- **Record after nine calls:** 5 correct, 4 wrong (56%). By confidence: high 1/2, medium 3/6, low 1/1. Nothing pending.
+- **29 December pack built.** 3 reads (Tottenham v Brighton, Everton v Man City, Benfica v Sporting), 1 also-on (Hull v Leeds), 44 world fixtures in 7 competitions, 48 fixtures in all across 9 competitions. Twelve record rows: nine graded, three pending.
+- **A-League Women postponed.** ESPN returns Melbourne Victory v Wellington Phoenix as `post`/`Postponed` on 29 December; the cancelled/postponed filter drops it, so it is not on the card.
 
 Fixed earlier, worth knowing:
 
-- `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored, so the Egyptian fixtures were missing from the build. Renamed.
-- Two numbers in the 27 December reads were wrong against the table (Forest 14 goals behind, not 6; Arsenal second-best defence, not best). Corrected in all five languages before publication.
-- `build.py` drops events whose status says cancelled, postponed or abandoned.
+- The page date now falls back to the build date when `dateMap` has no entry. `READ_SLUG` covers the National League and the Primeira Liga.
+- `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored; renamed.
+- Two numbers in the 27 December reads were wrong against the table and were corrected in all five languages before publication.
 - The record prints the final score beside the kick-off, and the mobile record table hides the confidence column under 560px.
 
 Open questions for the owner:
