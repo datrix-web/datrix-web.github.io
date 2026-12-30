@@ -49,6 +49,7 @@ textarea{min-height:74px;resize:vertical}
 footer{border-top:1px solid var(--line);background:var(--card);padding:18px 0;color:var(--muted);font-size:13px}
 footer b{color:var(--ink)}
 </style>
+<link rel="stylesheet" href="../assets/clinic-hours.css">
 </head>
 <body><div id="datrix-demo-strip" style="direction:rtl;background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;font-family:system-ui,Tahoma,Arial,sans-serif;position:relative;z-index:2147483647">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد<br><span style="font-weight:600">Demo by Datrix — not the clinic's official site. Nothing is sent and nobody will call.</span></div>
 <header><div class="wrap head">
@@ -75,14 +76,11 @@ footer b{color:var(--ink)}
       <h3>Request a visit</h3>
       <p class="sub">Reception confirms the time with you.</p>
 
-      <label>1 · Session</label>
-      <div class="chips" id="sessions"></div>
-
-      <label>2 · Day</label>
+      <label>1 · Day</label>
       <div class="chips" id="days"></div>
 
       <label>3 · Time</label>
-      <div class="chips" id="slots"></div>
+      <div id="slots"></div>
 
       <label for="note">4 · What do you need?</label>
       <textarea id="note" placeholder="A check-up, a cleaning, a tooth that hurts, a follow-up..."></textarea>
@@ -114,14 +112,10 @@ footer b{color:var(--ink)}
 </div></footer>
 
 <script>
-var sessions=["Morning 9-12","Afternoon 4-7:30"];
 var days=["Today","Tomorrow","Sunday","Monday","Next week"];
-var slotSets={"Morning 9-12":["9:00","10:00","11:00"],"Afternoon 4-7:30":["16:00","17:00","18:00","19:00"]};
-var session="Morning 9-12", day="Today", slot="10:00";
-function build(id,arr,setter,get){var box=document.getElementById(id);box.innerHTML="";arr.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(v===get())b.className="on";b.onclick=function(){setter(v);build(id,arr,setter,get);if(id==="sessions"){slot=slotSets[v][0];build("slots",slotSets[v],function(x){slot=x},function(){return slot})}document.getElementById("msg").style.display="none"};box.appendChild(b)})}
-build("sessions",sessions,function(v){session=v},function(){return session});
+var session="", day="Today", slot="";
+function build(id,arr,setter,get){var box=document.getElementById(id);box.innerHTML="";arr.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(v===get())b.className="on";b.onclick=function(){setter(v);build(id,arr,setter,get);document.getElementById("msg").style.display="none"};box.appendChild(b)})}
 build("days",days,function(v){day=v},function(){return day});
-build("slots",slotSets[session],function(v){slot=v},function(){return slot});
 
 var reqs=[];
 function render(){var box=document.getElementById("reqs");box.innerHTML="";if(!reqs.length){box.innerHTML="<li>No requests yet.</li>";return}reqs.forEach(function(r){var li=document.createElement("li");li.innerHTML="<b>"+r.who+"</b> · "+r.session+"<br>"+r.day+" at "+r.slot+" · "+r.tel+(r.note?"<br>"+r.note:"");box.appendChild(li)})}
@@ -140,5 +134,6 @@ document.getElementById("go").onclick=function(){
   document.getElementById("who").value="";document.getElementById("tel").value="";document.getElementById("note").value="";
 };
 </script>
+<script src="../assets/clinic-hours.js?v=4" data-lang="en" data-cap="4" data-open="9" data-close="20" data-skip="12,13,14,15" data-fri="closed"></script>
 </body>
 </html>
