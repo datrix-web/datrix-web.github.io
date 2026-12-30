@@ -1,0 +1,188 @@
+{
+ "date": "2026-12-30",
+ "matches": [
+  {
+   "id": "ful-ars",
+   "ko": "19:30",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
+   },
+   "home": {
+    "en": "Fulham",
+    "ar": "فولهام",
+    "es": "Fulham",
+    "fr": "Fulham",
+    "pt": "Fulham"
+   },
+   "away": {
+    "en": "Arsenal",
+    "ar": "أرسنال",
+    "es": "Arsenal",
+    "fr": "Arsenal",
+    "pt": "Arsenal"
+   },
+   "conf": "high",
+   "venue": "Craven Cottage",
+   "points": {
+    "en": [
+     "Arsenal are top on 38 points from 17 games, with one defeat all season; Fulham are eighteenth on 13.",
+     "Arsenal have conceded 15 goals. Fulham have scored 15 all season and lost eight of 17.",
+     "Manchester City are three points behind with a game more played, so every Arsenal win is worth double at the top."
+    ],
+    "ar": [
+     "أرسنال في القمة بـ38 نقطة من 17 مباراة، بهزيمة واحدة في الموسم، وفولهام الثامن عشر بـ13 نقطة.",
+     "أرسنال استقبل 15 هدفًا. فولهام سجل 15 هدفًا في الموسم كله وخسر ثماني مباريات من 17.",
+     "مانشستر سيتي خلفه بثلاث نقاط بمباراة أكثر، لذا كل فوز لأرسنال يساوي ضعف قيمته في القمة."
+    ],
+    "es": [
+     "El Arsenal es líder con 38 puntos en 17 partidos y una sola derrota en toda la temporada; el Fulham es decimoctavo con 13.",
+     "El Arsenal ha encajado 15 goles. El Fulham ha marcado 15 en toda la temporada y ha perdido ocho de 17.",
+     "El Manchester City está tres puntos por detrás con un partido más, así que cada victoria del Arsenal vale doble arriba."
+    ],
+    "fr": [
+     "Arsenal est leader avec 38 points en 17 matchs et une seule défaite cette saison ; Fulham est dix-huitième avec 13 points.",
+     "Arsenal a encaissé 15 buts. Fulham a marqué 15 buts sur toute la saison et perdu huit de ses 17 matchs.",
+     "Manchester City est à trois points avec un match de plus ; chaque victoire d'Arsenal compte donc double en haut du tableau."
+    ],
+    "pt": [
+     "O Arsenal é líder com 38 pontos em 17 jogos e uma única derrota na temporada; o Fulham é décimo oitavo com 13.",
+     "O Arsenal sofreu 15 gols. O Fulham marcou 15 na temporada inteira e perdeu oito de 17 jogos.",
+     "O Manchester City está três pontos atrás com um jogo a mais, então cada vitória do Arsenal vale em dobro no topo."
+    ]
+   },
+   "call": {
+    "en": "Arsenal to win",
+    "ar": "فوز أرسنال",
+    "es": "Gana el Arsenal",
+    "fr": "Victoire d'Arsenal",
+    "pt": "Vitória do Arsenal"
+   }
+  },
+  {
+   "id": "vil-liv",
+   "ko": "20:15",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League",
+    "fr": "Premier League",
+    "pt": "Premier League"
+   },
+   "home": {
+    "en": "Aston Villa",
+    "ar": "أستون فيلا",
+    "es": "Aston Villa",
+    "fr": "Aston Villa",
+    "pt": "Aston Villa"
+   },
+   "away": {
+    "en": "Liverpool",
+    "ar": "ليفربول",
+    "es": "Liverpool",
+    "fr": "Liverpool",
+    "pt": "Liverpool"
+   },
+   "conf": "med",
+   "venue": "Villa Park",
+   "points": {
+    "en": [
+     "Liverpool are fifth on 30 points from 17 games; Aston Villa are sixth on 28.",
+     "Villa have drawn seven of their 17 games and scored 31 goals, more than Liverpool's 24.",
+     "Liverpool have conceded 17, among the fewest in the league, and both sides have played one game fewer than the top three."
+    ],
+    "ar": [
+     "ليفربول خامس بـ30 نقطة من 17 مباراة، وأستون فيلا سادس بـ28 نقطة.",
+     "فيلا تعادل في سبع من 17 مباراة وسجل 31 هدفًا، أكثر من 24 لليفربول.",
+     "ليفربول استقبل 17 هدفًا، من الأقل في الدوري، والفريقان لعبا مباراة أقل من الثلاثة الأوائل."
+    ],
+    "es": [
+     "El Liverpool es quinto con 30 puntos en 17 partidos; el Aston Villa es sexto con 28.",
+     "El Villa ha empatado siete de sus 17 partidos y ha marcado 31 goles, más que los 24 del Liverpool.",
+     "El Liverpool ha encajado 17, entre las cifras más bajas de la liga, y ambos han jugado un partido menos que los tres primeros."
+    ],
+    "fr": [
+     "Liverpool est cinquième avec 30 points en 17 matchs ; Aston Villa est sixième avec 28 points.",
+     "Villa a fait match nul sept fois en 17 matchs et a marqué 31 buts, plus que les 24 de Liverpool.",
+     "Liverpool a encaissé 17 buts, parmi les totaux les plus faibles du championnat, et les deux équipes ont un match de moins que les trois premiers."
+    ],
+    "pt": [
+     "O Liverpool é quinto com 30 pontos em 17 jogos; o Aston Villa é sexto com 28.",
+     "O Villa empatou sete dos seus 17 jogos e marcou 31 gols, mais do que os 24 do Liverpool.",
+     "O Liverpool sofreu 17 gols, um dos menores números da liga, e as duas equipes têm um jogo a menos que os três primeiros."
+    ]
+   },
+   "call": {
+    "en": "Liverpool to win",
+    "ar": "فوز ليفربول",
+    "es": "Gana el Liverpool",
+    "fr": "Victoire de Liverpool",
+    "pt": "Vitória do Liverpool"
+   }
+  },
+  {
+   "id": "dun-cel",
+   "ko": "19:45",
+   "comp": {
+    "en": "Scottish Premiership",
+    "ar": "الدوري الاسكتلندي الممتاز",
+    "es": "Premiership escocesa",
+    "fr": "Premiership écossaise",
+    "pt": "Premiership escocesa"
+   },
+   "home": {
+    "en": "Dundee United",
+    "ar": "دندي يونايتد",
+    "es": "Dundee United",
+    "fr": "Dundee United",
+    "pt": "Dundee United"
+   },
+   "away": {
+    "en": "Celtic",
+    "ar": "سلتيك",
+    "es": "Celtic",
+    "fr": "Celtic",
+    "pt": "Celtic"
+   },
+   "conf": "high",
+   "venue": "Tannadice Park",
+   "points": {
+    "en": [
+     "Celtic are second on 44 points from 19 games, four behind Rangers; Dundee United are fourth on 29.",
+     "Celtic have scored 45 goals, the most in the league, and conceded 17.",
+     "Dundee United have a negative goal difference (27 scored, 30 conceded) and have lost six of 19."
+    ],
+    "ar": [
+     "سلتيك ثانٍ بـ44 نقطة من 19 مباراة، بفارق أربع نقاط عن رينجرز، ودندي يونايتد رابع بـ29 نقطة.",
+     "سلتيك سجل 45 هدفًا، وهو الأفضل في الدوري، واستقبل 17.",
+     "دندي يونايتد فارق أهدافه سالب (سجل 27 واستقبل 30) وخسر ست مباريات من 19."
+    ],
+    "es": [
+     "El Celtic es segundo con 44 puntos en 19 partidos, a cuatro del Rangers; el Dundee United es cuarto con 29.",
+     "El Celtic ha marcado 45 goles, la mejor cifra de la liga, y ha encajado 17.",
+     "El Dundee United tiene diferencia de goles negativa (27 a favor, 30 en contra) y ha perdido seis de 19."
+    ],
+    "fr": [
+     "Celtic est deuxième avec 44 points en 19 matchs, à quatre de Rangers ; Dundee United est quatrième avec 29 points.",
+     "Celtic a marqué 45 buts, la meilleure attaque du championnat, et en a encaissé 17.",
+     "Dundee United a une différence de buts négative (27 marqués, 30 encaissés) et a perdu six de ses 19 matchs."
+    ],
+    "pt": [
+     "O Celtic é segundo com 44 pontos em 19 jogos, quatro atrás do Rangers; o Dundee United é quarto com 29.",
+     "O Celtic marcou 45 gols, o melhor ataque da liga, e sofreu 17.",
+     "O Dundee United tem saldo de gols negativo (27 marcados, 30 sofridos) e perdeu seis de 19 jogos."
+    ]
+   },
+   "call": {
+    "en": "Celtic to win",
+    "ar": "فوز سلتيك",
+    "es": "Gana el Celtic",
+    "fr": "Victoire du Celtic",
+    "pt": "Vitória do Celtic"
+   }
+  }
+ ]
+}
