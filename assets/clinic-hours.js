@@ -1,14 +1,26 @@
 /* Datrix — hourly availability picker for the clinic demo pages.
    Renders the hours into #slots, marks each hour Free / few left / Busy / passed,
-   sets window.slot to the chosen hour so each page's own request handler picks it up. */
+   sets window.slot (and window.part where the page uses it) to the chosen hour so
+   each page's own request handler picks it up.
+
+   Config on the script tag:
+     data-lang="en|ar"  data-cap="4"
+     data-open="9" data-close="20"        opening hours (last bookable hour = close-1)
+     data-skip="12,13,14,15"              hours not offered at all (lunch break)
+     data-fri="closed" | "13-20"          Friday override
+   A page that already publishes window.HOURS + window.branch (Al Hekma) gets its
+   per-branch hours and Friday rule from there. */
 (function(){
   var me=document.currentScript;
   var mount=document.getElementById("slots");
   if(!mount) return;
+
   var lang=(me&&me.getAttribute("data-lang"))||"en";
   var CAP=parseInt((me&&me.getAttribute("data-cap"))||"4",10);
-  var OPEN=parseInt((me&&me.getAttribute("data-open"))||"9",10);
-  var CLOSE=parseInt((me&&me.getAttribute("data-close"))||"20",10);
+  var D_OPEN=parseInt((me&&me.getAttribute("data-open"))||"9",10);
+  var D_CLOSE=parseInt((me&&me.getAttribute("data-close"))||"20",10);
+  var D_FRI=(me&&me.getAttribute("data-fri"))||"";
+  var SKIP=((me&&me.getAttribute("data-skip"))||"").split(",").filter(function(x){return x!==""}).map(function(x){return parseInt(x,10)});
   var KEY="datrix-hours-"+location.pathname;
 
   var AR=lang==="ar";
@@ -17,6 +29,7 @@
     morning:"صباحاً",afternoon:"بعد الظهر",evening:"مساءً",
     legend:["فاضي","أماكن قليلة","مزدحم","انتهى"],
     pick:"اختار ساعة من فوق.",
+    none:"مفيش ساعات متاحة في اليوم ده.",
     pickFirst:"اختار ساعة الأول — الفاضية والمزدحمة معلّم عليهم فوق.",
     fullHour:function(t,d){return "الساعة "+t+" مليانة يوم "+d+". اختار ساعة تانية."},
     pastHour:function(t){return "الساعة "+t+" عدت النهاردة. اختار ساعة تانية أو يوم تاني."},
@@ -26,6 +39,7 @@
     morning:"Morning",afternoon:"Afternoon",evening:"Evening",
     legend:["Free","Few places left","Busy","Passed"],
     pick:"Pick an hour above.",
+    none:"No hours to pick on this day.",
     pickFirst:"Pick an hour first — the free and busy ones are marked above.",
     fullHour:function(t,d){return t+" is fully booked on "+d+". Pick another hour."},
     pastHour:function(t){return t+" has already passed today. Pick another hour or another day."},
@@ -59,6 +73,30 @@
             : (WD_EN[d.getDay()]+" "+d.getDate()+" "+MO_EN[d.getMonth()]);
   }
 
+  /* opening hours: the page's own HOURS/branch table when it has one, else the script tag */
+  function cfgFor(date){
+    var open=D_OPEN, close=D_CLOSE, fri=D_FRI;
+    if(window.HOURS&&typeof window.branch==="string"&&window.HOURS[window.branch]){
+      var h=window.HOURS[window.branch];
+      if(typeof h.open==="number") open=h.open;
+      if(typeof h.close==="number") close=h.close;
+      if(h.fri===null) fri="closed";
+      else if(h.fri&&h.fri.length===2) fri=h.fri[0]+"-"+h.fri[1];
+    }
+    if(date.getDay()===5&&fri){
+      if(fri==="closed") return null;
+      var p=String(fri).split("-");
+      open=parseInt(p[0],10); close=parseInt(p[1],10);
+    }
+    return {open:open,close:close};
+  }
+  function hoursFor(date){
+    var c=cfgFor(date); if(!c) return [];
+    var out=[];
+    for(var h=c.open;h<c.close;h++){ if(SKIP.indexOf(h)<0) out.push(h) }
+    return out;
+  }
+
   var picked=null;
   var taken={};
   try{taken=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){taken={}}
@@ -76,21 +114,31 @@
     if(left<=2)return{kind:"few",label:AR?T.few+dg(left):left+T.few,left:left};
     return{kind:"free",label:T.free,left:left};
   }
+  function openCount(d){
+    var n=0;
+    hoursFor(d).forEach(function(h){var s=statusOf(d,h);if(s.kind==="free"||s.kind==="few")n++});
+    return n;
+  }
 
   function render(){
     var d=dateFor(dayLabel());
+    var hours=hoursFor(d);
     mount.innerHTML="";
     var lg=document.createElement("div");lg.className="ch-legend";
     var kinds=["free","few","full","past"];
     T.legend.forEach(function(txt,i){var s=document.createElement("span");s.innerHTML='<i class="ch-dot '+kinds[i]+'"></i>'+txt;lg.appendChild(s)});
     mount.appendChild(lg);
-    var groups=[[T.morning,[OPEN,OPEN+1,OPEN+2]],[T.afternoon,[OPEN+3,OPEN+4,OPEN+5,OPEN+6,OPEN+7]],[T.evening,[OPEN+8,OPEN+9,OPEN+10,OPEN+11]]];
+    if(!hours.length){
+      var note=document.createElement("p");note.className="ch-note";note.textContent=T.none;mount.appendChild(note);paint(d);return;
+    }
+    var groups=[[T.morning,hours.filter(function(h){return h<12})],
+                [T.afternoon,hours.filter(function(h){return h>=12&&h<17})],
+                [T.evening,hours.filter(function(h){return h>=17})]];
     groups.forEach(function(g){
-      var hours=g[1].filter(function(h){return h>=OPEN&&h<CLOSE});
-      if(!hours.length)return;
+      if(!g[1].length)return;
       var head=document.createElement("div");head.className="ch-grp";head.textContent=g[0];mount.appendChild(head);
       var grid=document.createElement("div");grid.className="ch-grid";
-      hours.forEach(function(h){
+      g[1].forEach(function(h){
         var st=statusOf(d,h);
         var b=document.createElement("button");
         b.type="button";
@@ -101,7 +149,8 @@
           var s2=statusOf(d,h), m=document.getElementById("msg");
           if(s2.kind==="full"){ if(m){m.style.display="";m.className="msg err";m.textContent=T.fullHour(t12(h),longDate(d))} return }
           if(s2.kind==="past"){ if(m){m.style.display="";m.className="msg err";m.textContent=T.pastHour(t12(h))} return }
-          picked=h; window.slot=t12(h);
+          picked=h; window.slot=t12(h); window.part=t12(h);
+          window.session=h<12?(AR?"صباحاً":"Morning"):(AR?"بعد الظهر":"Afternoon");
           if(m){m.style.display="";m.className="msg";m.textContent=""}
           render();
         };
@@ -120,13 +169,11 @@
     p.innerHTML="<b>"+longDate(d)+" · "+t12(picked)+"</b> — "+s.label+(s.left?T.left(s.left,CAP):"");
   }
 
-  /* a new day or branch clears the choice */
   ["days","branches"].forEach(function(id){
     var box=document.getElementById(id);
-    if(box) box.addEventListener("click",function(){ if(picked!==null){picked=null;window.slot=""} setTimeout(function(){render()},0) });
+    if(box) box.addEventListener("click",function(){ if(picked!==null){picked=null;window.slot="";window.part="";window.session=""} setTimeout(function(){render()},0) });
   });
 
-  /* keep the page's own handler from sending without an hour */
   var go=document.getElementById("go");
   if(go) go.addEventListener("click",function(ev){
     var m=document.getElementById("msg");
@@ -139,31 +186,25 @@
     if(who&&tel&&who.value.trim().length>=2&&tel.value.trim().length>=6){
       var k=keyOf(dateFor(dayLabel()))+"|"+branch()+"|"+picked;
       taken[k]=(taken[k]||0)+1; saveTaken();
-      setTimeout(function(){picked=null;window.slot="";render()},30);
+      setTimeout(function(){picked=null;window.slot="";window.part="";window.session="";render()},30);
     }
   },true);
 
-  /* if the page's default day has nothing left to book, open on the next day that has */
-  function dayHasOpen(label){
-    var d=dateFor(label);
-    for(var h=OPEN;h<CLOSE;h++){var s=statusOf(d,h);if(s.kind==="free"||s.kind==="few")return true}
-    return false;
-  }
   function jumpToOpenDay(){
-    if(dayHasOpen(dayLabel()))return false;
+    if(openCount(dateFor(dayLabel()))>0) return false;
     var box=document.getElementById("days");
-    if(!box)return false;
+    if(!box) return false;
     var btns=box.querySelectorAll("button");
     for(var i=0;i<btns.length;i++){
       var label=(btns[i].textContent||"").trim();
-      if(dayHasOpen(label)){btns[i].click();return true}
+      if(openCount(dateFor(label))>0){btns[i].click();return true}
     }
     return false;
   }
-
   var jumped=false;
   function tryJump(){ if(jumped) return; if(jumpToOpenDay()) jumped=true }
-  window.slot="";
+
+  window.slot=""; window.part=""; window.session="";
   render();
   tryJump();
   document.addEventListener("DOMContentLoaded",function(){render();tryJump()});
