@@ -196,14 +196,16 @@
   "match": "Fulham v Arsenal",
   "ko": "30 Dec, 19:30",
   "conf": "high",
-  "result": "pending",
+  "result": "correct",
   "call": {
    "en": "Arsenal to win",
    "ar": "فوز أرسنال",
    "es": "Gana el Arsenal",
    "fr": "Victoire d'Arsenal",
    "pt": "Vitória do Arsenal"
-  }
+  },
+  "score": "1-2",
+  "graded": "2026-12-30, ESPN final"
  },
  {
   "date": "2026-12-30",
@@ -224,13 +226,15 @@
   "match": "Dundee United v Celtic",
   "ko": "30 Dec, 19:45",
   "conf": "high",
-  "result": "pending",
+  "result": "correct",
   "call": {
    "en": "Celtic to win",
    "ar": "فوز سلتيك",
    "es": "Gana el Celtic",
    "fr": "Victoire du Celtic",
    "pt": "Vitória do Celtic"
-  }
+  },
+  "score": "1-2",
+  "graded": "2026-12-30, ESPN final"
  }
 ]
