@@ -155,8 +155,8 @@ footer b{color:var(--ink)}
 
 <script>
 var q=new URLSearchParams(location.search);
-var name=q.get('b');
-if(name){document.getElementById('biz').textContent=name;document.title=name+' — request a visit (Datrix demo)';}
+var bizName=q.get('b');
+if(bizName){document.getElementById('biz').textContent=bizName;document.title=bizName+' — request a visit (Datrix demo)';}
 
 /* ---------- hourly availability ---------- */
 var CAP=4;                                   /* chairs per hour on this sample */
@@ -190,13 +190,15 @@ function statusOf(day,hour){
 function freeCount(day){var n=0;HOURS.forEach(function(h){var s=statusOf(day,h);if(s.kind==="free"||s.kind==="few")n++});return n}
 
 var day=days[0],hour=null;
+(function(){for(var i=0;i<days.length;i++){if(freeCount(days[i])>0){day=days[i];break}}})();
 
 function buildDays(){
   var box=document.getElementById("days");box.innerHTML="";
   days.forEach(function(d){
     var b=document.createElement("button");
     var f=freeCount(d);
-    b.innerHTML=d.top+"<small>"+d.short+" · "+(f?f+" free":"full")+"</small>";
+    var tail=f?f+" free":(d.isToday?"ended":"full");
+    b.innerHTML=d.top+"<small>"+d.short+" · "+tail+"</small>";
     if(d.key===day.key)b.className="on";
     if(!f)b.className+=" gone";
     b.onclick=function(){day=d;hour=null;buildDays();buildSlots();paint();document.getElementById("msg").style.display="none"};
