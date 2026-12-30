@@ -143,6 +143,25 @@
     }
   },true);
 
+  /* if the page's default day has nothing left to book, open on the next day that has */
+  function dayHasOpen(label){
+    var d=dateFor(label);
+    for(var h=OPEN;h<CLOSE;h++){var s=statusOf(d,h);if(s.kind==="free"||s.kind==="few")return true}
+    return false;
+  }
+  function jumpToOpenDay(){
+    if(dayHasOpen(dayLabel()))return false;
+    var box=document.getElementById("days");
+    if(!box)return false;
+    var btns=box.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){
+      var label=(btns[i].textContent||"").trim();
+      if(dayHasOpen(label)){btns[i].click();return true}
+    }
+    return false;
+  }
+
   window.slot="";
   render();
+  if(!jumpToOpenDay()) setTimeout(jumpToOpenDay,60);
 })();
