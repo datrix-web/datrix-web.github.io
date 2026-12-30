@@ -79,6 +79,16 @@
   .clinks { display:flex; flex-wrap:wrap; gap:12px; }
   .note { margin-top:22px; font-size:13px; color:var(--muted); }
 
+  .social { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .social a { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--ink);
+    background:#fff; border:1px solid var(--line); padding:8px 13px; border-radius:999px; }
+  .social a:hover { border-color:var(--ink); }
+  .social svg { width:16px; height:16px; flex:none; }
+  .sociallab { margin:22px 0 0; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  footer .fin { align-items:center; }
+  footer .social { margin:0; gap:14px; }
+  footer .social a { background:none; border:0; padding:0; color:var(--muted); font-weight:500; }
+  footer .social a:hover { color:var(--ink); }
   footer { padding:26px 0 40px; color:var(--muted); font-size:13px; }
   footer .fin { display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
   footer a:hover { color:var(--ink); }
@@ -306,14 +316,6 @@
           <div class="crow"><span class="tag">3D · education</span><span class="open">Open demo ↗</span></div>
         </div>
       </a>
-      <a class="card" href="https://datrix-web.github.io/borg-el-arab/" target="_blank" rel="noopener">
-        <div class="shot"><img src="https://datrix-web.github.io/mechanics/assets/pf/borg-el-arab.jpg" alt="Seat picker preview" loading="lazy" width="640" height="400"></div>
-        <div class="cbody">
-          <h3>Seat picker</h3>
-          <p>3D seat map for choosing and holding a seat.</p>
-          <div class="crow"><span class="tag">3D · interactive</span><span class="open">Open demo ↗</span></div>
-        </div>
-      </a>
     </div>
     </div>
   </section>
@@ -384,6 +386,12 @@
         <a class="btn primary" href="https://wa.me/201091870978?text=Hi%20Datrix%2C%20I%27d%20like%20a%20quote%20for%20a%20website." target="_blank" rel="noopener">WhatsApp · +20 109 187 0978</a>
         <a class="btn ghost" href="mailto:viewrsai1@gmail.com?subject=Website%20enquiry">viewrsai1@gmail.com</a>
       </div>
+      <p class="sociallab">Follow Datrix</p>
+      <div class="social">
+        <a href="https://www.instagram.com/datri__x/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg> Instagram</a>
+        <a href="https://www.facebook.com/share/1APsshHbEd/" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.6l.4-3h-3V9.2c0-.9.3-1.4 1.4-1.4H16.6V5.1C16.2 5.1 15.2 5 14.1 5c-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.4v7h3.1z"/></svg> Facebook</a>
+        <a href="https://www.tiktok.com/@datrix43" target="_blank" rel="noopener me"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.2 3h-2.7v11.6c0 1.5-1 2.5-2.4 2.5-1.3 0-2.3-1-2.3-2.3 0-1.3 1-2.3 2.3-2.3.2 0 .5 0 .7.1V9.9c-.3 0-.5-.1-.8-.1-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5V8.6c1 .8 2.2 1.2 3.5 1.2V7.1c-1.9 0-3.3-1.6-3.3-3.5V3z"/></svg> TikTok</a>
+      </div>
       <p class="note">Based in Egypt, working remotely. Everything on this page is a Datrix demo built to show the pattern — it is not a client's live site, and the names on the demos are placeholders.</p>
     </div>
   </section>
@@ -392,6 +400,11 @@
 <footer>
   <div class="wrap fin">
     <span>© 2026 Datrix</span>
+    <span class="social">
+      <a href="https://www.instagram.com/datri__x/" target="_blank" rel="noopener me" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+      <a href="https://www.facebook.com/share/1APsshHbEd/" target="_blank" rel="noopener me" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.6l.4-3h-3V9.2c0-.9.3-1.4 1.4-1.4H16.6V5.1C16.2 5.1 15.2 5 14.1 5c-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.4v7h3.1z"/></svg></a>
+      <a href="https://www.tiktok.com/@datrix43" target="_blank" rel="noopener me" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.2 3h-2.7v11.6c0 1.5-1 2.5-2.4 2.5-1.3 0-2.3-1-2.3-2.3 0-1.3 1-2.3 2.3-2.3.2 0 .5 0 .7.1V9.9c-.3 0-.5-.1-.8-.1-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5V8.6c1 .8 2.2 1.2 3.5 1.2V7.1c-1.9 0-3.3-1.6-3.3-3.5V3z"/></svg></a>
+    </span>
     <span><a href="/mechanics/">ENG:Datrix mechanics</a> · <a href="/demos/">Arabic demo index</a> · <a href="#contact">Contact</a></span>
   </div>
 </footer>
