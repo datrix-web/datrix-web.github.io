@@ -161,7 +161,12 @@
     return false;
   }
 
+  var jumped=false;
+  function tryJump(){ if(jumped) return; if(jumpToOpenDay()) jumped=true }
   window.slot="";
   render();
-  if(!jumpToOpenDay()) setTimeout(jumpToOpenDay,60);
+  tryJump();
+  document.addEventListener("DOMContentLoaded",function(){render();tryJump()});
+  window.addEventListener("load",function(){render();tryJump()});
+  [120,400,900,1500].forEach(function(ms){setTimeout(tryJump,ms)});
 })();
