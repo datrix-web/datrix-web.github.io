@@ -971,8 +971,8 @@ window.FN = {
     "pt": "Vitória do Celtic"
    },
    "conf": "high",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "1-2"
   },
   {
    "match": "Fulham v Arsenal",
@@ -985,8 +985,8 @@ window.FN = {
     "pt": "Vitória do Arsenal"
    },
    "conf": "high",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "1-2"
   },
   {
    "match": "Benfica v Sporting CP",
