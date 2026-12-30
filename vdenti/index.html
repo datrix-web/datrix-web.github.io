@@ -48,6 +48,7 @@ select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:
 footer{border-top:1px solid var(--line);background:var(--card);padding:18px 0;color:var(--muted);font-size:13px}
 footer b{color:var(--ink)}
 </style>
+<link rel="stylesheet" href="../assets/clinic-hours.css">
 </head>
 <body><div id="datrix-demo-strip" style="background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.7;font-family:system-ui,Tahoma,Arial,sans-serif;position:relative;z-index:2147483647">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد</div>
 <header><div class="wrap head">
@@ -91,7 +92,7 @@ footer b{color:var(--ink)}
       <div class="chips" id="days"></div>
 
       <label>٣ · الوقت</label>
-      <div class="chips" id="slots"></div>
+      <div id="slots"></div>
 
       <div class="row">
         <div><label for="who">٤ · الاسم</label><input id="who" placeholder="اسمك"></div>
@@ -121,11 +122,9 @@ footer b{color:var(--ink)}
 
 <script>
 var days=["اليوم","بكرة","الأحد","الاثنين","الأسبوع القادم"];
-var slots=["١:٠٠ م","٣:٠٠ م","٥:٠٠ م","٧:٠٠ م","٨:٣٠ م"];
 var day="اليوم", slot="٥:٠٠ م";
 function build(id,arr,setter,get){var box=document.getElementById(id);box.innerHTML="";arr.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(v===get())b.className="on";b.onclick=function(){setter(v);build(id,arr,setter,get);document.getElementById("msg").style.display="none"};box.appendChild(b)})}
 build("days",days,function(v){day=v},function(){return day});
-build("slots",slots,function(v){slot=v},function(){return slot});
 
 var reqs=[];
 function render(){var box=document.getElementById("reqs");box.innerHTML="";if(!reqs.length){box.innerHTML="<li>لا توجد طلبات بعد.</li>";return}reqs.forEach(function(r){var li=document.createElement("li");li.innerHTML="<b>"+r.who+"</b> · "+r.treat+"<br>"+r.day+" الساعة "+r.slot+" · "+r.tel;box.appendChild(li)})}
@@ -144,5 +143,6 @@ document.getElementById("go").onclick=function(){
   document.getElementById("who").value="";document.getElementById("tel").value="";
 };
 </script>
+<script src="../assets/clinic-hours.js" data-lang="ar" data-cap="4" data-open="9" data-close="20"></script>
 </body>
 </html>
