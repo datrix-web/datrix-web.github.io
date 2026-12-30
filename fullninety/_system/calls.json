@@ -212,14 +212,16 @@
   "match": "Aston Villa v Liverpool",
   "ko": "30 Dec, 20:15",
   "conf": "med",
-  "result": "pending",
+  "result": "correct",
   "call": {
    "en": "Liverpool to win",
    "ar": "فوز ليفربول",
    "es": "Gana el Liverpool",
    "fr": "Victoire de Liverpool",
    "pt": "Vitória do Liverpool"
-  }
+  },
+  "score": "2-5",
+  "graded": "2026-12-30, ESPN final"
  },
  {
   "date": "2026-12-30",
