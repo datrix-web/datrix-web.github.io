@@ -4,153 +4,318 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Request a visit — Datrix demo</title>
+<title>Northbridge Dental — book a visit (Datrix demo)</title>
+<meta name="description" content="Sample clinic site built by Datrix: services, team and an hourly booking form that shows which hours are free.">
+<meta name="theme-color" content="#0c6b5c">
 <style>
-:root{--ink:#122029;--muted:#5d7180;--line:#e3e9ee;--bg:#f6f8fb;--card:#fff;--blue:#1b4f8a;--blue2:#153d6b}
+:root{
+  --ink:#101a22; --muted:#5b6b78; --line:#e6ebef; --bg:#ffffff; --soft:#f5f8f9;
+  --acc:#0c6b5c; --acc-2:#0a5449; --acc-soft:#eaf4f1; --radius:16px;
+  --shadow:0 1px 2px rgba(16,26,34,.04), 0 12px 28px rgba(16,26,34,.06);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-.wrap{max-width:960px;margin:0 auto;padding:0 18px}
-header{background:var(--card);border-bottom:1px solid var(--line)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
-.brand{display:flex;gap:12px;align-items:center}
-.logo{width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
-.brand h1{margin:0;font-size:19px}
-.brand p{margin:0;color:var(--muted);font-size:13px}
-.pill{background:#eef3fa;color:var(--blue2);border:1px solid #d3e0f0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600}
-main{padding:22px 0 40px}
-.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.hero h2{margin:0 0 6px;font-size:22px}
-.hero p{margin:0;color:var(--muted);font-size:14.5px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.kpis div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.kpis b{display:block;font-size:16px}
-.kpis span{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card h3{margin:0 0 4px;font-size:16.5px}
-.card .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
-label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
-select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink);text-align:center;line-height:1.3}
-.chips button small{display:block;font-size:11px;color:var(--muted);font-weight:600}
-.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.chips button.on small{color:#d7e4f3}
-.chips button.gone{opacity:.5;cursor:not-allowed}
-.btn{width:100%;border:0;border-radius:11px;padding:13px;background:var(--blue);color:#fff;font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit;margin-top:16px}
-.btn:hover{background:var(--blue2)}
-.msg{display:none;margin-top:12px;border-radius:11px;padding:12px;font-size:14px}
-.msg.ok{display:block;background:#eef3fa;border:1px solid #d3e0f0;color:var(--blue2)}
-.msg.err{display:block;background:#fdf0ef;border:1px solid #f3cdc9;color:#8a2b22}
-.list{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px}
-.list li{border-top:1px solid var(--line);padding:9px 0;color:var(--muted)}
-.list li b{color:var(--ink)}
-.note{font-size:13px;color:var(--muted)}
-footer{border-top:1px solid var(--line);background:var(--card);padding:18px 0;color:var(--muted);font-size:13px}
-footer b{color:var(--ink)}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.6;
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* hourly availability */
+/* header */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(10px);
+  border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;justify-content:space-between;gap:16px;height:66px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;
+  font-weight:700;font-size:14px;letter-spacing:.02em}
+.brand h1{margin:0;font-size:17px;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+.topnav{display:flex;align-items:center;gap:22px;font-size:14.5px;color:var(--muted)}
+.topnav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;
+  padding:11px 18px;font:inherit;font-weight:650;font-size:15px;cursor:pointer;background:var(--acc);color:#fff;
+  transition:transform .15s ease, background .15s ease, box-shadow .15s ease}
+.btn:hover{background:var(--acc-2);transform:translateY(-1px);box-shadow:0 8px 20px rgba(12,107,92,.18)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--soft);box-shadow:none}
+.btn.block{width:100%;margin-top:16px;padding:14px}
+@media(max-width:760px){.topnav a:not(.cta){display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:56px 0 40px;background:
+  radial-gradient(900px 380px at 85% -10%, #e9f4f1 0%, rgba(233,244,241,0) 70%),
+  linear-gradient(180deg,#fbfdfd 0%, #ffffff 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:26px}.hero{padding:36px 0 26px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:7px 13px;margin:0 0 18px}
+.hero h2{margin:0 0 14px;font-size:clamp(30px,4.6vw,50px);line-height:1.08;letter-spacing:-.025em;max-width:17ch}
+.hero .lede{margin:0 0 22px;color:var(--muted);font-size:clamp(15.5px,2vw,18px);max-width:52ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+.trust li{display:flex;align-items:center;gap:7px}
+.trust svg{flex:none;color:var(--acc)}
+
+/* hero art */
+.art{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(150deg,#0c6b5c,#0a4d43 60%,#083a33);
+  min-height:300px;box-shadow:var(--shadow);display:grid;place-items:center;padding:26px}
+.art .ring{position:absolute;inset:auto -60px -80px auto;width:260px;height:260px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.18)}
+.art .ring.two{inset:-70px auto auto -50px;width:200px;height:200px}
+.artcard{position:relative;background:rgba(255,255,255,.96);border-radius:14px;padding:16px 18px;width:100%;max-width:330px;
+  box-shadow:0 18px 40px rgba(6,40,35,.28)}
+.artcard .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.artcard .big{font-size:15.5px;font-weight:700;color:var(--ink);margin:6px 0 2px}
+.artcard .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.artcard .s{border-radius:8px;padding:7px 0;text-align:center;font-size:12px;font-weight:700;background:var(--acc-soft);color:var(--acc)}
+.artcard .s.off{background:#f2f4f6;color:#9aa7b1;text-decoration:line-through}
+.artcard .foot{margin-top:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#25a06f;display:inline-block}
+
+/* sections */
+.sec{padding:56px 0;border-top:1px solid var(--line)}
+.sechead{max-width:62ch;margin-bottom:26px}
+.sechead h2{margin:0 0 8px;font-size:clamp(22px,3.2vw,30px);letter-spacing:-.02em}
+.sechead p{margin:0;color:var(--muted);font-size:15.5px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}}
+.svc{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff;transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease}
+.svc:hover{box-shadow:var(--shadow);transform:translateY(-2px);border-color:#d7e3e0}
+.svc .ic{width:38px;height:38px;border-radius:11px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;margin-bottom:12px}
+.svc h3{margin:0 0 5px;font-size:15.5px;letter-spacing:-.01em}
+.svc p{margin:0;color:var(--muted);font-size:13.8px}
+.svc .meta{margin-top:10px;font-size:12.5px;color:var(--acc);font-weight:650}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--soft)}
+.step b{display:block;font-size:13px;color:var(--acc);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.step h3{margin:0 0 6px;font-size:16px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.team{grid-template-columns:1fr}}
+.doc{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:700;flex:none}
+.doc h3{margin:0;font-size:15px}
+.doc p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.sample{font-size:12px;color:var(--muted);margin-top:10px}
+
+/* booking */
+.book{background:var(--soft);border-top:1px solid var(--line);padding:56px 0}
+.bookgrid{display:grid;grid-template-columns:1.35fr .65fr;gap:20px;align-items:start}
+@media(max-width:900px){.bookgrid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.card .sub{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+label{display:block;font-size:13px;font-weight:650;margin:14px 0 6px;color:#26343f}
+select,input{width:100%;border:1px solid #dbe3e9;border-radius:11px;padding:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+select:focus,input:focus{outline:2px solid rgba(12,107,92,.25);border-color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid #dbe3e9;background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;
+  cursor:pointer;color:var(--ink);text-align:center;line-height:1.25;transition:all .15s ease}
+.chips button small{display:block;font-size:11px;color:var(--muted);font-weight:650}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button.on small{color:#cfe7e1}
+.chips button.gone{opacity:.45;cursor:not-allowed}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 2px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-.dot.free{background:#1e7a45}
-.dot.few{background:#c98a1c}
-.dot.full{background:#a33a30}
-.dot.past{background:#b9c4cd}
+.dot.free{background:#25a06f}.dot.few{background:#c98a1c}.dot.full{background:#a33a30}.dot.past{background:#b9c4cd}
 .grp{margin-top:14px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:7px}
-.slot{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 8px;font-family:inherit;text-align:center;cursor:pointer;color:var(--ink);display:block;width:100%}
-.slot .t{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em}
+.slot{border:1px solid #dbe3e9;background:#fff;border-radius:11px;padding:9px 8px;font:inherit;text-align:center;cursor:pointer;color:var(--ink);display:block;width:100%;transition:all .15s ease}
+.slot .t{display:block;font-size:13.5px;font-weight:700}
 .slot .s{display:block;font-size:11.5px;font-weight:700;margin-top:2px}
-.slot.free{border-color:#cbe5d4;background:#f3faf6}
-.slot.free .s{color:#1e7a45}
-.slot.few{border-color:#f0dfba;background:#fffaf0}
-.slot.few .s{color:#9a6412}
+.slot.free{border-color:#cbe5d4;background:#f3faf6}.slot.free .s{color:#1e7a45}
+.slot.few{border-color:#f0dfba;background:#fffaf0}.slot.few .s{color:#9a6412}
 .slot.full{border-color:#eed6d2;background:#fdf5f4;cursor:not-allowed}
-.slot.full .t{color:#96a2ab;text-decoration:line-through}
-.slot.full .s{color:#a33a30}
+.slot.full .t{color:#96a2ab;text-decoration:line-through}.slot.full .s{color:#a33a30}
 .slot.past{border-color:var(--line);background:#f4f6f8;cursor:not-allowed}
-.slot.past .t{color:#a7b3bc}
-.slot.past .s{color:#93a0a9}
-.slot.on{outline:2px solid var(--blue);outline-offset:1px;box-shadow:0 0 0 3px rgba(27,79,138,.12)}
-.picked{margin-top:14px;border:1px dashed #c9d6e3;border-radius:11px;padding:10px 12px;font-size:13.5px;color:var(--muted);background:#fbfdff}
+.slot.past .t{color:#a7b3bc}.slot.past .s{color:#93a0a9}
+.slot.on{outline:2px solid var(--acc);outline-offset:1px;box-shadow:0 0 0 3px rgba(12,107,92,.12)}
+.picked{margin-top:14px;border:1px dashed #c9d6e3;border-radius:11px;padding:11px 13px;font-size:13.5px;color:var(--muted);background:#fbfdff}
 .picked b{color:var(--ink)}
-</style></head>
-<body><div id="datrix-demo-strip" style="direction:rtl;background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;font-family:system-ui,Tahoma,Arial,sans-serif;position:relative;z-index:2147483647">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد<br><span style="font-weight:600">Demo by Datrix — not the clinic's official site. Nothing is sent and nobody will call.</span></div>
-<header><div class="wrap head">
+.msg{display:none;margin-top:12px;border-radius:11px;padding:12px;font-size:14px}
+.msg.ok{display:block;background:var(--acc-soft);border:1px solid #cfe7e1;color:var(--acc-2)}
+.msg.err{display:block;background:#fdf0ef;border:1px solid #f3cdc9;color:#8a2b22}
+.list{margin:12px 0 0;padding:0;list-style:none;font-size:13.5px}
+.list li{border-top:1px solid var(--line);padding:10px 0;color:var(--muted)}
+.list li b{color:var(--ink)}
+.note{font-size:12.8px;color:var(--muted)}
+
+/* footer */
+footer{border-top:1px solid var(--line);background:#fff;padding:34px 0 44px;color:var(--muted);font-size:13.5px}
+.fgrid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:20px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+footer b{color:var(--ink)}
+footer h4{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="datrix-demo-strip" style="direction:rtl;background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;font-family:system-ui,Tahoma,Arial,sans-serif;position:relative;z-index:2147483647">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد<br><span style="font-weight:600">Demo by Datrix — not the clinic's official site. Nothing is sent and nobody will call.</span></div>
+<header class="top"><div class="wrap topin">
   <div class="brand">
-    <div class="logo">DR</div>
-    <div><h1 id="biz">Your clinic</h1><p>Request a visit</p></div>
+    <div class="logo" id="bizmark">ND</div>
+    <div><h1 id="biz">Northbridge Dental</h1><p>General &amp; cosmetic dentistry · Damanhour</p></div>
   </div>
-  <div class="pill">Demo build by Datrix</div>
+  <nav class="topnav">
+    <a href="#services">Services</a>
+    <a href="#how">How it works</a>
+    <a href="#team">Team</a>
+    <a class="btn cta" href="#book">Book a visit</a>
+  </nav>
 </div></header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <h2>Book by the hour. See which hours are free and which are full.</h2>
-    <p>This is a working sample of the request page Datrix builds for a clinic: the patient picks the service, a day, then an hour — and every hour shows whether it still has room or is already busy. Leave a name and a mobile and the request lands on reception's screen with the service and the hour already chosen. On a real build the services, the hours and the availability come from the clinic's own calendar.</p>
-    <div class="kpis">
-      <div><b>Hourly</b><span>slots, not "morning"</span></div>
-      <div><b>7 days</b><span>open ahead</span></div>
-      <div><b>0</b><span>requests from here</span></div>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Same-week appointments</p>
+        <h2>Dentistry that fits around your week.</h2>
+        <p class="lede">Pick a service, see which hours are actually free, and hold one in under a minute. You get a clear price before anything starts — and a reminder the day before.</p>
+        <div class="cta">
+          <a class="btn" href="#book">Book a visit</a>
+          <a class="btn ghost" href="tel:+200000000000">Call reception</a>
+        </div>
+        <ul class="trust">
+          <li><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Same-week slots</li>
+          <li><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg> Clear pricing</li>
+          <li><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zM4 7l8 6 8-6"/></svg> Insurance-friendly</li>
+          <li><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/></svg> Family &amp; kids</li>
+        </ul>
+      </div>
+      <div class="art" aria-hidden="true">
+        <span class="ring"></span><span class="ring two"></span>
+        <div class="artcard">
+          <div class="row"><span>Today · availability</span><span class="dot"></span></div>
+          <div class="big">4 hours still free</div>
+          <div class="slots">
+            <span class="s">9:00</span><span class="s off">10:00</span><span class="s">11:00</span><span class="s off">12:00</span>
+            <span class="s">5:00</span><span class="s">6:00</span><span class="s off">7:00</span><span class="s">8:00</span>
+          </div>
+          <div class="foot"><span class="dot"></span> Reception confirms by message</div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <div class="grid">
-    <section class="card">
-      <h3>Request a visit</h3>
-      <p class="sub">Reception confirms the hour with you.</p>
-
-      <label for="dept">1 · Service</label>
-      <select id="dept">
-        <option>Consultation</option>
-        <option>Check-up and cleaning</option>
-        <option>Filling</option>
-        <option>Root canal</option>
-        <option>Implant</option>
-        <option>Braces or aligners</option>
-        <option>Whitening</option>
-        <option>Children's dentistry</option>
-      </select>
-
-      <label>2 · Day</label>
-      <div class="chips" id="days"></div>
-
-      <label>3 · Hour</label>
-      <div class="legend">
-        <span><i class="dot free"></i>Free</span>
-        <span><i class="dot few"></i>Few places left</span>
-        <span><i class="dot full"></i>Busy</span>
-        <span><i class="dot past"></i>Passed</span>
+  <section class="sec" id="services">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>What we do</h2>
+        <p>Eight services, each with a typical visit length — so you know what you are booking before you book it.</p>
       </div>
-      <div id="slots"></div>
-
-      <div class="picked" id="picked">Pick an hour above.</div>
-
-      <div class="row" style="margin-top:6px">
-        <div><label for="who">4 · Name</label><input id="who" placeholder="Your name"></div>
-        <div><label for="tel">Mobile</label><input id="tel" placeholder="+xxx xxxx xxxx" inputmode="tel"></div>
+      <div class="grid4">
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/></svg></div><h3>Consultation</h3><p>A proper look, a plan and a price before anything starts.</p><div class="meta">Typical visit · 30 min</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div><h3>Check-up &amp; cleaning</h3><p>Scale, polish and a photo record so you can see the change.</p><div class="meta">Typical visit · 45 min</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 0 6 2.5 6 6 0 5-3 12-6 12S6 14 6 9c0-3.5 2-6 6-6z"/></svg></div><h3>Fillings</h3><p>Tooth-coloured composite, shaped to your bite.</p><div class="meta">Typical visit · 40 min</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg></div><h3>Root canal</h3><p>Saves the tooth instead of pulling it, with a crown after.</p><div class="meta">Typical visit · 2 visits</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 7H10L9 3zM12 10v11"/></svg></div><h3>Implants</h3><p>Titanium post, healing time, then the crown on top.</p><div class="meta">Typical visit · 3 visits</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M8 9v6M16 9v6"/></svg></div><h3>Braces &amp; aligners</h3><p>Metal, ceramic or clear trays — with a timeline you can see.</p><div class="meta">Typical visit · 6–18 months</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div><h3>Whitening</h3><p>In-chair or take-home trays, with a shade check first.</p><div class="meta">Typical visit · 60 min</div></article>
+      <article class="svc"><div class="ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M8 21c0-3 2-5 4-5s4 2 4 5"/></svg></div><h3>Children's dentistry</h3><p>Short, calm visits so the first memory is a good one.</p><div class="meta">Typical visit · 30 min</div></article>
       </div>
+    </div>
+  </section>
 
-      <button class="btn" id="go">Send request</button>
-      <div class="msg" id="msg"></div>
-      <p class="note" style="margin-top:12px">This is a demo page, so nothing reaches any clinic and nobody calls you. The availability you see is sample data. On a real build each hour comes from that clinic's own booking calendar and the request lands on reception's screen.</p>
-    </section>
+  <section class="sec" id="how">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>How booking works</h2>
+        <p>The form below is the real thing: it reads today's availability, not a "we'll call you" box.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><b>Step 1</b><h3>Pick the service</h3><p>Consultation, cleaning, a filling — the list is the clinic's own, not a generic one.</p></article>
+        <article class="step"><b>Step 2</b><h3>Pick a free hour</h3><p>Every hour shows how many places are left. Busy hours are marked and cannot be picked.</p></article>
+        <article class="step"><b>Step 3</b><h3>Reception confirms</h3><p>The request lands on the front desk with the service and the hour already chosen.</p></article>
+      </div>
+    </div>
+  </section>
 
-    <aside class="card">
-      <h3>Requests</h3>
-      <p class="sub">Kept in this browser only.</p>
-      <ul class="list" id="reqs"><li>No requests yet.</li></ul>
-      <p class="note" style="margin-top:14px">Built by Datrix · Damanhour, Egypt</p>
-    </aside>
-  </div>
+  <section class="sec" id="team">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>The team</h2>
+        <p>On a real build this section carries the clinic's own dentists, their specialities and their working days.</p>
+      </div>
+      <div class="team">
+      <article class="doc"><div class="avatar">SH</div><div><h3>Dr. Sara Halim</h3><p>General &amp; cosmetic dentistry</p></div></article>
+      <article class="doc"><div class="avatar">OF</div><div><h3>Dr. Omar Fathy</h3><p>Orthodontics and aligners</p></div></article>
+      <article class="doc"><div class="avatar">NA</div><div><h3>Dr. Nour Adel</h3><p>Implants and oral surgery</p></div></article>
+      </div>
+      <p class="sample">Sample content for the demo — names and specialities are placeholders.</p>
+    </div>
+  </section>
+
+  <section class="book" id="book">
+    <div class="wrap">
+      <div class="sechead">
+        <h2>Book a visit</h2>
+        <p>Four steps. The hours update as you change the day.</p>
+      </div>
+      <div class="bookgrid">
+        <section class="card">
+          <h3>Request a visit</h3>
+          <p class="sub">Reception confirms the hour with you.</p>
+
+          <label for="dept">1 · Service</label>
+          <select id="dept">
+            <option>Consultation</option>
+            <option>Check-up and cleaning</option>
+            <option>Filling</option>
+            <option>Root canal</option>
+            <option>Implant</option>
+            <option>Braces or aligners</option>
+            <option>Whitening</option>
+            <option>Children's dentistry</option>
+          </select>
+
+          <label>2 · Day</label>
+          <div class="chips" id="days"></div>
+
+          <label>3 · Hour</label>
+          <div class="legend">
+            <span><i class="dot free"></i>Free</span>
+            <span><i class="dot few"></i>Few places left</span>
+            <span><i class="dot full"></i>Busy</span>
+            <span><i class="dot past"></i>Passed</span>
+          </div>
+          <div id="slots"></div>
+
+          <div class="picked" id="picked">Pick an hour above.</div>
+
+          <div class="row2" style="margin-top:6px">
+            <div><label for="who">4 · Name</label><input id="who" placeholder="Your name"></div>
+            <div><label for="tel">Mobile</label><input id="tel" placeholder="+20 1xx xxx xxxx" inputmode="tel"></div>
+          </div>
+
+          <button class="btn block" id="go">Send request</button>
+          <div class="msg" id="msg"></div>
+          <p class="note" style="margin-top:12px">Demo page: nothing reaches a clinic and nobody calls you. The availability is sample data; on a real build each hour comes from that clinic's calendar.</p>
+        </section>
+
+        <aside class="card">
+          <h3>Your requests</h3>
+          <p class="sub">Kept in this browser only.</p>
+          <ul class="list" id="reqs"><li>No requests yet.</li></ul>
+          <p class="note" style="margin-top:14px">Built by Datrix · Damanhour, Egypt</p>
+        </aside>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer><div class="wrap">
-  <p><b>Sample page.</b> Every word, service and opening hour on a real build comes from the clinic's own published pages.<br>
-  Demo page built by Datrix. It is not any clinic's official site and no request made here reaches a clinic. Datrix · Damanhour, Egypt</p>
+<footer><div class="wrap fgrid">
+  <div>
+    <b>Northbridge Dental</b> — sample clinic site built by Datrix.<br>
+    Demo only: this is not any clinic's official site, nothing you submit here reaches a clinic, and the names, hours and services are placeholders.
+  </div>
+  <div><h4>Hours</h4>Sat–Thu · 9:00–20:00<br>Friday · closed</div>
+  <div><h4>Contact</h4>Reception · +20 100 000 0000<br>Damanhour, Beheira</div>
 </div></footer>
 
 <script>
@@ -264,5 +429,8 @@ document.getElementById("go").onclick=function(){
   buildDays();buildSlots();paint();
 };
 </script>
+</body>
+</html>
+
 </body>
 </html>
