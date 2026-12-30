@@ -2,7 +2,7 @@
 
 Handoff note for whoever runs this next. Read this first, then the daily loop below.
 
-Last updated: 29 December 2026, 05:30 (Cairo), by the daily-cycle task.
+Last updated: 30 December 2026, 05:30 (Cairo), by the daily-cycle task.
 
 ## What this is
 
@@ -89,18 +89,19 @@ Times are Cairo. There are two runs a day.
 
 ## Where it stands
 
-Last run: 29 December 2026, 05:30.
+Last run: 30 December 2026, 05:30.
 
-- **28 December closed.** Carlisle 1-2 Hartlepool (wrong), Al Ahly 3-0 Al Ittihad (correct), Porto 3-1 Nacional (correct). Porto kicked off 20:45 UK and finished after midnight, so the 23:45 pass published two of three and a one-shot 00:50 wake finished it. That follow-up pattern now lives in the 23:45 prompt.
-- **Record after nine calls:** 5 correct, 4 wrong (56%). By confidence: high 1/2, medium 3/6, low 1/1. Nothing pending.
-- **29 December pack built.** 3 reads (Tottenham v Brighton, Everton v Man City, Benfica v Sporting), 1 also-on (Hull v Leeds), 44 world fixtures in 7 competitions, 48 fixtures in all across 9 competitions. Twelve record rows: nine graded, three pending.
-- **A-League Women postponed.** ESPN returns Melbourne Victory v Wellington Phoenix as `post`/`Postponed` on 29 December; the cancelled/postponed filter drops it, so it is not on the card.
+- **29 December closed.** Tottenham 1-1 Brighton (wrong), Everton 0-0 Man City (wrong), Benfica 3-1 Sporting (correct). Two of the three kicked off after 20:00 UK, so the 23:45 pass graded one and the 00:50 follow-up finished the rest.
+- **Record after twelve calls:** 6 correct, 6 wrong (50%). By confidence: high 1/2, medium 4/8, low 1/1. Nothing pending.
+- **30 December pack built.** 3 reads (Fulham v Arsenal, Aston Villa v Liverpool, Dundee United v Celtic), 5 also-on, 27 world fixtures in 6 competitions, 35 fixtures in all. Fifteen record rows: twelve graded, three pending.
+- **fetch.py host fix.** `site.api.espn.com` began returning 403 to this sandbox on 29 December. `site.web.api.espn.com` serves the same payload, so fetch.py now tries that first and falls back to the old host. `tools web_fetch` also works for one-off score checks when the sandbox is blocked.
 
 Fixed earlier, worth knowing:
 
-- The page date now falls back to the build date when `dateMap` has no entry. `READ_SLUG` covers the National League and the Primeira Liga.
+- The page date falls back to the build date when `dateMap` has no entry; `READ_SLUG` covers the National League and the Primeira Liga.
 - `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored; renamed.
 - Two numbers in the 27 December reads were wrong against the table and were corrected in all five languages before publication.
+- `build.py` drops events marked cancelled, postponed or abandoned.
 - The record prints the final score beside the kick-off, and the mobile record table hides the confidence column under 560px.
 
 Open questions for the owner:

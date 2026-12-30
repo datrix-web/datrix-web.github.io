@@ -1,6 +1,10 @@
 import json,urllib.request,concurrent.futures as cf,sys,gzip,os,datetime
 HERE=os.path.dirname(os.path.abspath(__file__))
-BASE="https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date}"
+# site.api.espn.com started returning 403 to this sandbox on 29 December 2026;
+# site.web.api.espn.com serves the same payload, so it is the default and the
+# old host is the fallback.
+HOSTS=["https://site.web.api.espn.com","https://site.api.espn.com"]
+BASE="{host}/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={date}"
 def get(url):
     r=urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept-Encoding':'gzip'}),timeout=25)
     b=r.read()
@@ -17,10 +21,15 @@ def league_dir():
 
 def one(args):
     slug,date=args
-    try:
-        d=get(BASE.format(slug=slug,date=date))
-    except Exception as e:
-        return slug,None,str(e)
+    d=None; err=None
+    for host in HOSTS:
+        try:
+            d=get(BASE.format(host=host,slug=slug,date=date))
+            break
+        except Exception as e:
+            err=str(e)
+    if d is None:
+        return slug,None,err
     out=[]
     for e in d.get('events',[]):
         c=(e.get('competitions') or [{}])[0]
