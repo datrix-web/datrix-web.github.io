@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
 <style>
 :root{--ink:#122029;--muted:#5d7180;--line:#e3e9ee;--bg:#f6f8fb;--card:#fff;--blue:#1b4f8a;--blue2:#153d6b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
 .wrap{max-width:960px;margin:0 auto;padding:0 18px}
 header{background:var(--card);border-bottom:1px solid var(--line)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;flex-wrap:wrap}
@@ -25,7 +25,7 @@ main{padding:22px 0 40px}
 .kpis div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
 .kpis b{display:block;font-size:16px}
 .kpis span{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;margin-top:16px}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h3{margin:0 0 4px;font-size:16.5px}
@@ -34,8 +34,11 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-family:inherit;font-size:15px;background:#fff;color:var(--ink)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-family:inherit;font-size:13.5px;cursor:pointer;color:var(--ink);text-align:center;line-height:1.3}
+.chips button small{display:block;font-size:11px;color:var(--muted);font-weight:600}
 .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips button.on small{color:#d7e4f3}
+.chips button.gone{opacity:.5;cursor:not-allowed}
 .btn{width:100%;border:0;border-radius:11px;padding:13px;background:var(--blue);color:#fff;font-weight:700;font-size:15.5px;cursor:pointer;font-family:inherit;margin-top:16px}
 .btn:hover{background:var(--blue2)}
 .msg{display:none;margin-top:12px;border-radius:11px;padding:12px;font-size:14px}
@@ -47,6 +50,33 @@ select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:
 .note{font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);background:var(--card);padding:18px 0;color:var(--muted);font-size:13px}
 footer b{color:var(--ink)}
+
+/* الساعات: فاضي / مزدحم */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 2px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dot.free{background:#1e7a45}
+.dot.few{background:#c98a1c}
+.dot.full{background:#a33a30}
+.dot.past{background:#b9c4cd}
+.grp{margin-top:14px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:7px}
+.slot{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 8px;font-family:inherit;text-align:center;cursor:pointer;color:var(--ink);display:block;width:100%}
+.slot .t{display:block;font-size:13.5px;font-weight:700}
+.slot .s{display:block;font-size:11.5px;font-weight:700;margin-top:2px}
+.slot.free{border-color:#cbe5d4;background:#f3faf6}
+.slot.free .s{color:#1e7a45}
+.slot.few{border-color:#f0dfba;background:#fffaf0}
+.slot.few .s{color:#9a6412}
+.slot.full{border-color:#eed6d2;background:#fdf5f4;cursor:not-allowed}
+.slot.full .t{color:#96a2ab;text-decoration:line-through}
+.slot.full .s{color:#a33a30}
+.slot.past{border-color:var(--line);background:#f4f6f8;cursor:not-allowed}
+.slot.past .t{color:#a7b3bc}
+.slot.past .s{color:#93a0a9}
+.slot.on{outline:2px solid var(--blue);outline-offset:1px;box-shadow:0 0 0 3px rgba(27,79,138,.12)}
+.picked{margin-top:14px;border:1px dashed #c9d6e3;border-radius:11px;padding:10px 12px;font-size:13.5px;color:var(--muted);background:#fbfdff}
+.picked b{color:var(--ink)}
 </style></head>
 <body><div id="datrix-demo-strip" style="direction:rtl;background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;font-family:system-ui,Tahoma,Arial,sans-serif;position:relative;z-index:2147483647">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد<br><span style="font-weight:600">Demo by Datrix — not the clinic's official site. Nothing is sent and nobody will call.</span></div>
 <header><div class="wrap head">
@@ -57,21 +87,21 @@ footer b{color:var(--ink)}
   <div class="pill">نموذج من Datrix</div>
 </div></header>
 
-<main class="wrap" dir="rtl">
+<main class="wrap">
   <section class="hero">
-    <h2>اختار الخدمة والوقت اللي يناسبك.</h2>
-    <p>دي نسخة شغالة من صفحة طلب الموعد اللي Datrix بتعملها للعيادات: المريض يختار الخدمة واليوم والوقت، ويسيب اسمه ورقمه، والطلب يوصل لاستقبال العيادة بالخدمة مختارة. في النسخة النهائية الخدمات والفروع والمواعيد بتتاخد من موقع العيادة نفسه.</p>
+    <h2>احجز بالساعة. وكل ساعة باين فاضية ولا مزدحمة.</h2>
+    <p>دي نسخة شغالة من صفحة طلب الموعد اللي Datrix بتعملها للعيادات: المريض يختار الخدمة، بعدين اليوم، بعدين الساعة — وكل ساعة مكتوب عليها فاضية ولا لسه فيها أماكن ولا مزدحمة. يسيب اسمه ورقمه والطلب يوصل لاستقبال العيادة بالخدمة والساعة مختارين. في النسخة النهائية الخدمات والمواعيد بتتاخد من جدول العيادة نفسه.</p>
     <div class="kpis">
-      <div><b>1</b><span>نموذج طلب</span></div>
-      <div><b>دقيقتين</b><span>لإرسال الطلب</span></div>
-      <div><b>0</b><span>طلب من هنا</span></div>
+      <div><b>بالساعة</b><span>مش "صباحاً ومساءً"</span></div>
+      <div><b>٧ أيام</b><span>قدامك</span></div>
+      <div><b>٠</b><span>طلب من هنا</span></div>
     </div>
   </section>
 
   <div class="grid">
     <section class="card">
       <h3>طلب موعد</h3>
-      <p class="sub">الاستقبال يأكد الموعد معاك.</p>
+      <p class="sub">الاستقبال يأكد الساعة معاك.</p>
 
       <label for="dept">١ · الخدمة</label>
       <select id="dept">
@@ -88,17 +118,25 @@ footer b{color:var(--ink)}
       <label>٢ · اليوم</label>
       <div class="chips" id="days"></div>
 
-      <label>٣ · الوقت المفضل</label>
-      <div class="chips" id="slots"></div>
+      <label>٣ · الساعة</label>
+      <div class="legend">
+        <span><i class="dot free"></i>فاضي</span>
+        <span><i class="dot few"></i>أماكن قليلة</span>
+        <span><i class="dot full"></i>مزدحم</span>
+        <span><i class="dot past"></i>انتهى</span>
+      </div>
+      <div id="slots"></div>
 
-      <div class="row">
+      <div class="picked" id="picked">اختار ساعة من فوق.</div>
+
+      <div class="row" style="margin-top:6px">
         <div><label for="who">٤ · الاسم</label><input id="who" placeholder="اسمك"></div>
         <div><label for="tel">الموبايل</label><input id="tel" placeholder="+xxx xxxx xxxx" inputmode="tel"></div>
       </div>
 
       <button class="btn" id="go">إرسال الطلب</button>
       <div class="msg" id="msg"></div>
-      <p class="note" style="margin-top:12px">دي صفحة تجريبية، مفيش أي طلب بيوصل لأي عيادة ومحدش بيتصل بحد. في النسخة النهائية الطلب بيوصل لاستقبال العيادة.</p>
+      <p class="note" style="margin-top:12px">دي صفحة تجريبية، مفيش أي طلب بيوصل لأي عيادة ومحدش بيتصل بحد. الأماكن اللي بتشوفها بيانات تجريبية. في النسخة النهائية كل ساعة بتتاخد من جدول حجز العيادة نفسه والطلب بيوصل لاستقبالها.</p>
     </section>
 
     <aside class="card">
@@ -111,30 +149,117 @@ footer b{color:var(--ink)}
 </main>
 
 <footer><div class="wrap">
-  <p><b>صفحة نموذج.</b> كل كلمة وخدمة وفرع في النسخة النهائية بيتاخد من صفحات العيادة المنشورة.<br>
+  <p><b>صفحة نموذج.</b> كل كلمة وخدمة ومواعيد في النسخة النهائية بتتاخد من صفحات العيادة المنشورة.<br>
   صفحة تجريبية من Datrix، مش الموقع الرسمي لأي عيادة، ومفيش أي طلب بيوصل لعيادة. Datrix · دمنهور، مصر</p>
 </div></footer>
 
 <script>
 var q=new URLSearchParams(location.search);
-var name=q.get('b');
-if(name){document.getElementById('biz').textContent=name;document.title=name+' — طلب موعد (نموذج من Datrix)';}
-var days=["النهاردة","بكرة","الأسبوع ده","الأسبوع الجاي"];
-var slots=["صباحاً","بعد الظهر","مساءً"];
-var day="النهاردة", slot="بعد الظهر";
-function build(id,arr,setter,get){var box=document.getElementById(id);box.innerHTML="";arr.forEach(function(v){var b=document.createElement("button");b.textContent=v;if(v===get())b.className="on";b.onclick=function(){setter(v);build(id,arr,setter,get);document.getElementById("msg").style.display="none"};box.appendChild(b)})}
-build("days",days,function(v){day=v},function(){return day});
-build("slots",slots,function(v){slot=v},function(){return slot});
-var reqs=[];
-function render(){var box=document.getElementById("reqs");box.innerHTML="";if(!reqs.length){box.innerHTML="<li>مفيش طلبات لسه.</li>";return}reqs.forEach(function(r){var li=document.createElement("li");li.innerHTML="<b>"+r.who+"</b> · "+r.dept+"<br>"+r.day+"، "+r.slot+" · "+r.tel;box.appendChild(li)})}
-render();
+var bizName=q.get('b');
+if(bizName){document.getElementById('biz').textContent=bizName;document.title=bizName+' — طلب موعد (نموذج من Datrix)';}
+
+/* ---------- الساعات: فاضي / مزدحم ---------- */
+var CAP=4;                                  /* كراسي في الساعة في النموذج ده */
+var HOURS=[9,10,11,12,13,14,15,16,17,18,19,20];
+var GROUPS=[["صباحاً",[9,10,11]],["بعد الظهر",[12,13,14,15,16]],["مساءً",[17,18,19,20]]];
+var WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function bookedOn(key,hour){var r=hash(key+"#"+hour)%100;if(r<32)return 0;if(r<56)return 1;if(r<75)return 2;if(r<89)return 3;return 4}
+function t12(h){var s=h<12?"ص":"م";var x=h%12;if(x===0)x=12;return ar(x)+":٠٠ "+s}
+
+var days=[];
+(function(){var d=new Date();d.setHours(0,0,0,0);for(var i=0;i<7;i++){var x=new Date(d.getTime()+i*86400000);var key=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");days.push({key:key,date:x,top:i===0?"النهاردة":i===1?"بكرة":WD[x.getDay()],short:ar(x.getDate())+" "+MON[x.getMonth()],long:WD[x.getDay()]+" "+ar(x.getDate())+" "+MON[x.getMonth()],isToday:i===0})}})();
+
+var KEY="datrix-clinic-requests-ar";
+var reqs=[];try{reqs=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){reqs=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(reqs.slice(0,20)))}catch(e){}}
+function localTaken(key,hour){var n=0;reqs.forEach(function(r){if(r.key===key&&r.hour===hour)n++});return n}
+
+function statusOf(day,hour){
+  if(day.isToday&&hour<=new Date().getHours())return{kind:"past",label:"انتهى",left:0};
+  var left=Math.max(0,CAP-bookedOn(day.key,hour)-localTaken(day.key,hour));
+  if(left===0)return{kind:"full",label:"مزدحم",left:0};
+  if(left<=2)return{kind:"few",label:"باقي "+ar(left),left:left};
+  return{kind:"free",label:"فاضي",left:left};
+}
+function freeCount(day){var n=0;HOURS.forEach(function(h){var s=statusOf(day,h);if(s.kind==="free"||s.kind==="few")n++});return n}
+
+var day=days[0],hour=null;
+(function(){for(var i=0;i<days.length;i++){if(freeCount(days[i])>0){day=days[i];break}}})();
+
+function buildDays(){
+  var box=document.getElementById("days");box.innerHTML="";
+  days.forEach(function(d){
+    var b=document.createElement("button");
+    var f=freeCount(d);
+    var tail=f?ar(f)+" فاضي":(d.isToday?"خلص":"مليان");
+    b.innerHTML=d.top+"<small>"+d.short+" · "+tail+"</small>";
+    if(d.key===day.key)b.className="on";
+    if(!f)b.className+=" gone";
+    b.onclick=function(){day=d;hour=null;buildDays();buildSlots();paint();hideMsg()};
+    box.appendChild(b);
+  });
+}
+
+function buildSlots(){
+  var box=document.getElementById("slots");box.innerHTML="";
+  GROUPS.forEach(function(g){
+    var head=document.createElement("div");head.className="grp";head.textContent=g[0];box.appendChild(head);
+    var grid=document.createElement("div");grid.className="slots";
+    g[1].forEach(function(h){
+      var s=statusOf(day,h);
+      var b=document.createElement("button");
+      b.className="slot "+s.kind+(hour===h?" on":"");
+      b.innerHTML='<span class="t">'+t12(h)+'</span><span class="s">'+s.label+"</span>";
+      b.setAttribute("aria-label",t12(h)+" — "+s.label);
+      b.onclick=function(){
+        var st=statusOf(day,h);
+        var m=document.getElementById("msg");
+        if(st.kind==="full"){m.style.display="";m.className="msg err";m.textContent="الساعة "+t12(h)+" مليانة يوم "+day.long+". اختار ساعة تانية.";return}
+        if(st.kind==="past"){m.style.display="";m.className="msg err";m.textContent="الساعة "+t12(h)+" عدت النهاردة. اختار ساعة تانية أو يوم تاني.";return}
+        hour=h;buildSlots();paint();hideMsg();
+      };
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+  });
+}
+
+function paint(){
+  var p=document.getElementById("picked");
+  if(hour===null){p.innerHTML="اختار ساعة من فوق.";return}
+  var s=statusOf(day,hour);
+  p.innerHTML="<b>"+day.long+" · "+t12(hour)+"</b> — "+s.label+(s.left?" (باقي "+ar(s.left)+" من "+ar(CAP)+" أماكن)":"");
+}
+
+function hideMsg(){var m=document.getElementById("msg");m.style.display="";m.className="msg";m.textContent=""}
+
+function render(){
+  var box=document.getElementById("reqs");box.innerHTML="";
+  if(!reqs.length){box.innerHTML="<li>مفيش طلبات لسه.</li>";return}
+  reqs.forEach(function(r){
+    var li=document.createElement("li");
+    li.innerHTML="<b>"+esc(r.who)+"</b> · "+esc(r.dept)+"<br>"+esc(r.when)+" · "+esc(r.tel);
+    box.appendChild(li);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+buildDays();buildSlots();paint();render();
+
 document.getElementById("go").onclick=function(){
-  var m=document.getElementById("msg"), who=document.getElementById("who").value.trim(), tel=document.getElementById("tel").value.trim();
-  if(who.length<2||tel.length<6){m.className="msg err";m.textContent="اكتب الاسم ورقم الموبايل.";return}
+  var m=document.getElementById("msg"),who=document.getElementById("who").value.trim(),tel=document.getElementById("tel").value.trim();
+  if(hour===null){m.style.display="";m.className="msg err";m.textContent="اختار ساعة الأول — الفاضية والمزدحمة معلّم عليهم فوق.";return}
+  if(who.length<2||tel.length<6){m.style.display="";m.className="msg err";m.textContent="اكتب الاسم ورقم الموبايل.";return}
   var dept=document.getElementById("dept").value;
-  reqs.unshift({who:who,tel:tel,dept:dept,day:day,slot:slot}); render();
-  m.className="msg ok"; m.textContent="نسخة تجريبية - محدش هيتصل. معاينة الطلب: "+dept+"، "+day+" ("+slot+")، لـ "+who+".";
+  var when=day.long+" · "+t12(hour);
+  reqs.unshift({who:who,tel:tel,dept:dept,when:when,key:day.key,hour:hour});save();render();
+  m.style.display="";m.className="msg ok";m.textContent="تجريبي بس — محدش هيتصل. ملخص الطلب: "+dept+"، "+when+"، لـ "+who+".";
   document.getElementById("who").value="";document.getElementById("tel").value="";
+  buildDays();buildSlots();paint();
 };
 </script>
 </body>
