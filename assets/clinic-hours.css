@@ -1,0 +1,27 @@
+/* Datrix — hourly availability picker (shared by the clinic demo pages) */
+#slots{margin-top:6px}
+#slots .ch-legend{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 2px;font-size:12px;color:#5d7180}
+#slots .ch-legend span{display:inline-flex;align-items:center;gap:6px}
+#slots .ch-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+#slots .ch-dot.free{background:#1e7a45}
+#slots .ch-dot.few{background:#c98a1c}
+#slots .ch-dot.full{background:#a33a30}
+#slots .ch-dot.past{background:#b9c4cd}
+#slots .ch-grp{margin-top:14px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5d7180}
+#slots .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:7px}
+#slots .ch-slot{border:1px solid #e3e9ee;background:#fff;border-radius:12px;padding:9px 6px;font-family:inherit;text-align:center;cursor:pointer;color:inherit;display:block;width:100%;line-height:1.35}
+#slots .ch-slot .ch-t{display:block;font-size:13.5px;font-weight:700}
+#slots .ch-slot .ch-s{display:block;font-size:11.5px;font-weight:700;margin-top:2px}
+#slots .ch-slot.free{border-color:#cbe5d4;background:#f3faf6}
+#slots .ch-slot.free .ch-s{color:#1e7a45}
+#slots .ch-slot.few{border-color:#f0dfba;background:#fffaf0}
+#slots .ch-slot.few .ch-s{color:#9a6412}
+#slots .ch-slot.full{border-color:#eed6d2;background:#fdf5f4;cursor:not-allowed}
+#slots .ch-slot.full .ch-t{color:#96a2ab;text-decoration:line-through}
+#slots .ch-slot.full .ch-s{color:#a33a30}
+#slots .ch-slot.past{border-color:#e3e9ee;background:#f4f6f8;cursor:not-allowed}
+#slots .ch-slot.past .ch-t{color:#a7b3bc}
+#slots .ch-slot.past .ch-s{color:#93a0a9}
+#slots .ch-slot.on{outline:2px solid #1b4f8a;outline-offset:1px;box-shadow:0 0 0 3px rgba(27,79,138,.12)}
+.ch-picked{margin-top:14px;border:1px dashed #c9d6e3;border-radius:11px;padding:10px 12px;font-size:13.5px;color:#5d7180;background:#fbfdff}
+.ch-picked b{color:#122029}
