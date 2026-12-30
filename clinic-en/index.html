@@ -201,7 +201,7 @@ function buildDays(){
     b.innerHTML=d.top+"<small>"+d.short+" · "+tail+"</small>";
     if(d.key===day.key)b.className="on";
     if(!f)b.className+=" gone";
-    b.onclick=function(){day=d;hour=null;buildDays();buildSlots();paint();document.getElementById("msg").style.display="none"};
+    b.onclick=function(){day=d;hour=null;buildDays();buildSlots();paint();hideMsg()};
     box.appendChild(b);
   });
 }
@@ -220,9 +220,9 @@ function buildSlots(){
       b.onclick=function(){
         var st=statusOf(day,h);
         var m=document.getElementById("msg");
-        if(st.kind==="full"){m.className="msg err";m.textContent=t12(h)+" is fully booked on "+day.long+". Pick another hour.";return}
-        if(st.kind==="past"){m.className="msg err";m.textContent=t12(h)+" has already passed today. Pick another hour or another day.";return}
-        hour=h;buildSlots();paint();m.style.display="none";
+        if(st.kind==="full"){m.style.display="";m.className="msg err";m.textContent=t12(h)+" is fully booked on "+day.long+". Pick another hour.";return}
+        if(st.kind==="past"){m.style.display="";m.className="msg err";m.textContent=t12(h)+" has already passed today. Pick another hour or another day.";return}
+        hour=h;buildSlots();paint();hideMsg();
       };
       grid.appendChild(b);
     });
@@ -236,6 +236,8 @@ function paint(){
   var s=statusOf(day,hour);
   p.innerHTML="<b>"+day.long+" · "+t12(hour)+"</b> — "+s.label.toLowerCase()+(s.left?" ("+s.left+" of "+CAP+" places left)":"");
 }
+
+function hideMsg(){var m=document.getElementById("msg");m.style.display="";m.className="msg";m.textContent=""}
 
 function render(){
   var box=document.getElementById("reqs");box.innerHTML="";
@@ -252,12 +254,12 @@ buildDays();buildSlots();paint();render();
 
 document.getElementById("go").onclick=function(){
   var m=document.getElementById("msg"),who=document.getElementById("who").value.trim(),tel=document.getElementById("tel").value.trim();
-  if(hour===null){m.className="msg err";m.textContent="Pick an hour first — the free and busy ones are marked above.";return}
-  if(who.length<2||tel.length<6){m.className="msg err";m.textContent="Add a name and a mobile number.";return}
+  if(hour===null){m.style.display="";m.className="msg err";m.textContent="Pick an hour first — the free and busy ones are marked above.";return}
+  if(who.length<2||tel.length<6){m.style.display="";m.className="msg err";m.textContent="Add a name and a mobile number.";return}
   var dept=document.getElementById("dept").value;
   var when=day.long+" · "+t12(hour);
   reqs.unshift({who:who,tel:tel,dept:dept,when:when,key:day.key,hour:hour});save();render();
-  m.className="msg ok";m.textContent="Demo only — nobody will call. Request preview: "+dept+", "+when+", for "+who+".";
+  m.style.display="";m.className="msg ok";m.textContent="Demo only — nobody will call. Request preview: "+dept+", "+when+", for "+who+".";
   document.getElementById("who").value="";document.getElementById("tel").value="";
   buildDays();buildSlots();paint();
 };
