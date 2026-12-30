@@ -171,7 +171,7 @@
 
   ["days","branches"].forEach(function(id){
     var box=document.getElementById(id);
-    if(box) box.addEventListener("click",function(){ if(picked!==null){picked=null;window.slot="";window.part="";window.session=""} setTimeout(function(){render()},0) });
+    if(box) box.addEventListener("click",function(){ jumped=true; if(picked!==null){picked=null;window.slot="";window.part="";window.session=""} setTimeout(function(){render()},0) });
   });
 
   var go=document.getElementById("go");
