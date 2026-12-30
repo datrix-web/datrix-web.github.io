@@ -957,8 +957,8 @@ window.FN = {
     "pt": "Vitória do Liverpool"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "2-5"
   },
   {
    "match": "Dundee United v Celtic",
