@@ -46,7 +46,8 @@ select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:
 .note{font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);background:var(--card);padding:18px 0;color:var(--muted);font-size:13px}
 footer b{color:var(--ink)}
-</style></head>
+</style><link rel="stylesheet" href="../assets/clinic-hours.css">
+</head>
 <body><div id="datrix-demo-strip" style="direction:rtl;background:#a3271f;color:#fff;text-align:center;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.6;font-family:system-ui,Tahoma,Arial,sans-serif;position:relative;z-index:2147483647">عرض تجريبي من Datrix — ليست الموقع الرسمي للعيادة، ولم يُرسل أي طلب حقيقي ولن يتصل بك أحد<br><span style="font-weight:600">Demo by Datrix — not the clinic's official site. Nothing is sent and nobody will call.</span></div>
 <header><div class="wrap head">
   <div class="brand">
@@ -92,7 +93,7 @@ footer b{color:var(--ink)}
       <div class="chips" id="days"></div>
 
       <label>4 · Time</label>
-      <div class="chips" id="slots"></div>
+      <div id="slots"></div>
       <p class="note" id="hoursnote" style="margin-top:8px"></p>
 
       <div class="row">
@@ -145,8 +146,6 @@ function refresh(){
   build("branches",branches,function(v){branch=v;slot="";},function(){return branch});
   build("days",days,function(v){day=v;slot="";},function(){return day});
   var sl=slotsFor();
-  if(sl.length && sl.indexOf(slot)<0) slot=sl[0];
-  build("slots",sl,function(v){slot=v},function(){return slot});
   var note=document.getElementById("hoursnote");
   var h=HOURS[branch];
   if(!sl.length){note.textContent=branch+" is "+h.friNote+", so there is no time to pick here; reception will call you back to arrange it."}
@@ -173,5 +172,6 @@ document.getElementById("go").onclick=function(){
   document.getElementById("who").value="";document.getElementById("tel").value="";
 };
 </script>
+<script src="../assets/clinic-hours.js?v=4" data-lang="en" data-cap="4"></script>
 </body>
 </html>
