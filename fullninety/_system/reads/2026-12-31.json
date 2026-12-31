@@ -1,0 +1,188 @@
+{
+ "date": "2026-12-31",
+ "matches": [
+  {
+   "id": "ett-fay",
+   "ko": "13:10",
+   "comp": {
+    "en": "Saudi Pro League",
+    "ar": "الدوري السعودي للمحترفين",
+    "es": "Liga Profesional Saudí",
+    "fr": "Saudi Pro League",
+    "pt": "Saudi Pro League"
+   },
+   "home": {
+    "en": "Al Ettifaq",
+    "ar": "الاتفاق",
+    "es": "Al Ettifaq",
+    "fr": "Al Ettifaq",
+    "pt": "Al Ettifaq"
+   },
+   "away": {
+    "en": "Al Fayha",
+    "ar": "الفيحاء",
+    "es": "Al Fayha",
+    "fr": "Al Fayha",
+    "pt": "Al Fayha"
+   },
+   "conf": "med",
+   "venue": "Prince Mohammed Bin Fahd Stadium",
+   "points": {
+    "en": [
+     "Al Ettifaq are ninth on 22 points from 16 games; Al Fayha are twelfth on 15.",
+     "Al Ettifaq have won six and lost six, and have a negative goal difference of minus three.",
+     "Al Fayha have lost seven of 16 and conceded 28, the fifth-worst record in the league."
+    ],
+    "ar": [
+     "الاتفاق تاسع بـ22 نقطة من 16 مباراة، والفيحاء ثاني عشر بـ15 نقطة.",
+     "الاتفاق فاز في ست وخسر في ست، وفارق أهدافه سالب ثلاثة.",
+     "الفيحاء خسر سبع مباريات من 16 واستقبل 28 هدفًا، وهو خامس أسوأ سجل في الدوري."
+    ],
+    "es": [
+     "El Al Ettifaq es noveno con 22 puntos en 16 partidos; el Al Fayha es duodécimo con 15.",
+     "El Al Ettifaq ha ganado seis y perdido seis, con una diferencia de goles de menos tres.",
+     "El Al Fayha ha perdido siete de 16 y ha encajado 28 goles, el quinto peor registro de la liga."
+    ],
+    "fr": [
+     "Al Ettifaq est neuvième avec 22 points en 16 matchs ; Al Fayha est douzième avec 15 points.",
+     "Al Ettifaq a gagné six matchs et en a perdu six, avec une différence de buts de moins trois.",
+     "Al Fayha a perdu sept de ses 16 matchs et a encaissé 28 buts, cinquième pire total du championnat."
+    ],
+    "pt": [
+     "O Al Ettifaq é nono com 22 pontos em 16 jogos; o Al Fayha é décimo segundo com 15.",
+     "O Al Ettifaq venceu seis e perdeu seis, com saldo de gols de menos três.",
+     "O Al Fayha perdeu sete de 16 e sofreu 28 gols, o quinto pior registro da liga."
+    ]
+   },
+   "call": {
+    "en": "Al Ettifaq to win",
+    "ar": "فوز الاتفاق",
+    "es": "Gana el Al Ettifaq",
+    "fr": "Victoire d'Al Ettifaq",
+    "pt": "Vitória do Al Ettifaq"
+   }
+  },
+  {
+   "id": "kho-haz",
+   "ko": "15:10",
+   "comp": {
+    "en": "Saudi Pro League",
+    "ar": "الدوري السعودي للمحترفين",
+    "es": "Liga Profesional Saudí",
+    "fr": "Saudi Pro League",
+    "pt": "Saudi Pro League"
+   },
+   "home": {
+    "en": "Al Kholood",
+    "ar": "الخلود",
+    "es": "Al Kholood",
+    "fr": "Al Kholood",
+    "pt": "Al Kholood"
+   },
+   "away": {
+    "en": "Al Hazem",
+    "ar": "الحزم",
+    "es": "Al Hazem",
+    "fr": "Al Hazem",
+    "pt": "Al Hazem"
+   },
+   "conf": "med",
+   "venue": "Al-Hazm Club Stadium",
+   "points": {
+    "en": [
+     "Al Kholood are eighth on 23 points from 16 games; Al Hazem are fourteenth on 13.",
+     "Al Kholood have scored 27 goals, more than anyone below fifth, but have conceded 32.",
+     "Al Hazem have lost nine of 16 and have the second-worst goal difference in the league at minus nine."
+    ],
+    "ar": [
+     "الخلود ثامن بـ23 نقطة من 16 مباراة، والحزم رابع عشر بـ13 نقطة.",
+     "الخلود سجل 27 هدفًا، أكثر من أي فريق تحت المركز الخامس، لكنه استقبل 32.",
+     "الحزم خسر تسع مباريات من 16، وثاني أسوأ فارق أهداف في الدوري بسالب تسعة."
+    ],
+    "es": [
+     "El Al Kholood es octavo con 23 puntos en 16 partidos; el Al Hazem es decimocuarto con 13.",
+     "El Al Kholood ha marcado 27 goles, más que cualquier equipo por debajo del quinto, pero ha encajado 32.",
+     "El Al Hazem ha perdido nueve de 16 y tiene la segunda peor diferencia de goles de la liga, menos nueve."
+    ],
+    "fr": [
+     "Al Kholood est huitième avec 23 points en 16 matchs ; Al Hazem est quatorzième avec 13 points.",
+     "Al Kholood a marqué 27 buts, plus que toute équipe sous la cinquième place, mais en a encaissé 32.",
+     "Al Hazem a perdu neuf de ses 16 matchs et affiche la deuxième pire différence de buts du championnat, moins neuf."
+    ],
+    "pt": [
+     "O Al Kholood é oitavo com 23 pontos em 16 jogos; o Al Hazem é décimo quarto com 13.",
+     "O Al Kholood marcou 27 gols, mais do que qualquer time abaixo do quinto lugar, mas sofreu 32.",
+     "O Al Hazem perdeu nove de 16 e tem o segundo pior saldo de gols da liga, menos nove."
+    ]
+   },
+   "call": {
+    "en": "Al Kholood to win",
+    "ar": "فوز الخلود",
+    "es": "Gana el Al Kholood",
+    "fr": "Victoire d'Al Kholood",
+    "pt": "Vitória do Al Kholood"
+   }
+  },
+  {
+   "id": "itt-taa",
+   "ko": "17:00",
+   "comp": {
+    "en": "Saudi Pro League",
+    "ar": "الدوري السعودي للمحترفين",
+    "es": "Liga Profesional Saudí",
+    "fr": "Saudi Pro League",
+    "pt": "Saudi Pro League"
+   },
+   "home": {
+    "en": "Al Ittihad",
+    "ar": "الاتحاد",
+    "es": "Al Ittihad",
+    "fr": "Al Ittihad",
+    "pt": "Al Ittihad"
+   },
+   "away": {
+    "en": "Al Taawoun",
+    "ar": "التعاون",
+    "es": "Al Taawoun",
+    "fr": "Al Taawoun",
+    "pt": "Al Taawoun"
+   },
+   "conf": "high",
+   "venue": "Prince Abdullah Al-Faisal Stadium",
+   "points": {
+    "en": [
+     "Al Ittihad are fifth on 33 points from 16 games with one defeat all season; Al Taawoun are sixteenth on 12.",
+     "Al Ittihad have scored 31 and conceded 18. Al Taawoun have scored 11, the second-fewest in the league.",
+     "The gap to the top is ten points, so a home game against a side in the relegation places is one Al Ittihad cannot drop."
+    ],
+    "ar": [
+     "الاتحاد خامس بـ33 نقطة من 16 مباراة بهزيمة واحدة في الموسم، والتعاون السادس عشر بـ12 نقطة.",
+     "الاتحاد سجل 31 واستقبل 18. والتعاون سجل 11 هدفًا، وهو ثاني أقل هجوم في الدوري.",
+     "الفارق عن القمة عشر نقاط، لذا مباراة على أرضه أمام فريق في مناطق الهبوط لا يجوز أن يفرّط فيها الاتحاد."
+    ],
+    "es": [
+     "El Al Ittihad es quinto con 33 puntos en 16 partidos y una sola derrota en toda la temporada; el Al Taawoun es decimosexto con 12.",
+     "El Al Ittihad ha marcado 31 y encajado 18. El Al Taawoun ha marcado 11, el segundo registro más bajo de la liga.",
+     "La distancia al liderato es de diez puntos, así que un partido en casa ante un equipo en descenso no es uno que el Al Ittihad pueda dejar escapar."
+    ],
+    "fr": [
+     "Al Ittihad est cinquième avec 33 points en 16 matchs et une seule défaite cette saison ; Al Taawoun est seizième avec 12 points.",
+     "Al Ittihad a marqué 31 buts et en a encaissé 18. Al Taawoun a marqué 11 buts, deuxième plus faible total du championnat.",
+     "L'écart avec le sommet est de dix points : un match à domicile contre une équipe de la zone de relégation n'est pas un match à laisser filer."
+    ],
+    "pt": [
+     "O Al Ittihad é quinto com 33 pontos em 16 jogos e uma única derrota na temporada; o Al Taawoun é décimo sexto com 12.",
+     "O Al Ittihad marcou 31 e sofreu 18. O Al Taawoun marcou 11 gols, o segundo menor número da liga.",
+     "A diferença para o topo é de dez pontos, então um jogo em casa contra um time na zona de rebaixamento não é um jogo para o Al Ittihad deixar passar."
+    ]
+   },
+   "call": {
+    "en": "Al Ittihad to win",
+    "ar": "فوز الاتحاد",
+    "es": "Gana el Al Ittihad",
+    "fr": "Victoire d'Al Ittihad",
+    "pt": "Vitória do Al Ittihad"
+   }
+  }
+ ]
+}
