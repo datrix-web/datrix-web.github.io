@@ -238,5 +238,47 @@
   },
   "score": "1-2",
   "graded": "2026-12-30, ESPN final"
+ },
+ {
+  "date": "2026-12-31",
+  "match": "Al Ettifaq v Al Fayha",
+  "ko": "31 Dec, 13:10",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Al Ettifaq to win",
+   "ar": "فوز الاتفاق",
+   "es": "Gana el Al Ettifaq",
+   "fr": "Victoire d'Al Ettifaq",
+   "pt": "Vitória do Al Ettifaq"
+  }
+ },
+ {
+  "date": "2026-12-31",
+  "match": "Al Kholood v Al Hazem",
+  "ko": "31 Dec, 15:10",
+  "conf": "med",
+  "result": "pending",
+  "call": {
+   "en": "Al Kholood to win",
+   "ar": "فوز الخلود",
+   "es": "Gana el Al Kholood",
+   "fr": "Victoire d'Al Kholood",
+   "pt": "Vitória do Al Kholood"
+  }
+ },
+ {
+  "date": "2026-12-31",
+  "match": "Al Ittihad v Al Taawoun",
+  "ko": "31 Dec, 17:00",
+  "conf": "high",
+  "result": "pending",
+  "call": {
+   "en": "Al Ittihad to win",
+   "ar": "فوز الاتحاد",
+   "es": "Gana el Al Ittihad",
+   "fr": "Victoire d'Al Ittihad",
+   "pt": "Vitória do Al Ittihad"
+  }
  }
 ]

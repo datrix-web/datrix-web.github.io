@@ -2,7 +2,7 @@
 
 Handoff note for whoever runs this next. Read this first, then the daily loop below.
 
-Last updated: 30 December 2026, 05:30 (Cairo), by the daily-cycle task.
+Last updated: 31 December 2026, 05:30 (Cairo), by the daily-cycle task.
 
 ## What this is
 
@@ -89,15 +89,16 @@ Times are Cairo. There are two runs a day.
 
 ## Where it stands
 
-Last run: 30 December 2026, 05:30.
+Last run: 31 December 2026, 05:30.
 
-- **29 December closed.** Tottenham 1-1 Brighton (wrong), Everton 0-0 Man City (wrong), Benfica 3-1 Sporting (correct). Two of the three kicked off after 20:00 UK, so the 23:45 pass graded one and the 00:50 follow-up finished the rest.
-- **Record after twelve calls:** 6 correct, 6 wrong (50%). By confidence: high 1/2, medium 4/8, low 1/1. Nothing pending.
-- **30 December pack built.** 3 reads (Fulham v Arsenal, Aston Villa v Liverpool, Dundee United v Celtic), 5 also-on, 27 world fixtures in 6 competitions, 35 fixtures in all. Fifteen record rows: twelve graded, three pending.
-- **fetch.py host fix.** `site.api.espn.com` began returning 403 to this sandbox on 29 December. `site.web.api.espn.com` serves the same payload, so fetch.py now tries that first and falls back to the old host. `tools web_fetch` also works for one-off score checks when the sandbox is blocked.
+- **30 December closed, 3 of 3 right.** Fulham 1-2 Arsenal, Dundee United 1-2 Celtic, Aston Villa 2-5 Liverpool. The 20:15 kick-off finished after midnight, so the 23:45 pass graded two and a one-shot 00:50 wake finished the third.
+- **Record after fifteen calls:** 9 correct, 6 wrong (60%). By confidence: high 3/4, medium 5/10, low 1/1. Nothing pending.
+- **31 December pack built.** A thin New Year's Eve card: 11 fixtures in 5 competitions, with the whole Saudi round as the three reads (Al Ettifaq v Al Fayha, Al Kholood v Al Hazem, Al Ittihad v Al Taawoun). Eighteen record rows: fifteen graded, three pending.
+- **No "also on" list today.** All three Saudi fixtures are reads, so the first read's competition has nothing left over. The page handles an empty list; it is not a bug.
 
 Fixed earlier, worth knowing:
 
+- `fetch.py` prefers `site.web.api.espn.com` because the old host 403s from this sandbox. `tools web_fetch` also works for one-off score checks.
 - The page date falls back to the build date when `dateMap` has no entry; `READ_SLUG` covers the National League and the Primeira Liga.
 - `_system/extra/2026-12-27 (2).json` was a mis-named upload that `build.py` ignored; renamed.
 - Two numbers in the 27 December reads were wrong against the table and were corrected in all five languages before publication.
