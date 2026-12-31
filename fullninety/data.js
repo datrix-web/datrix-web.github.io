@@ -896,8 +896,8 @@ window.FN = {
     "pt": "Vitória do Al Ittihad"
    },
    "conf": "high",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "2-2"
   },
   {
    "match": "Al Kholood v Al Hazem",
@@ -910,8 +910,8 @@ window.FN = {
     "pt": "Vitória do Al Kholood"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "1-3"
   },
   {
    "match": "Al Ettifaq v Al Fayha",
@@ -924,8 +924,8 @@ window.FN = {
     "pt": "Vitória do Al Ettifaq"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "2-1"
   },
   {
    "match": "Aston Villa v Liverpool",
