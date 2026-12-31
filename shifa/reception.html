@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة الاستقبال — عيادات شفاء</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body class="rec">
+
+<header class="rec-head">
+  <div class="row1">
+    <div class="brand" style="display:flex;align-items:center;gap:10px">
+      <span class="mark" style="width:38px;height:38px;border-radius:10px;background:#c9a227;color:#0b2e2c;display:grid;place-items:center;font-weight:800">ش</span>
+      <div>
+        <h1>الاستقبال — عيادات شفاء</h1>
+        <div style="font-size:13px;color:#5f6f6b" id="subline">فرع سموحة · د. هالة منصور</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <input id="search" type="search" placeholder="دوّر بالاسم أو الرقم أو الموبايل" style="min-height:44px;min-width:260px;padding:0 14px;border-radius:12px;border:2px solid #e3ddd0;font-family:inherit;font-size:16px">
+    <button class="btn small primary" id="addWalkin">+ حالة جديدة</button>
+    <span class="badge" id="net" style="background:#eef1ee;color:#0b2e2c"><span class="dot"></span><span id="netText">متصل</span></span>
+  </div>
+  <div class="rec-stats" id="stats"></div>
+</header>
+
+<main class="rec-body">
+  <section>
+    <div class="filters" id="filters"></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card">
+      <h3>المزامنة</h3>
+      <div class="muted" id="syncMsg">—</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn small" id="flushBtn">جرّب الإرسال</button>
+        <button class="btn small ghost" id="resetBtn">إعادة ضبط العرض</button>
+      </div>
+      <label class="field" style="margin:14px 0 0">
+        <span style="font-size:14px">عنوان السيرفر (اختياري)</span>
+        <input id="apiUrl" placeholder="https://api.example.com" style="min-height:44px;font-size:15px" dir="ltr">
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>إعدادات العيادة</h3>
+      <label class="field" style="margin-top:6px">
+        <span style="font-size:14px">متوسط الكشف (دقيقة)</span>
+        <input id="avg" type="number" min="5" max="60" step="1" style="min-height:44px;font-size:16px">
+      </label>
+      <label class="field" style="margin-top:6px">
+        <span style="font-size:14px">الأرقام على الشاشة</span>
+        <select id="numerals" style="width:100%;min-height:44px;border-radius:12px;border:2px solid #e3ddd0;font-family:inherit;font-size:16px;padding:0 10px">
+          <option value="ar">عربية ١٢٣</option>
+          <option value="en">إنجليزية 123</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="card">
+      <h3>آخر الحركة</h3>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet">
+    <h3>تسجيل حالة من غير حجز</h3>
+    <p class="muted" style="color:#5f6f6b;font-size:15px">الاسم ورقم الموبايل بس، وهياخد رقم في آخر الطابور.</p>
+    <label class="field"><span>الاسم</span><input id="mName" type="text" autocomplete="off"></label>
+    <label class="field"><span>رقم الموبايل</span><input id="mPhone" type="tel" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx"></label>
+    <div id="mErr"></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn primary" id="mSave" style="flex:1">سجّل</button>
+      <button class="btn ghost" id="mCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script src="./store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var store = Shifa.createStore();
+  var filter = 'all';
+  var query = '';
+
+  function d(v) { return Shifa.fmt(v, store.state.settings.numerals); }
+  function hhmm(iso) {
+    if (!iso) return '—';
+    var x = new Date(iso);
+    return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+  }
+  function label(k) { return store.labels[k] || k; }
+
+  function paintStats() {
+    var st = store.stats();
+    var box = document.getElementById('stats');
+    box.innerHTML = '';
+    [['في الانتظار', st.waiting, 'amber'], ['اتنادى', st.called, 'blue'], ['داخل الغرفة', st.inRoom, 'green'],
+     ['خلصوا النهاردة', st.done, 'green'], ['مش حاضر', st.noShow, ''], ['محجوز لسه', st.booked, '']]
+      .forEach(function (x) {
+        var el = document.createElement('div');
+        el.className = 'stat ' + (x[2] || '');
+        el.innerHTML = '<b>' + d(x[1]) + '</b><span>' + x[0] + '</span>';
+        box.appendChild(el);
+      });
+    var avg = document.createElement('div');
+    avg.className = 'stat';
+    avg.innerHTML = '<b>' + d(st.avg) + '</b><span>متوسط الكشف (دقيقة)</span>';
+    box.appendChild(avg);
+  }
+
+  function paintFilters() {
+    var box = document.getElementById('filters');
+    var opts = [['all', 'الكل'], ['arrived', 'في الطابور'], ['called', 'اتنادى'], ['in_room', 'داخل الغرفة'],
+                ['booked', 'محجوز'], ['done', 'خلصوا'], ['no_show', 'مش حاضر']];
+    box.innerHTML = '';
+    opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.textContent = o[1];
+      b.className = filter === o[0] ? 'on' : '';
+      b.onclick = function () { filter = o[0]; paint(); };
+      box.appendChild(b);
+    });
+  }
+
+  function actionsFor(v) {
+    var acts = [];
+    function add(text, cls, fn) {
+      acts.push({ text: text, cls: cls, fn: fn });
+    }
+    if (v.state === 'booked') {
+      add('وصل', 'primary', function () { store.actions.arrive(v.id); });
+      add('مش حاضر', 'danger', function () { store.actions.noShow(v.id); });
+    }
+    if (v.state === 'arrived') {
+      add('نادِ عليه', 'primary', function () { store.actions.call(v.id); });
+      add(v.priority ? 'شيل الاستعجال' : 'استعجال', 'gold', function () {
+        v.priority ? store.actions.unbump(v.id) : store.actions.bump(v.id);
+      });
+      add('مش حاضر', 'danger', function () { store.actions.noShow(v.id); });
+    }
+    if (v.state === 'called') {
+      add('دخل الغرفة', 'primary', function () { store.actions.toRoom(v.id); });
+      add('مش حاضر', 'danger', function () { store.actions.noShow(v.id); });
+    }
+    if (v.state === 'in_room') {
+      add('خلص الكشف', 'primary', function () { store.actions.finish(v.id); });
+    }
+    if (v.state === 'no_show') {
+      add('وصل متأخر', 'ghost', function () { store.actions.arrive(v.id); });
+    }
+    return acts;
+  }
+
+  function row(v) {
+    var el = document.createElement('article');
+    el.className = 'visit ' + v.state + (v.priority ? ' priority' : '');
+
+    var t = document.createElement('div');
+    t.className = 'ticket';
+    t.innerHTML = d(v.ticket) + '<small>' + (v.kind === 'walkin' ? 'من غير حجز' : 'حجز') + '</small>';
+
+    var who = document.createElement('div');
+    who.className = 'who';
+    var wait = ['arrived', 'called'].indexOf(v.state) !== -1 ? ' · انتظار ' + d(store.waitText(v)) : '';
+    who.innerHTML = '<b>' + v.name + '</b> <span class="chip ' + v.state + '">' + label(v.state) + '</span>' +
+      (v.priority ? ' <span class="chip priority">مستعجل</span>' : '') +
+      '<div><span class="phone">' + v.phone + '</span> · وصل <span dir="ltr" style="unicode-bidi:isolate">' + hhmm(v.arrivedAt) + '</span>' + wait + (v.room ? ' · ' + v.room : '') + '</div>';
+
+    var acts = document.createElement('div');
+    acts.className = 'acts';
+    actionsFor(v).forEach(function (a) {
+      var b = document.createElement('button');
+      b.className = 'btn small ' + a.cls;
+      b.textContent = a.text;
+      b.onclick = function () { a.fn(); };
+      acts.appendChild(b);
+    });
+
+    el.appendChild(t); el.appendChild(who); el.appendChild(acts);
+    return el;
+  }
+
+  function paintBoard() {
+    var list = store.state.visits.slice();
+    var order = { arrived: 0, called: 1, in_room: 2, booked: 3, no_show: 4, done: 5 };
+    list = list.filter(function (v) {
+      if (filter !== 'all' && v.state !== filter) return false;
+      if (!query) return true;
+      var q = query.toLowerCase();
+      return (v.name || '').toLowerCase().indexOf(q) !== -1 || String(v.ticket).indexOf(q) !== -1 || (v.phone || '').indexOf(q) !== -1;
+    });
+    list.sort(function (a, b) {
+      if (!!a.priority !== !!b.priority) return a.priority ? -1 : 1;
+      if (order[a.state] !== order[b.state]) return order[a.state] - order[b.state];
+      return new Date(a.arrivedAt || a.bookedAt) - new Date(b.arrivedAt || b.bookedAt);
+    });
+    var board = document.getElementById('board');
+    board.innerHTML = '';
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'card';
+      empty.textContent = 'مفيش حالات بالفلتر ده.';
+      board.appendChild(empty);
+    }
+    list.forEach(function (v) { board.appendChild(row(v)); });
+  }
+
+  function paintSide() {
+    var s = store.state.settings;
+    document.getElementById('subline').textContent = s.branch + ' · ' + s.doctor;
+    document.getElementById('apiUrl').value = s.apiUrl || '';
+    document.getElementById('avg').value = s.avgMinutes;
+    document.getElementById('numerals').value = s.numerals;
+    var sync = store.sync;
+    document.getElementById('syncMsg').innerHTML =
+      'أحداث مستنية الإرسال: <b>' + d(store.outbox.length) + '</b><br>' +
+      (sync.at ? 'آخر محاولة: ' + hhmm(sync.at) + ' — ' : '') + sync.message;
+    var log = document.getElementById('log');
+    log.innerHTML = '';
+    store.state.log.slice(0, 18).forEach(function (l) {
+      var row = document.createElement('div');
+      row.textContent = hhmm(l.at) + ' — ' + l.text;
+      log.appendChild(row);
+    });
+  }
+
+  function paint() { paintStats(); paintFilters(); paintBoard(); paintSide(); }
+
+  document.getElementById('search').oninput = function (e) { query = e.target.value.trim(); paintBoard(); };
+  document.getElementById('flushBtn').onclick = function () { store.actions.flush(); };
+  document.getElementById('resetBtn').onclick = function () {
+    if (confirm('هيرجع العرض للبيانات التجريبية من الأول. متأكد؟')) store.actions.resetDemo();
+  };
+  document.getElementById('apiUrl').onchange = function (e) { store.actions.setSetting('apiUrl', e.target.value.trim()); };
+  document.getElementById('avg').onchange = function (e) { store.actions.setSetting('avgMinutes', Math.max(5, Math.min(60, +e.target.value || 12))); };
+  document.getElementById('numerals').onchange = function (e) { store.actions.setSetting('numerals', e.target.value); };
+
+  var modal = document.getElementById('modal');
+  document.getElementById('addWalkin').onclick = function () {
+    document.getElementById('mName').value = '';
+    document.getElementById('mPhone').value = '';
+    document.getElementById('mErr').innerHTML = '';
+    modal.hidden = false;
+    document.getElementById('mName').focus();
+  };
+  document.getElementById('mCancel').onclick = function () { modal.hidden = true; };
+  document.getElementById('mSave').onclick = function () {
+    var res = store.actions.walkIn({
+      name: document.getElementById('mName').value,
+      phone: document.getElementById('mPhone').value
+    }, 'reception');
+    if (!res.ok) {
+      document.getElementById('mErr').innerHTML = '<div class="notice error">' + res.reason + '</div>';
+      return;
+    }
+    modal.hidden = true;
+  };
+
+  function netTick() {
+    var on = navigator.onLine;
+    var b = document.getElementById('net');
+    b.style.background = on ? '#eef1ee' : '#fdf1de';
+    document.getElementById('netText').textContent = on ? 'متصل' : 'الشبكة واقفة';
+  }
+  window.addEventListener('online', function () { netTick(); store.actions.flush(); });
+  window.addEventListener('offline', netTick);
+  netTick();
+
+  store.subscribe(paint);
+  setInterval(paintSide, 15000);
+  paint();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

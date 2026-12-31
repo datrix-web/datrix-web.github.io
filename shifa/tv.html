@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شاشة صالة الانتظار — عيادات شفاء</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body class="tv">
+
+<header>
+  <div class="mark">ش</div>
+  <div>
+    <h1>عيادات شفاء</h1>
+    <div class="sub" id="branchLine">فرع سموحة — الإسكندرية · د. هالة منصور</div>
+  </div>
+  <div class="clock" id="clock">—</div>
+</header>
+
+<main class="grid">
+  <section class="panel now-serving" id="nowPanel">
+    <h2>الآن في الغرفة</h2>
+    <div class="num" id="nowNum">—</div>
+    <div class="room" id="nowRoom"></div>
+    <div class="room-note" id="nowNote"></div>
+  </section>
+
+  <section class="panel">
+    <h2>الدور اللي جاي</h2>
+    <div class="next-list" id="nextList"></div>
+  </section>
+</main>
+
+<footer>
+  <span>الرقم اللي بيتنادى هو رقمك اللي أخدته من الكشك</span>
+  <span class="ticker" id="ticker">لو محتاج مساعدة اتكلم مع الاستقبال · خلي الموبايل على السايلنت</span>
+</footer>
+
+<script src="./store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var store = Shifa.createStore();
+  var lastCalled = null;
+
+  function d(v) { return Shifa.fmt(v, store.state.settings.numerals); }
+
+  function paint() {
+    var st = store.state.settings;
+    document.getElementById('branchLine').textContent = st.branch + ' · ' + st.doctor;
+    document.getElementById('clock').textContent = d(Shifa.clock());
+
+    var inRoom = store.state.visits.filter(function (v) { return v.state === 'in_room'; })[0];
+    var called = store.state.visits.filter(function (v) { return v.state === 'called'; })
+      .sort(function (a, b) { return new Date(b.calledAt) - new Date(a.calledAt); })[0];
+    /* The number being summoned comes first: that is the person who has to move now.
+       Whoever is already inside gets a quiet line under it. */
+    var current = called || inRoom;
+
+    var numEl = document.getElementById('nowNum');
+    var roomEl = document.getElementById('nowRoom');
+    var panel = document.getElementById('nowPanel');
+
+    if (current) {
+      numEl.textContent = d(current.ticket);
+      roomEl.textContent = (current.room ? current.room : 'غرفة ١') +
+        (current === inRoom ? ' — جوه الغرفة' : ' — تفضل بالدخول');
+      document.getElementById('nowNote').textContent =
+        (current === called && inRoom) ? 'رقم ' + d(inRoom.ticket) + ' جوه الغرفة دلوقتي' : '';
+      if (lastCalled !== null && lastCalled !== current.ticket) {
+        panel.classList.remove('flash');
+        void panel.offsetWidth;
+        panel.classList.add('flash');
+      }
+      lastCalled = current.ticket;
+    } else {
+      numEl.textContent = '—';
+      roomEl.textContent = 'استنى شوية، هنادي على الرقم اللي بعده';
+      document.getElementById('nowNote').textContent = '';
+    }
+
+    var queue = store.queue().filter(function (v) { return v.state === 'arrived'; }).slice(0, 3);
+    var list = document.getElementById('nextList');
+    list.innerHTML = '';
+    if (!queue.length) {
+      var empty = document.createElement('div');
+      empty.className = 'next-row';
+      empty.innerHTML = '<div class="num">—</div><div class="pos">مفيش حد مستني دلوقتي</div>';
+      list.appendChild(empty);
+    }
+    queue.forEach(function (v, i) {
+      var row = document.createElement('div');
+      row.className = 'next-row' + (v.priority ? ' priority' : '');
+      var place = i === 0 ? 'اللي بعده' : (i === 1 ? 'بعد رقمين' : 'بعد ' + d(i + 1) + ' أرقام');
+      row.innerHTML = '<div class="num">' + d(v.ticket) + '</div><div class="pos">' +
+        place + (v.priority ? ' · حالة مستعجلة' : '') + '</div>';
+      list.appendChild(row);
+    });
+  }
+
+  var messages = [
+    'لو محتاج مساعدة اتكلم مع الاستقبال',
+    'الانتظار تقديري وبيتغير حسب الحالات المستعجلة',
+    'خلي الموبايل على السايلنت من فضلك',
+    'الحالات المستعجلة بتتقدم على غيرها'
+  ];
+  var mi = 0;
+  setInterval(function () {
+    mi = (mi + 1) % messages.length;
+    document.getElementById('ticker').textContent = messages[mi];
+  }, 9000);
+
+  store.subscribe(paint);
+  setInterval(paint, 20000);
+  paint();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>

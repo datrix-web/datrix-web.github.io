@@ -1,0 +1,13 @@
+{
+  "name": "عيادات شفاء — كشك التسجيل",
+  "short_name": "شفاء",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./kiosk.html",
+  "display": "fullscreen",
+  "background_color": "#f7f3ea",
+  "theme_color": "#0b2e2c",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

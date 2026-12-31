@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كشك التسجيل — عيادات شفاء</title>
+<meta name="theme-color" content="#0b2e2c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body class="kiosk">
+
+<header class="topbar">
+  <div class="brand"><span class="mark">ش</span><span>عيادات شفاء<small style="display:block;font-size:13px;font-weight:600;opacity:.8" id="branch">فرع سموحة — الإسكندرية</small></span></div>
+  <div class="spacer"></div>
+  <span class="badge" id="net"><span class="dot"></span><span id="netText">متصل</span></span>
+  <div class="meta"><div id="clock">—</div><div style="font-size:13px" id="doctor">د. هالة منصور · باطنة وسكر</div></div>
+</header>
+
+<main class="kiosk-main">
+  <section class="kiosk-card" id="screen" aria-live="polite"></section>
+</main>
+
+<footer style="padding:14px 24px;text-align:center;color:#6b7a76;font-size:16px">
+  محتاج مساعدة؟ اتكلم مع موظف الاستقبال · الرقم اللي هتاخده هو دورك في الطابور
+</footer>
+
+<script src="./store.js"></script>
+<script>
+(function () {
+  'use strict';
+  var store = Shifa.createStore();
+  var screenEl = document.getElementById('screen');
+  var step = 'home';
+  var draft = { phone: '', code: '', name: '', found: null };
+  var countdownTimer = null;
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function s() { return store.state.settings; }
+  function digits(v) { return Shifa.fmt(v, s().numerals); }
+
+  function clockTick() {
+    document.getElementById('clock').textContent = digits(Shifa.clock());
+    document.getElementById('branch').textContent = s().branch;
+    document.getElementById('doctor').textContent = s().doctor + ' · ' + s().specialty;
+  }
+
+  function netTick() {
+    var on = navigator.onLine;
+    var b = document.getElementById('net');
+    b.className = 'badge' + (on ? '' : ' offline');
+    document.getElementById('netText').textContent = on ? 'متصل' : 'الشبكة واقفة';
+  }
+
+  function go(next) {
+    step = next;
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    render();
+  }
+
+  function home() {
+    var wrap = el('div');
+    wrap.appendChild(el('div', 'step-label', 'الخطوة الأولى'));
+    wrap.appendChild(el('h1', null, 'أهلًا بيك في عيادات شفاء'));
+    wrap.appendChild(el('p', 'lead', 'سجّل وصولك هنا وهناديلك رقمك في الدور. مش محتاج تقف على الاستقبال.'));
+
+    var choices = el('div', 'big-choices');
+
+    var b1 = el('button', 'choice', '<span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#17784a" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span><span>عندي حجز<small>اكتب رقم الموبايل اللي حجزت بيه</small></span>');
+    b1.type = 'button'; b1.onclick = function () { draft.phone = ''; go('phone'); };
+
+    var b2 = el('button', 'choice', '<span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#17784a" stroke-width="2" stroke-linecap="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v14" stroke-dasharray="2 3"/></svg></span><span>مفيش عندي حجز<small>هنسجلك كحالة جديدة في الطابور</small></span>');
+    b2.type = 'button'; b2.onclick = function () { draft.name = ''; draft.phone = ''; go('walkin'); };
+
+    var b3 = el('button', 'choice', '<span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#17784a" stroke-width="2" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span>عندي كود حجز<small>امسح الكود أو اكتبه</small></span>');
+    b3.type = 'button'; b3.onclick = function () { draft.code = ''; go('code'); };
+
+    choices.appendChild(b1); choices.appendChild(b2); choices.appendChild(b3);
+    wrap.appendChild(choices);
+    return wrap;
+  }
+
+  function keypad(onKey, onSubmit) {
+    var pad = el('div', 'keypad');
+    ['1','2','3','4','5','6','7','8','9'].forEach(function (k) {
+      var b = el('button', 'key', digits(k)); b.type = 'button';
+      b.onclick = function () { onKey(k); };
+      pad.appendChild(b);
+    });
+    var clear = el('button', 'key wide', 'مسح'); clear.type = 'button';
+    clear.onclick = function () { onKey('clear'); };
+    var zero = el('button', 'key', digits(0)); zero.type = 'button';
+    zero.onclick = function () { onKey('0'); };
+    var back = el('button', 'key wide', '⌫ رجوع'); back.type = 'button';
+    back.onclick = function () { onKey('back'); };
+    pad.appendChild(clear); pad.appendChild(zero); pad.appendChild(back);
+    return pad;
+  }
+
+  function phoneScreen() {
+    var wrap = el('div');
+    wrap.appendChild(el('div', 'step-label', 'عندي حجز'));
+    wrap.appendChild(el('h2', null, 'اكتب رقم الموبايل'));
+    wrap.appendChild(el('p', 'lead', 'نفس الرقم اللي حجزت بيه، ١١ رقم'));
+
+    var disp = el('div', 'phone-display');
+    function paint() {
+      disp.innerHTML = draft.phone ? digits(draft.phone) : '<span class="ghost">' + digits('01XXXXXXXXX') + '</span>';
+      submit.disabled = draft.phone.length !== 11;
+    }
+    wrap.appendChild(disp);
+
+    wrap.appendChild(keypad(function (k) {
+      if (k === 'clear') draft.phone = '';
+      else if (k === 'back') draft.phone = draft.phone.slice(0, -1);
+      else if (draft.phone.length < 11) draft.phone += k;
+      paint();
+    }));
+
+    var actions = el('div', 'screen-actions');
+    var submit = el('button', 'btn primary', 'دوّر على حجزي');
+    submit.type = 'button';
+    submit.onclick = function () {
+      var res = store.actions.find({ phone: draft.phone });
+      if (res.ok) { draft.found = res.visit; go('confirm'); return; }
+      if (res.visit) { draft.found = res.visit; go('ticket'); return; }
+      error('مفيش حجز بالرقم ده. جرّب تكتبه تاني، أو سجّل نفسك من غير حجز.');
+    };
+    var backBtn = el('button', 'btn ghost', 'رجوع');
+    backBtn.type = 'button'; backBtn.onclick = function () { go('home'); };
+    actions.appendChild(submit); actions.appendChild(backBtn);
+    wrap.appendChild(actions);
+    paint();
+    return wrap;
+  }
+
+  function error(msg) {
+    var box = document.getElementById('kiosk-error');
+    if (!box) {
+      box = el('div', 'notice error');
+      box.id = 'kiosk-error';
+      box.style.marginTop = '18px';
+      screenEl.appendChild(box);
+    }
+    box.textContent = msg;
+  }
+
+  function codeScreen() {
+    var wrap = el('div');
+    wrap.appendChild(el('div', 'step-label', 'عندي كود حجز'));
+    wrap.appendChild(el('h2', null, 'اكتب كود الحجز'));
+    wrap.appendChild(el('p', 'lead', 'الكود موجود في رسالة التأكيد اللي جاتلك، زي SHF-1045'));
+
+    var field = el('label', 'field', '<span>كود الحجز</span>');
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.dir = 'ltr';
+    input.autocomplete = 'off';
+    input.placeholder = 'SHF-1045';
+    input.value = draft.code;
+    input.oninput = function () { draft.code = input.value; };
+    field.appendChild(input);
+    wrap.appendChild(field);
+
+    var scanRow = el('div', 'notice warn');
+    scanRow.innerHTML = 'لو الجهاز فيه كاميرا، دوس "امسح الكود" وهنقراه من غير ما تكتب حاجة.';
+    wrap.appendChild(scanRow);
+
+    var actions = el('div', 'screen-actions');
+    var submit = el('button', 'btn primary', 'كمّل');
+    submit.type = 'button';
+    submit.onclick = function () {
+      var res = store.actions.find({ code: draft.code });
+      if (res.ok) { draft.found = res.visit; go('confirm'); return; }
+      if (res.visit) { draft.found = res.visit; go('ticket'); return; }
+      error('الكود ده مش موجود عندنا.');
+    };
+    var scan = el('button', 'btn', '📷 امسح الكود');
+    scan.type = 'button';
+    scan.onclick = function () { scanCode(input); };
+    var backBtn = el('button', 'btn ghost', 'رجوع');
+    backBtn.type = 'button'; backBtn.onclick = function () { go('home'); };
+    actions.appendChild(submit); actions.appendChild(scan); actions.appendChild(backBtn);
+    wrap.appendChild(actions);
+    return wrap;
+  }
+
+  /* Real QR reading when the browser supports it, honest fallback when it doesn't. */
+  function scanCode(input) {
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
+      error('الجهاز ده مش بيدعم قراءة الكود بالكاميرا. اكتب الكود اللي في الرسالة.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (stream) {
+      var box = el('div', 'notice ok', 'وجّه الكاميرا ناحية الكود…');
+      var video = document.createElement('video');
+      video.autoplay = true; video.playsInline = true; video.srcObject = stream;
+      video.style.width = '100%'; video.style.borderRadius = '16px'; video.style.marginTop = '10px';
+      screenEl.appendChild(box);
+      screenEl.appendChild(video);
+      var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      var timer = setInterval(function () {
+        detector.detect(video).then(function (codes) {
+          if (codes && codes.length) {
+            clearInterval(timer);
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            var raw = codes[0].rawValue || '';
+            var m = raw.match(/SHF-\d{4}/i);
+            input.value = m ? m[0].toUpperCase() : raw;
+            draft.code = input.value;
+            box.className = 'notice ok';
+            box.textContent = 'قريت الكود: ' + draft.code;
+          }
+        }).catch(function () {});
+      }, 600);
+    }).catch(function () {
+      error('مش قادر أفتح الكاميرا. اكتب الكود اللي في الرسالة.');
+    });
+  }
+
+  function walkinScreen() {
+    var wrap = el('div');
+    wrap.appendChild(el('div', 'step-label', 'من غير حجز'));
+    wrap.appendChild(el('h2', null, 'هنعملك رقم جديد'));
+    wrap.appendChild(el('p', 'lead', 'اكتب اسمك ورقم موبايلك، والاستقبال هينادي عليك بالدور.'));
+
+    var nameField = el('label', 'field', '<span>الاسم</span>');
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text'; nameInput.autocomplete = 'off'; nameInput.value = draft.name;
+    nameInput.oninput = function () { draft.name = nameInput.value; };
+    nameField.appendChild(nameInput);
+    wrap.appendChild(nameField);
+
+    var phoneField = el('label', 'field', '<span>رقم الموبايل</span>');
+    var phoneInput = document.createElement('input');
+    phoneInput.type = 'tel'; phoneInput.dir = 'ltr'; phoneInput.inputMode = 'numeric';
+    phoneInput.placeholder = '01xxxxxxxxx'; phoneInput.value = draft.phone;
+    phoneInput.oninput = function () { draft.phone = phoneInput.value.replace(/\D/g, '').slice(0, 11); phoneInput.value = draft.phone; };
+    phoneField.appendChild(phoneInput);
+    wrap.appendChild(phoneField);
+
+    var actions = el('div', 'screen-actions');
+    var submit = el('button', 'btn primary', 'سجّلني في الدور');
+    submit.type = 'button';
+    submit.onclick = function () {
+      var res = store.actions.walkIn({ name: draft.name, phone: draft.phone }, 'kiosk');
+      if (!res.ok) { error(res.reason); return; }
+      draft.found = res.visit;
+      go('ticket');
+    };
+    var backBtn = el('button', 'btn ghost', 'رجوع');
+    backBtn.type = 'button'; backBtn.onclick = function () { go('home'); };
+    actions.appendChild(submit); actions.appendChild(backBtn);
+    wrap.appendChild(actions);
+    return wrap;
+  }
+
+  function confirmScreen() {
+    var v = draft.found;
+    if (!v) return home();
+    var wrap = el('div');
+    wrap.appendChild(el('div', 'step-label', 'الخطوة الأخيرة'));
+    wrap.appendChild(el('h2', null, 'أنت ' + v.name + '؟'));
+    wrap.appendChild(el('p', 'lead', 'هنسجّل وصولك للحجز ده. لو الاسم مش اسمك، ارجع وجرّب رقم تاني.'));
+
+    var card = el('div', 'notice ok');
+    card.style.display = 'block';
+    card.innerHTML = '<div style="font-size:22px;font-weight:800;margin-bottom:6px">' + s().doctor + '</div>' +
+      '<div style="font-size:18px">' + s().specialty + ' · ' + s().branch + '</div>' +
+      '<div style="font-size:18px;margin-top:8px">ميعاد الحجز: <span dir="ltr" style="unicode-bidi:isolate">' + hhmm(v.bookedAt) + '</span></div>';
+    wrap.appendChild(card);
+
+    var actions = el('div', 'screen-actions');
+    var yes = el('button', 'btn primary', 'أيوه، سجّلني');
+    yes.type = 'button';
+    yes.onclick = function () {
+      var res = store.actions.checkIn({ phone: v.phone, code: v.code }, 'kiosk');
+      if (!res.ok) { error(res.reason); return; }
+      draft.found = res.visit;
+      go('ticket');
+    };
+    var no = el('button', 'btn ghost', 'مش أنا');
+    no.type = 'button'; no.onclick = function () { draft.found = null; go('home'); };
+    actions.appendChild(yes); actions.appendChild(no);
+    wrap.appendChild(actions);
+    return wrap;
+  }
+
+  function hhmm(iso) {
+    if (!iso) return '—';
+    var x = new Date(iso);
+    return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+  }
+
+  function ticketScreen() {
+    var v = draft.found;
+    if (!v) return home();
+    var fresh = store.state.visits.filter(function (x) { return x.id === v.id; })[0] || v;
+    var wrap = el('div', 'ticket');
+    wrap.appendChild(el('div', 'num-label', 'رقمك في الدور'));
+    wrap.appendChild(el('div', 'num', digits(fresh.ticket)));
+    var wait = el('div', 'wait');
+    wait.textContent = 'الانتظار المتوقع: ' + digits(store.waitText(fresh));
+    wrap.appendChild(wait);
+    wrap.appendChild(el('p', 'hint', 'اقعد في صالة الانتظار وخلي عينك على الشاشة. لما رقمك يظهر، ادخل الغرفة اللي مكتوبة جنبه.'));
+    var cd = el('div', 'countdown');
+    wrap.appendChild(cd);
+
+    var actions = el('div', 'screen-actions');
+    var done = el('button', 'btn primary', 'تمام، شكرًا');
+    done.type = 'button'; done.onclick = function () { draft.found = null; go('home'); };
+    actions.appendChild(done);
+    wrap.appendChild(actions);
+
+    var left = 25;
+    cd.textContent = 'الشاشة هترجع لوحدها بعد ' + digits(left) + ' ثانية';
+    countdownTimer = setInterval(function () {
+      left--;
+      cd.textContent = 'الشاشة هترجع لوحدها بعد ' + digits(left) + ' ثانية';
+      if (left <= 0) { draft.found = null; go('home'); }
+    }, 1000);
+    return wrap;
+  }
+
+  function render() {
+    var view;
+    if (step === 'home') view = home();
+    else if (step === 'phone') view = phoneScreen();
+    else if (step === 'code') view = codeScreen();
+    else if (step === 'walkin') view = walkinScreen();
+    else if (step === 'confirm') view = confirmScreen();
+    else view = ticketScreen();
+    screenEl.innerHTML = '';
+    screenEl.appendChild(view);
+    var firstBtn = screenEl.querySelector('button, input');
+    if (firstBtn) firstBtn.focus({ preventScroll: true });
+  }
+
+  /* Demo shortcuts so a screen can be opened straight into a step:
+     kiosk.html#phone, #ticket, #walkin (handy for training and screenshots). */
+  (function fromHash() {
+    var h = (location.hash || '').replace('#', '');
+    if (h === 'phone') { go('phone'); }
+    else if (h === 'walkin') { go('walkin'); }
+    else if (h === 'confirm') {
+      var b = store.state.visits.filter(function (x) { return x.state === 'booked'; })[0];
+      if (b) { draft.found = b; go('confirm'); }
+    }
+    else if (h === 'ticket') {
+      var v = store.state.visits.filter(function (x) { return x.state === 'arrived'; })[0];
+      if (v) { draft.found = v; go('ticket'); }
+    }
+  })();
+
+  window.addEventListener('online', function () { netTick(); store.actions.flush(); });
+  window.addEventListener('offline', netTick);
+  setInterval(clockTick, 15000);
+  clockTick(); netTick(); render();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
