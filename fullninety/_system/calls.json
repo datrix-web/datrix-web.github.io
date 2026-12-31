@@ -1,284 +1,290 @@
 [
- {
-  "date": "2026-12-26",
-  "match": "Aston Villa v Leeds United",
-  "ko": "26 Dec, 12:30",
-  "call": {
-   "en": "Aston Villa to win",
-   "ar": "فوز أستون فيلا",
-   "es": "Gana el Aston Villa",
-   "fr": "Victoire d'Aston Villa",
-   "pt": "Vitória do Aston Villa"
+  {
+    "date": "2026-12-26",
+    "match": "Aston Villa v Leeds United",
+    "ko": "26 Dec, 12:30",
+    "call": {
+      "en": "Aston Villa to win",
+      "ar": "فوز أستون فيلا",
+      "es": "Gana el Aston Villa",
+      "fr": "Victoire d'Aston Villa",
+      "pt": "Vitória do Aston Villa"
+    },
+    "conf": "med",
+    "result": "correct",
+    "score": "2-0",
+    "graded": "2026-12-27, ESPN final scores"
   },
-  "conf": "med",
-  "result": "correct",
-  "score": "2-0",
-  "graded": "2026-12-27, ESPN final scores"
- },
- {
-  "date": "2026-12-26",
-  "match": "Hull City v Liverpool",
-  "ko": "26 Dec, 17:30",
-  "call": {
-   "en": "Liverpool to win",
-   "ar": "فوز ليفربول",
-   "es": "Gana el Liverpool",
-   "fr": "Victoire de Liverpool",
-   "pt": "Vitória do Liverpool"
+  {
+    "date": "2026-12-26",
+    "match": "Hull City v Liverpool",
+    "ko": "26 Dec, 17:30",
+    "call": {
+      "en": "Liverpool to win",
+      "ar": "فوز ليفربول",
+      "es": "Gana el Liverpool",
+      "fr": "Victoire de Liverpool",
+      "pt": "Vitória do Liverpool"
+    },
+    "conf": "med",
+    "result": "wrong",
+    "score": "1-1",
+    "graded": "2026-12-27, ESPN final scores"
   },
-  "conf": "med",
-  "result": "wrong",
-  "score": "1-1",
-  "graded": "2026-12-27, ESPN final scores"
- },
- {
-  "date": "2026-12-26",
-  "match": "Newcastle United v Manchester City",
-  "ko": "26 Dec, 20:00",
-  "call": {
-   "en": "Manchester City to win",
-   "ar": "فوز مانشستر سيتي",
-   "es": "Gana el Manchester City",
-   "fr": "Victoire de Manchester City",
-   "pt": "Vitória do Manchester City"
+  {
+    "date": "2026-12-26",
+    "match": "Newcastle United v Manchester City",
+    "ko": "26 Dec, 20:00",
+    "call": {
+      "en": "Manchester City to win",
+      "ar": "فوز مانشستر سيتي",
+      "es": "Gana el Manchester City",
+      "fr": "Victoire de Manchester City",
+      "pt": "Vitória do Manchester City"
+    },
+    "conf": "low",
+    "result": "correct",
+    "score": "1-2",
+    "graded": "2026-12-27, ESPN final scores"
   },
-  "conf": "low",
-  "result": "correct",
-  "score": "1-2",
-  "graded": "2026-12-27, ESPN final scores"
- },
- {
-  "date": "2026-12-27",
-  "match": "Manchester United v Nottingham Forest",
-  "ko": "27 Dec, 16:30",
-  "conf": "med",
-  "result": "wrong",
-  "call": {
-   "en": "Nottingham Forest to win",
-   "ar": "فوز نوتنغهام فورست",
-   "es": "Gana el Nottingham Forest",
-   "fr": "Victoire de Nottingham Forest",
-   "pt": "Vitória do Nottingham Forest"
+  {
+    "date": "2026-12-27",
+    "match": "Manchester United v Nottingham Forest",
+    "ko": "27 Dec, 16:30",
+    "conf": "med",
+    "result": "wrong",
+    "call": {
+      "en": "Nottingham Forest to win",
+      "ar": "فوز نوتنغهام فورست",
+      "es": "Gana el Nottingham Forest",
+      "fr": "Victoire de Nottingham Forest",
+      "pt": "Vitória do Nottingham Forest"
+    },
+    "score": "2-0",
+    "graded": "2026-12-27, ESPN final"
   },
-  "score": "2-0",
-  "graded": "2026-12-27, ESPN final"
- },
- {
-  "date": "2026-12-27",
-  "match": "Pyramids v Zamalek",
-  "ko": "27 Dec, 18:00",
-  "conf": "med",
-  "result": "correct",
-  "call": {
-   "en": "Pyramids to win",
-   "ar": "فوز بيراميدز",
-   "es": "Gana el Pyramids",
-   "fr": "Victoire de Pyramids",
-   "pt": "Vitória do Pyramids"
+  {
+    "date": "2026-12-27",
+    "match": "Pyramids v Zamalek",
+    "ko": "27 Dec, 18:00",
+    "conf": "med",
+    "result": "correct",
+    "call": {
+      "en": "Pyramids to win",
+      "ar": "فوز بيراميدز",
+      "es": "Gana el Pyramids",
+      "fr": "Victoire de Pyramids",
+      "pt": "Vitória do Pyramids"
+    },
+    "score": "1-0",
+    "graded": "2026-12-27, Al Jazeera, SPA, Youm7, CNN Arabic, 365Scores all report 1-0 (Naser Maher pen 6')"
   },
-  "score": "1-0",
-  "graded": "2026-12-27, Al Jazeera, SPA, Youm7, CNN Arabic, 365Scores all report 1-0 (Naser Maher pen 6')"
- },
- {
-  "date": "2026-12-27",
-  "match": "Crystal Palace v Arsenal",
-  "ko": "27 Dec, 19:00",
-  "conf": "high",
-  "result": "wrong",
-  "call": {
-   "en": "Arsenal to win",
-   "ar": "فوز أرسنال",
-   "es": "Gana el Arsenal",
-   "fr": "Victoire d'Arsenal",
-   "pt": "Vitória do Arsenal"
+  {
+    "date": "2026-12-27",
+    "match": "Crystal Palace v Arsenal",
+    "ko": "27 Dec, 19:00",
+    "conf": "high",
+    "result": "wrong",
+    "call": {
+      "en": "Arsenal to win",
+      "ar": "فوز أرسنال",
+      "es": "Gana el Arsenal",
+      "fr": "Victoire d'Arsenal",
+      "pt": "Vitória do Arsenal"
+    },
+    "score": "1-1",
+    "graded": "2026-12-27, ESPN final"
   },
-  "score": "1-1",
-  "graded": "2026-12-27, ESPN final"
- },
- {
-  "date": "2026-12-28",
-  "match": "Carlisle United v Hartlepool United",
-  "ko": "28 Dec, 15:00",
-  "conf": "med",
-  "result": "wrong",
-  "call": {
-   "en": "Carlisle United to win",
-   "ar": "فوز كارلايل يونايتد",
-   "es": "Gana el Carlisle United",
-   "fr": "Victoire de Carlisle United",
-   "pt": "Vitória do Carlisle United"
+  {
+    "date": "2026-12-28",
+    "match": "Carlisle United v Hartlepool United",
+    "ko": "28 Dec, 15:00",
+    "conf": "med",
+    "result": "wrong",
+    "call": {
+      "en": "Carlisle United to win",
+      "ar": "فوز كارلايل يونايتد",
+      "es": "Gana el Carlisle United",
+      "fr": "Victoire de Carlisle United",
+      "pt": "Vitória do Carlisle United"
+    },
+    "score": "1-2",
+    "graded": "2026-12-28, ESPN final (National League)"
   },
-  "score": "1-2",
-  "graded": "2026-12-28, ESPN final (National League)"
- },
- {
-  "date": "2026-12-28",
-  "match": "Al Ahly v Al Ittihad Alexandria",
-  "ko": "28 Dec, 18:00",
-  "conf": "med",
-  "result": "correct",
-  "call": {
-   "en": "Al Ahly to win",
-   "ar": "فوز الأهلي",
-   "es": "Gana el Al Ahly",
-   "fr": "Victoire d'Al Ahly",
-   "pt": "Vitória do Al Ahly"
+  {
+    "date": "2026-12-28",
+    "match": "Al Ahly v Al Ittihad Alexandria",
+    "ko": "28 Dec, 18:00",
+    "conf": "med",
+    "result": "correct",
+    "call": {
+      "en": "Al Ahly to win",
+      "ar": "فوز الأهلي",
+      "es": "Gana el Al Ahly",
+      "fr": "Victoire d'Al Ahly",
+      "pt": "Vitória do Al Ahly"
+    },
+    "score": "3-0",
+    "graded": "2026-12-28, Youm7, FilGoal, Maspero, Al Ahly official and Anadolu all report 3-0"
   },
-  "score": "3-0",
-  "graded": "2026-12-28, Youm7, FilGoal, Maspero, Al Ahly official and Anadolu all report 3-0"
- },
- {
-  "date": "2026-12-28",
-  "match": "FC Porto v C.D. Nacional",
-  "ko": "28 Dec, 20:45",
-  "conf": "high",
-  "result": "correct",
-  "call": {
-   "en": "Porto to win",
-   "ar": "فوز بورتو",
-   "es": "Gana el Porto",
-   "fr": "Victoire de Porto",
-   "pt": "Vitória do Porto"
+  {
+    "date": "2026-12-28",
+    "match": "FC Porto v C.D. Nacional",
+    "ko": "28 Dec, 20:45",
+    "conf": "high",
+    "result": "correct",
+    "call": {
+      "en": "Porto to win",
+      "ar": "فوز بورتو",
+      "es": "Gana el Porto",
+      "fr": "Victoire de Porto",
+      "pt": "Vitória do Porto"
+    },
+    "score": "3-1",
+    "graded": "2026-12-28, ESPN final (Primeira Liga)"
   },
-  "score": "3-1",
-  "graded": "2026-12-28, ESPN final (Primeira Liga)"
- },
- {
-  "date": "2026-12-29",
-  "match": "Tottenham Hotspur v Brighton & Hove Albion",
-  "ko": "29 Dec, 19:30",
-  "conf": "med",
-  "result": "wrong",
-  "call": {
-   "en": "Brighton to win",
-   "ar": "فوز برايتون",
-   "es": "Gana el Brighton",
-   "fr": "Victoire de Brighton",
-   "pt": "Vitória do Brighton"
+  {
+    "date": "2026-12-29",
+    "match": "Tottenham Hotspur v Brighton & Hove Albion",
+    "ko": "29 Dec, 19:30",
+    "conf": "med",
+    "result": "wrong",
+    "call": {
+      "en": "Brighton to win",
+      "ar": "فوز برايتون",
+      "es": "Gana el Brighton",
+      "fr": "Victoire de Brighton",
+      "pt": "Vitória do Brighton"
+    },
+    "score": "1-1",
+    "graded": "2026-12-29, ESPN final"
   },
-  "score": "1-1",
-  "graded": "2026-12-29, ESPN final"
- },
- {
-  "date": "2026-12-29",
-  "match": "Everton v Manchester City",
-  "ko": "29 Dec, 20:15",
-  "conf": "med",
-  "result": "wrong",
-  "call": {
-   "en": "Manchester City to win",
-   "ar": "فوز مانشستر سيتي",
-   "es": "Gana el Manchester City",
-   "fr": "Victoire de Manchester City",
-   "pt": "Vitória do Manchester City"
+  {
+    "date": "2026-12-29",
+    "match": "Everton v Manchester City",
+    "ko": "29 Dec, 20:15",
+    "conf": "med",
+    "result": "wrong",
+    "call": {
+      "en": "Manchester City to win",
+      "ar": "فوز مانشستر سيتي",
+      "es": "Gana el Manchester City",
+      "fr": "Victoire de Manchester City",
+      "pt": "Vitória do Manchester City"
+    },
+    "score": "0-0",
+    "graded": "2026-12-29, ESPN final"
   },
-  "score": "0-0",
-  "graded": "2026-12-29, ESPN final"
- },
- {
-  "date": "2026-12-29",
-  "match": "Benfica v Sporting CP",
-  "ko": "29 Dec, 20:45",
-  "conf": "med",
-  "result": "correct",
-  "call": {
-   "en": "Benfica to win",
-   "ar": "فوز بنفيكا",
-   "es": "Gana el Benfica",
-   "fr": "Victoire de Benfica",
-   "pt": "Vitória do Benfica"
+  {
+    "date": "2026-12-29",
+    "match": "Benfica v Sporting CP",
+    "ko": "29 Dec, 20:45",
+    "conf": "med",
+    "result": "correct",
+    "call": {
+      "en": "Benfica to win",
+      "ar": "فوز بنفيكا",
+      "es": "Gana el Benfica",
+      "fr": "Victoire de Benfica",
+      "pt": "Vitória do Benfica"
+    },
+    "score": "3-1",
+    "graded": "2026-12-29, ESPN final"
   },
-  "score": "3-1",
-  "graded": "2026-12-29, ESPN final"
- },
- {
-  "date": "2026-12-30",
-  "match": "Fulham v Arsenal",
-  "ko": "30 Dec, 19:30",
-  "conf": "high",
-  "result": "correct",
-  "call": {
-   "en": "Arsenal to win",
-   "ar": "فوز أرسنال",
-   "es": "Gana el Arsenal",
-   "fr": "Victoire d'Arsenal",
-   "pt": "Vitória do Arsenal"
+  {
+    "date": "2026-12-30",
+    "match": "Fulham v Arsenal",
+    "ko": "30 Dec, 19:30",
+    "conf": "high",
+    "result": "correct",
+    "call": {
+      "en": "Arsenal to win",
+      "ar": "فوز أرسنال",
+      "es": "Gana el Arsenal",
+      "fr": "Victoire d'Arsenal",
+      "pt": "Vitória do Arsenal"
+    },
+    "score": "1-2",
+    "graded": "2026-12-30, ESPN final"
   },
-  "score": "1-2",
-  "graded": "2026-12-30, ESPN final"
- },
- {
-  "date": "2026-12-30",
-  "match": "Aston Villa v Liverpool",
-  "ko": "30 Dec, 20:15",
-  "conf": "med",
-  "result": "correct",
-  "call": {
-   "en": "Liverpool to win",
-   "ar": "فوز ليفربول",
-   "es": "Gana el Liverpool",
-   "fr": "Victoire de Liverpool",
-   "pt": "Vitória do Liverpool"
+  {
+    "date": "2026-12-30",
+    "match": "Aston Villa v Liverpool",
+    "ko": "30 Dec, 20:15",
+    "conf": "med",
+    "result": "correct",
+    "call": {
+      "en": "Liverpool to win",
+      "ar": "فوز ليفربول",
+      "es": "Gana el Liverpool",
+      "fr": "Victoire de Liverpool",
+      "pt": "Vitória do Liverpool"
+    },
+    "score": "2-5",
+    "graded": "2026-12-30, ESPN final"
   },
-  "score": "2-5",
-  "graded": "2026-12-30, ESPN final"
- },
- {
-  "date": "2026-12-30",
-  "match": "Dundee United v Celtic",
-  "ko": "30 Dec, 19:45",
-  "conf": "high",
-  "result": "correct",
-  "call": {
-   "en": "Celtic to win",
-   "ar": "فوز سلتيك",
-   "es": "Gana el Celtic",
-   "fr": "Victoire du Celtic",
-   "pt": "Vitória do Celtic"
+  {
+    "date": "2026-12-30",
+    "match": "Dundee United v Celtic",
+    "ko": "30 Dec, 19:45",
+    "conf": "high",
+    "result": "correct",
+    "call": {
+      "en": "Celtic to win",
+      "ar": "فوز سلتيك",
+      "es": "Gana el Celtic",
+      "fr": "Victoire du Celtic",
+      "pt": "Vitória do Celtic"
+    },
+    "score": "1-2",
+    "graded": "2026-12-30, ESPN final"
   },
-  "score": "1-2",
-  "graded": "2026-12-30, ESPN final"
- },
- {
-  "date": "2026-12-31",
-  "match": "Al Ettifaq v Al Fayha",
-  "ko": "31 Dec, 13:10",
-  "conf": "med",
-  "result": "pending",
-  "call": {
-   "en": "Al Ettifaq to win",
-   "ar": "فوز الاتفاق",
-   "es": "Gana el Al Ettifaq",
-   "fr": "Victoire d'Al Ettifaq",
-   "pt": "Vitória do Al Ettifaq"
+  {
+    "date": "2026-12-31",
+    "match": "Al Ettifaq v Al Fayha",
+    "ko": "31 Dec, 13:10",
+    "conf": "med",
+    "result": "correct",
+    "call": {
+      "en": "Al Ettifaq to win",
+      "ar": "فوز الاتفاق",
+      "es": "Gana el Al Ettifaq",
+      "fr": "Victoire d'Al Ettifaq",
+      "pt": "Vitória do Al Ettifaq"
+    },
+    "score": "2-1",
+    "graded": "2026-12-31, ESPN final"
+  },
+  {
+    "date": "2026-12-31",
+    "match": "Al Kholood v Al Hazem",
+    "ko": "31 Dec, 15:10",
+    "conf": "med",
+    "result": "wrong",
+    "call": {
+      "en": "Al Kholood to win",
+      "ar": "فوز الخلود",
+      "es": "Gana el Al Kholood",
+      "fr": "Victoire d'Al Kholood",
+      "pt": "Vitória do Al Kholood"
+    },
+    "score": "1-3",
+    "graded": "2026-12-31, ESPN final"
+  },
+  {
+    "date": "2026-12-31",
+    "match": "Al Ittihad v Al Taawoun",
+    "ko": "31 Dec, 17:00",
+    "conf": "high",
+    "result": "wrong",
+    "call": {
+      "en": "Al Ittihad to win",
+      "ar": "فوز الاتحاد",
+      "es": "Gana el Al Ittihad",
+      "fr": "Victoire d'Al Ittihad",
+      "pt": "Vitória do Al Ittihad"
+    },
+    "score": "2-2",
+    "graded": "2026-12-31, ESPN final"
   }
- },
- {
-  "date": "2026-12-31",
-  "match": "Al Kholood v Al Hazem",
-  "ko": "31 Dec, 15:10",
-  "conf": "med",
-  "result": "pending",
-  "call": {
-   "en": "Al Kholood to win",
-   "ar": "فوز الخلود",
-   "es": "Gana el Al Kholood",
-   "fr": "Victoire d'Al Kholood",
-   "pt": "Vitória do Al Kholood"
-  }
- },
- {
-  "date": "2026-12-31",
-  "match": "Al Ittihad v Al Taawoun",
-  "ko": "31 Dec, 17:00",
-  "conf": "high",
-  "result": "pending",
-  "call": {
-   "en": "Al Ittihad to win",
-   "ar": "فوز الاتحاد",
-   "es": "Gana el Al Ittihad",
-   "fr": "Victoire d'Al Ittihad",
-   "pt": "Vitória do Al Ittihad"
-  }
- }
 ]
