@@ -1029,8 +1029,8 @@ window.FN = {
     "pt": "Vitória do Leeds"
    },
    "conf": "high",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "3-1"
   },
   {
    "match": "Al Nassr v Al Hilal",
