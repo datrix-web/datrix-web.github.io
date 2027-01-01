@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إعدادات الأمان في ووردبريس: الهيدرز والملفات الشائعة | Datrix</title>
+<meta name="description" content="إزاي تضيف هيدرز الأمان على ووردبريس من غير إضافة، وإزاي تقفل الملفات المكشوفة زي xmlrpc وreadme، وتشيل بصمة الإصدار.">
+<link rel="canonical" href="https://datrix-web.github.io/security/wordpress-headers.html">
+<meta property="og:title" content="إعدادات الأمان في ووردبريس: الهيدرز والملفات الشائعة | Datrix">
+<meta property="og:description" content="إزاي تضيف هيدرز الأمان على ووردبريس من غير إضافة، وإزاي تقفل الملفات المكشوفة زي xmlrpc وreadme، وتشيل بصمة الإصدار.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://datrix-web.github.io/security/wordpress-headers.html">
+<meta property="og:site_name" content="Datrix">
+<style>
+:root{--bg:#0a0e14;--card:#131a24;--line:#22303f;--tx:#e8eef6;--mut:#93a4b8;--acc:#2ee6a8;--warn:#ffcc66;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.9 system-ui,"Segoe UI",Tahoma,Arial;padding:0 18px 60px}
+header{max-width:820px;margin:0 auto;padding:22px 0 6px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+a{color:var(--acc)}
+.logo{font-weight:700;font-size:19px}
+main{max-width:820px;margin:0 auto}
+h1{font-size:30px;line-height:1.4;margin:18px 0 10px}
+h2{font-size:21px;margin:30px 0 8px;color:#fff}
+h3{font-size:17px;margin:20px 0 6px}
+p,li{color:#d6e0ec}
+pre{background:#0d141d;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:13.5px;line-height:1.6}
+code{background:#0d141d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:14px;direction:ltr;display:inline-block}
+.cta{display:block;background:linear-gradient(135deg,#12352c,#123a4a);border:1px solid #1f5c4d;border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+.cta a{display:inline-block;background:var(--acc);color:#04120d;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none;margin-top:8px}
+.note{border-right:3px solid var(--warn);background:#1a1710;padding:10px 14px;border-radius:8px;color:#e7dcc0;margin:16px 0}
+footer{max-width:820px;margin:40px auto 0;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<header><div class="logo">Datrix | فاحص أمان المواقع</div><nav><a href="/security/">الفحص المجاني</a> · <a href="/security/guide.html">طريقة الاستخدام</a> · <a href="/security/faq.html">أسئلة</a></nav></header>
+<main>
+
+<h1>إعدادات الأمان في ووردبريس: الهيدرز والملفات المكشوفة</h1>
+<p>ووردبريس بتطلع من الصندوق بعدد من البصمات والملفات اللي بتسهّل على أي حد يعرف نسختك ويجرب نقاط ضعف معروفة. الحاجات دي مش «اختراق»، هي إعدادات ناقصة — وكلها بتتصلح في دقايق.</p>
+
+<h2>1) هيدرز الأمان</h2>
+<p>لو استضافتك Apache أو LiteSpeed (أغلب الاستضافات المشتركة)، ضيف السطور دي في <code>.htaccess</code> في جذر الموقع:</p>
+<pre>&lt;IfModule mod_headers.c&gt;
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+&lt;/IfModule&gt;</pre>
+<p>على Nginx:</p>
+<pre>add_header X-Content-Type-Options nosniff always;
+add_header X-Frame-Options SAMEORIGIN always;
+add_header Referrer-Policy strict-origin-when-cross-origin always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;</pre>
+<div class="note">CSP في ووردبريس بيتكسر بسرعة بسبب الإضافات والسكربتات inline. ابدأ بـ Report-Only، وشوف الكونسول، وبعدين اقفل بالتدريج.</div>
+
+<h2>2) اقفل الملفات اللي بتفضح النسخة</h2>
+<ul>
+<li><code>/readme.html</code> و<code>/license.txt</code>: بيتشالوا من جذر التركيب.</li>
+<li><code>/xmlrpc.php</code>: لو مش بتستخدم تطبيق ووردبريس ولا Jetpack، اقفله من السيرفر.</li>
+<li><code>/?author=1</code>: بيفضح اسم المستخدم بتاع الأدمن. اقفله بـ plugin بسيط أو قاعدة تحويل.</li>
+<li>بصمة الإصدار في الـ HTML: <code>&lt;meta name="generator" content="WordPress 6.x"&gt;</code> — بتتشال بفلتر صغير في القالب.</li>
+</ul>
+
+<h2>3) الهيدرز لو الموقع ورا Cloudflare</h2>
+<p>لو الموقع ورا Cloudflare، أنضف طريقة إنك تضيف الهيدرز من Cloudflare نفسها بدل ما تعدّل ملفات السيرفر: <a href="/security/cloudflare-headers.html">الخطوات هنا</a>.</p>
+
+<h2>اختبر بعد كل خطوة</h2>
+<p><a href="/security/">افحص الموقع</a> بعد كل تعديل. الفاحص بيقولك الهيدر اللي لسه ناقص، وبيشوف كمان الملفات الشائعة اللي سايبها مكشوفة (زي <code>/.git/config</code> و<code>/.env</code> و<code>/backup.zip</code>)، وبيقرا الرد الحقيقي من السيرفر مش من كود الصفحة.</p>
+
+<div class="cta"><div>عايز تعرف موقعك واقف فين دلوقتي؟</div><a href="/security/">افحص موقعك مجانًا في ٣٠ ثانية</a></div>
+</main>
+<footer>Datrix — فحص سلبي للواجهة الخارجية، من غير تسجيل. استخدم الأداة على موقعك أو بترخيص من صاحبه.<br>للفحص الكامل والتقرير المكتوب: <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a></footer>
+</body>
+</html>
