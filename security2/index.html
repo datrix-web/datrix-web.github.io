@@ -336,7 +336,7 @@ async function scan(){
     var s=stepStart(L==="ar"?"التحقق من التحويل و www":"Checking redirects and www");
     var hs=null,httpRes=null;
     try{
-      httpRes=await ht("http://"+host+"/");
+      httpRes=await ht("http://"+host+"/");ctx.ran.T=true;
       var loc=(httpRes.h["location"]||[""])[0];
       if(httpRes.status>=300&&httpRes.status<400&&/^https:\/\//i.test(loc))add("redirect_ok",httpRes.status);
       else if(httpRes.status===200)add("no_https");
@@ -352,7 +352,7 @@ async function scan(){
     s=stepStart(L==="ar"?"قراءة هيدرز الأمان":"Reading security headers");
     try{
       hs=await ht("https://"+host+"/");
-      var H=hs.h;ctx.server=(H["server"]||[""])[0]||"";ctx.powered=(H["x-powered-by"]||[""])[0]||"";
+      var H=hs.h;ctx.ran.H=true;ctx.ran.C=true;ctx.ran.T=true;ctx.server=(H["server"]||[""])[0]||"";ctx.powered=(H["x-powered-by"]||[""])[0]||"";
       if(isChallenge(hs)){blocked=true;add("challenge",hs.status)}
       else{
         if(!has(H,"content-security-policy"))add("csp_missing");else add("csp_ok");
@@ -425,7 +425,7 @@ async function scan(){
 
     s=stepStart(L==="ar"?"فحص الدي إن إس والإيميل":"Checking DNS and email");
     try{
-      var mx=await dnsq(host,"MX"),tx=await dnsq(host,"TXT"),dm=await dnsq("_dmarc."+host,"TXT");
+      var mx=await dnsq(host,"MX"),tx=await dnsq(host,"TXT"),dm=await dnsq("_dmarc."+host,"TXT");ctx.ran.D=true;
       var hasMx=((mx.Answer)||[]).length>0;
       var spf=txts(tx).filter(function(x){return /^v=spf1/i.test(x)})[0];
       var dmarc=txts(dm).filter(function(x){return /^v=DMARC1/i.test(x)})[0];
@@ -452,6 +452,7 @@ async function scan(){
       else if(rr.status===401||rr.status===403)add("file_protected",probes[i]);
       else if(rr.status===404||rr.status===410||rr.status===301||rr.status===302)clean++;
     });
+    if(!stop)ctx.ran.E=true;
     if(clean)add("files_clean",clean);
     try{var stxt=await ht("https://"+host+"/.well-known/security.txt");if(stxt.status===200)add("securitytxt_ok");else add("securitytxt_missing")}catch(e){}
     try{var cw=await ht("https://"+host+"/.well-known/change-password");if(cw.status===200||(cw.status>=300&&cw.status<400))add("chpw_ok")}catch(e){}
@@ -466,7 +467,7 @@ async function scan(){
     s=stepStart(L==="ar"?"تحليل محتوى الصفحات":"Analysing page content");
     var pageErr=false;
     try{
-      var page=await jina("https://"+host+"/",true);ctx.page=page;
+      var page=await jina("https://"+host+"/",true);ctx.page=page;ctx.ran.X=true;
       var mixed={},m2,reMC=/(?:src|href|action)\s*=\s*["'](http:\/\/[^"']+)/gi;
       while((m2=reMC.exec(page))){mixed[m2[1]]=1}
       var extra=[],hrefs=page.match(/href=["'](\/[^"'#?]*)["']/gi)||[],seen={};
@@ -521,12 +522,16 @@ async function scan(){
   }
 }
 function cats(){
-  var ded={hi:0.6,me:0.3,lo:0.1,"in":0,ok:0},out={},total=0;
+  var ded={hi:0.6,me:0.3,lo:0.1,"in":0,ok:0},out={},gotSum=0,maxSum=0;
   Object.keys(W).forEach(function(c){
     var pen=0;R.forEach(function(r){var d=FIND[r.id];if(d&&d.cat===c&&ded[d.sev])pen+=ded[d.sev]*W[c]});
-    var got=Math.max(0,Math.round(W[c]-pen));out[c]={got:got,max:W[c]};total+=got;
+    var got=Math.max(0,Math.round(W[c]-pen));
+    var measured=!!ctx.ran[c];
+    out[c]={got:got,max:W[c],measured:measured};
+    if(measured){gotSum+=got;maxSum+=W[c]}
   });
-  return {total:Math.max(0,Math.min(100,total)),cats:out};
+  var total=maxSum?Math.round(gotSum/maxSum*100):0;
+  return {total:Math.max(0,Math.min(100,total)),cats:out,partial:maxSum<100};
 }
 function gradeOf(s){return s>=90?"A":s>=80?"B":s>=70?"C":s>=55?"D":"F"}
 function lab(g){return L==="ar"?({A:`ممتاز`,B:`كويس`,C:`مقبول — فيه شغل`,D:`ضعيف`,F:`خطر`})[g]:({A:`Excellent`,B:`Good`,C:`Fair — work to do`,D:`Weak`,F:`At risk`})[g]}
@@ -591,15 +596,19 @@ function render(){
     return;
   }
   var cnt={hi:0,me:0,lo:0,"in":0,ok:0};R.forEach(function(r){cnt[sevOf(r.id)]++});
+  var unmeasured=Object.keys(sc.cats).filter(function(c){return !sc.cats[c].measured});
   h+='<div class="card"><div class="gradebox"><div class="grade '+g+'">'+g+'</div><div class="grademeta"><h2>'+esc(host)+' — '+lab(g)+'</h2><p>'+t("score")+' '+window.__score+' '+t("of100")+' · '+new Date().toLocaleString(L==="ar"?"ar-EG":"en-GB")+'</p><div class="chips">';
   if(cnt.hi)h+='<span class="chip hi">'+cnt.hi+" "+(L==="ar"?"خطير":"high")+'</span>';
   if(cnt.me)h+='<span class="chip me">'+cnt.me+" "+(L==="ar"?"متوسط":"medium")+'</span>';
   if(cnt.lo)h+='<span class="chip lo">'+cnt.lo+" "+(L==="ar"?"بسيط":"low")+'</span>';
   if(cnt["in"])h+='<span class="chip">'+cnt["in"]+" "+(L==="ar"?"ملاحظة":"note")+'</span>';
   if(cnt.ok)h+='<span class="chip ok">'+cnt.ok+" "+t("allGood")+'</span>';
-  h+='</div></div></div><div class="row no-print"><button class="btn2" id="copybtn" type="button">'+t("copyRep")+'</button><button class="btn2" id="printbtn" type="button">'+t("print")+'</button><button class="btn2" id="againbtn" type="button">'+t("again")+'</button></div></div>';
+  h+='</div></div></div>';
+  if(unmeasured.length){h+='<div class="err" style="background:#20180f;border-color:#5b4419;color:#f0dcb4">'+(L==="ar"?"التصنيفات دي مش اتقاست في الفحص ده (خدمة الفحص المجانية رفضت الطلبات)، فمش داخلة في الدرجة: ":"These categories could not be measured in this scan (the free checking service refused the requests), so they are excluded from the score: ")+unmeasured.map(function(c){return CATS[c][L]}).join(" · ")+"</div>"}
+  h+='<div class="row no-print"><button class="btn2" id="copybtn" type="button">'+t("copyRep")+'</button><button class="btn2" id="printbtn" type="button">'+t("print")+'</button><button class="btn2" id="againbtn" type="button">'+t("again")+'</button></div></div>';
   h+='<div class="card"><h2 class="sec" style="margin-top:0">'+t("breakdown")+'</h2><div class="break">';
   Object.keys(W).forEach(function(c){var p=sc.cats[c].got/sc.cats[c].max,cl=p>=0.85?"":(p>=0.5?"mid":"bad");
+    if(!sc.cats[c].measured){h+='<div class="bitem"><b>'+CATS[c][L]+'</b><div class="bbar" style="opacity:.35"><i style="width:0%"></i></div><span>'+(L==="ar"?"مش اتقاس":"not measured")+"</span></div>";return}
     h+='<div class="bitem"><b>'+CATS[c][L]+'</b><div class="bbar"><i class="'+cl+'" style="width:'+Math.round(p*100)+'%"></i></div><span>'+sc.cats[c].got+"/"+sc.cats[c].max+"</span></div>"});
   h+='</div></div>';
   h+='<h2 class="sec">'+t("findings")+'</h2>';
