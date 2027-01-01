@@ -1,6 +1,6 @@
 window.FN = {
  "brand": "Full Ninety",
- "date": "31 December 2026",
+ "date": "1 January 2027",
  "langs": [
   "en",
   "ar",
@@ -700,69 +700,69 @@ window.FN = {
  ],
  "matches": [
   {
-   "id": "ett-fay",
-   "ko": "13:10",
+   "id": "mil-wol",
+   "ko": "12:30",
    "comp": {
-    "en": "Saudi Pro League",
-    "ar": "الدوري السعودي للمحترفين",
-    "es": "Liga Profesional Saudí",
-    "fr": "Saudi Pro League",
-    "pt": "Saudi Pro League"
+    "en": "Championship",
+    "ar": "دوري البطولة الإنجليزي",
+    "es": "Championship de Inglaterra",
+    "fr": "Championship anglais",
+    "pt": "Championship inglês"
    },
    "home": {
-    "en": "Al Ettifaq",
-    "ar": "الاتفاق",
-    "es": "Al Ettifaq",
-    "fr": "Al Ettifaq",
-    "pt": "Al Ettifaq"
+    "en": "Millwall",
+    "ar": "ميلوول",
+    "es": "Millwall",
+    "fr": "Millwall",
+    "pt": "Millwall"
    },
    "away": {
-    "en": "Al Fayha",
-    "ar": "الفيحاء",
-    "es": "Al Fayha",
-    "fr": "Al Fayha",
-    "pt": "Al Fayha"
+    "en": "Wolverhampton Wanderers",
+    "ar": "وولفرهامبتون",
+    "es": "Wolverhampton",
+    "fr": "Wolverhampton",
+    "pt": "Wolverhampton"
    },
    "conf": "med",
-   "venue": "Prince Mohammed Bin Fahd Stadium",
+   "venue": "The Den",
    "points": {
     "en": [
-     "Al Ettifaq are ninth on 22 points from 16 games; Al Fayha are twelfth on 15.",
-     "Al Ettifaq have won six and lost six, and have a negative goal difference of minus three.",
-     "Al Fayha have lost seven of 16 and conceded 28, the fifth-worst record in the league."
+     "Wolves are third on 44 points from 24 games; Millwall are sixteenth on 30.",
+     "Wolves have lost four all season and conceded 26, one of the tightest defences in the division.",
+     "Millwall have won eight and lost ten, and their goal difference is minus three."
     ],
     "ar": [
-     "الاتفاق تاسع بـ22 نقطة من 16 مباراة، والفيحاء ثاني عشر بـ15 نقطة.",
-     "الاتفاق فاز في ست وخسر في ست، وفارق أهدافه سالب ثلاثة.",
-     "الفيحاء خسر سبع مباريات من 16 واستقبل 28 هدفًا، وهو خامس أسوأ سجل في الدوري."
+     "وولفرهامبتون ثالث بـ44 نقطة من 24 مباراة، وميلوول سادس عشر بـ30 نقطة.",
+     "وولفرهامبتون خسر أربع مباريات فقط هذا الموسم واستقبل 26 هدفًا، من أفضل الدفاعات في الدوري.",
+     "ميلوول فاز في ثماني وخسر في عشر، وفارق أهدافه سالب ثلاثة."
     ],
     "es": [
-     "El Al Ettifaq es noveno con 22 puntos en 16 partidos; el Al Fayha es duodécimo con 15.",
-     "El Al Ettifaq ha ganado seis y perdido seis, con una diferencia de goles de menos tres.",
-     "El Al Fayha ha perdido siete de 16 y ha encajado 28 goles, el quinto peor registro de la liga."
+     "El Wolverhampton es tercero con 44 puntos en 24 partidos; el Millwall es decimosexto con 30.",
+     "El Wolverhampton solo ha perdido cuatro partidos y ha encajado 26 goles, una de las defensas más firmes de la división.",
+     "El Millwall ha ganado ocho y perdido diez, con una diferencia de goles de menos tres."
     ],
     "fr": [
-     "Al Ettifaq est neuvième avec 22 points en 16 matchs ; Al Fayha est douzième avec 15 points.",
-     "Al Ettifaq a gagné six matchs et en a perdu six, avec une différence de buts de moins trois.",
-     "Al Fayha a perdu sept de ses 16 matchs et a encaissé 28 buts, cinquième pire total du championnat."
+     "Wolverhampton est troisième avec 44 points en 24 matchs ; Millwall est seizième avec 30 points.",
+     "Wolverhampton n'a perdu que quatre matchs et a encaissé 26 buts, l'une des défenses les plus solides du championnat.",
+     "Millwall a gagné huit matchs et en a perdu dix, avec une différence de buts de moins trois."
     ],
     "pt": [
-     "O Al Ettifaq é nono com 22 pontos em 16 jogos; o Al Fayha é décimo segundo com 15.",
-     "O Al Ettifaq venceu seis e perdeu seis, com saldo de gols de menos três.",
-     "O Al Fayha perdeu sete de 16 e sofreu 28 gols, o quinto pior registro da liga."
+     "O Wolverhampton é terceiro com 44 pontos em 24 jogos; o Millwall é décimo sexto com 30.",
+     "O Wolverhampton perdeu apenas quatro jogos e sofreu 26 gols, uma das defesas mais firmes da divisão.",
+     "O Millwall venceu oito e perdeu dez, com saldo de gols de menos três."
     ]
    },
    "call": {
-    "en": "Al Ettifaq to win",
-    "ar": "فوز الاتفاق",
-    "es": "Gana el Al Ettifaq",
-    "fr": "Victoire d'Al Ettifaq",
-    "pt": "Vitória do Al Ettifaq"
+    "en": "Wolves to win",
+    "ar": "فوز وولفرهامبتون",
+    "es": "Gana el Wolverhampton",
+    "fr": "Victoire de Wolverhampton",
+    "pt": "Vitória do Wolverhampton"
    }
   },
   {
-   "id": "kho-haz",
-   "ko": "15:10",
+   "id": "nas-hil",
+   "ko": "16:30",
    "comp": {
     "en": "Saudi Pro League",
     "ar": "الدوري السعودي للمحترفين",
@@ -771,120 +771,295 @@ window.FN = {
     "pt": "Saudi Pro League"
    },
    "home": {
-    "en": "Al Kholood",
-    "ar": "الخلود",
-    "es": "Al Kholood",
-    "fr": "Al Kholood",
-    "pt": "Al Kholood"
+    "en": "Al Nassr",
+    "ar": "النصر",
+    "es": "Al Nassr",
+    "fr": "Al-Nassr",
+    "pt": "Al Nassr"
    },
    "away": {
-    "en": "Al Hazem",
-    "ar": "الحزم",
-    "es": "Al Hazem",
-    "fr": "Al Hazem",
-    "pt": "Al Hazem"
+    "en": "Al Hilal",
+    "ar": "الهلال",
+    "es": "Al Hilal",
+    "fr": "Al-Hilal",
+    "pt": "Al Hilal"
    },
    "conf": "med",
-   "venue": "Al-Hazm Club Stadium",
+   "venue": "Al-Awwal Park",
    "points": {
     "en": [
-     "Al Kholood are eighth on 23 points from 16 games; Al Hazem are fourteenth on 13.",
-     "Al Kholood have scored 27 goals, more than anyone below fifth, but have conceded 32.",
-     "Al Hazem have lost nine of 16 and have the second-worst goal difference in the league at minus nine."
+     "Al Hilal lead the league on 43 points from 16 games; Al Nassr are second on 40.",
+     "Al Hilal have lost once all season, scored 45 and conceded 12: the best record at both ends.",
+     "Al Nassr have won 13 of 16 and scored 37, so the gap at the top is three points, not a gulf."
     ],
     "ar": [
-     "الخلود ثامن بـ23 نقطة من 16 مباراة، والحزم رابع عشر بـ13 نقطة.",
-     "الخلود سجل 27 هدفًا، أكثر من أي فريق تحت المركز الخامس، لكنه استقبل 32.",
-     "الحزم خسر تسع مباريات من 16، وثاني أسوأ فارق أهداف في الدوري بسالب تسعة."
+     "الهلال متصدر بـ43 نقطة من 16 مباراة، والنصر ثانٍ بـ40 نقطة.",
+     "الهلال خسر مرة واحدة هذا الموسم، وسجّل 45 واستقبل 12: أفضل سجل هجومًا ودفاعًا.",
+     "النصر فاز في 13 من 16 وسجّل 37 هدفًا، فالفارق في القمة ثلاث نقاط فقط."
     ],
     "es": [
-     "El Al Kholood es octavo con 23 puntos en 16 partidos; el Al Hazem es decimocuarto con 13.",
-     "El Al Kholood ha marcado 27 goles, más que cualquier equipo por debajo del quinto, pero ha encajado 32.",
-     "El Al Hazem ha perdido nueve de 16 y tiene la segunda peor diferencia de goles de la liga, menos nueve."
+     "El Al Hilal lidera con 43 puntos en 16 partidos; el Al Nassr es segundo con 40.",
+     "El Al Hilal solo ha perdido un partido, ha marcado 45 y ha encajado 12: el mejor registro en ambas áreas.",
+     "El Al Nassr ha ganado 13 de 16 y ha marcado 37, así que la diferencia en la cima es de tres puntos."
     ],
     "fr": [
-     "Al Kholood est huitième avec 23 points en 16 matchs ; Al Hazem est quatorzième avec 13 points.",
-     "Al Kholood a marqué 27 buts, plus que toute équipe sous la cinquième place, mais en a encaissé 32.",
-     "Al Hazem a perdu neuf de ses 16 matchs et affiche la deuxième pire différence de buts du championnat, moins neuf."
+     "Al-Hilal mène le championnat avec 43 points en 16 matchs ; Al-Nassr est deuxième avec 40 points.",
+     "Al-Hilal n'a perdu qu'un match, a marqué 45 buts et en a encaissé 12 : le meilleur bilan dans les deux surfaces.",
+     "Al-Nassr a gagné 13 de ses 16 matchs et marqué 37 buts : l'écart en tête n'est que de trois points."
     ],
     "pt": [
-     "O Al Kholood é oitavo com 23 pontos em 16 jogos; o Al Hazem é décimo quarto com 13.",
-     "O Al Kholood marcou 27 gols, mais do que qualquer time abaixo do quinto lugar, mas sofreu 32.",
-     "O Al Hazem perdeu nove de 16 e tem o segundo pior saldo de gols da liga, menos nove."
+     "O Al-Hilal lidera com 43 pontos em 16 jogos; o Al-Nassr é segundo com 40.",
+     "O Al-Hilal perdeu apenas um jogo, marcou 45 e sofreu 12: o melhor registo nos dois setores.",
+     "O Al-Nassr venceu 13 de 16 e marcou 37, por isso a diferença na liderança é de três pontos."
     ]
    },
    "call": {
-    "en": "Al Kholood to win",
-    "ar": "فوز الخلود",
-    "es": "Gana el Al Kholood",
-    "fr": "Victoire d'Al Kholood",
-    "pt": "Vitória do Al Kholood"
+    "en": "Al Hilal to win",
+    "ar": "فوز الهلال",
+    "es": "Gana el Al Hilal",
+    "fr": "Victoire d'Al-Hilal",
+    "pt": "Vitória do Al-Hilal"
    }
   },
   {
-   "id": "itt-taa",
-   "ko": "17:00",
+   "id": "lee-eve",
+   "ko": "20:00",
    "comp": {
-    "en": "Saudi Pro League",
-    "ar": "الدوري السعودي للمحترفين",
-    "es": "Liga Profesional Saudí",
-    "fr": "Saudi Pro League",
-    "pt": "Saudi Pro League"
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League de Inglaterra",
+    "fr": "Premier League anglaise",
+    "pt": "Premier League inglesa"
    },
    "home": {
-    "en": "Al Ittihad",
-    "ar": "الاتحاد",
-    "es": "Al Ittihad",
-    "fr": "Al Ittihad",
-    "pt": "Al Ittihad"
+    "en": "Leeds United",
+    "ar": "ليدز يونايتد",
+    "es": "Leeds United",
+    "fr": "Leeds United",
+    "pt": "Leeds United"
    },
    "away": {
-    "en": "Al Taawoun",
-    "ar": "التعاون",
-    "es": "Al Taawoun",
-    "fr": "Al Taawoun",
-    "pt": "Al Taawoun"
+    "en": "Everton",
+    "ar": "إيفرتون",
+    "es": "Everton",
+    "fr": "Everton",
+    "pt": "Everton"
    },
    "conf": "high",
-   "venue": "Prince Abdullah Al-Faisal Stadium",
+   "venue": "Elland Road",
    "points": {
     "en": [
-     "Al Ittihad are fifth on 33 points from 16 games with one defeat all season; Al Taawoun are sixteenth on 12.",
-     "Al Ittihad have scored 31 and conceded 18. Al Taawoun have scored 11, the second-fewest in the league.",
-     "The gap to the top is ten points, so a home game against a side in the relegation places is one Al Ittihad cannot drop."
+     "Leeds are fifth on 30 points from 18 games; Everton are fourteenth on 19.",
+     "Leeds have conceded 14 goals in 18 games, the second-best defensive record in the league behind Brighton.",
+     "Everton have scored 18 goals in 18 games and won four."
     ],
     "ar": [
-     "الاتحاد خامس بـ33 نقطة من 16 مباراة بهزيمة واحدة في الموسم، والتعاون السادس عشر بـ12 نقطة.",
-     "الاتحاد سجل 31 واستقبل 18. والتعاون سجل 11 هدفًا، وهو ثاني أقل هجوم في الدوري.",
-     "الفارق عن القمة عشر نقاط، لذا مباراة على أرضه أمام فريق في مناطق الهبوط لا يجوز أن يفرّط فيها الاتحاد."
+     "ليدز خامس بـ30 نقطة من 18 مباراة، وإيفرتون رابع عشر بـ19 نقطة.",
+     "ليدز استقبل 14 هدفًا في 18 مباراة، ثاني أفضل دفاع في الدوري بعد برايتون.",
+     "إيفرتون سجّل 18 هدفًا في 18 مباراة وفاز في أربع فقط."
     ],
     "es": [
-     "El Al Ittihad es quinto con 33 puntos en 16 partidos y una sola derrota en toda la temporada; el Al Taawoun es decimosexto con 12.",
-     "El Al Ittihad ha marcado 31 y encajado 18. El Al Taawoun ha marcado 11, el segundo registro más bajo de la liga.",
-     "La distancia al liderato es de diez puntos, así que un partido en casa ante un equipo en descenso no es uno que el Al Ittihad pueda dejar escapar."
+     "El Leeds es quinto con 30 puntos en 18 partidos; el Everton es decimocuarto con 19.",
+     "El Leeds ha encajado 14 goles en 18 partidos, la segunda mejor defensa de la liga por detrás del Brighton.",
+     "El Everton ha marcado 18 goles en 18 partidos y ha ganado cuatro."
     ],
     "fr": [
-     "Al Ittihad est cinquième avec 33 points en 16 matchs et une seule défaite cette saison ; Al Taawoun est seizième avec 12 points.",
-     "Al Ittihad a marqué 31 buts et en a encaissé 18. Al Taawoun a marqué 11 buts, deuxième plus faible total du championnat.",
-     "L'écart avec le sommet est de dix points : un match à domicile contre une équipe de la zone de relégation n'est pas un match à laisser filer."
+     "Leeds est cinquième avec 30 points en 18 matchs ; Everton est quatorzième avec 19 points.",
+     "Leeds a encaissé 14 buts en 18 matchs, la deuxième meilleure défense du championnat derrière Brighton.",
+     "Everton a marqué 18 buts en 18 matchs et n'a gagné que quatre fois."
     ],
     "pt": [
-     "O Al Ittihad é quinto com 33 pontos em 16 jogos e uma única derrota na temporada; o Al Taawoun é décimo sexto com 12.",
-     "O Al Ittihad marcou 31 e sofreu 18. O Al Taawoun marcou 11 gols, o segundo menor número da liga.",
-     "A diferença para o topo é de dez pontos, então um jogo em casa contra um time na zona de rebaixamento não é um jogo para o Al Ittihad deixar passar."
+     "O Leeds é quinto com 30 pontos em 18 jogos; o Everton é décimo quarto com 19.",
+     "O Leeds sofreu 14 gols em 18 jogos, a segunda melhor defesa da liga atrás do Brighton.",
+     "O Everton marcou 18 gols em 18 jogos e venceu apenas quatro."
     ]
    },
    "call": {
-    "en": "Al Ittihad to win",
-    "ar": "فوز الاتحاد",
-    "es": "Gana el Al Ittihad",
-    "fr": "Victoire d'Al Ittihad",
-    "pt": "Vitória do Al Ittihad"
+    "en": "Leeds to win",
+    "ar": "فوز ليدز",
+    "es": "Gana el Leeds",
+    "fr": "Victoire de Leeds",
+    "pt": "Vitória do Leeds"
    }
   }
  ],
- "alsoOn": [],
+ "alsoOn": [
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Birmingham City"
+   },
+   "away": {
+    "en": "Portsmouth"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Bristol City"
+   },
+   "away": {
+    "en": "West Ham United"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Derby County"
+   },
+   "away": {
+    "en": "Blackburn Rovers"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Middlesbrough"
+   },
+   "away": {
+    "en": "Preston North End"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Norwich City"
+   },
+   "away": {
+    "en": "Lincoln City"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Southampton"
+   },
+   "away": {
+    "en": "Cardiff City"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Swansea City"
+   },
+   "away": {
+    "en": "Charlton Athletic"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Watford"
+   },
+   "away": {
+    "en": "Queens Park Rangers"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "West Bromwich Albion"
+   },
+   "away": {
+    "en": "Stoke City"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "15:00",
+   "home": {
+    "en": "Wrexham"
+   },
+   "away": {
+    "en": "Bolton Wanderers"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  },
+  {
+   "ko": "17:30",
+   "home": {
+    "en": "Burnley"
+   },
+   "away": {
+    "en": "Sheffield United"
+   },
+   "comp": {
+    "en": "Championship (England)"
+   }
+  }
+ ],
  "record": [
+  {
+   "match": "Leeds United v Everton",
+   "ko": "1 Jan, 20:00",
+   "call": {
+    "en": "Leeds to win",
+    "ar": "فوز ليدز",
+    "es": "Gana el Leeds",
+    "fr": "Victoire de Leeds",
+    "pt": "Vitória do Leeds"
+   },
+   "conf": "high",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Al Nassr v Al Hilal",
+   "ko": "1 Jan, 16:30",
+   "call": {
+    "en": "Al Hilal to win",
+    "ar": "فوز الهلال",
+    "es": "Gana el Al Hilal",
+    "fr": "Victoire d'Al-Hilal",
+    "pt": "Vitória do Al-Hilal"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
+  {
+   "match": "Millwall v Wolverhampton Wanderers",
+   "ko": "1 Jan, 12:30",
+   "call": {
+    "en": "Wolves to win",
+    "ar": "فوز وولفرهامبتون",
+    "es": "Gana el Wolverhampton",
+    "fr": "Victoire de Wolverhampton",
+    "pt": "Vitória do Wolverhampton"
+   },
+   "conf": "med",
+   "result": "pending",
+   "score": ""
+  },
   {
    "match": "Al Ittihad v Al Taawoun",
    "ko": "31 Dec, 17:00",
@@ -1181,19 +1356,19 @@ window.FN = {
   },
   {
    "comp": "Premier League (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "Championship (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "League One (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "League Two (England)",
-   "status": "idle"
+   "status": "covered"
   },
   {
    "comp": "National League (England)",
@@ -1277,7 +1452,7 @@ window.FN = {
   },
   {
    "comp": "Taca de Portugal",
-   "status": "covered"
+   "status": "idle"
   },
   {
    "comp": "Super Lig (Turkey)",
@@ -1633,16 +1808,210 @@ window.FN = {
  "world": [
   {
    "comp": {
-    "en": "Taca de Portugal"
+    "en": "League One (England)"
    },
    "matches": [
     {
-     "ko": "11:00",
+     "ko": "15:00",
      "home": {
-      "en": "Felgueiras 1932"
+      "en": "AFC Wimbledon"
      },
      "away": {
-      "en": "Estrela"
+      "en": "Peterborough United"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Barnsley"
+     },
+     "away": {
+      "en": "Notts County"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Blackpool"
+     },
+     "away": {
+      "en": "Doncaster Rovers"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Bromley"
+     },
+     "away": {
+      "en": "Stevenage"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Leyton Orient"
+     },
+     "away": {
+      "en": "Oxford United"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Reading"
+     },
+     "away": {
+      "en": "Milton Keynes Dons"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Sheffield Wednesday"
+     },
+     "away": {
+      "en": "Huddersfield Town"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Wigan Athletic"
+     },
+     "away": {
+      "en": "Bradford City"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Wycombe Wanderers"
+     },
+     "away": {
+      "en": "Leicester City"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "League Two (England)"
+   },
+   "matches": [
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Accrington Stanley"
+     },
+     "away": {
+      "en": "Shrewsbury Town"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Colchester United"
+     },
+     "away": {
+      "en": "Rotherham United"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Crewe Alexandra"
+     },
+     "away": {
+      "en": "Oldham Athletic"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Grimsby Town"
+     },
+     "away": {
+      "en": "Tranmere Rovers"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Newport County"
+     },
+     "away": {
+      "en": "Barnet"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Port Vale"
+     },
+     "away": {
+      "en": "Fleetwood Town"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Rochdale"
+     },
+     "away": {
+      "en": "Chesterfield"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Swindon Town"
+     },
+     "away": {
+      "en": "Crawley Town"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "Walsall"
+     },
+     "away": {
+      "en": "Cheltenham Town"
+     }
+    },
+    {
+     "ko": "15:00",
+     "home": {
+      "en": "York City"
+     },
+     "away": {
+      "en": "Salford City"
+     }
+    }
+   ]
+  },
+  {
+   "comp": {
+    "en": "Saudi Pro League"
+   },
+   "matches": [
+    {
+     "ko": "12:50",
+     "home": {
+      "en": "Abha"
+     },
+     "away": {
+      "en": "Al Fateh"
+     }
+    },
+    {
+     "ko": "14:00",
+     "home": {
+      "en": "Neom SC"
+     },
+     "away": {
+      "en": "Al Ahli"
      }
     }
    ]
@@ -1655,19 +2024,19 @@ window.FN = {
     {
      "ko": "08:00",
      "home": {
-      "en": "Central Coast Mariners FC"
+      "en": "Western Sydney Wanderers FC"
      },
      "away": {
-      "en": "Melbourne City FC"
+      "en": "Macarthur FC"
      }
     },
     {
      "ko": "04:00",
      "home": {
-      "en": "Auckland FC"
+      "en": "Wellington Phoenix"
      },
      "away": {
-      "en": "Adelaide United FC"
+      "en": "Newcastle Jets"
      }
     }
    ]
@@ -1678,55 +2047,12 @@ window.FN = {
    },
    "matches": [
     {
-     "ko": "05:15",
+     "ko": "06:00",
      "home": {
-      "en": "Central Coast Mariners"
+      "en": "Newcastle Jets"
      },
      "away": {
-      "en": "Melbourne City"
-     }
-    }
-   ]
-  },
-  {
-   "comp": {
-    "en": "Club Friendly"
-   },
-   "matches": [
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Atlante"
-     },
-     "away": {
-      "en": "Puebla"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Atlético de San Luis"
-     },
-     "away": {
-      "en": "Correcaminos UAT"
-     }
-    },
-    {
-     "ko": "15:00",
-     "home": {
-      "en": "Querétaro"
-     },
-     "away": {
-      "en": "Necaxa"
-     }
-    },
-    {
-     "ko": "20:00",
-     "home": {
-      "en": "León"
-     },
-     "away": {
-      "en": "Tapatío"
+      "en": "Wellington Phoenix"
      }
     }
    ]
