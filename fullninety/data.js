@@ -1043,8 +1043,8 @@ window.FN = {
     "pt": "Vitória do Al-Hilal"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "correct",
+   "score": "0-1"
   },
   {
    "match": "Millwall v Wolverhampton Wanderers",
@@ -1057,8 +1057,8 @@ window.FN = {
     "pt": "Vitória do Wolverhampton"
    },
    "conf": "med",
-   "result": "pending",
-   "score": ""
+   "result": "wrong",
+   "score": "2-0"
   },
   {
    "match": "Al Ittihad v Al Taawoun",
