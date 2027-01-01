@@ -580,7 +580,7 @@ function clientMsgText(){
   return "أهلاً، عملت فحص أمان سريع لموقع "+host+".\nالدرجة: "+window.__grade+" ("+window.__score+"/100).\nأهم النقط:\n"+bad+"\nأقدر أبعتلك التقرير الكامل بالإصلاحات الجاهزة لـ "+({cloudflare:`Cloudflare`,apache:`Apache`,nginx:`Nginx`,litespeed:`LiteSpeed`,wordpress:`WordPress`,next:`Next.js`,generic:`الاستضافة بتاعتك`})[stack()]+".\nDatrix";
 }
 function render(){
-  var sc=cats();window.__score=sc.total;window.__grade=gradeOf(sc.total);
+  var sc=cats();window.__score=sc.total;window.__partial=sc.partial;window.__grade=sc.partial?"—":gradeOf(sc.total);
   var g=window.__grade,h="";
   if(blocked){
     h+='<div class="card"><div class="gradebox"><div class="grade N" style="font-size:32px">🛡</div><div class="grademeta"><h2>'+esc(host)+' — '+t("protected")+'</h2><p>'+t("protectedTxt")+'</p></div></div></div>';
@@ -597,7 +597,7 @@ function render(){
   }
   var cnt={hi:0,me:0,lo:0,"in":0,ok:0};R.forEach(function(r){cnt[sevOf(r.id)]++});
   var unmeasured=Object.keys(sc.cats).filter(function(c){return !sc.cats[c].measured});
-  h+='<div class="card"><div class="gradebox"><div class="grade '+g+'">'+g+'</div><div class="grademeta"><h2>'+esc(host)+' — '+lab(g)+'</h2><p>'+t("score")+' '+window.__score+' '+t("of100")+' · '+new Date().toLocaleString(L==="ar"?"ar-EG":"en-GB")+'</p><div class="chips">';
+  h+='<div class="card"><div class="gradebox"><div class="grade '+(g==="—"?"N":g)+'">'+(g==="—"?(L==="ar"?"جزئي":"partial"):g)+'</div><div class="grademeta"><h2>'+esc(host)+' — '+(g==="—"?(L==="ar"?"فحص جزئي":"partial scan"):lab(g))+'</h2><p>'+t("score")+' '+window.__score+' '+t("of100")+' · '+new Date().toLocaleString(L==="ar"?"ar-EG":"en-GB")+'</p><div class="chips">';
   if(cnt.hi)h+='<span class="chip hi">'+cnt.hi+" "+(L==="ar"?"خطير":"high")+'</span>';
   if(cnt.me)h+='<span class="chip me">'+cnt.me+" "+(L==="ar"?"متوسط":"medium")+'</span>';
   if(cnt.lo)h+='<span class="chip lo">'+cnt.lo+" "+(L==="ar"?"بسيط":"low")+'</span>';
