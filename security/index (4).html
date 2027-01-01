@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاحص أمان المواقع — Datrix</title>
+<meta name="description" content="فاحص أمان مواقع بالعربي: اكتب عنوان موقعك وخد تقرير بدرجة عن أشهر مشاكل الإعدادات (HTTPS، هيدرز الأمان، الكوكيز، DNS، ملفات مكشوفة) وإزاي تتصلح.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M32 12l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V18z' fill='none' stroke='%2328d9a4' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a1018; --card:#111b2b; --card2:#0e1725; --line:#22314a;
+  --txt:#e9f0fa; --mut:#9aabc4; --acc:#28d9a4; --acc2:#38bdf8;
+  --hi:#ff5f6d; --me:#ffb020; --lo:#5aa9ff; --ok:#31d0aa; --in:#8b9bb4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,system-ui,sans-serif;line-height:1.75;font-size:16px}
+a{color:var(--acc2)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header.top{background:linear-gradient(160deg,#0d1a2b,#0a1018 70%);border-bottom:1px solid var(--line);padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+.logo span{color:var(--acc)}
+.logo small{display:block;font-size:11px;font-weight:400;color:var(--mut);letter-spacing:0}
+.nav a{font-size:13px;color:var(--mut);text-decoration:none;margin-inline-start:14px}
+.nav a:hover{color:var(--txt)}
+h1{font-size:30px;line-height:1.35;margin:26px 0 8px}
+.lead{color:var(--mut);margin:0 0 18px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.notice{background:#20180f;border:1px solid #5b4419;border-radius:14px;padding:14px 16px;font-size:14px;color:#f0dcb4}
+.notice b{color:#ffd479}
+label.field{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+input[type=text]{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#0a1421;color:var(--txt);font-size:17px;direction:ltr;text-align:left;font-family:inherit}
+input[type=text]:focus{outline:2px solid var(--acc2);border-color:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font-family:inherit;font-size:16px;border:0;border-radius:12px;padding:13px 22px;cursor:pointer}
+.btn{background:linear-gradient(135deg,var(--acc),#12a37b);color:#04231b;font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn2{background:#17253a;color:var(--txt);border:1px solid var(--line)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#cfdcee;margin-top:14px;cursor:pointer}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--acc);flex:0 0 auto}
+.hint{font-size:12.5px;color:var(--mut);margin-top:8px}
+.err{background:#2a1216;border:1px solid #6b2230;color:#ffb3bb;padding:10px 14px;border-radius:10px;font-size:14px;margin-top:12px}
+#log{list-style:none;padding:0;margin:0;font-size:14.5px}
+#log li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed #1b2839;color:var(--mut)}
+#log li:last-child{border:0}
+#log li .dot{width:10px;height:10px;border-radius:50%;background:#2b3d57;flex:0 0 auto}
+#log li.run .dot{background:var(--acc2);animation:pulse 1s infinite}
+#log li.done{color:var(--txt)} #log li.done .dot{background:var(--ok)}
+#log li.warn .dot{background:var(--me)}
+@keyframes pulse{50%{opacity:.25}}
+.gradebox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.grade{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;border:7px solid var(--ok);flex:0 0 auto;background:#0b1622}
+.grade.A{color:#31d0aa;border-color:#31d0aa}
+.grade.B{color:#7ee07a;border-color:#7ee07a}
+.grade.C{color:#ffd166;border-color:#ffd166}
+.grade.D{color:#ffa04d;border-color:#ffa04d}
+.grade.F{color:#ff5f6d;border-color:#ff5f6d}
+.grademeta h2{margin:0 0 4px;font-size:22px}
+.grademeta p{margin:0;color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.chip.hi{color:#ffb3b9;border-color:#6b2230;background:#2a1216}
+.chip.me{color:#ffd9a0;border-color:#5b4419;background:#20180f}
+.chip.lo{color:#b9d9ff;border-color:#1e3a5c;background:#0f1c2c}
+.chip.ok{color:#a8f0dd;border-color:#1c5c4c;background:#0c211c}
+.f{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;background:var(--card2)}
+.f h3{margin:0 0 6px;font-size:16.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.f p{margin:6px 0 0;font-size:14.5px;color:#cfdcee}
+.badge{font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:700;flex:0 0 auto}
+.badge.hi{background:#3a141a;color:#ff8d97;border:1px solid #6b2230}
+.badge.me{background:#2a2010;color:#ffc46b;border:1px solid #5b4419}
+.badge.lo{background:#0f1c2c;color:#8cc3ff;border:1px solid #1e3a5c}
+.badge.in{background:#161f2c;color:#9aabc4;border:1px solid #22314a}
+.badge.ok{background:#0c211c;color:#6fe0c0;border:1px solid #1c5c4c}
+.fix{margin-top:10px;background:#0a1421;border:1px dashed #26374f;border-radius:10px;padding:10px 12px;font-size:14px}
+.fix b{color:var(--acc);font-size:12.5px;display:block;margin-bottom:3px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12.8px;background:#08111c;padding:2px 6px;border-radius:6px;direction:ltr;display:inline-block;color:#a9e8d5;word-break:break-all}
+h2.sec{font-size:20px;margin:30px 0 6px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.price{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.price div{flex:1 1 200px;background:#0a1421;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.price b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.price span{font-size:17px;font-weight:700;color:var(--acc)}
+details{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:15px}
+details p{color:#cfdcee;font-size:14.5px;margin:8px 0 0}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0;color:var(--mut);font-size:13px}
+@media print{
+  body{background:#fff;color:#000}
+  header.top,.no-print,#order,.notice,footer,.nav{display:none!important}
+  .card,.f,.fix{background:#fff;border-color:#bbb;color:#000}
+  .f p,.fix{color:#111}
+  code{background:#f2f2f2;color:#000}
+  a{color:#000}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap brand">
+    <div class="logo">Datrix <span>|</span> فاحص أمان المواقع<small>فحص سريع لموقعك بالعربي، من غير تركيب ولا تسجيل</small></div>
+    <div class="nav"><a href="guide.html">طريقة الاستخدام</a><a href="https://datrix-web.github.io/">كل خدمات Datrix</a></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>موقعك فيه ثغرة؟ اعرف في دقيقة.</h1>
+  <p class="lead">اكتب عنوان موقعك، والأداة تقرأ إعدادات الأمان الظاهرة من بره وترجعلك تقرير بدرجة، بالعربي، وكل مشكلة معاها إزاي تتصلح.</p>
+
+  <div class="notice">
+    <b>قبل أي حاجة:</b> الأداة دي للفحص السلبي بس — مفيش اختراق، مفيش تجربة كلمات سر، مفيش أي حاجة بتتغير في الموقع. استخدمها على موقع <b>بتاعك</b> أو معاك <b>تصريح مكتوب</b> من صاحبه. الفحص على موقع مش بتاعك بدون تصريح ممكن يكون مخالف للقانون.
+  </div>
+
+  <div class="card no-print">
+    <label class="field" for="site">عنوان الموقع</label>
+    <input type="text" id="site" placeholder="mysite.com" autocomplete="off" spellcheck="false">
+    <p class="hint">اكتب الدومين بس. مثال: <code>mysite.com</code> — من غير https ومن غير أي حاجة بعد الشرطة.</p>
+
+    <label class="chk"><input type="checkbox" id="auth">
+      <span>أقر إن الموقع اللي بفحصه ملكي أو معايا تصريح من صاحبه، وإني المسؤول عن استخدامي للأداة.</span>
+    </label>
+
+    <div class="row">
+      <button class="btn" id="go" disabled>ابدأ الفحص</button>
+      <button class="btn2" id="clear" type="button">مسح</button>
+    </div>
+    <div id="errbox"></div>
+    <p class="hint">الفحص بياخد من ٣٠ لـ ٦٠ ثانية تقريبًا. الأداة بتستخدم خدمات فحص عامة مجانية، فممكن تبطأ أو ترفض لو استخدمتها كتير في يوم واحد.</p>
+  </div>
+
+  <div class="card" id="run" hidden>
+    <h2 class="sec" style="margin-top:0">جاري الفحص…</h2>
+    <ul id="log"></ul>
+  </div>
+
+  <div id="report" hidden></div>
+
+  <div class="card" id="order">
+    <h2 class="sec" style="margin-top:0">اطلب فحص كامل</h2>
+    <p class="sub">الفحص اللي فوق مجاني وبيغطي الواجهة الخارجية للموقع. الفحص الكامل من Datrix بيشمل كل الصفحات والروابط، الكوكيز والجلسات، إعدادات الدومين والإيميل بالتفصيل، تقرير PDF بالعربي بترتيب الأولويات، ومتابعة تنفيذ الإصلاحات على موقعك.</p>
+    <div class="price">
+      <div><b>الفحص السريع</b><span>مجاني</span></div>
+      <div><b>تقرير كامل + شرح الإصلاحات</b><span>٧٥٠ جنيه</span></div>
+      <div><b>التقرير + تنفيذ الإصلاحات</b><span>من ١٥٠٠ جنيه</span></div>
+    </div>
+    <div class="row">
+      <a class="btn" id="mailbtn" href="mailto:viewrsai1@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D9%81%D8%AD%D8%B5%20%D8%A3%D9%85%D8%A7%D9%86%20%D9%85%D9%88%D9%82%D8%B9" style="text-decoration:none;display:inline-block">اطلب الفحص الكامل</a>
+      <a class="btn2" href="https://wa.me/201091870978?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%81%D8%AD%D8%B5%20%D8%A3%D9%85%D8%A7%D9%86%20%D9%84%D9%85%D9%88%D9%82%D8%B9%D9%8A" style="text-decoration:none;display:inline-block;padding:13px 22px;border-radius:12px">واتساب</a>
+    </div>
+    <p class="hint">لو الفحص لقى مشاكل، ابعتهولنا زي ما هو — بنرد بخطة إصلاح وسعر نهائي قبل أي شغل.</p>
+  </div>
+
+  <h2 class="sec">الأداة بتفحص إيه بالظبط؟</h2>
+  <details open><summary>اللي بنفحصه</summary>
+    <p>١) هل الموقع بيجبر الزائر يستخدم HTTPS. ٢) هيدرز الأمان (HSTS، CSP، منع التأطير، منع تخمين النوع، سياسة الـ Referrer). ٣) شهادة SSL: هل المتصفح بيفتح الموقع من غير تحذير. ٤) الكوكيز: Secure و HttpOnly و SameSite. ٥) الدي إن إس والإيميل: SPF و DMARC عشان محدش ينتحل دومينك ويبعت إيميلات باسمك. ٦) ملفات ومجلدات بتتساب مكشوفة بالغلط (.git، .env، نسخ احتياطية، صفحات تجريبية). ٧) محتوى الصفحة: روابط موارد على http جوه صفحة https، ومكتبات جافاسكريبت قديمة فيها ثغرات معروفة.</p>
+  </details>
+  <details><summary>اللي مش بنفحصه (ومحتاج فحص كامل)</summary>
+    <p>مفيش اختبار كلمات سر أو تخمين، مفيش محاولة دخول، مفيش استغلال ثغرات، مفيش حقن، ومفيش فحص إضافات لوحة التحكم من جوه. الأداة كمان مش بديل عن اختبار اختراق، ونقص المشاكل فيها <b>مش معناه</b> إن الموقع آمن ١٠٠٪ — معناه إن الواجهة الخارجية نضيفة.</p>
+  </details>
+  <details><summary>الموقع على GitHub Pages أو استضافة مش بتسمح بتعديل الهيدرز؟</summary>
+    <p>في الحالة دي إصلاح الهيدرز بيتم من CDN زي Cloudflare (مجاني) أو من السيرفر. التقرير بيقولك اسم الهيدر وقيمته، والفحص الكامل بيشمل تنفيذها معاك.</p>
+  </details>
+</main>
+
+<footer class="wrap">
+  Datrix — مواقع ومتاجر وأنظمة لصاحب المشروع الصغير · <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a><br>
+  الأداة بتستخدم خدمات عامة مجانية للفحص (فحص الهيدرز و DNS) وبتقرأ الصفحة العامة للموقع. مفيش أي بيانات بتتخزن عندنا.
+</footer>
+<script>
+(function(){
+"use strict";
+var HT="https://api.hackertarget.com/httpheaders/?q=";
+var JINA="https://r.jina.ai/";
+var $=function(s){return document.querySelector(s)};
+var F=[],host="",quota=false,pageHtml="",running=false;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]})}
+function add(sev,title,detail,fix){F.push({sev:sev,title:title,detail:detail,fix:fix||""})}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function normDomain(v){
+  v=(v||"").trim().toLowerCase();
+  v=v.replace(/^[a-z]+:\/\//,"").replace(/^www\./,"");
+  v=v.split("/")[0].split("?")[0].split("#")[0].trim();
+  if(!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(v))return null;
+  return v;
+}
+function qerr(m){$("#errbox").innerHTML='<div class="err">'+esc(m)+"</div>"}
+function qclear(){$("#errbox").innerHTML=""}
+function stepStart(n){var li=document.createElement("li");li.className="run";li.innerHTML='<span class="dot"></span><span>'+esc(n)+"</span>";$("#log").appendChild(li);return li}
+function stepEnd(li,st){li.className=st||"done"}
+async function ht(url){
+  var r=await fetch(HT+encodeURIComponent(url),{cache:"no-store"});
+  if(!r.ok)throw new Error("HT_HTTP_"+r.status);
+  var t=await r.text();
+  if(/API count exceeded|quota/i.test(t)){quota=true;throw new Error("QUOTA")}
+  var first=(t.split(/\r?\n/)[0]||"").trim();
+  var m=/^HTTP\/[\d.]+\s+(\d{3})/.exec(first);
+  if(!m)throw new Error("HT_BAD");
+  var H={},lines=t.split(/\r?\n/),i;
+  for(i=1;i<lines.length;i++){
+    var ln=lines[i],p=ln.indexOf(":");
+    if(p<1)continue;
+    var k=ln.slice(0,p).trim().toLowerCase();
+    if(!k)continue;
+    (H[k]=H[k]||[]).push(ln.slice(p+1).trim());
+  }
+  return {status:parseInt(m[1],10),h:H};
+}
+async function dnsq(name,type){
+  var r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type="+type,{cache:"no-store"});
+  if(!r.ok)throw new Error("DNS_"+r.status);
+  return await r.json();
+}
+function txts(j){return ((j&&j.Answer)||[]).filter(function(a){return a.type===16}).map(function(a){return String(a.data).replace(/"/g,"")})}
+async function jina(url,html){
+  var h={"X-Engine":"direct"};
+  if(html)h["X-Return-Format"]="html";
+  var r=await fetch(JINA+url,{headers:h,cache:"no-store"});
+  if(!r.ok)throw new Error("JINA_"+r.status);
+  return await r.text();
+}
+
+async function scan(){
+  if(running)return;
+  qclear();
+  var h=normDomain($("#site").value);
+  if(!h){qerr("اكتب عنوان موقع صحيح. مثال: mysite.com");return}
+  if(!$("#auth").checked){qerr("لازم تأكد الأول إنك مالك الموقع أو معاك تصريح بفحصه.");return}
+  running=true;
+  var go=$("#go");go.disabled=true;go.textContent="جاري الفحص…";
+  host=h;F=[];quota=false;pageHtml="";
+  $("#report").hidden=true;$("#report").innerHTML="";$("#run").hidden=false;$("#log").innerHTML="";
+  try{
+    var hs=null;
+
+    var s=stepStart("التحقق من التحويل لـ HTTPS");
+    try{
+      var httpRes=await ht("http://"+host+"/");
+      var loc=(httpRes.h["location"]||[""])[0];
+      if(httpRes.status>=300&&httpRes.status<400&&/^https:\/\//i.test(loc))
+        add("ok","التحويل لـ HTTPS شغال",`أي زائر بيفتح http بيتم تحويله تلقائيًا لـ https (كود ${httpRes.status}).`,"");
+      else if(httpRes.status===200)
+        add("hi","الموقع بيفتح على HTTP من غير تحويل",`الموقع بيرد على اتصال غير مشفّر. أي فورم أو تسجيل دخول على الاتصال ده ممكن يتقرأ في الطريق، وجوجل بتنزّل ترتيبه.`,`خلي السيرفر يحوّل كل طلب http لـ https بكود 301. على Cloudflare: SSL/TLS ← Edge Certificates ← Always Use HTTPS. على Apache: <code>Redirect permanent / https://${host}/</code>`);
+      else
+        add("lo","رد غير متوقع على HTTP",`الرد على http كان بكود ${httpRes.status} بدل تحويل لـ https.`,"راجع إعداد التحويل على السيرفر أو الـ CDN.");
+    }catch(e){
+      if(e.message==="QUOTA")add("in","الخدمة المجانية وصلت حدّها","خدمة فحص الهيدرز المجانية رفضت الطلب (حدها ٥٠ فحص في اليوم لكل IP). جرّب تاني بعد شوية.","");
+      else add("in","معرفناش نفحص تحويل HTTP","الخدمة المجانية مردّتش على الطلب، وباقي الفحص كمّل.","");
+    }
+    stepEnd(s);
+
+    s=stepStart("قراءة هيدرز الأمان من السيرفر");
+    try{
+      hs=await ht("https://"+host+"/");
+      var H=hs.h;
+      if(hs.status>=400)add("me",`الصفحة الرئيسية بترد بكود ${hs.status}`,`الفحص على https رجّع كود ${hs.status}، فالنتائج تحت ممكن تكون مش دقيقة.`,"اتأكد إن الصفحة الرئيسية شغالة على https.");
+      var hsts=(H["strict-transport-security"]||[""])[0];
+      if(!hsts)
+        add("me","مفيش HSTS","من غير <code>Strict-Transport-Security</code> المتصفح مش بيتذكر إن الموقع لازم يتفتح على https بس، فأول زيارة ممكن تتخطف على شبكة مش آمنة.","ضيف الهيدر: <code>Strict-Transport-Security: max-age=31536000; includeSubDomains</code>");
+      else{
+        var ma=/max-age=(\d+)/i.exec(hsts);
+        if(ma&&parseInt(ma[1],10)<15552000)add("lo","HSTS مدته قصيرة",`الهيدر موجود بس max-age=${ma[1]} ثانية (أقل من ١٨٠ يوم).`,"زوّد max-age لـ 31536000 (سنة) بعد ما تتأكد إن كل الصفحات على https.");
+        else add("ok","HSTS مضبوط","السيرفر بيجبر المتصفح على https بمدة كويسة.","");
+      }
+      if(!H["content-security-policy"])
+        add("hi","مفيش Content-Security-Policy","من غير CSP، أي سكربت يتحشر في صفحتك (من إعلان أو تعليق أو إضافة قديمة) بيشتغل بصلاحيات كاملة ويقدر يسرق الكوكيز أو بيانات الفورم.","ابدأ بسياسة مرنة: <code>Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'</code> وبعدين ضيّقها تدريجيًا.");
+      else add("ok","CSP موجود","الصفحة بتحدد مصادر السكربتات والملفات المسموح بها.","");
+      if(!H["x-content-type-options"])
+        add("me","مفيش X-Content-Type-Options","من غير <code>nosniff</code> المتصفح ممكن يفسّر ملف غلط وينفّذه كسكربت.","ضيف: <code>X-Content-Type-Options: nosniff</code>");
+      else add("ok","nosniff موجود","المتصفح مش هيخمّن نوع الملفات.","");
+      var xfo=(H["x-frame-options"]||[""])[0]||"";
+      var cspv=(H["content-security-policy"]||[""])[0]||"";
+      if(!xfo&&!/frame-ancestors/i.test(cspv))
+        add("me","الموقع ممكن يتحط جوه إطار (Clickjacking)","مفيش <code>X-Frame-Options</code> ولا <code>frame-ancestors</code>، فأي حد يقدر يحط موقعك جوه صفحته ويخلي الزائر يدوس على حاجة وهو فاكر إنه في موقعك.","ضيف: <code>X-Frame-Options: SAMEORIGIN</code> أو <code>Content-Security-Policy: frame-ancestors 'self'</code>");
+      else add("ok","التأطير محمي","الموقع مش بيتحمّل جوه إطار من موقع تاني.","");
+      if(!H["referrer-policy"])
+        add("lo","مفيش Referrer-Policy","لينكات الموقع بتبعت عنوان الصفحة كاملة لمواقع تانية، وده بيكشف مسارات داخلية.","ضيف: <code>Referrer-Policy: strict-origin-when-cross-origin</code>");
+      else add("ok","Referrer-Policy موجود","بيتحكم في البيانات اللي بتتبعت مع اللينكات.","");
+      if(!H["permissions-policy"])
+        add("in","مفيش Permissions-Policy","مش بيحدد مين يقدر يستخدم الكاميرا والمايك والموقع الجغرافي جوه صفحتك.","ضيف: <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>");
+      var srv=(H["server"]||[""])[0]||"",xp=(H["x-powered-by"]||[""])[0]||"";
+      if(srv||xp)
+        add("in","السيرفر بيعرّف نفسه",`الرد بيقول نوع السيرفر${srv?" ("+esc(srv)+")":""}${xp?" وإصدار التقنية ("+esc(xp)+")":""}، وده بيسهّل على المهاجم يدوّر على ثغرة مناسبة.`,"شيل <code>X-Powered-By</code> وقلّل تفاصيل <code>Server</code> من إعدادات السيرفر أو الـ CDN.");
+      var ck=H["set-cookie"]||[];
+      if(ck.length){
+        var bad=0;
+        ck.forEach(function(c){
+          var nm=(c.split("=")[0]||"").trim(),miss=[];
+          if(!/;\s*secure/i.test(c))miss.push("Secure");
+          if(!/;\s*httponly/i.test(c))miss.push("HttpOnly");
+          if(!/;\s*samesite/i.test(c))miss.push("SameSite");
+          if(miss.length){bad++;add("me",`كوكي ${nm} ناقصه حماية`,`الكوكي <code>${esc(nm)}</code> ناقصها: ${miss.join(" / ")}. ده بيخليها قابلة للسرقة من سكربت أو من اتصال غير مشفّر.`,"في إعدادات الكوكي ضيف: <code>Secure; HttpOnly; SameSite=Lax</code>")}
+        });
+        if(!bad)add("ok","كوكيز الصفحة الرئيسية سليمة","كل الكوكيز فيها Secure و HttpOnly و SameSite.","");
+      }else add("in","مفيش كوكيز على الصفحة الرئيسية","مفيش كوكيز بتتحدد هنا، فمفيش حاجة نقيّمها في النقطة دي.","");
+    }catch(e){
+      if(e.message==="QUOTA")add("hi","معرفناش نقرأ هيدرز الأمان","حد الخدمة المجانية خلص قبل ما نقرأ الهيدرز. الفحص ده مهم، جرّب تاني بعد شوية.","");
+      else add("in","معرفناش نقرأ هيدرز الأمان","الخدمة المجانية مردّتش على الطلب.","");
+    }
+    stepEnd(s);
+
+    s=stepStart("فحص الشهادة من المتصفح");
+    var tlsOk=false;
+    try{await fetch("https://"+host+"/",{mode:"no-cors",cache:"no-store"});tlsOk=true}catch(e){}
+    if(tlsOk)add("ok","الشهادة سليمة والمتصفح بيفتح الموقع","المتصفح حمّل الموقع على https من غير تحذير شهادة.","");
+    else if(hs)add("hi","المتصفح مش قادر يفتح الموقع بأمان","محاولة التحميل على https من المتصفح فشلت. غالبًا شهادة SSL منتهية أو مش مطابقة للدومين، أو إعدادات https فيها مشكلة.","جدّد الشهادة (Let's Encrypt مجانية) واتأكد إنها مطابقة للدومين بالظبط، وإن نسخة الـ www كمان شغالة.");
+    else add("in","معرفناش نتأكد من الشهادة","محاولة التحميل فشلت ومعندناش بيانات كفاية.","");
+    stepEnd(s,tlsOk?"done":"warn");
+
+    s=stepStart("فحص الدي إن إس والإيميل");
+    try{
+      var mx=await dnsq(host,"MX"),txt=await dnsq(host,"TXT"),dm=await dnsq("_dmarc."+host,"TXT");
+      var hasMx=((mx.Answer)||[]).length>0;
+      var spf=txts(txt).filter(function(t){return /^v=spf1/i.test(t)})[0];
+      var dmarc=txts(dm).filter(function(t){return /^v=DMARC1/i.test(t)})[0];
+      if(spf){
+        if(/-all\s*$/i.test(spf))add("ok","SPF مضبوط","الدومين بيحدد مين مسموح له يبعت إيميل باسمه وبيرفض الباقي.","");
+        else if(/~\s*all\s*$/i.test(spf))add("lo","SPF موجود بس متساهل","آخر السجل <code>~all</code> يعني الإيميلات المزيفة بتتحط في السبام بدل ما تترفض.","غيّرها لـ <code>-all</code> بعد ما تتأكد إن كل مصادر إيميلك مسجلة في السجل.");
+        else add("me","SPF مش مضبوط","السجل موجود بس مش بينتهي بـ <code>-all</code>، فالحماية من انتحال الدومين ضعيفة.","راجع السجل وخليه ينتهي بـ <code>-all</code> بعد ما تسجل كل المصادر.");
+      }else add(hasMx?"hi":"me","مفيش SPF","من غير SPF أي حد يقدر يبعت إيميل باسم دومينك، وده أساس إيميلات التصيد اللي بتنتحل علامتك.","ضيف سجل TXT: <code>v=spf1 include:_spf.[مزود الإيميل بتاعك] ~all</code>");
+      if(dmarc){
+        var pol=(/p\s*=\s*(none|quarantine|reject)/i.exec(dmarc)||[])[1]||"";
+        if(pol==="none")add("lo","DMARC في وضع المراقبة بس","<code>p=none</code> بيسجل الإيميلات المزيفة بس مش بيمنعها.","لما تتطمن على التقارير حوّلها لـ <code>p=quarantine</code> وبعدها <code>p=reject</code>.");
+        else add("ok","DMARC مضبوط",`السياسة <code>p=${pol}</code> بتمنع انتحال دومينك في الإيميل.`,"");
+      }else add(hasMx?"me":"lo","مفيش DMARC","من غير DMARC مفيش سياسة بتمنع استخدام دومينك في إيميلات تصيد، حتى لو SPF موجود.","ضيف TXT على <code>_dmarc."+host+"</code> بالقيمة: <code>v=DMARC1; p=none; rua=mailto:dmarc@"+host+"</code> وابدأ راقب التقارير.");
+      if(!hasMx)add("in","الدومين مش بيستقبل إيميل","مفيش سجلات MX، يعني الدومين مش مخصص لإيميل. لو مش بتبعت منه إيميل أصلًا فالخطورة أقل، بس تسكيره برضه أنضف.","");
+    }catch(e){add("in","معرفناش نقرأ الدي إن إس","خدمة DNS المجانية مردّتش. جرّب تاني.","")}
+    stepEnd(s);
+
+    s=stepStart("البحث عن ملفات مكشوفة");
+    var probes=[
+      ["/.git/config","إعدادات git — لو ظهرت، كود الموقع كله ممكن يتنزّل"],
+      ["/.env","ملف مفاتيح وكلمات سر"],
+      ["/.DS_Store","ملف من ماك بيكشف أسماء الملفات"],
+      ["/backup.zip","نسخة احتياطية من الموقع"],
+      ["/server-status","صفحة حالة السيرفر"],
+      ["/phpinfo.php","صفحة معلومات PHP"]
+    ];
+    var cleanCount=0,probeErr=false;
+    for(var pi=0;pi<probes.length;pi++){
+      var pr=probes[pi],rr=null;
+      try{rr=await ht("https://"+host+pr[0])}catch(e){if(e.message==="QUOTA"){probeErr=true;break}}
+      if(rr){
+        if(rr.status===200)add("hi","ملف مكشوف: "+pr[0],pr[1]+". الملف متاح لأي حد على النت من غير أي صلاحية.","امسح الملف من السيرفر فورًا، ولو فيه مفاتيح أو كلمات سر غيّرها. وخلي النسخ الاحتياطية والملفات دي بره مجلد الموقع.");
+        else if(rr.status===401||rr.status===403)add("ok","ملف موجود بس محمي: "+pr[0],`الرد بكود ${rr.status}، يعني مش متاح للعامة.`,"");
+        else if(rr.status===404||rr.status===410||rr.status===301||rr.status===302)cleanCount++;
+        else add("in","رد غير متوقع على "+pr[0],`كود ${rr.status}، يستاهل مراجعة سريعة.`,"");
+      }
+      await sleep(150);
+    }
+    if(cleanCount)add("ok",`${cleanCount} مسارات شائعة اتفحصت وكلها مش موجودة`,`اتفحص ${cleanCount} مسار من أشهر الملفات اللي بتتساب مكشوفة، وكلها مش موجودة.`,"");
+    if(probeErr)add("in","فحص الملفات المكشوفة اتوقف","حد الخدمة المجانية خلص في النص. جرّب تاني بعد شوية عشان نكمل باقي الملفات.","");
+    stepEnd(s,probeErr?"warn":"done");
+
+    s=stepStart("تحليل محتوى الصفحة");
+    var pageErr=false;
+    try{
+      pageHtml=await jina("https://"+host+"/",true);
+      var mixed={},mm,reMC=/(?:src|href|action)\s*=\s*["'](http:\/\/[^"']+)/gi;
+      while((mm=reMC.exec(pageHtml))){mixed[mm[1]]=1}
+      var ml=Object.keys(mixed);
+      if(ml.length)add("me","محتوى مختلط: ملفات بتتحمل على http",`لقينا ${ml.length} مورد جوه الصفحة على http بدل https، والمتصفح بيعاملهم كغير آمنين وبيمنع بعضهم. <br><code>${esc(ml.slice(0,4).join("\n"))}</code>`,"غيّر روابط الموارد لـ https، ولو المصدر مش بيدعم https شيله أو استضفه عندك.");
+      else add("ok","مفيش محتوى مختلط","كل الموارد في الصفحة الرئيسية بتتحمل على https.","");
+      var srcs=(pageHtml.match(/<script[^>]+src=["'][^"']+["']/gi)||[]).concat(pageHtml.match(/<link[^>]+href=["'][^"']+["']/gi)||[]).join(" ");
+      function nn(x){return parseInt(x,10)||0}
+      var mj=/jquery[.\-]?(\d+)\.(\d+)(?:\.(\d+))?/i.exec(srcs);
+      if(mj){var ja=nn(mj[1]),jb=nn(mj[2]);
+        if(ja<3||(ja===3&&jb<5))add("me",`jQuery نسخة قديمة (${ja}.${jb})`,"إصدارات jQuery قبل 3.5 فيها ثغرات XSS معروفة، وأي إضافة قديمة بتوسّع المشكلة.","حدّث لآخر إصدار 3.x من jQuery، أو استغنى عنه لو الكود مش محتاجه.");
+        else add("ok",`jQuery ${ja}.${jb} مش من الإصدارات القديمة`,"النسخة مش من الإصدارات اللي فيها الثغرات المعروفة.","");
+      }
+      var mb=/bootstrap[.\-]?(\d+)\.(\d+)/i.exec(srcs);
+      if(mb){var ba=nn(mb[1]),bb=nn(mb[2]);
+        if(ba<4||(ba===4&&bb<3))add("me",`Bootstrap نسخة قديمة (${ba}.${bb})`,"إصدارات Bootstrap القديمة فيها ثغرات XSS معروفة في المكونات.","حدّث لآخر إصدار 5.x من Bootstrap.");
+        else add("ok",`Bootstrap ${ba}.${bb} مش من الإصدارات القديمة`,"النسخة الحالية مش من الإصدارات اللي فيها الثغرات المعروفة.","");
+      }
+      if(/angular(\.min)?\.js|angular\/1\./i.test(srcs))add("me","AngularJS 1.x (مش مدعوم)","AngularJS 1.x اتوقف دعمه رسميًا من 2021 ومش بياخد تحديثات أمان.","اتنقل لإصدار مدعوم (Angular الحديث أو Vue/React)، أو على الأقل افصل الأجزاء اللي بتعتمد عليه.");
+      if(/moment(\.min)?\.js/i.test(srcs))add("lo","مكتبة moment.js (متوقفة)","moment.js في وضع صيانة ومش بياخد تحديثات، وبيضيف حجم كبير للصفحة.","استبدلها بـ Intl أو date-fns أو dayjs.");
+      var mlo=/lodash[.\-]?(\d+)\.(\d+)\.(\d+)/i.exec(srcs);
+      if(mlo){var la=nn(mlo[1]),lb=nn(mlo[2]),lc=nn(mlo[3]);
+        if(la<4||(la===4&&(lb<17||(lb===17&&lc<21))))add("me",`lodash نسخة قديمة (${la}.${lb}.${lc})`,"إصدارات lodash قبل 4.17.21 فيها ثغرة prototype pollution معروفة.","حدّث لـ 4.17.21 أو أحدث.");
+      }
+      if(/vue[.\-]?2(\.|\.min)/i.test(srcs))add("lo","Vue 2 (نهاية الدعم)","Vue 2 خلص دعمه في 2023 ومش بياخد تحديثات أمان.","اتنقل لـ Vue 3.");
+      var gen=/<meta[^>]+name=["']generator["'][^>]*content=["']([^"']+)/i.exec(pageHtml);
+      if(gen)add("in","الصفحة بتعلن التقنية اللي اتبنت بيها",`<code>${esc(gen[1])}</code> ظاهر في كود الصفحة، وده بيسهّل على المهاجم يعرف نسخة الـ CMS ويدوّر على ثغرة.`,"شيل ميتا generator لو مش محتاجها، وحدّث الـ CMS والإضافات باستمرار.");
+      var blanks=(pageHtml.match(/<a[^>]+target=["']_blank["'][^>]*>/gi)||[]);
+      var unsafe=blanks.filter(function(x){return !/rel=["'][^"']*noopener/i.test(x)}).length;
+      if(unsafe)add("lo","روابط بتفتح تاب جديد من غير noopener",`لقينا ${unsafe} رابط فيه target="_blank" من غير rel="noopener"، وده بيسمح للصفحة اللي بتفتح إنها تتحكم في صفحتك.`,'ضيف <code>rel="noopener noreferrer"</code> لكل رابط بيفتح في تاب جديد.');
+      if(/wp-content|wp-includes/i.test(pageHtml))add("in","الموقع ووردبريس","الفحص ده على الواجهة بس. إضافات ووردبريس وإصداراتها محتاجة دخول للوحة التحكم ومراجعة يدوية.","حدّث ووردبريس والإضافات، وامسح الإضافات غير المستخدمة.");
+    }catch(e){pageErr=true;add("in","معرفناش نقرأ محتوى الصفحة","خدمة القراءة المجانية مردّتش، فبنحكم على الهيدرز والدي إن إس بس.","")}
+    stepEnd(s,pageErr?"warn":"done");
+
+    render();
+  }catch(e){
+    qerr("حصلت مشكلة في الفحص: "+e.message);
+  }finally{
+    running=false;go.disabled=!(site.value.trim()&&auth.checked);go.textContent="ابدأ الفحص";
+    $("#run").hidden=true;
+  }
+}
+
+function reportText(){
+  var L=[];
+  L.push("تقرير فحص أمان — "+host);
+  L.push("الدرجة: "+window.__grade+" ("+window.__score+"/100) — "+new Date().toLocaleString("ar-EG"));
+  L.push("فحص سلبي لواجهة الموقع (بدون أي اختراق أو تعديل).");
+  L.push("");
+  F.forEach(function(f){
+    if(f.sev==="ok")return;
+    L.push("• "+f.title);
+    if(f.detail)L.push("  "+f.detail.replace(/<[^>]+>/g,""));
+    if(f.fix)L.push("  الإصلاح: "+f.fix.replace(/<[^>]+>/g,""));
+  });
+  L.push("");
+  L.push("الفحص السريع من Datrix — datrix-web.github.io/security/");
+  return L.join("\n");
+}
+function render(){
+  var ord={hi:0,me:1,lo:2,"in":3,ok:4};
+  F.sort(function(a,b){return ord[a.sev]-ord[b.sev]});
+  var c={hi:0,me:0,lo:0,"in":0,ok:0};
+  F.forEach(function(f){c[f.sev]=(c[f.sev]||0)+1});
+  var ded={hi:22,me:11,lo:4,"in":0,ok:0},score=100;
+  F.forEach(function(f){score-=(ded[f.sev]||0)});
+  score=Math.max(0,Math.min(100,score));
+  var grade=score>=90?"A":score>=80?"B":score>=70?"C":score>=55?"D":"F";
+  var lab={A:"ممتاز",B:"كويس",C:"مقبول — فيه شغل",D:"ضعيف",F:"خطر"};
+  window.__grade=grade;window.__score=score;
+  var h="";
+  h+='<div class="card"><div class="gradebox"><div class="grade '+grade+'">'+grade+"</div><div class=\"grademeta\">";
+  h+="<h2>"+esc(host)+" — "+lab[grade]+"</h2>";
+  h+="<p>درجة "+score+" من 100 · "+new Date().toLocaleString("ar-EG")+" · فحص سلبي لواجهة الموقع</p>";
+  h+='<div class="chips">';
+  if(c.hi)h+='<span class="chip hi">'+c.hi+" خطير</span>";
+  if(c.me)h+='<span class="chip me">'+c.me+" متوسط</span>";
+  if(c.lo)h+='<span class="chip lo">'+c.lo+" بسيط</span>";
+  if(c["in"])h+='<span class="chip">'+c["in"]+" ملاحظة</span>";
+  if(c.ok)h+='<span class="chip ok">'+c.ok+" تمام</span>";
+  h+="</div></div></div>";
+  h+='<div class="row no-print"><button class="btn2" id="copybtn" type="button">انسخ التقرير كنص</button><button class="btn2" id="printbtn" type="button">طباعة / حفظ PDF</button><button class="btn2" id="againbtn" type="button">فحص موقع تاني</button></div>';
+  h+="</div>";
+
+  var bad=F.filter(function(f){return f.sev!=="ok"});
+  h+='<h2 class="sec">المشاكل والإصلاحات</h2>';
+  if(!bad.length){
+    h+='<div class="card"><p style="margin:0">مفيش مشاكل ظاهرة في الواجهة الخارجية. ده مش معناه إن الموقع آمن ١٠٠٪ — الفحص ده بيغطي إعدادات شائعة بس، ومش بديل عن اختبار اختراق.</p></div>';
+  }else{
+    var names={hi:"خطير",me:"متوسط",lo:"بسيط","in":"ملاحظة"};
+    bad.forEach(function(f){
+      h+='<div class="f"><h3><span class="badge '+f.sev+'">'+names[f.sev]+"</span> "+esc(f.title)+"</h3>";
+      if(f.detail)h+="<p>"+f.detail+"</p>";
+      if(f.fix)h+='<div class="fix"><b>الإصلاح</b>'+f.fix+"</div>";
+      h+="</div>";
+    });
+  }
+  var oks=F.filter(function(f){return f.sev==="ok"});
+  if(oks.length){
+    h+='<h2 class="sec">حاجات تمام عندك</h2>';
+    oks.forEach(function(f){
+      h+='<div class="f"><h3><span class="badge ok">تمام</span> '+esc(f.title)+"</h3>";
+      if(f.detail)h+="<p>"+f.detail+"</p>";
+      h+="</div>";
+    });
+  }
+  var top=bad.slice(0,3);
+  if(top.length){
+    h+='<div class="card"><h2 class="sec" style="margin-top:0">ابدأ بده</h2><ol style="margin:0;padding-inline-start:20px">';
+    top.forEach(function(f){h+="<li>"+esc(f.title)+"</li>"});
+    h+="</ol></div>";
+  }
+  h+='<div class="card no-print"><p style="margin:0 0 10px">عايز حد ينفّذ الإصلاحات دي معاك ويراجع الموقع كله؟ <a href="#order">اطلب فحص كامل من Datrix</a>.</p><p class="hint" style="margin:0">التقرير ده اتولد تلقائيًا من خدمات فحص عامة. مفيش بيانات موقعك بتتخزن عندنا.</p></div>';
+
+  var rep=$("#report");
+  rep.innerHTML=h;rep.hidden=false;
+  var mb=$("#mailbtn");
+  if(mb){
+    var subj="طلب فحص كامل — "+host;
+    var body="الموقع: https://"+host+"\nدرجة الفاحص: "+grade+" ("+score+"/100)\n\nالمشاكل اللي ظهرت:\n"+bad.map(function(f){return "- "+f.title}).join("\n");
+    mb.href="mailto:viewrsai1@gmail.com?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
+  }
+  var cb=$("#copybtn");
+  if(cb)cb.onclick=function(){
+    var t=reportText();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){cb.textContent="اتنسخ ✓";setTimeout(function(){cb.textContent="انسخ التقرير كنص"},1800)});
+    else{var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();cb.textContent="اتنسخ ✓";setTimeout(function(){cb.textContent="انسخ التقرير كنص"},1800)}
+  };
+  var pb=$("#printbtn");if(pb)pb.onclick=function(){window.print()};
+  var ab=$("#againbtn");if(ab)ab.onclick=function(){var s=$("#site");s.value="";$("#auth").checked=false;$("#report").hidden=true;$("#report").innerHTML="";qclear();sync();s.focus();window.scrollTo({top:0,behavior:"smooth"})};
+  rep.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+var site=$("#site"),auth=$("#auth"),go=$("#go");
+function sync(){go.disabled=!(site.value.trim()&&auth.checked)}
+site.addEventListener("input",sync);
+auth.addEventListener("change",sync);
+go.addEventListener("click",function(){scan()});
+site.addEventListener("keydown",function(e){if(e.key==="Enter"&&!go.disabled)scan()});
+$("#clear").addEventListener("click",function(){site.value="";auth.checked=false;$("#report").hidden=true;$("#report").innerHTML="";$("#run").hidden=true;qclear();sync();site.focus()});
+try{var qs=new URLSearchParams(location.search).get("site");if(qs){site.value=qs;sync()}}catch(e){}
+})();
+</script>
+</body>
+</html>
