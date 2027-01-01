@@ -202,7 +202,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0;color:var
 var HT="https://api.hackertarget.com/httpheaders/?q=";
 var JINA="https://r.jina.ai/";
 var $=function(s){return document.querySelector(s)};
-var L="ar",R=[],host="",running=false,blocked=false,quota=false,ctx={};
+var L="ar",R=[],host="",running=false,blocked=false,quota=false,ctx={ran:{}};
 var CATS={T:{ar:`النقل والتشفير`,en:`Transport`},H:{ar:`هيدرز الأمان`,en:`Headers`},C:{ar:`الكوكيز`,en:`Cookies`},D:{ar:`الدي إن إس والإيميل`,en:`DNS & email`},E:{ar:`الملفات المكشوفة`,en:`Exposure`},X:{ar:`المحتوى`,en:`Content`}};
 var W={T:25,H:25,C:15,D:15,E:10,X:10};
 var UI={
@@ -329,7 +329,7 @@ async function scan(){
   var h=normDomain($("#site").value);
   if(!h){qerr(L==="ar"?"اكتب عنوان موقع صحيح. مثال: mysite.com":"Enter a valid site address, e.g. mysite.com");return}
   if(!$("#auth").checked){qerr(L==="ar"?"لازم تأكد الأول إنك مالك الموقع أو معاك تصريح بفحصه.":"Confirm you own the site or have permission to test it.");return}
-  running=true;blocked=false;quota=false;R=[];host=h;ctx={};
+  running=true;blocked=false;quota=false;R=[];host=h;ctx={ran:{}};
   var go=$("#go");go.disabled=true;go.textContent=t("start");
   $("#report").hidden=true;$("#report").innerHTML="";$("#run").hidden=false;$("#log").innerHTML="";
   try{
