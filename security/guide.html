@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طريقة استخدام فاحص أمان المواقع — دليل كامل بالعربي | Datrix</title>
+<meta name="description" content="دليل بالعربي: إزاي تفحص أمان موقعك، تفهم الدرجة والتصنيفات، تنفذ الإصلاحات حسب نوع الاستضافة، تشارك النتيجة، وتحط شارة الأمان. مع الأسعار وحدود الفحص.">
+<link rel="canonical" href="https://datrix-web.github.io/security/guide.html">
+<style>
+:root{--bg:#0a1018;--card:#111b2b;--line:#22314a;--txt:#e9f0fa;--mut:#9aabc4;--acc:#28d9a4;--acc2:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.85;font-size:16px}
+a{color:var(--acc2)}.wrap{max-width:840px;margin:0 auto;padding:0 16px 40px}
+header{border-bottom:1px solid var(--line);padding:14px 0;background:#0d1a2b}
+.logo{font-weight:800;font-size:19px}.logo span{color:var(--acc)}.logo small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+h1{font-size:26px;margin:22px 0 6px}.lead{color:var(--mut);margin:0 0 16px}
+h2{font-size:19px;margin:26px 0 6px;padding-top:4px}h3{font-size:16px;margin:16px 0 4px;color:var(--acc)}
+ol,ul{padding-inline-start:22px;margin:8px 0}li{margin:5px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.tip{background:#0c211c;border:1px solid #1c5c4c;border-radius:12px;padding:12px 14px;font-size:14.5px;color:#b9f0e2;margin:12px 0}
+.warn{background:#20180f;border:1px solid #5b4419;border-radius:12px;padding:12px 14px;font-size:14.5px;color:#f0dcb4;margin:12px 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#08111c;border-radius:6px;color:#a9e8d5}
+code{padding:2px 6px;direction:ltr;display:inline-block}pre{padding:10px 12px;direction:ltr;text-align:left;overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}th,td{border:1px solid var(--line);padding:9px 11px;text-align:right}
+th{background:#0e1725;color:var(--mut);font-weight:600}
+.msg{background:#0a1421;border:1px dashed #26374f;border-radius:12px;padding:12px 14px;font-size:14.5px;white-space:pre-wrap;line-height:1.9}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding-bottom:0"><div class="logo">Datrix <span>|</span> فاحص أمان المواقع<small>دليل الاستخدام — النسخة ٢</small></div></div></header>
+<div class="wrap">
+<h1>إزاي تستخدم الفاحص وتبيعه</h1>
+<p class="lead">الأداة: <a href="./">datrix-web.github.io/security2</a> — بتاخد دومين وترجّع تقرير بدرجة مرجّحة على ٦ تصنيفات، وإصلاحات حسب نوع استضافتك.</p>
+
+<h2>١) الفحص في ٤ خطوات</h2>
+<ol>
+<li>افتح اللينك من الموبايل أو اللابتوب. مفيش تحميل ولا تسجيل ولا حد لعدد الفحوصات.</li>
+<li>اكتب الدومين بس: <code>mysite.com</code>.</li>
+<li>علّم على الإقرار (الموقع بتاعي أو معايا تصريح). الزرار مش بيشتغل من غيره.</li>
+<li>اضغط «ابدأ الفحص» واستنى ٣٠–٦٠ ثانية.</li>
+</ol>
+<div class="tip">جرّبها على موقعك انت الأول قبل ما توريها لأي عميل.</div>
+
+<h2>٢) الدرجة بتتحسب إزاي</h2>
+<table>
+<tr><th>التصنيف</th><th>الوزن</th><th>بيغطي إيه</th></tr>
+<tr><td>النقل والتشفير</td><td>٢٥</td><td>HTTPS والتحويل، HSTS، الشهادة، تقييم TLS، بروتوكولات قديمة، www/non-www، HTTP/3</td></tr>
+<tr><td>هيدرز الأمان</td><td>٢٥</td><td>CSP، nosniff، منع التأطير، Referrer-Policy، Permissions-Policy، COOP/COEP/CORP، CORS، تسريب الإصدارات</td></tr>
+<tr><td>الكوكيز</td><td>١٥</td><td>Secure / HttpOnly / SameSite من الرد الحقيقي</td></tr>
+<tr><td>الدي إن إس والإيميل</td><td>١٥</td><td>SPF، DMARC، DKIM، DNSSEC، CAA، MX، wildcard، IPv6</td></tr>
+<tr><td>الملفات المكشوفة</td><td>١٠</td><td>.git، .env، نسخ احتياطية، صفحات تجريبية، security.txt، robots.txt، Open Redirect</td></tr>
+<tr><td>المحتوى</td><td>١٠</td><td>محتوى مختلط (HTML وCSS)، مكتبات قديمة، SRI، فورم على http، سكربتات خارجية</td></tr>
+</table>
+<p>جوه كل تصنيف: خطير بيخصم ٦٠٪ من وزنه، متوسط ٣٠٪، بسيط ١٠٪، والملاحظات صفر. الدرجة النهائية من ١٠٠ وبتتحول لحرف: A من ٩٠، B من ٨٠، C من ٧٠، D من ٥٥، وأقل من كده F.</p>
+
+<h2>٣) تفهم التقرير إزاي</h2>
+<ul>
+<li><b>Breakdown:</b> أول حاجة تشوفها — بيقولك النقط راحت فين. موقعه مثلًا: هيدرز ٠/٢٥ والإيميل ٦/١٥، والباقي تمام.</li>
+<li><b>المشاكل:</b> مرتبة من خطير لبسيط، وكل واحدة معاها الإصلاح بالكود.</li>
+<li><b>خطة الإصلاح (Playbook):</b> الأداة بتكتشف نوع الاستضافة (Cloudflare / Apache / Nginx / LiteSpeed / WordPress / Next.js) وبتطلع الأسطر الجاهزة ليها.</li>
+<li><b>قبل/بعد:</b> كل فحص بيتحفظ في المتصفح؛ بعد ما تنفذ الإصلاحات افحص تاني وهتشوف حركة الدرجة وقايمة اللي اتصلح.</li>
+<li><b>لينك المشاركة:</b> بتحمل النتيجة جواها من غير سيرفر — ابعته للعميل يفتحه زي ما هو.</li>
+<li><b>شارة الأمان:</b> كود صغير بيتحط في موقع العميل بيعرض درجته وبيوصل للأداة.</li>
+</ul>
+
+<h2>٤) المواقع المحمية (Cloudflare)</h2>
+<p>لو الموقع بيرد على الفحص الآلي بصفحة تحقق («Just a moment»)، الأداة مش بتحط درجة — لأن أي رقم من ورا صفحة تحقق هيبقى غلط — وبتقول للعميل إن الموقع محمي، وبتوديه على «فحص يدوي كامل». ده مش فشل في الأداة: دي حماية الموقع شغالة، وفحصها محتاج شغل يدوي.</p>
+
+<h2>٥) تبعته للعميل إزاي</h2>
+<ol>
+<li>«انسخ التقرير كنص» للواتساب أو الإيميل، أو «طباعة / حفظ PDF» وابعت الملف.</li>
+<li>«انسخ رسالة جاهزة للعميل» بتطلع رسالة فيها الدرجة وأهم ٤ نقط ونوع استضافته.</li>
+<li>ابعت معاها السعر وخطة التنفيذ.</li>
+</ol>
+<div class="card"><b>رسالة جاهزة (نفس اللي الزرار بينسخها):</b>
+<div class="msg">أهلاً، عملت فحص أمان سريع لموقع [الدومين].
+الدرجة: [الدرجة] ([النقاط]/100).
+أهم النقط:
+١) ...
+٢) ...
+٣) ...
+أقدر أبعتلك التقرير الكامل بالإصلاحات الجاهزة لـ [نوع الاستضافة].</div></div>
+
+<h2>٦) السعر</h2>
+<table>
+<tr><th>البند</th><th>السعر</th><th>بيشمل إيه</th></tr>
+<tr><td>الفحص السريع</td><td>مجاني</td><td>الأداة كاملة، من غير تسجيل ومن غير حد للعدد.</td></tr>
+<tr><td>تقرير كامل</td><td>٢٥٠٠ جنيه</td><td>كل الصفحات والكوكيز والجلسات وإعدادات الدومين والإيميل، PDF مرتب بالأولويات.</td></tr>
+<tr><td>التقرير + تنفيذ الإصلاحات</td><td>٦٠٠٠ جنيه</td><td>تنفيذ الإصلاحات على الاستضافة أو الـ CDN + إعادة فحص للتأكيد.</td></tr>
+</table>
+
+<h2>٧) حدود الأداة (قوله للعميل بصراحة)</h2>
+<ul>
+<li>مفيش اختبار كلمات سر، ولا محاولة دخول، ولا استغلال ثغرات، ولا فحص إضافات لوحة التحكم من جوه.</li>
+<li>تحليل TLS الكامل (درجة SSL Labs والبروتوكولات) بيعتمد على نتائج متخزنة عند SSL Labs؛ لو الموقع مش متحلل قبل كده الأداة بتقول كده صريح بدل ما تخمّن.</li>
+<li>طرق HTTP: المتصفح مش بيقدر يبعت OPTIONS لموقع تاني، فبتظهر «مش معلنة» لما السيرفر ميلعنهاش — مش بنزوّر قيمة.</li>
+<li>تفاصيل الشهادة (جهة الإصدار والانتهاء) بتيجي من سجلات الشفافية؛ لو مش موجودة (استضافة مشتركة زي GitHub Pages) بتظهر «مش متاحة».</li>
+<li>نقص المشاكل مش معناه إن الموقع آمن ١٠٠٪ — ده فحص إعدادات، مش اختبار اختراق.</li>
+</ul>
+
+<h2>٨) إزاي تستخدمها في التسويق</h2>
+<ul>
+<li>افحص مواقع ناس بتتكلم معاهم أصلًا — التقرير بيبقى مدخل كلام طبيعي.</li>
+<li>متقولش لحد «موقعك مخترق». قول «إعدادات ناقصة بتسهّل الشغل على حد بيدوّر على مدخل».</li>
+<li>خلي الفحص السريع مجاني دايمًا، وبيّع التقرير الكامل والتنفيذ.</li>
+<li>خلي كل عميل يحط شارة الأمان — دي بتجيب لك زوار جدد من موقعه.</li>
+</ul>
+<footer>Datrix — <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a> · <a href="./">رجوع للفاحص</a> · <a href="https://datrix-web.github.io/">الموقع الرئيسي</a></footer>
+</div>
+</body>
+</html>
