@@ -286,5 +286,47 @@
     },
     "score": "2-2",
     "graded": "2026-12-31, ESPN final"
+  },
+  {
+    "date": "2027-01-01",
+    "match": "Millwall v Wolverhampton Wanderers",
+    "ko": "1 Jan, 12:30",
+    "conf": "med",
+    "result": "pending",
+    "call": {
+      "en": "Wolves to win",
+      "ar": "فوز وولفرهامبتون",
+      "es": "Gana el Wolverhampton",
+      "fr": "Victoire de Wolverhampton",
+      "pt": "Vitória do Wolverhampton"
+    }
+  },
+  {
+    "date": "2027-01-01",
+    "match": "Al Nassr v Al Hilal",
+    "ko": "1 Jan, 16:30",
+    "conf": "med",
+    "result": "pending",
+    "call": {
+      "en": "Al Hilal to win",
+      "ar": "فوز الهلال",
+      "es": "Gana el Al Hilal",
+      "fr": "Victoire d'Al-Hilal",
+      "pt": "Vitória do Al-Hilal"
+    }
+  },
+  {
+    "date": "2027-01-01",
+    "match": "Leeds United v Everton",
+    "ko": "1 Jan, 20:00",
+    "conf": "high",
+    "result": "pending",
+    "call": {
+      "en": "Leeds to win",
+      "ar": "فوز ليدز",
+      "es": "Gana el Leeds",
+      "fr": "Victoire de Leeds",
+      "pt": "Vitória do Leeds"
+    }
   }
 ]
