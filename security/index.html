@@ -139,7 +139,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0;color:var
 
   <div class="card" id="order">
     <h2 class="sec" style="margin-top:0">اطلب فحص كامل</h2>
-    <p class="sub">الفحص اللي فوق مجاني وبيغطي الواجهة الخارجية للموقع. الفحص الكامل من Datrix بيشمل كل الصفحات والروابط، الكوكيز والجلسات، إعدادات الدومين والإيميل بالتفصيل، تقرير PDF بالعربي بترتيب الأولويات، ومتابعة تنفيذ الإصلاحات على موقعك.</p>
+    <p class="sub">الفحص اللي فوق مجاني وبيغطي الواجهة الخارجية للموقع. ولو موقعك محمي بفحص آلي (Cloudflare)، بنعمله فحص يدوي كامل. الفحص الكامل من Datrix بيشمل كل الصفحات والروابط، الكوكيز والجلسات، إعدادات الدومين والإيميل بالتفصيل، تقرير PDF بالعربي بترتيب الأولويات، ومتابعة تنفيذ الإصلاحات على موقعك.</p>
     <div class="price">
       <div><b>الفحص السريع</b><span>مجاني</span></div>
       <div><b>تقرير كامل + شرح الإصلاحات</b><span>١٥٠٠ جنيه</span></div>
@@ -174,7 +174,7 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0;color:var
 var HT="https://api.hackertarget.com/httpheaders/?q=";
 var JINA="https://r.jina.ai/";
 var $=function(s){return document.querySelector(s)};
-var F=[],host="",quota=false,pageHtml="",running=false;
+var F=[],host="",quota=false,pageHtml="",running=false,blocked=false;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]})}
 function add(sev,title,detail,fix){F.push({sev:sev,title:title,detail:detail,fix:fix||""})}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -221,6 +221,14 @@ async function jina(url,html){
   return await r.text();
 }
 
+function isChallenge(r){
+  if(!r)return false;
+  var H=r.h||{};
+  if(/challenge/i.test((H["cf-mitigated"]||[""])[0]||""))return true;
+  var srv=(H["server"]||[""])[0]||"";
+  if((r.status===403||r.status===503||r.status===429)&&(/cloudflare/i.test(srv)||H["cf-ray"]||H["cf-mitigated"]))return true;
+  return false;
+}
 async function scan(){
   if(running)return;
   qclear();
@@ -229,7 +237,7 @@ async function scan(){
   if(!$("#auth").checked){qerr("لازم تأكد الأول إنك مالك الموقع أو معاك تصريح بفحصه.");return}
   running=true;
   var go=$("#go");go.disabled=true;go.textContent="جاري الفحص…";
-  host=h;F=[];quota=false;pageHtml="";
+  host=h;F=[];quota=false;pageHtml="";blocked=false;
   $("#report").hidden=true;$("#report").innerHTML="";$("#run").hidden=false;$("#log").innerHTML="";
   try{
     var hs=null;
@@ -254,6 +262,7 @@ async function scan(){
     try{
       hs=await ht("https://"+host+"/");
       var H=hs.h;
+      if(isChallenge(hs)){blocked=true;add("in","الموقع محمي بفحص آلي (Cloudflare أو شبيهه)","السيرفر رجّع كود "+hs.status+" مع حماية بدل الإعدادات الحقيقية للموقع.");}
       if(hs.status>=400)add("me",`الصفحة الرئيسية بترد بكود ${hs.status}`,`الفحص على https رجّع كود ${hs.status}، فالنتائج تحت ممكن تكون مش دقيقة.`,"اتأكد إن الصفحة الرئيسية شغالة على https.");
       var hsts=(H["strict-transport-security"]||[""])[0];
       if(!hsts)
@@ -299,6 +308,16 @@ async function scan(){
       else add("in","معرفناش نقرأ هيدرز الأمان","الخدمة المجانية مردّتش على الطلب.","");
     }
     stepEnd(s);
+    if(blocked){
+      try{
+        var mx2=await dnsq(host,"MX"),tx2=await dnsq(host,"TXT"),dmx=await dnsq("_dmarc."+host,"TXT");
+        var spf2=txts(tx2).filter(function(t){return /^v=spf1/i.test(t)})[0];
+        var dmr=txts(dmx).filter(function(t){return /^v=DMARC1/i.test(t)})[0];
+        var mxA2=((mx2.Answer)||[]).length>0;
+        add("in","الإيميل والدي إن إس",(mxA2?"الدومين بيستقبل إيميل · ":"الدومين مش بيستقبل إيميل · ")+(spf2?"SPF موجود":"مفيش SPF")+(dmr?" · DMARC موجود":" · مفيش DMARC")+". دي الحاجة الوحيدة اللي قدرنا نقراها من غير ما نتصادم بالحماية.");
+      }catch(e){}
+      renderBlocked();return;
+    }
 
     s=stepStart("فحص الشهادة من المتصفح");
     var tlsOk=false;
@@ -414,6 +433,29 @@ function reportText(){
   L.push("");
   L.push("الفحص السريع من Datrix — datrix-web.github.io/security/");
   return L.join("\n");
+}
+function renderBlocked(){
+  var h="";
+  h+='<div class="card"><div class="gradebox"><div class="grade" style="border-color:#5aa9ff;color:#5aa9ff;font-size:32px">🛡</div><div class="grademeta"><h2>'+esc(host)+' — الموقع محمي بفحص آلي</h2><p>الموقع بيرد على الفحص الآلي بصفحة تحقق (زي «Just a moment» بتاعة Cloudflare) بدل ما يدينا إعداداته الحقيقية. ده معناه إن الحماية شغالة كويس، ومش عيب في الموقع ولا في الأداة.</p></div></div>';
+  h+='<p class="hint" style="margin-top:10px">عشان كده مش بنحط درجة: أي رقم هنطلعه من ورا صفحة تحقق هيبقى غلط.</p></div>';
+  var inf=F.filter(function(f){return f.sev==="in"});
+  if(inf.length){
+    h+='<h2 class="sec">اللي قدرنا نعرفه من برّه</h2>';
+    inf.forEach(function(f){h+='<div class="f"><h3><span class="badge in">معلومة</span> '+esc(f.title)+"</h3>"+(f.detail?"<p>"+f.detail+"</p>":"")+"</div>"});
+  }
+  h+='<div class="card"><h2 class="sec" style="margin-top:0">اطلب فحص يدوي كامل</h2><p class="sub">للمواقع المحمية، الفحص بيتم يدويًا: سجلات الدي إن إس والإيميل، الهيدرز اللي بتظهر للزوار، الكوكيز، الملفات العامة، ومحتوى الصفحة — وتقرير PDF بالعربي مرتب بالأولويات مع خطة إصلاح.</p>';
+  h+='<div class="price"><div><b>الفحص السريع</b><span>مجاني</span></div><div><b>فحص يدوي كامل + تقرير</b><span>١٥٠٠ جنيه</span></div><div><b>التقرير + تنفيذ الإصلاحات</b><span>٣٥٠٠ جنيه</span></div></div>';
+  h+='<div class="row no-print"><a class="btn" id="manualbtn" href="mailto:viewrsai1@gmail.com" style="text-decoration:none;display:inline-block">اطلب فحص يدوي كامل</a><button class="btn2" id="againbtn2" type="button">فحص موقع تاني</button></div>';
+  h+='<p class="hint">الرسالة بتتفتح مليانة بعنوان الموقع — ابعت زي ما هي.</p></div>';
+  var rep=$("#report");rep.innerHTML=h;rep.hidden=false;
+  var mb=$("#manualbtn");
+  if(mb){
+    var subj="طلب فحص يدوي كامل — "+host;
+    var body="الموقع: https://"+host+"\nالفحص الآلي اتصادم بحماية (Cloudflare أو شبيهها) ومقدرناش نطلع درجة.\nمحتاج فحص يدوي كامل + تقرير.";
+    mb.href="mailto:viewrsai1@gmail.com?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body);
+  }
+  var ab=$("#againbtn2");if(ab)ab.onclick=function(){var s2=$("#site");s2.value="";$("#auth").checked=false;$("#report").hidden=true;$("#report").innerHTML="";qclear();sync();s2.focus();window.scrollTo({top:0,behavior:"smooth"})};
+  rep.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function render(){
   var ord={hi:0,me:1,lo:2,"in":3,ok:4};
