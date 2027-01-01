@@ -324,13 +324,15 @@
     "match": "Leeds United v Everton",
     "ko": "1 Jan, 20:00",
     "conf": "high",
-    "result": "pending",
+    "result": "correct",
     "call": {
       "en": "Leeds to win",
       "ar": "فوز ليدز",
       "es": "Gana el Leeds",
       "fr": "Victoire de Leeds",
       "pt": "Vitória do Leeds"
-    }
+    },
+    "score": "3-1",
+    "graded": "2027-01-01, ESPN final"
   }
 ]
