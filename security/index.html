@@ -142,8 +142,8 @@ footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0;color:var
     <p class="sub">الفحص اللي فوق مجاني وبيغطي الواجهة الخارجية للموقع. ولو موقعك محمي بفحص آلي (Cloudflare)، بنعمله فحص يدوي كامل. الفحص الكامل من Datrix بيشمل كل الصفحات والروابط، الكوكيز والجلسات، إعدادات الدومين والإيميل بالتفصيل، تقرير PDF بالعربي بترتيب الأولويات، ومتابعة تنفيذ الإصلاحات على موقعك.</p>
     <div class="price">
       <div><b>الفحص السريع</b><span>مجاني</span></div>
-      <div><b>تقرير كامل + شرح الإصلاحات</b><span>١٥٠٠ جنيه</span></div>
-      <div><b>التقرير + تنفيذ الإصلاحات</b><span>٣٥٠٠ جنيه</span></div>
+      <div><b>تقرير كامل + شرح الإصلاحات</b><span>٢٥٠٠ جنيه</span></div>
+      <div><b>التقرير + تنفيذ الإصلاحات</b><span>٦٠٠٠ جنيه</span></div>
     </div>
     <div class="row">
       <a class="btn" id="mailbtn" href="mailto:viewrsai1@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D9%81%D8%AD%D8%B5%20%D8%A3%D9%85%D8%A7%D9%86%20%D9%85%D9%88%D9%82%D8%B9" style="text-decoration:none;display:inline-block">اطلب الفحص الكامل</a>
@@ -444,7 +444,7 @@ function renderBlocked(){
     inf.forEach(function(f){h+='<div class="f"><h3><span class="badge in">معلومة</span> '+esc(f.title)+"</h3>"+(f.detail?"<p>"+f.detail+"</p>":"")+"</div>"});
   }
   h+='<div class="card"><h2 class="sec" style="margin-top:0">اطلب فحص يدوي كامل</h2><p class="sub">للمواقع المحمية، الفحص بيتم يدويًا: سجلات الدي إن إس والإيميل، الهيدرز اللي بتظهر للزوار، الكوكيز، الملفات العامة، ومحتوى الصفحة — وتقرير PDF بالعربي مرتب بالأولويات مع خطة إصلاح.</p>';
-  h+='<div class="price"><div><b>الفحص السريع</b><span>مجاني</span></div><div><b>فحص يدوي كامل + تقرير</b><span>١٥٠٠ جنيه</span></div><div><b>التقرير + تنفيذ الإصلاحات</b><span>٣٥٠٠ جنيه</span></div></div>';
+  h+='<div class="price"><div><b>الفحص السريع</b><span>مجاني</span></div><div><b>فحص يدوي كامل + تقرير</b><span>٢٥٠٠ جنيه</span></div><div><b>التقرير + تنفيذ الإصلاحات</b><span>٦٠٠٠ جنيه</span></div></div>';
   h+='<div class="row no-print"><a class="btn" id="manualbtn" href="mailto:viewrsai1@gmail.com" style="text-decoration:none;display:inline-block">اطلب فحص يدوي كامل</a><button class="btn2" id="againbtn2" type="button">فحص موقع تاني</button></div>';
   h+='<p class="hint">الرسالة بتتفتح مليانة بعنوان الموقع — ابعت زي ما هي.</p></div>';
   var rep=$("#report");rep.innerHTML=h;rep.hidden=false;
