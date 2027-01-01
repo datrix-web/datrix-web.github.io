@@ -292,28 +292,32 @@
     "match": "Millwall v Wolverhampton Wanderers",
     "ko": "1 Jan, 12:30",
     "conf": "med",
-    "result": "pending",
+    "result": "wrong",
     "call": {
       "en": "Wolves to win",
       "ar": "فوز وولفرهامبتون",
       "es": "Gana el Wolverhampton",
       "fr": "Victoire de Wolverhampton",
       "pt": "Vitória do Wolverhampton"
-    }
+    },
+    "score": "2-0",
+    "graded": "2027-01-01, ESPN final"
   },
   {
     "date": "2027-01-01",
     "match": "Al Nassr v Al Hilal",
     "ko": "1 Jan, 16:30",
     "conf": "med",
-    "result": "pending",
+    "result": "correct",
     "call": {
       "en": "Al Hilal to win",
       "ar": "فوز الهلال",
       "es": "Gana el Al Hilal",
       "fr": "Victoire d'Al-Hilal",
       "pt": "Vitória do Al-Hilal"
-    }
+    },
+    "score": "0-1",
+    "graded": "2027-01-01, ESPN final"
   },
   {
     "date": "2027-01-01",
