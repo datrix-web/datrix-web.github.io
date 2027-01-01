@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ليه موقع GitHub Pages بياخد F في فحص الأمان وإزاي تصلحه | Datrix</title>
+<meta name="description" content="GitHub Pages مش بتسمحلك تضيف هيدرز أمان، وعشان كده أغلب المواقع الثابتة بتاخد درجة ضعيفة. الطريقة العملية للحل من غير ما تسيب GitHub.">
+<link rel="canonical" href="https://datrix-web.github.io/security/github-pages-security.html">
+<meta property="og:title" content="ليه موقع GitHub Pages بياخد F في فحص الأمان وإزاي تصلحه | Datrix">
+<meta property="og:description" content="GitHub Pages مش بتسمحلك تضيف هيدرز أمان، وعشان كده أغلب المواقع الثابتة بتاخد درجة ضعيفة. الطريقة العملية للحل من غير ما تسيب GitHub.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://datrix-web.github.io/security/github-pages-security.html">
+<meta property="og:site_name" content="Datrix">
+<style>
+:root{--bg:#0a0e14;--card:#131a24;--line:#22303f;--tx:#e8eef6;--mut:#93a4b8;--acc:#2ee6a8;--warn:#ffcc66;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.9 system-ui,"Segoe UI",Tahoma,Arial;padding:0 18px 60px}
+header{max-width:820px;margin:0 auto;padding:22px 0 6px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+a{color:var(--acc)}
+.logo{font-weight:700;font-size:19px}
+main{max-width:820px;margin:0 auto}
+h1{font-size:30px;line-height:1.4;margin:18px 0 10px}
+h2{font-size:21px;margin:30px 0 8px;color:#fff}
+h3{font-size:17px;margin:20px 0 6px}
+p,li{color:#d6e0ec}
+pre{background:#0d141d;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;direction:ltr;text-align:left;font-size:13.5px;line-height:1.6}
+code{background:#0d141d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:14px;direction:ltr;display:inline-block}
+.cta{display:block;background:linear-gradient(135deg,#12352c,#123a4a);border:1px solid #1f5c4d;border-radius:14px;padding:18px;margin:28px 0;text-align:center}
+.cta a{display:inline-block;background:var(--acc);color:#04120d;font-weight:700;padding:11px 22px;border-radius:10px;text-decoration:none;margin-top:8px}
+.note{border-right:3px solid var(--warn);background:#1a1710;padding:10px 14px;border-radius:8px;color:#e7dcc0;margin:16px 0}
+footer{max-width:820px;margin:40px auto 0;color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<header><div class="logo">Datrix | فاحص أمان المواقع</div><nav><a href="/security/">الفحص المجاني</a> · <a href="/security/guide.html">طريقة الاستخدام</a> · <a href="/security/faq.html">أسئلة</a></nav></header>
+<main>
+
+<h1>ليه موقع GitHub Pages بياخد F في فحص الأمان</h1>
+<p>لو موقعك على GitHub Pages وجربت أي فاحص هيدرز، غالبًا هتلاقي نفس النتيجة: مفيش CSP، مفيش X-Frame-Options، مفيش Referrer-Policy. السبب مش خطأ في موقعك، السبب إن GitHub Pages استضافة ملفات ثابتة ومش بتسمحلك تتحكم في هيدرز الرد.</p>
+
+<h2>اللي GitHub Pages بتعمله فعلاً</h2>
+<p>بترجّع ملفاتك زي ما هي، مع هيدرز أساسية بس (نوع المحتوى، التخزين المؤقت، وHSTS على النطاق الفرعي). مفيش واجهة ولا ملف إعداد بيضيف هيدرز مخصصة. أي دليل بيقولك «ضيف الهيدرز في ملف <code>_headers</code>» بيبقى بيتكلم عن Netlify أو Cloudflare Pages، مش GitHub.</p>
+
+<h2>الحل: حط Cloudflare قدام الموقع</h2>
+<ol>
+<li>لو معندكش دومين مخصص، GitHub Pages بتديك رابط <code>username.github.io</code> جاهز — ده مش هينفع تحطه على Cloudflare، فلازم دومين.</li>
+<li>ضيف الدومين على Cloudflare (الخطة المجانية كفاية)، وغيّر الـ nameservers عند مسجّل الدومين.</li>
+<li>في تاب DNS ضيف سجل <code>CNAME</code> للـ <code>www</code> على <code>username.github.io</code>، وسجل <code>A</code> للأربعة عناوين اللي GitHub بتنشرها، وخليهم <strong>Proxied</strong>.</li>
+<li>في المستودع: Settings ← Pages ← Custom domain، واكتب الدومين، وعلّم <strong>Enforce HTTPS</strong>.</li>
+<li>أضف هيدرز الأمان بقاعدة Transform Rule واحدة — الخطوات بالكامل في <a href="/security/cloudflare-headers.html">صفحة Cloudflare</a>.</li>
+</ol>
+
+<div class="note">لو معندكش دومين ومش عايز تشتري واحد، مفيش طريقة تضيف هيدرز على GitHub Pages. ده قيد في المنصة نفسها، وأي أداة بتقولك غير كده بتخمّن.</div>
+
+<h2>بعد الإصلاح، الدرجة بتتغير إزاي؟</h2>
+<p>الهيدرز بتغطي تصنيف «هيدرز الأمان» (٢٥ نقطة من ١٠٠). التصنيفات التانية — TLS، الكوكيز، الدي إن إس والإيميل، الملفات المكشوفة — ليها إعداداتها لوحدها، وممكن تفضل ناقصة حتى بعد ما تضيف الهيدرز. عشان كده <a href="/security/">الفاحص</a> بيعرض الدرجة مقسّمة على تصنيفات، مش رقم واحد مبهم.</p>
+
+<div class="cta"><div>عايز تعرف موقعك واقف فين دلوقتي؟</div><a href="/security/">افحص موقعك مجانًا في ٣٠ ثانية</a></div>
+</main>
+<footer>Datrix — فحص سلبي للواجهة الخارجية، من غير تسجيل. استخدم الأداة على موقعك أو بترخيص من صاحبه.<br>للفحص الكامل والتقرير المكتوب: <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a></footer>
+</body>
+</html>
