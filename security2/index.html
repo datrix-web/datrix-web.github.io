@@ -305,7 +305,20 @@ function qerr(m){$("#errbox").innerHTML='<div class="err">'+esc(m)+"</div>"}
 function qclear(){$("#errbox").innerHTML=""}
 function stepStart(n){var li=document.createElement("li");li.className="run";li.innerHTML='<span class="dot"></span><span>'+esc(n)+"</span>";$("#log").appendChild(li);return li}
 function stepEnd(li,st){li.className=st||"done"}
+var WK="https://datrix-scan.viewrsai1.workers.dev/?url=";
+async function wfetch(url,follow){
+  var r=await withTimeout(fetch(WK+encodeURIComponent(url)+(follow?"&follow=1":""),{cache:"no-store"}),12000);
+  if(!r.ok)throw new Error("WK_"+r.status);
+  var j=await r.json();
+  if(j&&j.error)throw new Error("WK_"+j.error);
+  return j;
+}
+function toH(obj){var H={};Object.keys(obj||{}).forEach(function(k){H[String(k).toLowerCase()]=[obj[k]]});return H}
 async function ht(url){
+  try{var w=await wfetch(url,true);return {status:w.status,h:toH(w.headers),body:w.body||"",src:"worker"}}catch(e){}
+  return htFallback(url);
+}
+async function htFallback(url){
   var r=await fetch(HT+encodeURIComponent(url),{cache:"no-store"});
   if(!r.ok)throw new Error("HT_HTTP_"+r.status);
   var t=await r.text();
@@ -322,6 +335,7 @@ function txts(j){return ((j&&j.Answer)||[]).filter(function(a){return a.type===1
 async function jina(url,html){var h={"X-Engine":"direct"};if(html)h["X-Return-Format"]="html";var r=await fetch(JINA+url,{headers:h,cache:"no-store"});if(!r.ok)throw new Error("JINA_"+r.status);return await r.text()}
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("TIMEOUT"))},ms)})])}
 async function probe(url){
+  try{var w=await wfetch(url,false);return {status:w.status}}catch(e){}
   if(!quota){
     try{var h=await ht(url);return {status:h.status,h:h.h}}catch(e){}
   }
@@ -350,11 +364,17 @@ async function scan(){
     var s=stepStart(L==="ar"?"التحقق من التحويل و www":"Checking redirects and www");
     var hs=null;
     try{
-      var fin=await finalUrl("http://"+host+"/");
-      if(fin){
+      var w0=null;
+      try{w0=await wfetch("http://"+host+"/",false)}catch(e){}
+      if(w0){
         ctx.ran.T=true;
-        if(/^https:\/\//i.test(fin))add("redirect_ok");
-        else add("no_https");
+        var lc=w0.headers&&w0.headers.location||"";
+        if(w0.status>=300&&w0.status<400&&/^https:/i.test(lc))add("redirect_ok");
+        else if(w0.status===200)add("no_https");
+        else add("redirect_odd",w0.status);
+      }else{
+        var fin=await finalUrl("http://"+host+"/");
+        if(fin){ctx.ran.T=true;if(/^https:\/\//i.test(fin))add("redirect_ok");else add("no_https")}
       }
     }catch(e){}
     try{
@@ -367,7 +387,7 @@ async function scan(){
     s=stepStart(L==="ar"?"قراءة هيدرز الأمان":"Reading security headers");
     try{
       hs=await ht("https://"+host+"/");
-      var H=hs.h;ctx.ran.H=true;ctx.ran.C=true;ctx.ran.T=true;ctx.server=(H["server"]||[""])[0]||"";ctx.powered=(H["x-powered-by"]||[""])[0]||"";
+      var H=hs.h;ctx.body=hs.body||"";ctx.ran.H=true;ctx.ran.C=true;ctx.ran.T=true;ctx.server=(H["server"]||[""])[0]||"";ctx.powered=(H["x-powered-by"]||[""])[0]||"";
       if(isChallenge(hs)){blocked=true;add("challenge",hs.status)}
       else{
         if(!has(H,"content-security-policy"))add("csp_missing");else add("csp_ok");
@@ -482,7 +502,8 @@ async function scan(){
     s=stepStart(L==="ar"?"تحليل محتوى الصفحات":"Analysing page content");
     var pageErr=false;
     try{
-      var page=await jina("https://"+host+"/",true);ctx.page=page;ctx.ran.X=true;
+      var page=ctx.body&&/text\/html/i.test((hs&&hs.h&&(hs.h["content-type"]||[""])[0])||"")?ctx.body:await jina("https://"+host+"/",true);
+      ctx.page=page;ctx.ran.X=true;
       var mixed={},m2,reMC=/(?:src|href|action)\s*=\s*["'](http:\/\/[^"']+)/gi;
       while((m2=reMC.exec(page))){mixed[m2[1]]=1}
       var extra=[],hrefs=page.match(/href=["'](\/[^"'#?]*)["']/gi)||[],seen={};
