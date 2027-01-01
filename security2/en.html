@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free website security scan (Arabic + English) — Datrix</title>
+<meta name="description" content="Free, unlimited website security scan: HTTPS and TLS, security headers, cookies, DNS and email (SPF/DMARC/DKIM), exposed files, mixed content. Graded report with the exact fixes for your hosting stack. No signup.">
+<link rel="canonical" href="https://datrix-web.github.io/security2/en.html">
+<style>
+:root{--bg:#0a1018;--card:#111b2b;--line:#22314a;--txt:#e9f0fa;--mut:#9aabc4;--acc:#28d9a4;--acc2:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:16px}
+a{color:var(--acc2)}.wrap{max-width:820px;margin:0 auto;padding:0 16px 40px}
+header{border-bottom:1px solid var(--line);padding:14px 0;background:#0d1a2b}.logo{font-weight:800;font-size:19px}.logo span{color:var(--acc)}
+h1{font-size:27px;margin:22px 0 6px}.lead{color:var(--mut)}h2{font-size:18px;margin:22px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+ul{padding-inline-start:20px}p,li{color:#cfdcee;font-size:15px}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--acc),#12a37b);color:#04231b;font-weight:700;padding:12px 20px;border-radius:12px;text-decoration:none;margin-top:10px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding-bottom:0"><div class="logo">Datrix <span>|</span> Website security scanner</div></div></header>
+<div class="wrap">
+<h1>Free website security scan — no signup</h1>
+<p class="lead">Enter a domain and get a graded report in about 30 seconds: what is misconfigured, where the points went, and the exact fix lines for your stack.</p>
+<div class="card"><h2>What it checks</h2>
+<ul>
+<li>Transport: HTTPS redirect, HSTS, certificate, SSL Labs TLS grade, legacy TLS versions, www handling, HTTP/3.</li>
+<li>Headers: CSP, nosniff, frame protection, Referrer-Policy, Permissions-Policy, COOP/COEP/CORP, CORS, version leaks.</li>
+<li>Cookies: Secure, HttpOnly, SameSite — read from the real response.</li>
+<li>DNS and email: SPF, DMARC, DKIM, DNSSEC, CAA, MX, wildcard DNS, IPv6.</li>
+<li>Exposure: .git, .env, backups, test pages, security.txt, robots.txt, open redirect.</li>
+<li>Content: mixed content in HTML and CSS, outdated libraries, SRI, forms posting over http, third-party scripts.</li>
+</ul></div>
+<div class="card"><h2>How it stays safe</h2><p>Passive only: GET requests on public pages. No logins, no guessing, no exploitation, no writes. Use it on a site you own or are authorised to test.</p></div>
+<div class="card"><h2>What is not possible from a browser</h2><p>We do not guess. Full TLS analysis needs a cached SSL Labs result; HTTP methods cannot be requested cross-origin; certificate details come from Certificate Transparency logs and may be missing on shared hosting. The report says so instead of inventing a number.</p></div>
+<div class="card"><h2>Start</h2><p>The scanner opens in Arabic by default; the English toggle is in the header.</p><a class="btn" href="./">Open the scanner</a></div>
+<footer>Datrix — <a href="mailto:viewrsai1@gmail.com">viewrsai1@gmail.com</a> · <a href="guide.html">Guide (Arabic)</a> · <a href="https://datrix-web.github.io/">Datrix</a></footer>
+</div>
+</body>
+</html>

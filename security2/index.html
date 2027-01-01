@@ -275,6 +275,28 @@ def("challenge","in","-",[`الموقع محمي بفحص آلي`,`السيرف�
 def("dns_note","in","-",[`الإيميل والدي إن إس`,`{v}`,`دي الحاجة الوحيدة اللي قدرنا نقراها من غير ما نتصادم بالحماية.`],[`Email and DNS`,`{v}`,`The only part we could read without hitting the protection.`]);
 def("methods_absent","in","H",[`طرق HTTP مش معلنة`,`السيرفر مش بيعلن هيدر Allow في رد GET، ومن المتصفح مش بنقدر نبعت OPTIONS لموقع تاني. يعني مش قادرين نأكد الطرق المسموحة — الفحص الكامل بيغطيها.`,``],[`HTTP methods not advertised`,`The server does not send an Allow header on GET, and a browser cannot send OPTIONS cross-origin. So the allowed methods cannot be confirmed here; the full scan covers them.`,``]);
 
+
+def("tls_grade","ok","T",[`تقييم TLS من SSL Labs: {v}`,`التقييم ده من تحليل SSL Labs للشهادة والبروتوكولات.`,``],[`SSL Labs TLS grade: {v}`,`This grade comes from the SSL Labs analysis of the certificate and protocols.`,``]);
+def("tls_grade_weak","me","T",[`تقييم TLS ضعيف: {v}`,`SSL Labs بيقيّم الشهادة والبروتوكولات بـ {v}، وده بيقلل ثقة المتصفحات والدفع.`,`شيل البروتوكولات القديمة وفعّل HSTS، والفحص الكامل بيقولك الخطوات.`],[`Weak TLS grade: {v}`,`SSL Labs rates the certificate and protocols {v}, which hurts browser and payment trust.`,`Drop legacy protocols and enable HSTS; the full scan lists the steps.`]);
+def("tls_old","hi","T",[`بروتوكولات قديمة شغالة: {v}`,`السيرفر لسه بيقبل TLS 1.0/1.1، وفيهم ثغرات معروفة (BEAST, POODLE) والمتصفحات الحديثة بتعتبرهم غير آمنين.`,`اقفل TLS 1.0 و1.1 وسيب 1.2 و1.3 بس.`],[`Legacy protocols enabled: {v}`,`The server still accepts TLS 1.0/1.1, which carry known weaknesses (BEAST, POODLE) and are treated as insecure by modern browsers.`,`Disable TLS 1.0 and 1.1, keep 1.2 and 1.3.`]);
+def("tls_nocache","in","T",[`تحليل TLS الكامل مش متاح`,`الموقع مش متحلل قبل كده في SSL Labs، والتحليل الجديد بياخد دقايق مش ثواني. الفحص الكامل بيشمله.`,``],[`Full TLS analysis not available`,`SSL Labs has no cached analysis for this host, and a fresh one takes minutes. The full scan covers it.`,``]);
+def("h3_ok","in","T",[`HTTP/3 مدعوم`,`السيرفر بيدعم HTTP/3 — أسرع على الشبكات الضعيفة.`,``],[`HTTP/3 supported`,`The server supports HTTP/3, which is faster on weak networks.`,``]);
+def("h3_no","in","T",[`مفيش HTTP/3`,`السيرفر مش بيدعم HTTP/3 (QUIC). مش مشكلة أمان، بس أداء أقل على الموبايل.`,``],[`No HTTP/3`,`The server does not support HTTP/3 (QUIC). Not a security issue, just slower on mobile.`,``]);
+def("preload_no","in","T",[`مش مؤهل لـ HSTS preload`,`HSTS مش فيه includeSubDomains + preload بمدة سنة، فمش ممكن يتسجل في قايمة preload بتاعة المتصفحات.`,`لو كل النطاقات الفرعية على https: ضيف includeSubDomains; preload.`],[`Not eligible for HSTS preload`,`HSTS lacks includeSubDomains + preload with a one-year max-age, so it cannot go on the browser preload list.`,`If every subdomain is https, add includeSubDomains; preload.`]);
+def("preload_ok","ok","T",[`HSTS preload جاهز`,``,``],[`HSTS preload ready`,``,``]);
+def("cert_ok","in","T",[`الشهادة: {v}`,`جهة الإصدار وتاريخ الانتهاء من سجلات الشفافية (crt.sh).`,``],[`Certificate: {v}`,`Issuer and expiry from Certificate Transparency logs (crt.sh).`,``]);
+def("cert_unavailable","in","T",[`تفاصيل الشهادة مش متاحة`,`المصدر المجاني (crt.sh) مرجّعش شهادة للدومين ده — شائع في الاستضافة المشتركة زي GitHub Pages. التحقق من الشهادة شغال من المتصفح، والتفاصيل في الفحص الكامل.`,``],[`Certificate details unavailable`,`The free source (crt.sh) returned no certificate for this host, common on shared hosting like GitHub Pages. The browser certificate check still runs, and the full scan covers the details.`,``]);
+def("open_redirect","hi","E",[`احتمال Open Redirect`,`طلب {v} رجّع تحويل لدومين تاني. لو الموقع بيحوّل لأي لينك بيتبعت في البارامتر، ده بيستخدم في التصيد باسمك.`,`اقصر التحويل على مسارات داخلية بس.`],[`Possible open redirect`,`A request to {v} redirected to another domain. If the site forwards any URL passed in the parameter, it becomes a phishing vehicle in your name.`,`Restrict the redirect to internal paths only.`]);
+def("redirect_checked","ok","E",[`مفيش Open Redirect في البارامتر اللي اتفحص`,`جرّبنا بارامتر url بلينك خارجي، والموقع مردّش بتحويل خارجي.`,``],[`No open redirect on the tested parameter`,`We sent a url parameter pointing elsewhere and the site did not redirect off-domain.`,``]);
+def("chpw_ok","ok","E",[`/.well-known/change-password موجود`,`بيوجّه المستخدم لصفحة تغيير كلمة السر مباشرة.`,``],[`/.well-known/change-password present`,`It points users straight at the password change page.`,``]);
+def("wildcard","in","D",[`دي إن إس wildcard`,`أي اسم تحت الدومين بيرد، وده بيوسّع سطح الهجوم وبيشتت السبام.`,`اقفل الـ wildcard وسجّل الأسماء اللي محتاجها بس.`],[`Wildcard DNS`,`Any name under the domain resolves, widening the attack surface and attracting spam.`,`Turn the wildcard off and register only the names you need.`]);
+def("ipv6_ok","in","D",[`IPv6 مدعوم`,`فيه سجل AAAA، فالموقع بيشتغل على IPv6.`,``],[`IPv6 present`,`An AAAA record exists, so the site serves over IPv6.`,``]);
+def("ipv6_no","in","D",[`مفيش IPv6`,`مفيش سجل AAAA — مش مشكلة أمان، بس بعض الشبكات الحديثة هتستخدم IPv4 بس.`,``],[`No IPv6`,`No AAAA record. Not a security issue, but modern-only networks fall back to IPv4.`,``]);
+def("form_http","hi","X",[`فورم بيبعت البيانات على http`,`لقينا فورم action بتاعه http، فأي بيانات بتتكتب فيه بتسافر غير مشفّرة.`,`غيّر action لـ https.`],[`Form posts over http`,`A form action points at http, so whatever is typed there travels unencrypted.`,`Change the action to https.`]);
+def("thirdparty","in","X",[`{v} سكربت خارجي`,`كل سكربت من دومين تاني هو صلاحية على صفحتك: لو المصدر اتخترق، صفحتك بتتخترق.`,`راجع السكربتات الخارجية وشيل اللي مش لازم.`],[`{v} third-party scripts`,`Every script from another domain is a permission on your page: if the source is compromised, your page is.`,`Review third-party scripts and drop what you do not need.`]);
+def("mixed_css","me","X",[`محتوى مختلط جوه CSS`,`ملفات الستايل بتحمّل {v} مورد على http، والمتصفح بيمنع بعضهم أو بيحذّر.`,`غيّر الروابط لـ https.`],[`Mixed content inside CSS`,`Stylesheets load {v} resources over http, which browsers block or warn about.`,`Switch those URLs to https.`]);
+def("parked","me","X",[`علامات دومين متوقف/للبيع`,`الصفحة فيها كلام زي "domain for sale" أو "parked"، وده معناه إن الموقع مش شغال فعليًا.`,`لو الدومين مش مستخدم اقفله أو وجّهه.`],[`Parked or for-sale domain signals`,`The page mentions a domain for sale or parked, so the site is not really live.`,`If the domain is unused, close it or point it somewhere real.`]);
+
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]})}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function normDomain(v){v=(v||"").trim().toLowerCase();v=v.replace(/^[a-z]+:\/\//,"").replace(/^www\./,"");v=v.split("/")[0].split("?")[0].split("#")[0].trim();
@@ -370,6 +392,36 @@ async function scan(){
     if(!blocked){if(tlsOk)add("tls_ok");else if(hs)add("tls_bad")}
     stepEnd(s,tlsOk?"done":"warn");
 
+    s=stepStart(L==="ar"?"تحليل TLS والشهادة":"TLS and certificate analysis");
+    try{
+      var raw=await jina("https://api.ssllabs.com/api/v3/analyze?host="+host+"%26fromCache=on%26maxAge=24%26all=done",false);
+      var k=raw.indexOf('{"host"');
+      if(k>=0){
+        var sj=JSON.parse(raw.slice(k));
+        var ep=(sj.endpoints||[{}])[0];
+        if(sj.status==="READY"&&ep.grade){
+          var gg=ep.grade;
+          if(/^A/.test(gg))add("tls_grade",gg);else add("tls_grade_weak",gg);
+          var det=ep.details||{};
+          var oldp=(det.protocols||[]).filter(function(pr){var vv=String(pr.version||"");return vv.indexOf("1.0")>=0||vv.indexOf("1.1")>=0}).map(function(pr){return String(pr.name||"")+pr.version});
+          if(oldp.length)add("tls_old",oldp.join(", "));
+          if(det.supportsHTTP3)add("h3_ok");else add("h3_no");
+          if((det.hstsPreloads||[]).length)add("preload_ok");else add("preload_no");
+        }else add("tls_nocache");
+      }else add("tls_nocache");
+    }catch(e){add("tls_nocache")}
+    try{
+      var cr=await jina("https://crt.sh/?q="+host+"%26output=json%26exclude=expired",false);
+      var k2=cr.indexOf("[{");
+      if(k2>=0){
+        var arr=JSON.parse(cr.slice(k2,cr.lastIndexOf("]")+1));
+        var pick=arr.filter(function(x){return x.not_after}).sort(function(a2,b2){return String(a2.not_after).localeCompare(String(b2.not_after))}).pop();
+        if(pick&&pick.not_after){var iss=String(pick.issuer_name||"").replace(/^.*?CN=/,"").split(",")[0];add("cert_ok",iss+" · "+String(pick.not_after).slice(0,10))}
+        else add("cert_unavailable");
+      }else add("cert_unavailable");
+    }catch(e){add("cert_unavailable")}
+    stepEnd(s);
+
     s=stepStart(L==="ar"?"فحص الدي إن إس والإيميل":"Checking DNS and email");
     try{
       var mx=await dnsq(host,"MX"),tx=await dnsq(host,"TXT"),dm=await dnsq("_dmarc."+host,"TXT");
@@ -384,7 +436,9 @@ async function scan(){
       if(mx.AD===true)add("dnssec_ok");else add("dnssec_missing");
       try{var caa=await dnsq(host,"CAA");if(((caa.Answer)||[]).length)add("caa_ok");else add("caa_missing")}catch(e){}
       if(!hasMx)add("no_mx");
-      if(blocked){var bits=[];bits.push(hasMx?(L==="ar"?"بيستقبل إيميل":"receives mail"):(L==="ar"?"مش بيستقبل إيميل":"no mail"));bits.push(spf?"SPF":(L==="ar"?"مفيش SPF":"no SPF"));bits.push(dmarc?"DMARC":(L==="ar"?"مفيش DMARC":"no DMARC"));add("dns_note",bits.join(" · "))}
+      try{var rnd=Math.random().toString(36).slice(2,10)+"."+host;var wc=await dnsq(rnd,"A");if(((wc.Answer)||[]).length)add("wildcard")}catch(e){}
+      try{var v6=await dnsq(host,"AAAA");if(((v6.Answer)||[]).length)add("ipv6_ok");else add("ipv6_no")}catch(e){}
+      if(blocked){var bits=[];bits.push(hasMx?"mx":"nomx");bits.push(spf?"spf":"nospf");bits.push(dmarc?"dmarc":"nodmarc");add("dns_note",bits.join("|"))}
     }catch(e){}
     stepEnd(s);
     if(blocked){render();return}
@@ -397,6 +451,8 @@ async function scan(){
     }
     if(clean)add("files_clean",clean);
     try{var stxt=await ht("https://"+host+"/.well-known/security.txt");if(stxt.status===200)add("securitytxt_ok");else add("securitytxt_missing")}catch(e){}
+    try{var cw=await ht("https://"+host+"/.well-known/change-password");if(cw.status===200||(cw.status>=300&&cw.status<400))add("chpw_ok")}catch(e){}
+    try{var orr=await ht("https://"+host+"/?url=https://example.com/");var oloc=(orr.h["location"]||[""])[0]||"";if(orr.status>=300&&orr.status<400&&/example\.com/i.test(oloc))add("open_redirect","/?url=https://example.com/");else add("redirect_checked")}catch(e){}
     try{
       var rb=await jina("https://"+host+"/robots.txt",false);
       var mm2=rb.match(/(?:Disallow|Allow):\s*([^\s]*admin[^\s]*|[^\s]*backup[^\s]*|[^\s]*wp-login[^\s]*)/i);
@@ -436,6 +492,15 @@ async function scan(){
       var blanks=(page.match(/<a[^>]+target=["']_blank["'][^>]*>/gi)||[]);
       var unsafe=blanks.filter(function(x){return !/rel=["'][^"']*noopener/i.test(x)}).length;
       if(unsafe)add("blank_noopener",unsafe);
+      var formHttp=(page.match(/<form[^>]+action=["']http:\/\//gi)||[]).length;
+      if(formHttp)add("form_http");
+      var hosts2={};(page.match(/<script[^>]+src=["']https?:\/\/[^"'\/]+/gi)||[]).forEach(function(x){var m3=x.match(/src=["']https?:\/\/[^"'\/]+/i);if(m3)hosts2[m3[0].replace(/.*\/\//,"")]=1});
+      var nHosts=Object.keys(hosts2).length;
+      if(nHosts)add("thirdparty",nHosts);
+      if(/domain (is )?for sale|this domain is parked|buy this domain/i.test(page))add("parked");
+      var cssLinks=(page.match(/<link[^>]+href=["']([^"']+\.css[^"']*)["']/gi)||[]).slice(0,2),cssMixed=0;
+      for(var ci=0;ci<cssLinks.length;ci++){var ch2=(cssLinks[ci].match(/href=["']([^"']+)/i)||[])[1];if(!ch2)continue;if(!/^https?:/.test(ch2))ch2="https://"+host+ch2;try{var csst=await jina(ch2,false);cssMixed+=(csst.match(/url\(\s*["']?http:\/\//gi)||[]).length}catch(e){}}
+      if(cssMixed)add("mixed_css",cssMixed);
       var sens=hrefs.filter(function(x){return /(login|signin|account|admin|dashboard|checkout)/i.test(x)})[0];
       if(sens){
         var sp=sens.replace(/^href=["']/,"").replace(/["']$/,"");
@@ -463,7 +528,15 @@ function cats(){
 }
 function gradeOf(s){return s>=90?"A":s>=80?"B":s>=70?"C":s>=55?"D":"F"}
 function lab(g){return L==="ar"?({A:`ممتاز`,B:`كويس`,C:`مقبول — فيه شغل`,D:`ضعيف`,F:`خطر`})[g]:({A:`Excellent`,B:`Good`,C:`Fair — work to do`,D:`Weak`,F:`At risk`})[g]}
-function txt(id,field){var d=FIND[id];if(!d)return"";var v=(d[L]||d.ar)[field]||"";return v.replace(/\{v\}/g,(R.filter(function(r){return r.id===id})[0]||{}).v||"")}
+function txt(id,field){
+  var d=FIND[id];if(!d)return"";
+  var rv=(R.filter(function(r){return r.id===id})[0]||{}).v||"";
+  if(id==="dns_note"){
+    rv=rv.split("|").map(function(x){return x==="mx"?(L==="ar"?"بيستقبل إيميل":"mail ok"):x==="nomx"?(L==="ar"?"مش بيستقبل إيميل":"no mail"):x==="spf"?"SPF":x==="nospf"?(L==="ar"?"مفيش SPF":"no SPF"):x==="dmarc"?"DMARC":(L==="ar"?"مفيش DMARC":"no DMARC")}).join(" · ");
+  }
+  var v=(d[L]||d.ar)[field]||"";
+  return v.replace(/\{v\}/g,rv);
+}
 function sevOf(id){return (FIND[id]||{}).sev||"in"}
 function stack(){
   var s=(ctx.server||"").toLowerCase(),p=(ctx.powered||"").toLowerCase();
