@@ -215,7 +215,7 @@ function def(id,sev,cat,ar,en){FIND[id]={sev:sev,cat:cat,ar:ar,en:en}}
 function add(id,v){R.push({id:id,v:v===undefined?"":String(v)})}
 
 def("no_https","hi","T",[`الموقع بيفتح على HTTP من غير تحويل`,`أي زائر بيقدر يفتح الموقع على اتصال غير مشفّر، وأي فورم أو تسجيل دخول عليه ممكن يتقرأ في الطريق.`,`حوّل كل طلب http لـ https بكود 301.`],[`Site opens over plain HTTP`,`Anyone can load the site on an unencrypted connection, so form data and logins can be read in transit.`,`Redirect all http requests to https with a 301.`]);
-def("redirect_ok","ok","T",[`التحويل لـ HTTPS شغال`,`أي زائر بيفتح http بيتم تحويله تلقائيًا لـ https (كود {v}).`,``],[`HTTPS redirect works`,`http visitors are redirected to https automatically (code {v}).`,``]);
+def("redirect_ok","ok","T",[`التحويل لـ HTTPS شغال`,`أي زائر بيفتح http بيتم تحويله تلقائيًا لـ https.`,``],[`HTTPS redirect works`,`http visitors are redirected to https automatically.`,``]);
 def("redirect_odd","lo","T",[`رد غير متوقع على HTTP`,`الرد على http كان بكود {v} بدل تحويل لـ https.`,`راجع إعداد التحويل على السيرفر أو الـ CDN.`],[`Unexpected HTTP response`,`The http request returned {v} instead of a redirect to https.`,`Check the redirect rule on the server or CDN.`]);
 def("tls_bad","hi","T",[`المتصفح مش قادر يفتح الموقع بأمان`,`محاولة التحميل على https من المتصفح فشلت — غالبًا شهادة منتهية أو مش مطابقة للدومين.`,`جدّد الشهادة (Let's Encrypt مجانية) واتأكد إنها مطابقة للدومين بالظبط.`],[`Browser cannot load the site securely`,`The https load from the browser failed, usually an expired or mismatched certificate.`,`Renew the certificate (Let's Encrypt is free) and make sure it matches the exact host.`]);
 def("tls_ok","ok","T",[`الشهادة سليمة والمتصفح بيفتح الموقع`,`المتصفح حمّل الموقع على https من غير تحذير شهادة.`,``],[`Certificate is valid`,`The browser loaded the site over https with no certificate warning.`,``]);
@@ -321,6 +321,20 @@ async function dnsq(name,type){var r=await fetch("https://dns.google/resolve?nam
 function txts(j){return ((j&&j.Answer)||[]).filter(function(a){return a.type===16}).map(function(a){return String(a.data).replace(/"/g,"")})}
 async function jina(url,html){var h={"X-Engine":"direct"};if(html)h["X-Return-Format"]="html";var r=await fetch(JINA+url,{headers:h,cache:"no-store"});if(!r.ok)throw new Error("JINA_"+r.status);return await r.text()}
 function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error("TIMEOUT"))},ms)})])}
+async function probe(url){
+  if(!quota){
+    try{var h=await ht(url);return {status:h.status,h:h.h}}catch(e){}
+  }
+  try{
+    var t2=await withTimeout(jina(url,false),9000);
+    var m2=/Target URL returned error (\d{3})/.exec(t2);
+    if(m2)return {status:parseInt(m2[1],10)};
+    return {status:200};
+  }catch(e){return null}
+}
+async function finalUrl(url){
+  try{var r=await fetch(url,{mode:"no-cors",cache:"no-store"});return r.url||""}catch(e){return null}
+}
 function isChallenge(r){if(!r)return false;var H=r.h||{};if(/challenge/i.test((H["cf-mitigated"]||[""])[0]||""))return true;var srv=(H["server"]||[""])[0]||"";if((r.status===403||r.status===503||r.status===429)&&(/cloudflare/i.test(srv)||H["cf-ray"]||H["cf-mitigated"]))return true;return false}
 function has(H,k){return !!(H[k]&&H[k].length)}
 
@@ -334,18 +348,19 @@ async function scan(){
   $("#report").hidden=true;$("#report").innerHTML="";$("#run").hidden=false;$("#log").innerHTML="";
   try{
     var s=stepStart(L==="ar"?"التحقق من التحويل و www":"Checking redirects and www");
-    var hs=null,httpRes=null;
+    var hs=null;
     try{
-      httpRes=await ht("http://"+host+"/");ctx.ran.T=true;
-      var loc=(httpRes.h["location"]||[""])[0];
-      if(httpRes.status>=300&&httpRes.status<400&&/^https:\/\//i.test(loc))add("redirect_ok",httpRes.status);
-      else if(httpRes.status===200)add("no_https");
-      else add("redirect_odd",httpRes.status);
+      var fin=await finalUrl("http://"+host+"/");
+      if(fin){
+        ctx.ran.T=true;
+        if(/^https:\/\//i.test(fin))add("redirect_ok");
+        else add("no_https");
+      }
     }catch(e){}
     try{
       var alt=host.indexOf("www.")===0?host.slice(4):"www."+host;
-      var altRes=await ht("https://"+alt+"/");
-      if(altRes.status>=200&&altRes.status<400&&!has(altRes.h,"location"))add("www_mismatch");
+      var altFin=await finalUrl("https://"+alt+"/");
+      if(altFin){try{var au=new URL(altFin);if(au.host.replace(/^www\./,"")===alt.replace(/^www\./,""))add("www_mismatch")}catch(e){}}
     }catch(e){}
     stepEnd(s);
 
@@ -445,7 +460,7 @@ async function scan(){
     if(blocked){render();return}
     s=stepStart(L==="ar"?"البحث عن ملفات مكشوفة":"Looking for exposed files");
     var probes=["/.git/config","/.env","/.DS_Store","/backup.zip","/server-status","/phpinfo.php"],clean=0,stop=false;
-    var prs=await Promise.all(probes.map(function(pp){return ht("https://"+host+pp).catch(function(e){if(e.message==="QUOTA")stop=true;return null})}));
+    var prs=await Promise.all(probes.map(function(pp){return probe("https://"+host+pp).catch(function(e){stop=true;return null})}));
     prs.forEach(function(rr,i){
       if(!rr)return;
       if(rr.status===200)add("file_exposed",probes[i]);
@@ -454,9 +469,9 @@ async function scan(){
     });
     if(!stop)ctx.ran.E=true;
     if(clean)add("files_clean",clean);
-    try{var stxt=await ht("https://"+host+"/.well-known/security.txt");if(stxt.status===200)add("securitytxt_ok");else add("securitytxt_missing")}catch(e){}
-    try{var cw=await ht("https://"+host+"/.well-known/change-password");if(cw.status===200||(cw.status>=300&&cw.status<400))add("chpw_ok")}catch(e){}
-    try{var orr=await ht("https://"+host+"/?url=https://example.com/");var oloc=(orr.h["location"]||[""])[0]||"";if(orr.status>=300&&orr.status<400&&/example\.com/i.test(oloc))add("open_redirect","/?url=https://example.com/");else add("redirect_checked")}catch(e){}
+    try{var stxt=await probe("https://"+host+"/.well-known/security.txt");if(stxt&&stxt.status===200)add("securitytxt_ok");else add("securitytxt_missing")}catch(e){}
+    try{var cw=await probe("https://"+host+"/.well-known/change-password");if(cw&&cw.status===200)add("chpw_ok")}catch(e){}
+    try{var ofin=await finalUrl("https://"+host+"/?url=https://example.com/");if(ofin&&/example\.com/i.test(ofin)&&!/^(www\.)?example\.com$/i.test(host))add("open_redirect","/?url=https://example.com/");else add("redirect_checked")}catch(e){}
     try{
       var rb=await jina("https://"+host+"/robots.txt",false);
       var mm2=rb.match(/(?:Disallow|Allow):\s*([^\s]*admin[^\s]*|[^\s]*backup[^\s]*|[^\s]*wp-login[^\s]*)/i);
