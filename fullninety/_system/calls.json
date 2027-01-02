@@ -334,5 +334,47 @@
     },
     "score": "3-1",
     "graded": "2027-01-01, ESPN final"
+  },
+  {
+    "date": "2027-01-02",
+    "match": "Brighton & Hove Albion v Manchester United",
+    "ko": "2 Jan, 12:30",
+    "conf": "high",
+    "result": "pending",
+    "call": {
+      "en": "Brighton to win",
+      "ar": "فوز برايتون",
+      "es": "Gana el Brighton",
+      "fr": "Victoire de Brighton",
+      "pt": "Vitória do Brighton"
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "match": "Arsenal v Ipswich Town",
+    "ko": "2 Jan, 15:00",
+    "conf": "high",
+    "result": "pending",
+    "call": {
+      "en": "Arsenal to win",
+      "ar": "فوز أرسنال",
+      "es": "Gana el Arsenal",
+      "fr": "Victoire d'Arsenal",
+      "pt": "Vitória do Arsenal"
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "match": "Espanyol v Barcelona",
+    "ko": "2 Jan, 20:00",
+    "conf": "med",
+    "result": "pending",
+    "call": {
+      "en": "Barcelona to win",
+      "ar": "فوز برشلونة",
+      "es": "Gana el Barcelona",
+      "fr": "Victoire du FC Barcelone",
+      "pt": "Vitória do Barcelona"
+    }
   }
 ]
