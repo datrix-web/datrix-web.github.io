@@ -1,0 +1,188 @@
+{
+ "date": "2027-01-02",
+ "matches": [
+  {
+   "id": "bha-mun",
+   "ko": "12:30",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League de Inglaterra",
+    "fr": "Premier League anglaise",
+    "pt": "Premier League inglesa"
+   },
+   "home": {
+    "en": "Brighton & Hove Albion",
+    "ar": "برايتون",
+    "es": "Brighton",
+    "fr": "Brighton",
+    "pt": "Brighton"
+   },
+   "away": {
+    "en": "Manchester United",
+    "ar": "مانشستر يونايتد",
+    "es": "Manchester United",
+    "fr": "Manchester United",
+    "pt": "Manchester United"
+   },
+   "conf": "high",
+   "venue": "American Express Stadium",
+   "points": {
+    "en": [
+     "Brighton are third on 34 points from 18 games; Manchester United are fifteenth on 17.",
+     "Brighton have conceded 12 goals in 18 games, the best defensive record in the league, and scored 37.",
+     "United have won four of 18 and conceded 35, the second-worst record in the division."
+    ],
+    "ar": [
+     "برايتون ثالث بـ34 نقطة من 18 مباراة، ومانشستر يونايتد خامس عشر بـ17 نقطة.",
+     "برايتون استقبل 12 هدفًا في 18 مباراة، أفضل دفاع في الدوري، وسجّل 37 هدفًا.",
+     "يونايتد فاز في أربع من 18 واستقبل 35، ثاني أسوأ سجل دفاعي في الدوري."
+    ],
+    "es": [
+     "El Brighton es tercero con 34 puntos en 18 partidos; el Manchester United es decimoquinto con 17.",
+     "El Brighton ha encajado 12 goles en 18 partidos, la mejor defensa de la liga, y ha marcado 37.",
+     "El United ha ganado cuatro de 18 y ha encajado 35, el segundo peor registro de la división."
+    ],
+    "fr": [
+     "Brighton est troisième avec 34 points en 18 matchs ; Manchester United est quinzième avec 17 points.",
+     "Brighton a encaissé 12 buts en 18 matchs, la meilleure défense du championnat, et en a marqué 37.",
+     "United a gagné quatre de ses 18 matchs et a encaissé 35 buts, le deuxième pire total du championnat."
+    ],
+    "pt": [
+     "O Brighton é terceiro com 34 pontos em 18 jogos; o Manchester United é décimo quinto com 17.",
+     "O Brighton sofreu 12 gols em 18 jogos, a melhor defesa da liga, e marcou 37.",
+     "O United venceu quatro de 18 e sofreu 35, o segundo pior registo da divisão."
+    ]
+   },
+   "call": {
+    "en": "Brighton to win",
+    "ar": "فوز برايتون",
+    "es": "Gana el Brighton",
+    "fr": "Victoire de Brighton",
+    "pt": "Vitória do Brighton"
+   }
+  },
+  {
+   "id": "ars-ips",
+   "ko": "15:00",
+   "comp": {
+    "en": "Premier League",
+    "ar": "الدوري الإنجليزي الممتاز",
+    "es": "Premier League de Inglaterra",
+    "fr": "Premier League anglaise",
+    "pt": "Premier League inglesa"
+   },
+   "home": {
+    "en": "Arsenal",
+    "ar": "أرسنال",
+    "es": "Arsenal",
+    "fr": "Arsenal",
+    "pt": "Arsenal"
+   },
+   "away": {
+    "en": "Ipswich Town",
+    "ar": "إبسويتش تاون",
+    "es": "Ipswich Town",
+    "fr": "Ipswich Town",
+    "pt": "Ipswich Town"
+   },
+   "conf": "high",
+   "venue": "Emirates Stadium",
+   "points": {
+    "en": [
+     "Arsenal lead the league on 41 points from 18 games; Ipswich are twentieth on 13.",
+     "Arsenal have lost once all season and conceded 16, the second-best defensive record in the league.",
+     "Ipswich have won three of 18 and conceded 39, the worst record in the division."
+    ],
+    "ar": [
+     "أرسنال متصدر بـ41 نقطة من 18 مباراة، وإبسويتش العشرين بـ13 نقطة.",
+     "أرسنال خسر مرة واحدة هذا الموسم واستقبل 16، ثاني أفضل دفاع في الدوري.",
+     "إبسويتش فاز في ثلاث من 18 واستقبل 39، أسوأ سجل في الدوري."
+    ],
+    "es": [
+     "El Arsenal lidera con 41 puntos en 18 partidos; el Ipswich es vigésimo con 13.",
+     "El Arsenal solo ha perdido un partido y ha encajado 16, la segunda mejor defensa de la liga.",
+     "El Ipswich ha ganado tres de 18 y ha encajado 39, el peor registro de la división."
+    ],
+    "fr": [
+     "Arsenal mène le championnat avec 41 points en 18 matchs ; Ipswich est vingtième avec 13 points.",
+     "Arsenal n'a perdu qu'un match et a encaissé 16 buts, la deuxième meilleure défense du championnat.",
+     "Ipswich a gagné trois de ses 18 matchs et a encaissé 39 buts, le pire bilan du championnat."
+    ],
+    "pt": [
+     "O Arsenal lidera com 41 pontos em 18 jogos; o Ipswich é vigésimo com 13.",
+     "O Arsenal perdeu apenas um jogo e sofreu 16, a segunda melhor defesa da liga.",
+     "O Ipswich venceu três de 18 e sofreu 39, o pior registo da divisão."
+    ]
+   },
+   "call": {
+    "en": "Arsenal to win",
+    "ar": "فوز أرسنال",
+    "es": "Gana el Arsenal",
+    "fr": "Victoire d'Arsenal",
+    "pt": "Vitória do Arsenal"
+   }
+  },
+  {
+   "id": "esp-bar",
+   "ko": "20:00",
+   "comp": {
+    "en": "LaLiga",
+    "ar": "الدوري الإسباني",
+    "es": "LaLiga",
+    "fr": "Liga espagnole",
+    "pt": "La Liga"
+   },
+   "home": {
+    "en": "Espanyol",
+    "ar": "إسبانيول",
+    "es": "Espanyol",
+    "fr": "Espanyol",
+    "pt": "Espanyol"
+   },
+   "away": {
+    "en": "Barcelona",
+    "ar": "برشلونة",
+    "es": "Barcelona",
+    "fr": "Barcelone",
+    "pt": "Barcelona"
+   },
+   "conf": "med",
+   "venue": "RCDE Stadium",
+   "points": {
+    "en": [
+     "Barcelona lead LaLiga on 51 points from 18 games; Espanyol are tenth on 21.",
+     "Barcelona have won 17 of 18, lost once, and scored 71 goals.",
+     "Espanyol have conceded 17 in 17 games and drawn six: a derby against a side that does not give goals away."
+    ],
+    "ar": [
+     "برشلونة متصدر الليجا بـ51 نقطة من 18 مباراة، وإسبانيول العاشر بـ21 نقطة.",
+     "برشلونة فاز في 17 من 18 وخسر مرة واحدة وسجّل 71 هدفًا.",
+     "إسبانيول استقبل 17 هدفًا في 17 مباراة وتعادل في ست: ديربي أمام فريق لا يهدي أهدافًا."
+    ],
+    "es": [
+     "El Barcelona lidera LaLiga con 51 puntos en 18 partidos; el Espanyol es décimo con 21.",
+     "El Barcelona ha ganado 17 de 18, ha perdido una vez y ha marcado 71 goles.",
+     "El Espanyol ha encajado 17 goles en 17 partidos y ha empatado seis: un derbi ante un equipo que no regala goles."
+    ],
+    "fr": [
+     "Barcelone mène la Liga avec 51 points en 18 matchs ; l'Espanyol est dixième avec 21 points.",
+     "Barcelone a gagné 17 de ses 18 matchs, perdu une fois et marqué 71 buts.",
+     "L'Espanyol a encaissé 17 buts en 17 matchs et fait six matchs nuls : un derby face à une équipe qui ne donne pas de buts."
+    ],
+    "pt": [
+     "O Barcelona lidera a La Liga com 51 pontos em 18 jogos; o Espanyol é décimo com 21.",
+     "O Barcelona venceu 17 de 18, perdeu uma vez e marcou 71 gols.",
+     "O Espanyol sofreu 17 gols em 17 jogos e empatou seis: um dérbi contra uma equipa que não oferece gols."
+    ]
+   },
+   "call": {
+    "en": "Barcelona to win",
+    "ar": "فوز برشلونة",
+    "es": "Gana el Barcelona",
+    "fr": "Victoire du FC Barcelone",
+    "pt": "Vitória do Barcelona"
+   }
+  }
+ ]
+}
